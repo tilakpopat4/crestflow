@@ -1,9 +1,10 @@
-import React, { useRef, useEffect, useMemo, useState } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { SignInCard } from './SignInCard';
 import { WorkflowIllustration } from './WorkflowIllustration';
 import Footer from '../Footer';
-import { useHeroConfig, parseVideoSource } from '../../lib/heroConfig';
+import { useHeroConfig } from '../../lib/heroConfig';
+import { siteConfig } from '../../config/site';
 
 interface SignInScreenProps {
   isAdminRoute: boolean;
@@ -25,16 +26,24 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
   const shouldReduceMotion = useReducedMotion();
   const { config } = useHeroConfig();
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [videoFailed, setVideoFailed] = useState(false);
   const [isMobileScreen, setIsMobileScreen] = useState(false);
+  const [loadedAfterPaint, setLoadedAfterPaint] = useState(false);
 
-  const isDataSaver = typeof navigator !== 'undefined' && Boolean((navigator as any).connection?.saveData);
+  const connection = typeof navigator !== 'undefined' ? (navigator as any).connection : null;
+  const isDataSaver = Boolean(connection?.saveData);
+  const isSlowNetwork = connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g';
   const isReducedMotion = shouldReduceMotion || (typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches));
-  const parsedVideo = useMemo(() => parseVideoSource(config.backgroundVideoUrl), [config.backgroundVideoUrl]);
-  const isVideoConfigured = config.backgroundType === 'video' && Boolean(config.backgroundVideoUrl?.trim());
-  const canPlayVideo = isVideoConfigured && config.videoEnabled !== false && !isReducedMotion && !isDataSaver && (!isMobileScreen || config.showOnMobile === true) && !videoFailed;
-  const effectivePosterUrl = config.posterUrl || (parsedVideo.type === 'youtube' ? parsedVideo.posterUrl : '');
+
+  const webmUrl = siteConfig.heroVideo.webm && !siteConfig.heroVideo.webm.includes('REPLACE_ME') ? siteConfig.heroVideo.webm.trim() : '';
+  const mp4Url = siteConfig.heroVideo.mp4 && !siteConfig.heroVideo.mp4.includes('REPLACE_ME')
+    ? siteConfig.heroVideo.mp4.trim()
+    : config.backgroundVideoUrl && !config.backgroundVideoUrl.includes('youtube') && !config.backgroundVideoUrl.includes('youtu.be')
+    ? config.backgroundVideoUrl.trim()
+    : '';
+  const hasVideoSource = Boolean(webmUrl || mp4Url);
+  const posterSrc = siteConfig.heroVideo.poster || '/hero-v1-poster.jpg';
+  const shouldSuppressAutoplay = isReducedMotion || isDataSaver || isSlowNetwork || (!config.showOnMobile && isMobileScreen);
 
   useEffect(() => {
     const checkMobile = () => setIsMobileScreen(window.innerWidth < 768);
@@ -43,33 +52,38 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  // Delay media streaming until after initial layout and first paint for optimal LCP
   useEffect(() => {
-    if (canPlayVideo && parsedVideo.type === 'direct' && videoRef.current) {
+    const raf = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setLoadedAfterPaint(true));
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => {
+    if (loadedAfterPaint && !shouldSuppressAutoplay && hasVideoSource && videoRef.current) {
       const v = videoRef.current;
       v.muted = true;
       v.defaultMuted = true;
       v.playsInline = true;
       v.play().catch(() => {
-        v.muted = true;
-        v.play().catch(() => setVideoFailed(true));
+        // If browser blocks autoplay, keep the poster visible gracefully
       });
     }
-  }, [canPlayVideo, parsedVideo.type, parsedVideo.directUrl]);
+  }, [loadedAfterPaint, shouldSuppressAutoplay, hasVideoSource, webmUrl, mp4Url]);
 
   useEffect(() => {
     const handleVisibility = () => {
+      if (!videoRef.current) return;
       if (document.hidden) {
-        if (videoRef.current) videoRef.current.pause();
-      } else if (canPlayVideo) {
-        if (videoRef.current) videoRef.current.play().catch(() => {});
-        if (iframeRef.current?.contentWindow) {
-          iframeRef.current.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-        }
+        videoRef.current.pause();
+      } else if (!shouldSuppressAutoplay && !videoFailed) {
+        videoRef.current.play().catch(() => {});
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
     return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, [canPlayVideo]);
+  }, [shouldSuppressAutoplay, videoFailed]);
 
   if (isAdminRoute) {
     return (
@@ -99,7 +113,6 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
         </p>
       </div>
 
-      {/* Dynamic Benefits Chips */}
       {config.showBenefits !== false && config.benefits.length > 0 && (
         <div className={`grid gap-3 pt-2 w-full ${config.benefits.length === 1 ? 'grid-cols-1 max-w-md' : config.benefits.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-3'}`}>
           {config.benefits.map((b) => (
@@ -111,7 +124,6 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
         </div>
       )}
 
-      {/* Desktop Workflow Diagram Illustration */}
       {config.showWorkflowIllustration && (
         <div className={`hidden lg:block pt-3 xl:pt-4 ${config.cardAlignment === 'center' ? 'max-w-2xl mx-auto' : ''}`}>
           <WorkflowIllustration className="w-full max-w-xl xl:max-w-2xl" />
@@ -122,16 +134,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
 
   const authCard = (
     <div className="flex flex-col items-center justify-center w-full">
-      <SignInCard
-        isAdminRoute={isAdminRoute}
-        isSigningIn={isSigningIn}
-        onLogin={onLogin}
-        onEmailSignUp={onEmailSignUp}
-        onEmailSignIn={onEmailSignIn}
-        onSupportingNavigate={onSupportingNavigate}
-      />
-
-      {/* Mobile / Tablet Workflow Diagram */}
+      <SignInCard isAdminRoute={isAdminRoute} isSigningIn={isSigningIn} onLogin={onLogin} onEmailSignUp={onEmailSignUp} onEmailSignIn={onEmailSignIn} onSupportingNavigate={onSupportingNavigate} />
       {config.showWorkflowIllustration && (
         <div className="block lg:hidden mt-8 sm:mt-10 w-full max-w-sm sm:max-w-md mx-auto">
           <WorkflowIllustration className="w-full" />
@@ -140,110 +143,72 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
     </div>
   );
 
-  const isVideo = isVideoConfigured && config.videoEnabled !== false;
   const isImage = config.backgroundType === 'image' && Boolean(config.backgroundImageUrl?.trim());
-
-  const containerBgStyle = {
-    backgroundColor: isVideo || isImage ? 'transparent' : (config.backgroundColor || '#1E1E1E'),
-  };
 
   return (
     <div
-      style={containerBgStyle}
-      className={`min-h-screen w-full flex flex-col justify-between font-sans relative overflow-x-hidden select-none text-slate-100 ${isVideo || isImage ? '!bg-transparent' : ''}`}
+      style={{ backgroundColor: !isImage ? (config.backgroundColor || '#1E1E1E') : 'transparent' }}
+      className={`min-h-screen w-full flex flex-col justify-between font-sans relative overflow-x-hidden select-none text-slate-100 ${isImage ? '!bg-transparent' : ''}`}
     >
-      {/* Edge-to-Edge Fullscreen Background Media */}
+      {/* Static Image Background Mode */}
       {isImage && (
         <div className="fixed inset-0 w-full h-full overflow-hidden pointer-events-none z-0 select-none">
-          <div
-            className="absolute inset-0 w-full h-full bg-cover bg-center"
-            style={{ backgroundImage: `url("${config.backgroundImageUrl}")` }}
-          />
-          <div
-            className="absolute inset-0 bg-[#1A1A1A] pointer-events-none"
-            style={{ opacity: config.backgroundOverlayOpacity }}
-          />
+          <div className="absolute inset-0 w-full h-full bg-cover bg-center" style={{ backgroundImage: `url("${config.backgroundImageUrl}")` }} />
+          <div className="absolute inset-0 bg-[#1A1A1A] pointer-events-none" style={{ opacity: config.backgroundOverlayOpacity }} />
         </div>
       )}
 
-      {isVideo && (
-        <div className="fixed inset-0 w-full h-full overflow-hidden z-0 select-none bg-[#1E1E1E]">
-          {/* Poster or solid fallback displayed first / when video paused / mobile / reduced motion */}
-          {(!canPlayVideo || effectivePosterUrl) && (
+      {/* Self-Hosted Background Video with Zero Player UI */}
+      {!isImage && (
+        <div className="fixed inset-0 w-full h-full overflow-hidden pointer-events-none z-0 select-none bg-[#1E1E1E]">
+          <video
+            ref={videoRef}
+            autoPlay={!shouldSuppressAutoplay}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            disablePictureInPicture
+            controlsList="nodownload noremoteplayback"
+            tabIndex={-1}
+            aria-hidden="true"
+            poster={posterSrc}
+            onError={() => setVideoFailed(true)}
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+            style={{ aspectRatio: '16/9' }}
+          >
+            {loadedAfterPaint && !shouldSuppressAutoplay && !videoFailed && (
+              <>
+                {webmUrl && <source src={webmUrl} type="video/webm" />}
+                {mp4Url && <source src={mp4Url} type="video/mp4" />}
+              </>
+            )}
+          </video>
+
+          {/* Fallback poster displayed when video fails, motion is reduced, or on data saver */}
+          {(videoFailed || shouldSuppressAutoplay || !hasVideoSource) && (
             <div
-              className={`absolute inset-0 w-full h-full bg-cover bg-center transition-opacity duration-300 ${canPlayVideo ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+              className="absolute inset-0 w-full h-full bg-cover bg-center z-[5]"
               style={{
-                backgroundImage: effectivePosterUrl ? `url("${effectivePosterUrl}")` : undefined,
-                backgroundColor: !effectivePosterUrl ? (config.backgroundColor || '#1E1E1E') : undefined,
+                backgroundImage: `url("${posterSrc}")`,
+                backgroundColor: config.backgroundColor || '#1E1E1E',
               }}
             />
           )}
 
-          {canPlayVideo && parsedVideo.type === 'direct' && (
-            <video
-              ref={videoRef}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 min-w-full min-h-full w-auto h-auto object-cover max-w-none pointer-events-none"
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              poster={effectivePosterUrl || undefined}
-              onError={() => setVideoFailed(true)}
-              src={parsedVideo.directUrl}
-            />
-          )}
-
-          {canPlayVideo && (parsedVideo.type === 'youtube' || parsedVideo.type === 'vimeo' || parsedVideo.type === 'drive') && (
-            <iframe
-              ref={iframeRef}
-              title="CrestFlow Hero Background Video"
-              className="absolute top-1/2 left-1/2 pointer-events-none border-0 select-none"
-              style={{
-                width: '100vw',
-                height: '56.25vw',
-                minHeight: '100vh',
-                minWidth: '177.78vh',
-                transform: 'translate(-50%, -50%) scale(1.35)',
-              }}
-              src={parsedVideo.embedUrl}
-              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-              tabIndex={-1}
-              onLoad={() => {
-                if (iframeRef.current?.contentWindow) {
-                  iframeRef.current.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-                }
-              }}
-            />
-          )}
-
-          {/* Interaction blocker shield: prevents any mouse clicks or touch taps from reaching the video player */}
+          {/* Dark gradient overlay (from-black/60 to-black/80 with surface-900 / #1A1A1A) for AA contrast */}
           <div
-            className="absolute inset-0 z-10 pointer-events-auto select-none bg-transparent"
+            className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-b from-black/60 to-black/80"
+            style={{ backgroundColor: '#1A1A1A', opacity: config.backgroundOverlayOpacity || 0.65 }}
             aria-hidden="true"
-            onContextMenu={(e) => e.preventDefault()}
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            onTouchStart={(e) => { e.preventDefault(); e.stopPropagation(); }}
-          />
-
-          {/* Dark scrim between video and content using surface-900 (#1A1A1A) */}
-          <div
-            className="absolute inset-0 z-20 bg-[#1A1A1A] pointer-events-auto"
-            style={{ opacity: config.backgroundOverlayOpacity || 0.65 }}
-            aria-hidden="true"
-            onContextMenu={(e) => e.preventDefault()}
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            onTouchStart={(e) => { e.preventDefault(); e.stopPropagation(); }}
           />
         </div>
       )}
 
-      {/* Main Hero & Placement Section (fullscreen-responsive) */}
+      {/* Main Hero & Content Section */}
       <main
         style={{ backgroundColor: 'transparent' }}
-        className="!bg-transparent flex-1 flex items-center justify-center px-4 py-8 sm:px-8 md:px-12 lg:px-16 xl:px-20 lg:py-16 relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto w-full"
+        className="!bg-transparent flex-1 flex items-center justify-center px-4 py-8 sm:px-8 md:px-12 lg:px-16 xl:px-20 lg:py-16 relative z-30 max-w-7xl 2xl:max-w-[1440px] mx-auto w-full"
       >
         <motion.div
           initial={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 8 }}
@@ -254,40 +219,20 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
           {config.cardAlignment === 'center' ? (
             <div className="flex flex-col items-center space-y-8 max-w-4xl mx-auto w-full">
               {heroContent}
-              <div className="w-full max-w-md mx-auto pt-2">
-                {authCard}
-              </div>
-            </div>
-          ) : config.cardAlignment === 'left' ? (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-16 items-center w-full">
-              <div className="lg:col-span-5 order-2 lg:order-1">
-                {authCard}
-              </div>
-              <div className="lg:col-span-7 order-1 lg:order-2">
-                {heroContent}
-              </div>
+              <div className="w-full max-w-md mx-auto pt-2">{authCard}</div>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-16 items-center w-full">
-              <div className="lg:col-span-7">
-                {heroContent}
-              </div>
-              <div className="lg:col-span-5">
-                {authCard}
-              </div>
+              <div className={`lg:col-span-7 ${config.cardAlignment === 'left' ? 'order-1 lg:order-2' : ''}`}>{heroContent}</div>
+              <div className={`lg:col-span-5 ${config.cardAlignment === 'left' ? 'order-2 lg:order-1' : ''}`}>{authCard}</div>
             </div>
           )}
         </motion.div>
       </main>
 
-      {/* Full Website Footer - Minimal transparent variant so background media flows under */}
-      <div className="relative z-10 w-full mt-auto">
-        <Footer
-          variant="minimal"
-          transparent={true}
-          onNavigate={onSupportingNavigate}
-          className="!bg-transparent border-t border-white/10"
-        />
+      {/* Minimal transparent footer */}
+      <div className="relative z-30 w-full mt-auto">
+        <Footer variant="minimal" transparent={true} onNavigate={onSupportingNavigate} className="!bg-transparent border-t border-white/10" />
       </div>
     </div>
   );
