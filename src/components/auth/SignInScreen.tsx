@@ -9,9 +9,11 @@ import Footer from '../Footer';
 import Logo from '../Logo';
 import { useHeroConfig } from '../../lib/heroConfig';
 import { siteConfig } from '../../config/site';
+import { auth } from '../../firebase';
 
 // Palette compliance reference: text-accent (#e1002d) for headline highlight & active brand accents
 interface SignInScreenProps {
+  user?: any;
   isAdminRoute: boolean;
   isSigningIn: boolean;
   onLogin: () => void;
@@ -22,6 +24,7 @@ interface SignInScreenProps {
 }
 
 export const SignInScreen: React.FC<SignInScreenProps> = ({
+  user,
   isAdminRoute,
   isSigningIn,
   onLogin,
@@ -30,6 +33,12 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
   onSupportingNavigate,
   initialMode = 'promo',
 }) => {
+  // Conditional Logic: If any user is already logged in, never display landing/promo page
+  useEffect(() => {
+    if (user || auth.currentUser) onSupportingNavigate('dashboard');
+  }, [user, onSupportingNavigate]);
+
+  if (user || auth.currentUser) return null;
   const shouldReduceMotion = useReducedMotion();
   const { config } = useHeroConfig();
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -124,20 +133,10 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
         {/* Video Background active during Landing Page (authView === 'auth') */}
         {authView === 'auth' && (
           <video
-            ref={videoRef}
-            autoPlay={!shouldSuppressAutoplay}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            disablePictureInPicture
-            controlsList="nodownload noremoteplayback"
-            tabIndex={-1}
-            aria-hidden="true"
-            poster={posterSrc}
-            onError={() => setVideoFailed(true)}
-            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-            style={{ aspectRatio: '16/9' }}
+            ref={videoRef} autoPlay={!shouldSuppressAutoplay} muted loop playsInline preload="metadata"
+            disablePictureInPicture controlsList="nodownload noremoteplayback" tabIndex={-1} aria-hidden="true"
+            poster={posterSrc} onError={() => setVideoFailed(true)}
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ aspectRatio: '16/9' }}
           >
             {loadedAfterPaint && !shouldSuppressAutoplay && !videoFailed && (
               <>
@@ -175,7 +174,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
             <button
               type="button"
               onClick={() => onSupportingNavigate('pricing')}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-colors cursor-pointer border-none bg-transparent"
+              className="text-xs font-medium px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-colors duration-120 cursor-pointer border-none bg-transparent"
             >
               Compare Plans
             </button>
@@ -184,14 +183,14 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => { setAuthCardInitialMode('signin'); setAuthView('auth'); }}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-colors cursor-pointer border-none bg-transparent"
+                  className="text-xs font-medium px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-colors duration-120 cursor-pointer border-none bg-transparent"
                 >
                   Sign In
                 </button>
                 <button
                   type="button"
                   onClick={() => { setAuthCardInitialMode('signup'); setAuthView('auth'); }}
-                  className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-accent hover:bg-accent-hover text-white transition-colors cursor-pointer border-none"
+                  className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-accent hover:bg-accent-hover text-white transition-colors duration-120 cursor-pointer border-none"
                 >
                   Start 7-Day Trial
                 </button>
@@ -200,7 +199,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setAuthView('promo')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer border-none bg-[#242424] rounded-lg"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-white transition-colors duration-120 cursor-pointer border-none bg-[#242424] rounded-lg"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Overview</span>
@@ -218,7 +217,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
             initial={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
-            className="w-full flex-1 flex flex-col justify-start"
+            className="w-full flex-1 flex flex-col justify-between"
           >
             <CenteredProductHero
               onStartTrial={() => {
@@ -246,12 +245,8 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
                 <VideoLandingHero config={config} />
                 <div className="w-full max-w-md mx-auto pt-2">
                   <SignInCard
-                    isAdminRoute={false}
-                    initialMode={authCardInitialMode}
-                    isSigningIn={isSigningIn}
-                    onLogin={onLogin}
-                    onEmailSignUp={onEmailSignUp}
-                    onEmailSignIn={onEmailSignIn}
+                    isAdminRoute={false} initialMode={authCardInitialMode} isSigningIn={isSigningIn}
+                    onLogin={onLogin} onEmailSignUp={onEmailSignUp} onEmailSignIn={onEmailSignIn}
                     onSupportingNavigate={onSupportingNavigate}
                   />
                 </div>
@@ -264,12 +259,8 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
                 <div className={`lg:col-span-5 ${config.cardAlignment === 'left' ? 'order-2 lg:order-1' : ''}`}>
                   <div className="flex flex-col items-center justify-center w-full">
                     <SignInCard
-                      isAdminRoute={false}
-                      initialMode={authCardInitialMode}
-                      isSigningIn={isSigningIn}
-                      onLogin={onLogin}
-                      onEmailSignUp={onEmailSignUp}
-                      onEmailSignIn={onEmailSignIn}
+                      isAdminRoute={false} initialMode={authCardInitialMode} isSigningIn={isSigningIn}
+                      onLogin={onLogin} onEmailSignUp={onEmailSignUp} onEmailSignIn={onEmailSignIn}
                       onSupportingNavigate={onSupportingNavigate}
                     />
                     {config.showWorkflowIllustration && (
@@ -285,9 +276,17 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
         </main>
       )}
 
+      {/* Slight Black Fade From Bottom, Behind The Footer */}
+      <div
+        className="pointer-events-none absolute bottom-0 inset-x-0 h-40 sm:h-56 bg-gradient-to-t from-black via-black/80 to-transparent z-20"
+        aria-hidden="true"
+      />
+
       {/* Minimal Footer */}
       <div className="relative z-30 w-full mt-auto">
-        <Footer variant="minimal" transparent={true} onNavigate={onSupportingNavigate} className="!bg-transparent border-t border-white/10" />
+        <Footer variant="minimal" transparent={true} onNavigate={onSupportingNavigate} className="!bg-transparent border-none" />
+        {/* Slight black fade from bottom, below the footer */}
+        <div className="w-full h-4 sm:h-6 bg-gradient-to-t from-black to-transparent pointer-events-none" aria-hidden="true" />
       </div>
     </div>
   );
