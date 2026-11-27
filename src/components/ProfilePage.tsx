@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { User as FirebaseUser } from 'firebase/auth';
 import { UserProfile } from '../types';
 import { SubscriptionState } from '../hooks/useSubscription';
+import { useAccess } from '../hooks/useAccess';
 import { useAdminAuth } from '../hooks/useAdminAuth';
 import ProfileNavSidebar, { SettingsSectionId } from './profile/ProfileNavSidebar';
 import ProfilePublicSection from './profile/ProfilePublicSection';
@@ -38,6 +39,7 @@ export default function ProfilePage({
 }: ProfilePageProps) {
   const { isEnabled: isAiEnabled } = useAiSummarizerConfig();
   const { isAdmin } = useAdminAuth(user);
+  const access = useAccess();
 
   // Live form state
   const [name, setName] = useState(''); const [username, setUsername] = useState('');
@@ -108,6 +110,17 @@ export default function ProfilePage({
   const isInvoicingDirty = upiId !== savedSnapshot.upiId || phone !== savedSnapshot.phone || servicesDescription !== savedSnapshot.servicesDescription;
   const isAiDirty = geminiApiKey !== savedSnapshot.geminiApiKey;
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.location.hash === '#invoicing') {
+      setActiveSection('invoicing');
+      window.setTimeout(() => {
+        document.getElementById('section-invoicing')?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('invoicing-upi')?.focus();
+      }, 150);
+    }
+  }, []);
+
   const handleDiscardProfile = () => {
     setName(savedSnapshot.name); setUsername(savedSnapshot.username); setProfessionalTitle(savedSnapshot.professionalTitle);
     setFreelanceStartDate(savedSnapshot.freelanceStartDate); setWorkExperienceBio(savedSnapshot.workExperienceBio); setPhotoURL(savedSnapshot.photoURL);
@@ -121,14 +134,21 @@ export default function ProfilePage({
     const trimmedName = name.trim() || user.displayName || 'Creator';
     const trimmedUpi = upiId.trim();
 
+    if (section === 'profile' && !access.canWrite && cleanUsername(username) !== cleanUsername(savedSnapshot.username)) {
+      setUsername(savedSnapshot.username);
+      access.requireAccess('publish_portal', 'Activate a plan to update your public handle.');
+      return;
+    }
+
     if (section === 'invoicing') {
-      if (trimmedUpi && !trimmedUpi.includes('@') || (trimmedUpi && !isValidUpiId(trimmedUpi))) {
-        setUpiError('Please enter a valid UPI ID (e.g. yourname@bank).');
+      if (!trimmedUpi || !isValidUpiId(trimmedUpi)) {
+        setUpiError('UPI ID is required to generate invoices (e.g. yourname@okicici).');
         setActiveSection('invoicing');
         document.getElementById('section-invoicing')?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('invoicing-upi')?.focus();
         return;
       }
-      if (trimmedUpi && trimmedUpi !== savedSnapshot.upiId) {
+      if (trimmedUpi !== savedSnapshot.upiId) {
         if (!window.confirm(`Payments from your clients will go to this ID: ${trimmedUpi}. Is this correct?`)) return;
       }
     }
@@ -200,15 +220,15 @@ export default function ProfilePage({
 
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 w-full min-w-0 flex-1">
-      <div className="pb-4 border-b border-slate-200 dark:border-slate-800">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">Settings</h1>
-        <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-          Your creator identity, client invoicing rails, AI integrations, and CrestFlow membership.
+      <div className="pb-2">
+        <h1 className="text-2xl font-bold tracking-tight text-[#F7F7F8] dark:text-[#F7F7F8] sm:text-3xl">Settings</h1>
+        <p className="mt-1 text-xs sm:text-sm text-[#A1A1AA] dark:text-[#A1A1AA]">
+          Profile, payouts, and plan.
         </p>
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-600 dark:text-red-400">
+        <div className="p-3.5 rounded-xl bg-[#1B1B22] dark:bg-red-950/40 border border-[#E0002B] dark:border-red-900 text-xs text-[#E0002B] dark:text-[#F0607A]">
           {error}
         </div>
       )}
@@ -222,71 +242,36 @@ export default function ProfilePage({
           isAdmin={isAdmin}
         />
 
-        <div className="min-w-0 divide-y divide-slate-200 dark:divide-slate-800 space-y-8">
+        <div className="min-w-0 space-y-8">
           <ProfilePublicSection
-            user={user}
-            name={name}
-            setName={setName}
-            username={username}
-            setUsername={setUsername}
-            professionalTitle={professionalTitle}
-            setProfessionalTitle={setProfessionalTitle}
-            bio={workExperienceBio}
-            setBio={setWorkExperienceBio}
-            freelanceStartDate={freelanceStartDate}
-            setFreelanceStartDate={setFreelanceStartDate}
-            onAutoSaveDate={handleAutoSaveStartDate}
-            photoURL={photoURL}
-            onPhotoChange={(url) => setPhotoURL(url)}
-            isSaving={isSaving}
-            isSaved={savedSection === 'profile'}
-            isDirty={isProfileDirty}
-            onSave={() => handleSaveSection('profile')}
-            onDiscard={handleDiscardProfile}
+            user={user} name={name} setName={setName} username={username} setUsername={setUsername}
+            professionalTitle={professionalTitle} setProfessionalTitle={setProfessionalTitle}
+            bio={workExperienceBio} setBio={setWorkExperienceBio}
+            freelanceStartDate={freelanceStartDate} setFreelanceStartDate={setFreelanceStartDate}
+            onAutoSaveDate={handleAutoSaveStartDate} photoURL={photoURL} onPhotoChange={setPhotoURL}
+            canEditUsername={access.canWrite} isSaving={isSaving} isSaved={savedSection === 'profile'}
+            isDirty={isProfileDirty} onSave={() => handleSaveSection('profile')} onDiscard={handleDiscardProfile}
           />
-
           <ProfileInvoicingSection
-            userId={user.uid}
-            handle={cleanUsername(username) || getUserHandle(profile, user)}
-            upiId={upiId}
-            setUpiId={setUpiId}
-            upiError={upiError}
-            phone={phone}
-            setPhone={setPhone}
-            servicesDescription={servicesDescription}
-            setServicesDescription={setServicesDescription}
-            isSaving={isSaving}
-            isSaved={savedSection === 'invoicing'}
-            isDirty={isInvoicingDirty}
-            onSave={() => handleSaveSection('invoicing')}
-            onDiscard={handleDiscardInvoicing}
+            userId={user.uid} handle={cleanUsername(username) || getUserHandle(profile, user)}
+            upiId={upiId} setUpiId={setUpiId} upiError={upiError} phone={phone} setPhone={setPhone}
+            servicesDescription={servicesDescription} setServicesDescription={setServicesDescription}
+            isSaving={isSaving} isSaved={savedSection === 'invoicing'} isDirty={isInvoicingDirty}
+            onSave={() => handleSaveSection('invoicing')} onDiscard={handleDiscardInvoicing}
           />
-
           {isAiEnabled && (
             <ProfilePreferencesCard
-              geminiApiKey={geminiApiKey}
-              setGeminiApiKey={setGeminiApiKey}
-              isSaving={isSaving}
-              isSaved={savedSection === 'ai'}
-              isDirty={isAiDirty}
-              onSave={() => handleSaveSection('ai')}
-              onDiscard={handleDiscardAi}
+              geminiApiKey={geminiApiKey} setGeminiApiKey={setGeminiApiKey}
+              isSaving={isSaving} isSaved={savedSection === 'ai'} isDirty={isAiDirty}
+              onSave={() => handleSaveSection('ai')} onDiscard={handleDiscardAi}
             />
           )}
-
           {subscriptionState && (
-            <ProfileSubscriptionSection
-              subscriptionState={subscriptionState}
-              onOpenSubscriptionModal={onOpenSubscriptionModal}
-            />
+            <ProfileSubscriptionSection subscriptionState={subscriptionState} onOpenSubscriptionModal={onOpenSubscriptionModal} />
           )}
-
           {isAdmin && (
-            <section id="section-landing" className="pt-8 space-y-4">
-              <AdminHeroManager />
-            </section>
+            <section id="section-landing" className="pt-8 space-y-4"><AdminHeroManager /></section>
           )}
-
           <ProfileDangerSection user={user} />
         </div>
       </div>
