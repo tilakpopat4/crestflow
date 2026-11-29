@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, Users, FileText, ClipboardList, MessageSquare, UserPlus, ChevronLeft } from 'lucide-react';
+import { LayoutDashboard, Users, FileText, ClipboardList, MessageSquare, UserPlus, ChevronLeft, Globe } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Tab } from '../App';
@@ -55,7 +55,8 @@ export default function Sidebar({
     { id: 'work', label: 'Work Log', icon: ClipboardList },
     { id: 'invoice', label: 'Invoices', icon: FileText },
     { id: 'reviews', label: 'Reviews', icon: MessageSquare },
-    { id: 'onboarding', label: 'Onboarding', icon: UserPlus },
+    { id: 'onboarding', label: 'Requests', icon: UserPlus },
+    { id: 'portfolio', label: 'Portfolio', icon: Globe },
   ] as const;
 
   return (

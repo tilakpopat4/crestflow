@@ -18,6 +18,7 @@ export function isKnownAppRoute(pathname: string): boolean {
     '/reviews',
     '/onboarding',
     '/client-onboarding',
+    '/portfolio',
     '/profile',
     '/settings',
     '/pricing',
@@ -52,6 +53,12 @@ export function isKnownAppRoute(pathname: string): boolean {
 
 export async function handleStaticAsset(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
+
+  const legacyPublicMatch = url.pathname.match(/^\/([a-zA-Z0-9_-]+)\/(?:publicprofile|public-profile)\/?$/i);
+  if (legacyPublicMatch) {
+    return Response.redirect(`${url.origin}/${legacyPublicMatch[1].toLowerCase()}/onboarding`, 301);
+  }
+
   const response = await env.ASSETS.fetch(request);
 
   if (url.pathname === '/sw.js') {
@@ -100,10 +107,10 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
       "base-uri 'self'",
       "font-src 'self' https://fonts.gstatic.com data:",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "script-src 'self' 'unsafe-inline' https://apis.google.com https://checkout.razorpay.com",
-      "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com",
+      "script-src 'self' 'unsafe-inline' https://apis.google.com https://checkout.razorpay.com https://challenges.cloudflare.com",
+      "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
       "connect-src 'self' https://*.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.razorpay.com https://lumberjack.razorpay.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
-      "img-src 'self' data: blob: https:",
+      "img-src 'self' data: blob: https://i.ytimg.com https://i.vimeocdn.com https://vumbnail.com https://drive.google.com https://lh3.googleusercontent.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
       "media-src 'self' https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh blob: data:",
       "object-src 'none'",
       "form-action 'self'",
@@ -138,12 +145,17 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
       try {
         const rawHtml = await response.text();
         const profile = await fetchFreelancerPublicMeta(onboardingHandle, env);
-        if (profile) {
-          const personalizedHtml = injectPersonalizedOnboardingMeta(rawHtml, profile, url.toString());
+        if (profile && profile.isPublished) {
+          if (!profile.searchIndexable) {
+            headers.set('X-Robots-Tag', 'noindex, nofollow');
+          }
+          const personalizedHtml = injectPersonalizedOnboardingMeta(rawHtml, profile, `${url.origin}/${onboardingHandle}/onboarding`);
           headers.set('Content-Type', 'text/html; charset=utf-8');
           return new Response(personalizedHtml, { status: 200, statusText: 'OK', headers });
         }
-        return new Response(rawHtml, { status: 200, statusText: 'OK', headers });
+        headers.set('X-Robots-Tag', 'noindex, nofollow');
+        headers.set('Content-Type', 'text/html; charset=utf-8');
+        return new Response(rawHtml, { status: 404, statusText: 'Not Found', headers });
       } catch (err) {
         console.warn('[handleStaticAsset] Onboarding meta injection failed:', err);
       }

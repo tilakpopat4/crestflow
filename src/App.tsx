@@ -48,7 +48,7 @@ const ViewLoadingFallback = () => (
   </div>
 );
 
-export type Tab = 'dashboard' | 'clients' | 'work' | 'invoice' | 'reviews' | 'onboarding' | 'admin' | 'profile';
+export type Tab = 'dashboard' | 'clients' | 'work' | 'invoice' | 'reviews' | 'onboarding' | 'portfolio' | 'admin' | 'profile';
 
 interface AppWorkspaceProps {
   user: User | null;

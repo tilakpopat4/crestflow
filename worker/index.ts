@@ -35,6 +35,7 @@ import { handleStaticAsset } from './staticHandler';
 import { handleCreateClient, handleCreateInvoice } from './routes/limits';
 import { handleAdminSettings, handleGetPricingConfig, handleGetHeroConfig, handleGetFooterConfig } from './routes/adminSettings';
 import { handleGetPublicProfile } from './routes/publicProfile';
+import { handlePortfolioRoutes } from './routes/publicPortfolio';
 import { handleDeleteAccount } from './routes/account';
 import { handleDriveRoutes } from './routes/drive';
 import {
@@ -144,6 +145,9 @@ export default {
       if (url.pathname === '/api/public-profile' && request.method === 'GET') {
         return await handleGetPublicProfile(request, env);
       }
+
+      const portfolioRes = await handlePortfolioRoutes(request, env, url);
+      if (portfolioRes) return portfolioRes;
 
       // Server-Enforced Entitlement Gates for Portal, AI Summarizer, Invoice Send
       if (url.pathname === '/api/portal/publish' && request.method === 'POST') {

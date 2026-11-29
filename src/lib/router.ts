@@ -9,6 +9,7 @@ export type AppRoute =
   | 'invoices'
   | 'reviews'
   | 'onboarding'
+  | 'portfolio'
   | 'profile'
   | 'pricing'
   | 'billing'
@@ -33,6 +34,7 @@ export const ROUTE_PATHS: Record<AppRoute, string> = {
   invoices: '/invoices',
   reviews: '/reviews',
   onboarding: '/onboarding',
+  portfolio: '/portfolio',
   profile: '/profile',
   pricing: '/pricing',
   billing: '/billing',
@@ -126,6 +128,9 @@ export function resolveRoute(pathname: string, search: string = ''): RouteMatch 
     case '/onboarding':
     case '/client-onboarding':
       return { route: 'onboarding', path: '/onboarding', params };
+
+    case '/portfolio':
+      return { route: 'portfolio', path: '/portfolio', params };
 
     case '/profile':
     case '/settings':

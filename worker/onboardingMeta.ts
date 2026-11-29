@@ -6,10 +6,14 @@ export interface PublicFreelancerMeta {
   username?: string;
   name: string;
   professionalTitle?: string;
+  headline?: string;
   servicesDescription?: string;
   workExperienceBio?: string;
   photoURL?: string;
+  coverImageUrl?: string;
   freelanceStartDate?: string | null;
+  isPublished?: boolean;
+  searchIndexable?: boolean;
 }
 
 /**
@@ -76,7 +80,40 @@ export function escapeHtml(str: string): string {
 export async function fetchFreelancerPublicMeta(handle: string, env: Env): Promise<PublicFreelancerMeta | null> {
   const projectId = env.FIREBASE_PROJECT_ID || 'crestflow-14f4b';
 
-  // 1. Fetch from public_profiles
+  // 1. Fetch from canonical publicProfiles/{handle} via service account
+  if (env.FIREBASE_SERVICE_ACCOUNT) {
+    try {
+      const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
+      const token = await getGoogleAccessToken(creds);
+      const pubUrl = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents/publicProfiles/${encodeURIComponent(handle)}`;
+      const res = await fetch(pubUrl, { headers: { Authorization: `Bearer ${token}` } });
+      if (res.ok) {
+        const doc = (await res.json()) as { fields?: Record<string, any> };
+        if (doc.fields) {
+          const raw: Record<string, any> = {};
+          for (const [k, v] of Object.entries(doc.fields)) raw[k] = fromFirestoreValue(v);
+          return {
+            userId: raw.userId || handle,
+            username: raw.username || handle,
+            name: raw.name || 'Freelancer',
+            professionalTitle: raw.jobTitle || '',
+            headline: raw.headline || '',
+            servicesDescription: raw.headline || '',
+            workExperienceBio: raw.bio || '',
+            photoURL: raw.photoURL || '',
+            coverImageUrl: raw.coverImageUrl || '',
+            freelanceStartDate: raw.freelanceStartDate || null,
+            isPublished: raw.isPublished === true,
+            searchIndexable: raw.searchIndexable === true,
+          };
+        }
+      }
+    } catch (err) {
+      console.warn('[OnboardingMeta] publicProfiles fetch error:', err);
+    }
+  }
+
+  // 2. Fallback to legacy public_profiles
   try {
     const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/public_profiles/${encodeURIComponent(handle)}`;
     const res = await fetch(url);
@@ -148,11 +185,14 @@ export function injectPersonalizedOnboardingMeta(
 ): string {
   const name = profile.name || 'Freelancer';
   const expText = calculateExperienceText(profile.freelanceStartDate);
-  const title = `Claim The Service of ${name}`;
+  const title = profile.headline
+    ? `${name}${profile.professionalTitle ? ` — ${profile.professionalTitle}` : ''}`
+    : `Claim The Service of ${name}`;
 
-  const serviceSnippet = profile.servicesDescription ? ` in ${profile.servicesDescription}` : '';
-  const description = `Having ${expText} experience${serviceSnippet}. Submit your project brief and onboard directly with ${name} on CrestFlow.`;
-  const photoUrl = profile.photoURL || 'https://crestflow.space/app_logo_icon.png';
+  const description = profile.headline
+    ? `${profile.headline} • Having ${expText} experience. View portfolio and submit a project brief on CrestFlow.`
+    : `Having ${expText} experience${profile.servicesDescription ? ` in ${profile.servicesDescription}` : ''}. Submit your project brief and onboard directly with ${name} on CrestFlow.`;
+  const photoUrl = profile.coverImageUrl || profile.photoURL || 'https://crestflow.space/app_logo_icon.png';
 
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(description);
@@ -160,6 +200,19 @@ export function injectPersonalizedOnboardingMeta(
   const safeUrl = escapeHtml(canonicalUrl);
 
   let updated = html;
+
+  if (!profile.searchIndexable) {
+    if (/<meta\s+name=["']robots["'][^>]*>/i.test(updated)) {
+      updated = updated.replace(/<meta\s+name=["']robots["'][^>]*>/i, '<meta name="robots" content="noindex, nofollow" />');
+    } else {
+      updated = updated.replace('</head>', '  <meta name="robots" content="noindex, nofollow" />\n</head>');
+    }
+  }
+
+  updated = updated.replace(
+    /<link\s+rel=["']canonical["'][^>]*>/i,
+    `<link rel="canonical" href="${safeUrl}" />`,
+  );
 
   // Replace <title>
   updated = updated.replace(/<title>.*?<\/title>/i, `<title>${safeTitle} | CrestFlow</title>`);

@@ -53,6 +53,7 @@ export interface Env {
   FIREBASE_SERVICE_ACCOUNT: string;
   FIREBASE_PROJECT_ID?: string;
   TRIAL_LEDGER_PEPPER?: string;
+  TURNSTILE_SECRET_KEY?: string;
 
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;

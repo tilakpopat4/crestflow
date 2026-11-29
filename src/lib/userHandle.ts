@@ -20,6 +20,7 @@ export const RESERVED_HANDLES = new Set([
   'onboarding',
   'plans',
   'portal',
+  'portfolio',
   'pricing',
   'privacy',
   'profile',

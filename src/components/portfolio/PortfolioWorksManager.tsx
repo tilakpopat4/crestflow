@@ -1,0 +1,269 @@
+import React, { useState } from 'react';
+import { ArrowDown, ArrowUp, Plus, Star, Trash2, CheckCircle2, FileDown } from 'lucide-react';
+import { User } from 'firebase/auth';
+import { WorkItem } from '../../types';
+import { PortfolioWorkItem } from '../../types/portfolio';
+import { parsePortfolioMediaUrl } from '../../shared/portfolioEmbeds';
+import { sanitizePlainText } from '../../shared/portfolioValidation';
+
+interface PortfolioWorksManagerProps {
+  user: User;
+  works: PortfolioWorkItem[];
+  workLogItems: WorkItem[];
+  onSaveWork: (item: PortfolioWorkItem) => Promise<void>;
+  onDeleteWork: (workId: string) => Promise<void>;
+  onReorderWorks: (next: PortfolioWorkItem[]) => Promise<void>;
+}
+
+export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
+  user,
+  works,
+  workLogItems,
+  onSaveWork,
+  onDeleteWork,
+  onReorderWorks,
+}) => {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('Video Editing');
+  const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [clientLabel, setClientLabel] = useState('');
+  const [description, setDescription] = useState('');
+  const [mediaUrl, setMediaUrl] = useState('');
+  const [isPortrait, setIsPortrait] = useState(false);
+  const [status, setStatus] = useState<'draft' | 'published'>('draft');
+  const [featured, setFeatured] = useState(false);
+  const [permissionAck, setPermissionAck] = useState(false);
+  const [fromWorkLog, setFromWorkLog] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [showWorkLogPicker, setShowWorkLogPicker] = useState(false);
+
+  const featuredCount = works.filter((w) => w.featured && w.id !== editingId).length;
+
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle('');
+    setCategory('Video Editing');
+    setYear(String(new Date().getFullYear()));
+    setClientLabel('');
+    setDescription('');
+    setMediaUrl('');
+    setIsPortrait(false);
+    setStatus('draft');
+    setFeatured(false);
+    setPermissionAck(false);
+    setFromWorkLog(false);
+    setError('');
+  };
+
+  const handleEdit = (item: PortfolioWorkItem) => {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setCategory(item.category);
+    setYear(item.year);
+    setClientLabel(item.clientLabel || '');
+    setDescription(item.description);
+    setMediaUrl(item.mediaUrl);
+    setIsPortrait(item.isPortrait);
+    setStatus(item.status);
+    setFeatured(item.featured);
+    setPermissionAck(true);
+    setFromWorkLog(false);
+    setError('');
+  };
+
+  const handlePreFillFromWorkLog = (w: WorkItem) => {
+    setEditingId(null);
+    setTitle(sanitizePlainText(w.description || 'Project Sample', 140));
+    setCategory('Work Sample');
+    setYear(w.date ? String(new Date(w.date).getFullYear()) : String(new Date().getFullYear()));
+    setClientLabel('');
+    setDescription(sanitizePlainText(w.description || '', 240));
+    setMediaUrl(w.videoUrl || '');
+    setStatus('draft');
+    setFeatured(false);
+    setPermissionAck(false);
+    setFromWorkLog(true);
+    setShowWorkLogPicker(false);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (fromWorkLog && !permissionAck) {
+      setError('Please confirm you have permission to publish this work.');
+      return;
+    }
+    const parsed = parsePortfolioMediaUrl(mediaUrl);
+    if (!parsed) {
+      setError('Enter a valid YouTube, Vimeo, Google Drive preview, or allowlisted HTTPS image URL.');
+      return;
+    }
+    if (featured && featuredCount >= 3) {
+      setError('You can feature at most 3 works.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const token = await user.getIdToken();
+      let thumbnailUrl = parsed.defaultThumbnailUrl;
+      const metaRes = await fetch('/api/portfolio/work-metadata', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mediaUrl: parsed.mediaUrl }),
+      });
+      if (metaRes.ok) {
+        const meta = (await metaRes.json()) as { thumbnailUrl?: string };
+        if (meta.thumbnailUrl) thumbnailUrl = meta.thumbnailUrl;
+      }
+
+      const existing = editingId ? works.find((w) => w.id === editingId) : undefined;
+      const item: PortfolioWorkItem = {
+        id: existing?.id || crypto.randomUUID(),
+        userId: user.uid,
+        title: sanitizePlainText(title, 140),
+        category: sanitizePlainText(category, 60) || 'Project',
+        year: sanitizePlainText(year, 10) || String(new Date().getFullYear()),
+        clientLabel: sanitizePlainText(clientLabel, 80),
+        description: sanitizePlainText(description, 240),
+        mediaType: parsed.mediaType,
+        mediaUrl: parsed.mediaUrl,
+        embedUrl: parsed.embedUrl,
+        thumbnailUrl,
+        isPortrait,
+        featured,
+        status,
+        order: existing ? existing.order : works.length,
+        createdAt: existing?.createdAt || Date.now(),
+        updatedAt: Date.now(),
+      };
+      await onSaveWork(item);
+      resetForm();
+    } catch (err: any) {
+      setError(err?.message || 'Failed to save work item.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const moveItem = async (idx: number, dir: -1 | 1) => {
+    const next = [...works];
+    const target = idx + dir;
+    if (target < 0 || target >= next.length) return;
+    [next[idx], next[target]] = [next[target], next[idx]];
+    await onReorderWorks(next.map((w, i) => ({ ...w, order: i })));
+  };
+
+  const inputCls = 'w-full px-3 py-2 bg-[#1B1B22] border border-[#2A2A33] rounded-lg text-sm text-[#F7F7F8] focus:outline-none focus:ring-2 focus:ring-[#FF2D4A]';
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-base font-semibold text-[#F7F7F8]">Sample Works ({works.length})</h3>
+        {workLogItems.some((w) => Boolean(w.videoUrl)) && (
+          <button
+            type="button"
+            onClick={() => setShowWorkLogPicker((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1B1B22] border border-[#2A2A33] text-[#F7F7F8] hover:border-[#FF2D4A] cursor-pointer"
+          >
+            <FileDown size={14} /> Add from Work Log
+          </button>
+        )}
+      </div>
+
+      {showWorkLogPicker && (
+        <div className="p-3 rounded-xl bg-[#0B0B0E] border border-[#2A2A33] space-y-2 max-h-56 overflow-y-auto">
+          <p className="text-xs text-[#FFB020]">
+            Pre-fills a draft work item. Only publish work you have permission to show.
+          </p>
+          {workLogItems
+            .filter((w) => Boolean(w.videoUrl))
+            .slice(0, 15)
+            .map((w) => (
+              <button
+                key={w.id}
+                type="button"
+                onClick={() => handlePreFillFromWorkLog(w)}
+                className="w-full text-left px-3 py-2 rounded-lg bg-[#131318] hover:bg-[#1B1B22] border border-[#2A2A33] flex items-center justify-between text-xs cursor-pointer"
+              >
+                <span className="truncate font-medium text-[#F7F7F8]">{w.description}</span>
+                <span className="text-[#A1A1AA] shrink-0 ml-2">{new Date(w.date).getFullYear()}</span>
+              </button>
+            ))}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="p-4 rounded-xl bg-[#0B0B0E] border border-[#2A2A33] space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" required placeholder="Project title *" value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} />
+          <input type="text" placeholder="Category (e.g. Reels, Motion)" value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} />
+          <input type="text" placeholder="Year (e.g. 2026)" value={year} onChange={(e) => setYear(e.target.value)} className={inputCls} />
+          <input type="text" placeholder="Client label (or Confidential client)" value={clientLabel} onChange={(e) => setClientLabel(e.target.value)} className={inputCls} />
+        </div>
+        <input type="url" required placeholder="YouTube, Vimeo, Google Drive preview, or HTTPS image URL *" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className={inputCls} />
+        <input type="text" maxLength={240} placeholder="One-line description" value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls} />
+
+        <div className="flex flex-wrap items-center gap-4 text-xs text-[#A1A1AA]">
+          <label className="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
+            Featured (max 3)
+          </label>
+          <label className="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" checked={isPortrait} onChange={(e) => setIsPortrait(e.target.checked)} />
+            Portrait / 9:16
+          </label>
+          <select value={status} onChange={(e) => setStatus(e.target.value as 'draft' | 'published')} className="px-2.5 py-1 bg-[#1B1B22] border border-[#2A2A33] rounded text-[#F7F7F8]">
+            <option value="draft">Draft (hidden)</option>
+            <option value="published">Published</option>
+          </select>
+        </div>
+
+        {fromWorkLog && (
+          <label className="flex items-start gap-2 p-2.5 rounded-lg bg-[#1B1B22] border border-[#FFB020]/40 text-xs text-[#FFB020] cursor-pointer">
+            <input type="checkbox" checked={permissionAck} onChange={(e) => setPermissionAck(e.target.checked)} className="mt-0.5" />
+            <span>Only publish work you have permission to show. I confirm I have rights to display this sample.</span>
+          </label>
+        )}
+
+        {error && <p className="text-xs text-[#F0607A]">{error}</p>}
+
+        <div className="flex items-center gap-2">
+          <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#E0002B] hover:bg-[#FF2D4A] text-[#F7F7F8] border-0 cursor-pointer disabled:opacity-60">
+            {editingId ? <CheckCircle2 size={14} /> : <Plus size={14} />}
+            {saving ? 'Saving...' : editingId ? 'Update Work' : 'Add Work'}
+          </button>
+          {editingId && (
+            <button type="button" onClick={resetForm} className="px-3 py-2 rounded-lg text-xs bg-[#1B1B22] border border-[#2A2A33] text-[#A1A1AA] cursor-pointer">
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
+
+      <div className="space-y-2">
+        {works.map((w, i) => (
+          <div key={w.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0B0B0E] border border-[#2A2A33]">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-[#F7F7F8] truncate">{w.title}</span>
+                {w.featured && <Star size={12} className="text-[#FFC145] shrink-0" />}
+                <span className={`px-1.5 py-0.5 rounded text-[10px] ${w.status === 'published' ? 'bg-[#2DD4A0]/15 text-[#2DD4A0]' : 'bg-[#1B1B22] text-[#A1A1AA]'}`}>
+                  {w.status}
+                </span>
+              </div>
+              <p className="text-xs text-[#A1A1AA] truncate">{w.category} • {w.mediaType}</p>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <button type="button" onClick={() => moveItem(i, -1)} disabled={i === 0} aria-label="Move up" className="p-1.5 rounded bg-[#1B1B22] text-[#A1A1AA] disabled:opacity-30 border-0 cursor-pointer"><ArrowUp size={13} /></button>
+              <button type="button" onClick={() => moveItem(i, 1)} disabled={i === works.length - 1} aria-label="Move down" className="p-1.5 rounded bg-[#1B1B22] text-[#A1A1AA] disabled:opacity-30 border-0 cursor-pointer"><ArrowDown size={13} /></button>
+              <button type="button" onClick={() => handleEdit(w)} className="px-2.5 py-1 rounded text-xs bg-[#1B1B22] text-[#F7F7F8] border border-[#2A2A33] cursor-pointer">Edit</button>
+              <button type="button" onClick={() => onDeleteWork(w.id)} aria-label="Delete work" className="p-1.5 rounded bg-[#1B1B22] text-[#F0607A] border-0 cursor-pointer"><Trash2 size={13} /></button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
