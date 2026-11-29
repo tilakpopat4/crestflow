@@ -27,6 +27,14 @@
   src: url('/fonts/anton-400.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/bebas-neue-400.woff2') format('woff2');
+}
+
 @theme {
   /* Core CrestFlow Brand Tokens (GEMINI.md Section 9) */
   --color-canvas: #0B0B0E;
