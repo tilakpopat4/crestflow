@@ -87,7 +87,7 @@ export const PortfolioWorkLightbox: React.FC<PortfolioWorkLightboxProps> = ({
         initial={reduced ? false : { opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.18 }}
-        className="w-full max-w-4xl rounded-xl border overflow-hidden shadow-2xl"
+        className={`w-full rounded-xl border overflow-hidden shadow-2xl ${item.isPortrait ? 'max-w-md' : 'max-w-4xl'}`}
         style={{ backgroundColor: tokens.surface, borderColor: tokens.border, color: tokens.text }}
       >
         <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: tokens.border }}>
@@ -133,7 +133,7 @@ export const PortfolioWorkLightbox: React.FC<PortfolioWorkLightboxProps> = ({
           </div>
         </div>
 
-        <div className="aspect-video w-full bg-black relative">
+        <div className={`w-full bg-black relative ${item.isPortrait ? 'aspect-[9/16] max-h-[72vh] mx-auto' : 'aspect-video'}`}>
           {item.mediaType === 'image' ? (
             <img src={item.mediaUrl} alt={item.title} className="w-full h-full object-contain" />
           ) : iframeLoaded && item.embedUrl ? (

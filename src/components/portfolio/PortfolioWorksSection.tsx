@@ -95,9 +95,10 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
               {filtered.map((item, idx) => {
                 const isVideo = item.mediaType !== 'image';
+                const aspectCls = item.isPortrait ? 'aspect-[9/16]' : 'aspect-video';
                 return (
                   <motion.button
                     key={item.id}
@@ -107,63 +108,55 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.04, 0.2) }}
                     onClick={(e) => onSelectWork(works.findIndex((w) => w.id === item.id), e.currentTarget)}
-                    className="group text-left rounded-xl overflow-hidden border transition-transform hover:-translate-y-0.5 cursor-pointer flex flex-col"
-                    style={{ backgroundColor: tokens.surface, borderColor: tokens.border, color: tokens.text }}
+                    className={`group relative w-full break-inside-avoid rounded-xl overflow-hidden border transition-transform hover:-translate-y-0.5 cursor-pointer block text-left ${aspectCls}`}
+                    style={{ backgroundColor: tokens.raised, borderColor: tokens.border }}
                   >
-                    <div className="relative aspect-video w-full overflow-hidden" style={{ backgroundColor: tokens.raised }}>
-                      {item.thumbnailUrl ? (
-                        <img
-                          src={item.thumbnailUrl}
-                          alt={item.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <div
-                          className="w-full h-full flex items-center justify-center text-xs font-semibold"
-                          style={{ background: `linear-gradient(135deg, ${accent}33, ${tokens.raised})` }}
-                        >
-                          {item.category || 'Sample'}
-                        </div>
-                      )}
-                      {isVideo && (
+                    {item.thumbnailUrl ? (
+                      <img
+                        src={item.thumbnailUrl}
+                        alt={item.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      />
+                    ) : (
+                      <div
+                        className="w-full h-full"
+                        style={{ background: `linear-gradient(135deg, ${accent}33, ${tokens.raised})` }}
+                      />
+                    )}
+
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10 transition-opacity duration-300 group-hover:from-black/90"
+                    />
+
+                    {isVideo && (
+                      <span
+                        className="absolute inset-0 flex items-center justify-center"
+                        aria-hidden="true"
+                      >
                         <span
-                          className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/35 transition-colors"
-                          aria-hidden="true"
-                        >
-                          <span
-                            className="w-11 h-11 rounded-full flex items-center justify-center shadow-lg"
-                            style={{ backgroundColor: accent, color: onAccent }}
-                          >
-                            <Play size={18} className="ml-0.5" />
-                          </span>
-                        </span>
-                      )}
-                      {item.featured && (
-                        <span
-                          className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[11px] font-semibold"
+                          className="w-12 h-12 rounded-full flex items-center justify-center shadow-2xl backdrop-blur-sm transition-transform duration-300 group-hover:scale-110"
                           style={{ backgroundColor: accent, color: onAccent }}
                         >
-                          Featured
+                          <Play size={18} className="ml-0.5" />
                         </span>
-                      )}
-                    </div>
-                    <div className="p-4 space-y-1.5 flex-1">
-                      <div className="flex items-center justify-between gap-2 text-[11px]" style={{ color: tokens.muted }}>
-                        <span>{item.category || 'Project'}</span>
-                        <span className="font-mono">{item.year}</span>
-                      </div>
-                      <h3 className="text-sm font-semibold line-clamp-1">{item.title}</h3>
-                      {item.clientLabel && (
-                        <p className="text-xs" style={{ color: tokens.muted }}>
-                          {item.clientLabel}
-                        </p>
-                      )}
-                      {item.description && (
-                        <p className="text-xs line-clamp-1" style={{ color: tokens.muted }}>
-                          {item.description}
-                        </p>
-                      )}
+                      </span>
+                    )}
+
+                    {item.featured && (
+                      <span
+                        className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold shadow-md"
+                        style={{ backgroundColor: accent, color: onAccent }}
+                      >
+                        Featured
+                      </span>
+                    )}
+
+                    <div className="absolute inset-x-0 bottom-0 p-4">
+                      <h3 className="text-sm sm:text-base font-semibold text-white line-clamp-2 drop-shadow-sm">
+                        {item.title}
+                      </h3>
                     </div>
                   </motion.button>
                 );
