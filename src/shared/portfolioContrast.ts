@@ -27,7 +27,7 @@ export const THEME_PRESET_TOKENS: Record<PortfolioThemePreset, PresetSurfaceToke
     border: '#2A2A33',
     text: '#F7F7F8',
     muted: '#A1A1AA',
-    displayFont: '"Anton", Impact, sans-serif',
+    displayFont: '"Inter", system-ui, sans-serif',
   },
   editorial_light: {
     bg: '#FAF9F6',

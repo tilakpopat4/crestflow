@@ -68,10 +68,9 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setSelectedCategory(cat)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-colors"
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors border-0"
                       style={{
                         backgroundColor: active ? accent : tokens.surface,
-                        borderColor: active ? accent : tokens.border,
                         color: active ? onAccent : tokens.text,
                       }}
                     >

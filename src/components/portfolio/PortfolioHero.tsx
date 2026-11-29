@@ -76,14 +76,14 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
           )}
           <div className="space-y-2 min-w-0">
             <span
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border"
-              style={{ backgroundColor: tokens.raised, borderColor: tokens.border, color: tokens.text }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium"
+              style={{ backgroundColor: tokens.raised, color: tokens.text }}
             >
               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: avail.dot }} aria-hidden="true" />
               {avail.label}
             </span>
             <h1
-              className="text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]"
+              className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1]"
               style={{ fontFamily: tokens.displayFont }}
             >
               {profile.name}
@@ -160,8 +160,8 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
             {profile.highlights.map((hl) => (
               <span
                 key={hl}
-                className="px-2.5 py-1 rounded text-xs font-medium border"
-                style={{ backgroundColor: tokens.raised, borderColor: accent, color: tokens.text }}
+                className="px-2.5 py-1 rounded text-xs font-medium"
+                style={{ backgroundColor: tokens.raised, color: tokens.text }}
               >
                 {hl}
               </span>
