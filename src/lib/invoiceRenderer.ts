@@ -2,6 +2,7 @@ import { Invoice, Client, UserProfile, InvoiceDeliverable } from '../types';
 import { generateUpiQrCodeDataUrl, isValidUpiId } from './upiQr';
 import { preprocessElementStylesForPdf, replaceUnsupportedColorsWithRgb } from './pdfColorEngine';
 import { formatInvoiceNumber } from './invoiceUtils';
+import { renderGstDocumentHtml } from './gstPdfTemplate';
 
 export function renderDocumentHtml(params: {
   invoice: Invoice;
@@ -14,6 +15,14 @@ export function renderDocumentHtml(params: {
   hideFinance?: boolean;
   deliverables?: InvoiceDeliverable[];
 }): string {
+  if (!params.hideFinance && (params.invoice.gstSnapshot || params.invoice.documentType)) {
+    return renderGstDocumentHtml({
+      invoice: params.invoice,
+      client: params.client,
+      profile: params.profile,
+      qrDataUrl: params.qrDataUrl,
+    });
+  }
   const invoiceNo = formatInvoiceNumber(params.invoice);
 
   const issueDateStr = new Date(params.invoice.date).toLocaleDateString('en-GB', {

@@ -7,6 +7,7 @@ import { useAdminAuth } from '../hooks/useAdminAuth';
 import ProfileNavSidebar, { SettingsSectionId } from './profile/ProfileNavSidebar';
 import ProfilePublicSection from './profile/ProfilePublicSection';
 import ProfileInvoicingSection from './profile/ProfileInvoicingSection';
+import { ProfileGstSection } from './profile/ProfileGstSection';
 import ProfilePreferencesCard from './profile/ProfilePreferencesCard';
 import ProfileSubscriptionSection from './profile/ProfileSubscriptionSection';
 import ProfileDangerSection from './profile/ProfileDangerSection';
@@ -259,6 +260,7 @@ export default function ProfilePage({
             isSaving={isSaving} isSaved={savedSection === 'invoicing'} isDirty={isInvoicingDirty}
             onSave={() => handleSaveSection('invoicing')} onDiscard={handleDiscardInvoicing}
           />
+          <ProfileGstSection user={user} privateSettings={profile} />
           {isAiEnabled && (
             <ProfilePreferencesCard
               geminiApiKey={geminiApiKey} setGeminiApiKey={setGeminiApiKey}

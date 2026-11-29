@@ -11,6 +11,7 @@ import InvoiceMetrics from './invoice/InvoiceMetrics';
 import InvoiceFormCard from './invoice/InvoiceFormCard';
 import InvoiceTable from './invoice/InvoiceTable';
 import InvoiceEmailModal from './invoice/InvoiceEmailModal';
+import { GstReportsPage } from './gst/GstReportsPage';
 import { formatInvoiceNumber } from '../lib/invoiceUtils';
 import { SubscriptionState } from '../hooks/useSubscription';
 
@@ -285,11 +286,10 @@ export default function InvoiceTab({
         />
       )}
 
+      <GstReportsPage invoices={invoices} />
+
       {paymentModalState.isOpen && (
-        <PaymentDateModal
-          isOpen={paymentModalState.isOpen} onClose={() => setPaymentModalState({ invoiceId: null, isOpen: false })}
-          invoiceId={paymentModalState.invoiceId || ''} onConfirmPayment={handleConfirmPaymentDate}
-        />
+        <PaymentDateModal isOpen={paymentModalState.isOpen} onClose={() => setPaymentModalState({ invoiceId: null, isOpen: false })} invoiceId={paymentModalState.invoiceId || ''} onConfirmPayment={handleConfirmPaymentDate} />
       )}
       {emailModalData && (
         <InvoiceEmailModal data={emailModalData} onClose={() => setEmailModalData(null)} onSendGmail={handleSendGmailManual} isSendingGmail={isSendingGmail} />

@@ -92,7 +92,28 @@ export function useInvoiceTab({
   const handleDeleteInvoice = async (invoiceId: string) => {
     if (!access.requireAccess('create_invoice', 'Modify or remove existing invoices.')) return;
     const inv = invoices.find((i) => i.id === invoiceId);
-    if (!inv || !window.confirm(`Delete Invoice ${formatInvoiceNumber(inv, invoices)} for ${inv.clientName}?`)) return;
+    if (!inv) return;
+
+    if (inv.lifecycleStatus === 'issued') {
+      const reason = window.prompt(`Cancel Invoice ${inv.invoiceNumber || formatInvoiceNumber(inv, invoices)}?\nEnter cancellation reason (invoice number is preserved):`);
+      if (!reason || !reason.trim()) return;
+      try {
+        const token = await user?.getIdToken();
+        const res = await fetch('/api/gst/cancel-invoice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ invoiceId, reason: reason.trim() }),
+        });
+        if (!res.ok) throw new Error('Failed to cancel invoice');
+        showToast('Invoice cancelled. Number preserved.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to cancel invoice.', 'error');
+      }
+      return;
+    }
+
+    if (!window.confirm(`Delete Invoice ${formatInvoiceNumber(inv, invoices)} for ${inv.clientName}?`)) return;
     try {
       await deleteInvoice(invoiceId);
       if (inv.linkedWorkItemIds?.length) {

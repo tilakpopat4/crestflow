@@ -12,6 +12,8 @@ import {
 import { generateUUID } from '../lib/utils';
 import { getPaymentStatusInfo, calculateClientFinancials } from '../lib/paymentUtils';
 import { ClientFormData } from '../components/ClientFormModal';
+import { getGstStateByCode } from '../config/gstConfig';
+import { validateGstin } from '../shared/gstValidation';
 
 const initialFormData: ClientFormData = {
   name: '',
@@ -29,6 +31,11 @@ const initialFormData: ClientFormData = {
   websiteMakingRate: '',
   lastPaymentDate: new Date().toISOString().split('T')[0],
   emailRemindersEnabled: true,
+  clientType: 'business',
+  gstin: '',
+  legalName: '',
+  stateCode: '',
+  billingAddress: { line1: '', city: '', pincode: '' },
 };
 
 /**
@@ -113,6 +120,11 @@ export function useClientsTab(
       websiteMakingRate: c.websiteMakingRate ? String(c.websiteMakingRate) : '',
       lastPaymentDate: c.lastPaymentDate ? new Date(c.lastPaymentDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
       emailRemindersEnabled: c.emailRemindersEnabled !== false,
+      clientType: c.clientType || 'business',
+      gstin: c.gstin || '',
+      legalName: c.legalName || '',
+      stateCode: c.stateCode || '',
+      billingAddress: c.billingAddress || { line1: '', city: '', pincode: '' },
     });
     setIsFormOpen(true);
   };
@@ -168,7 +180,17 @@ export function useClientsTab(
         emailRemindersEnabled: formData.emailRemindersEnabled,
         onSiteShootRate: formData.onSiteShootRate ? Number(formData.onSiteShootRate) : undefined,
         websiteMakingRate: formData.websiteMakingRate ? Number(formData.websiteMakingRate) : undefined,
+        clientType: formData.clientType || 'business',
+        gstin: formData.gstin?.trim().toUpperCase() || undefined,
+        legalName: formData.legalName?.trim() || undefined,
+        stateCode: formData.stateCode || undefined,
+        stateName: getGstStateByCode(formData.stateCode)?.name || undefined,
+        billingAddress: formData.billingAddress?.line1?.trim() ? formData.billingAddress : undefined,
       };
+      if (baseData.gstin && !validateGstin(baseData.gstin, baseData.stateCode).valid) {
+        alert(validateGstin(baseData.gstin, baseData.stateCode).error || 'Invalid client GSTIN.');
+        return;
+      }
 
       if (isEditing) {
         const existing = clients.find((c) => c.id === isEditing);

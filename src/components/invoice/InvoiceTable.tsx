@@ -255,10 +255,10 @@ export function InvoiceTable({
                         <Button variant="ghost" size="icon" onClick={() => onRedownloadPdf(inv)} disabled={downloadingPdfId === inv.id} title="Download PDF" className="h-7 w-7 border-0">
                           {downloadingPdfId === inv.id ? <Loader2 size={13} className="animate-spin text-text-muted" /> : <Download size={13} />}
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => onEditInvoice(inv)} title="Edit Invoice" className="h-7 w-7 border-0">
-                          {!canWrite ? <Lock size={12} /> : <Edit2 size={13} />}
+                        <Button variant="ghost" size="icon" onClick={() => onEditInvoice(inv)} title={inv.lifecycleStatus === 'issued' ? 'Issued invoices are locked' : 'Edit Invoice'} disabled={inv.lifecycleStatus === 'issued' || inv.lifecycleStatus === 'cancelled'} className="h-7 w-7 border-0">
+                          {!canWrite || inv.lifecycleStatus === 'issued' || inv.lifecycleStatus === 'cancelled' ? <Lock size={12} /> : <Edit2 size={13} />}
                         </Button>
-                        <Button variant="destructive" size="icon" onClick={() => onDeleteInvoice(inv.id)} title="Delete Invoice" className="h-7 w-7 border-0">
+                        <Button variant="destructive" size="icon" onClick={() => onDeleteInvoice(inv.id)} title={inv.lifecycleStatus === 'issued' ? 'Cancel Invoice' : 'Delete Invoice'} disabled={inv.lifecycleStatus === 'cancelled'} className="h-7 w-7 border-0">
                           {!canWrite ? <Lock size={12} /> : <Trash2 size={13} />}
                         </Button>
                       </div>

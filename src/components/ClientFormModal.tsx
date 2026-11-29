@@ -4,6 +4,8 @@ import { useReducedMotion } from 'motion/react';
 import { getCurrencySymbol } from '../lib/currencyUtils';
 import { RatesCurrencySelector } from './RatesCurrencySelector';
 import { RatesBasisSelector } from './RatesBasisSelector';
+import { ClientGstFields } from './clients/ClientGstFields';
+import { GstAddress } from '../types';
 
 export interface ClientFormData {
   name: string;
@@ -21,6 +23,11 @@ export interface ClientFormData {
   websiteMakingRate: string;
   lastPaymentDate: string;
   emailRemindersEnabled: boolean;
+  clientType?: 'business' | 'individual';
+  gstin?: string;
+  legalName?: string;
+  stateCode?: string;
+  billingAddress?: GstAddress;
 }
 
 interface ClientFormModalProps {
@@ -248,6 +255,19 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
               className="w-4 h-4 accent-accent rounded cursor-pointer shrink-0"
             />
           </div>
+
+          <ClientGstFields
+            clientType={formData.clientType || 'business'}
+            setClientType={(v) => update('clientType', v)}
+            gstin={formData.gstin || ''}
+            setGstin={(v) => update('gstin', v)}
+            legalName={formData.legalName || ''}
+            setLegalName={(v) => update('legalName', v)}
+            stateCode={formData.stateCode || ''}
+            setStateCode={(v) => update('stateCode', v)}
+            billingAddress={formData.billingAddress || { line1: '', city: '', pincode: '' }}
+            setBillingAddress={(v) => update('billingAddress', v)}
+          />
 
           <div className="md:col-span-2 flex justify-end gap-2.5 pt-3 border-t border-surface-400/80">
             <button

@@ -54,6 +54,11 @@ import {
   handleGetLandingPoster,
   handleDeleteLandingMedia,
 } from './routes/landingMedia';
+import {
+  handleSaveGstProfile,
+  handleIssueGstInvoice,
+  handleCancelGstInvoice,
+} from './routes/gst';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -110,6 +115,17 @@ export default {
       }
       if (url.pathname === '/api/razorpay-webhook' && request.method === 'POST') {
         return await handleRazorpayWebhook(request, env);
+      }
+
+      // GST Profile, Transactional Numbering & Cancellation Endpoints
+      if (url.pathname === '/api/gst/profile' && request.method === 'POST') {
+        return await handleSaveGstProfile(request, env);
+      }
+      if ((url.pathname === '/api/gst/issue-invoice' || url.pathname === '/api/gst/issue-note') && request.method === 'POST') {
+        return await handleIssueGstInvoice(request, env);
+      }
+      if (url.pathname === '/api/gst/cancel-invoice' && request.method === 'POST') {
+        return await handleCancelGstInvoice(request, env);
       }
 
       // Public Token-Scoped Invoice & Public Profile Endpoints
