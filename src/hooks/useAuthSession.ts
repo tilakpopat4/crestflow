@@ -3,6 +3,8 @@ import {
   User,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -21,6 +23,11 @@ export function useAuthSession() {
   });
 
   useEffect(() => {
+    getRedirectResult(auth).catch((err) => {
+      if (err?.code && err.code !== 'auth/popup-closed-by-user') {
+        console.warn('Redirect sign-in result error:', err);
+      }
+    });
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
@@ -89,7 +96,17 @@ export function useAuthSession() {
         });
       }
     } catch (err: any) {
-      if (err?.code !== 'auth/popup-closed-by-user') {
+      if (
+        err?.code === 'auth/popup-blocked' ||
+        err?.code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr: any) {
+          alert(`Sign in error: ${redirectErr?.message || err.message}`);
+        }
+      } else if (err?.code !== 'auth/popup-closed-by-user') {
         alert(`Sign in error: ${err.message}`);
       }
     } finally {

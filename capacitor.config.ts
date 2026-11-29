@@ -5,11 +5,21 @@ const config: CapacitorConfig = {
   appName: 'CrestFlow',
   webDir: 'dist',
   server: {
+    url: 'https://crestflow.space',
     androidScheme: 'https',
+    allowNavigation: [
+      'crestflow.space',
+      '*.crestflow.space',
+      'crestflow-14f4b.firebaseapp.com',
+      'accounts.google.com',
+      '*.googleapis.com',
+      'api.razorpay.com',
+      'checkout.razorpay.com',
+    ],
   },
   android: {
     backgroundColor: '#0B0B0E',
-    adjustMarginsForEdgeToEdge: 'auto',
+    adjustMarginsForEdgeToEdge: 'force',
   },
 };
 
