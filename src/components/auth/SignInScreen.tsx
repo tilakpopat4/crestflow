@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
 import { SignInCard } from './SignInCard';
 import { VideoLandingHero } from './VideoLandingHero';
@@ -37,6 +38,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
   }, [user, onSupportingNavigate]);
 
   if (user || auth.currentUser) return null;
+  const shouldReduceMotion = useReducedMotion();
   const { config } = useHeroConfig();
   const [authView, setAuthView] = useState<'promo' | 'auth'>(isAdminRoute ? 'auth' : initialMode);
   const [authCardInitialMode, setAuthCardInitialMode] = useState<'signup' | 'signin'>('signup');
@@ -192,17 +194,17 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
         </main>
       )}
 
-      {/* Slight Black Fade From Bottom, Behind The Footer */}
+      {/* Slight Obsidian Fade From Bottom, Behind The Footer */}
       <div
-        className="pointer-events-none absolute bottom-0 inset-x-0 h-40 sm:h-56 bg-gradient-to-t from-black via-black/80 to-transparent z-20"
+        className="pointer-events-none absolute bottom-0 inset-x-0 h-40 sm:h-56 bg-gradient-to-t from-[#0B0B0E] via-[#0B0B0E]/85 to-transparent z-20"
         aria-hidden="true"
       />
 
       {/* Minimal Footer */}
       <div className="relative z-30 w-full mt-auto">
         <Footer variant="minimal" transparent={true} onNavigate={onSupportingNavigate} className="!bg-transparent border-none" />
-        {/* Slight black fade from bottom, below the footer */}
-        <div className="w-full h-4 sm:h-6 bg-gradient-to-t from-black to-transparent pointer-events-none" aria-hidden="true" />
+        {/* Slight obsidian fade from bottom, below the footer */}
+        <div className="w-full h-4 sm:h-6 bg-gradient-to-t from-[#0B0B0E] to-transparent pointer-events-none" aria-hidden="true" />
       </div>
     </div>
   );

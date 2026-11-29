@@ -16,6 +16,7 @@ import {
   UserPlus,
   Calendar,
   LayoutDashboard,
+  Globe,
 } from 'lucide-react';
 import Logo from '../Logo';
 
@@ -70,7 +71,11 @@ export const DashboardPreviewMock: React.FC = () => {
                 </div>
                 <div className="flex h-7 items-center gap-2 px-2 hover:text-white transition-colors">
                   <UserPlus className="size-3.5" />
-                  <span>Onboarding</span>
+                  <span>Requests</span>
+                </div>
+                <div className="flex h-7 items-center gap-2 px-2 hover:text-white transition-colors">
+                  <Globe className="size-3.5" />
+                  <span>Portfolio</span>
                 </div>
               </div>
             </div>
@@ -109,57 +114,57 @@ export const DashboardPreviewMock: React.FC = () => {
 
               {/* 4 Stat Cards - Clean & Focused */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
-                <div className="bg-[#0B0B0E] border border-[#1B1B22] rounded-lg p-2.5 sm:p-3">
+                <div className="bg-[#131318] border border-[#2A2A33] rounded-lg p-2.5 sm:p-3">
                   <div className="flex items-center justify-between text-[10px] text-[#A1A1AA] font-medium">
                     <span>TOTAL EARNED THIS MONTH</span>
-                    <IndianRupee className="size-3 text-[#A1A1AA]" />
+                    <IndianRupee className="size-3 text-[#2DD4A0]" />
                   </div>
-                  <p className="mt-1 text-sm sm:text-base font-bold text-white tabular-nums tracking-tight">₹10,000</p>
+                  <p className="mt-1 text-sm sm:text-base font-bold text-[#F7F7F8] font-mono tabular-nums tracking-tight">₹10,000</p>
                 </div>
 
-                <div className="bg-[#0B0B0E] border border-[#1B1B22] rounded-lg p-2.5 sm:p-3">
+                <div className="bg-[#131318] border border-[#2A2A33] rounded-lg p-2.5 sm:p-3">
                   <div className="flex items-center justify-between text-[10px] text-[#A1A1AA] font-medium">
                     <span>TOTAL DUE</span>
                     <Clock className="size-3 text-[#A1A1AA]" />
                   </div>
-                  <p className="mt-1 text-sm sm:text-base font-bold text-white tabular-nums tracking-tight">₹0</p>
+                  <p className="mt-1 text-sm sm:text-base font-bold text-[#F7F7F8] font-mono tabular-nums tracking-tight">₹0</p>
                 </div>
 
-                <div className="hidden sm:block bg-[#0B0B0E] border border-[#1B1B22] rounded-lg p-2.5 sm:p-3">
+                <div className="hidden sm:block bg-[#131318] border border-[#2A2A33] rounded-lg p-2.5 sm:p-3">
                   <div className="flex items-center justify-between text-[10px] text-[#A1A1AA] font-medium">
                     <span>OVERDUE AMOUNT</span>
                     <AlertCircle className="size-3 text-[#A1A1AA]" />
                   </div>
-                  <p className="mt-1 text-sm sm:text-base font-bold text-white tabular-nums tracking-tight">₹0</p>
+                  <p className="mt-1 text-sm sm:text-base font-bold text-[#F7F7F8] font-mono tabular-nums tracking-tight">₹0</p>
                 </div>
 
-                <div className="hidden sm:block bg-[#0B0B0E] border border-[#1B1B22] rounded-lg p-2.5 sm:p-3">
+                <div className="hidden sm:block bg-[#131318] border border-[#2A2A33] rounded-lg p-2.5 sm:p-3">
                   <div className="flex items-center justify-between text-[10px] text-[#A1A1AA] font-medium">
                     <span>INVOICES ISSUED</span>
                     <TrendingUp className="size-3 text-[#A1A1AA]" />
                   </div>
-                  <p className="mt-1 text-sm sm:text-base font-bold text-white tabular-nums tracking-tight">1</p>
+                  <p className="mt-1 text-sm sm:text-base font-bold text-[#F7F7F8] font-mono tabular-nums tracking-tight">1</p>
                 </div>
               </div>
 
               {/* Net Revenue Comparison Chart - Calm & Uncluttered */}
-              <div className="flex-1 bg-[#0B0B0E] border border-[#1B1B22] rounded-lg p-3 sm:p-4 flex flex-col justify-between min-h-[140px]">
+              <div className="flex-1 bg-[#131318] border border-[#2A2A33] rounded-lg p-3 sm:p-4 flex flex-col justify-between min-h-[140px]">
                 {/* Chart Header */}
                 <div className="flex items-start justify-between gap-2 pb-1">
                   <div>
                     <span className="text-[9px] sm:text-[10px] font-semibold text-[#A1A1AA] uppercase tracking-wider block">
                       NET REVENUE BY MONTH, INR
                     </span>
-                    <p className="text-xs sm:text-sm font-semibold text-white tracking-tight mt-0.5">
+                    <p className="text-xs sm:text-sm font-semibold text-[#F7F7F8] tracking-tight mt-0.5">
                       Collected ₹36,700 of ₹36,700 invoiced (100% matched)
                     </p>
                   </div>
                   <div className="hidden sm:flex items-center gap-3 text-[10px] text-[#A1A1AA]">
-                    <span className="flex items-center gap-1 text-white">
-                      <span className="w-2.5 h-0.5 bg-[#131318] inline-block"></span> Net Revenue
+                    <span className="flex items-center gap-1.5 text-[#F7F7F8]">
+                      <span className="w-2.5 h-0.5 bg-[#F7F7F8] inline-block"></span> Net Revenue
                     </span>
-                    <span className="flex items-center gap-1 text-[#A1A1AA]">
-                      <span className="w-2.5 h-0.5 border-t border-dashed border-[#2A2A33] inline-block"></span> Invoiced
+                    <span className="flex items-center gap-1.5 text-[#A1A1AA]">
+                      <span className="w-2.5 h-0.5 border-t border-dashed border-[#A1A1AA] inline-block"></span> Invoiced
                     </span>
                   </div>
                 </div>
@@ -167,21 +172,33 @@ export const DashboardPreviewMock: React.FC = () => {
                 {/* SVG Graph */}
                 <div className="relative w-full h-24 sm:h-32 my-1">
                   <svg className="w-full h-full overflow-visible" viewBox="0 0 600 100" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="previewRevFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#F7F7F8" stopOpacity="0.14" />
+                        <stop offset="100%" stopColor="#F7F7F8" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
                     {/* Horizontal Grid lines */}
-                    <line x1="40" y1="20" x2="590" y2="20" stroke="#1B1B22" strokeWidth="1" />
-                    <line x1="40" y1="50" x2="590" y2="50" stroke="#1B1B22" strokeWidth="1" />
-                    <line x1="40" y1="80" x2="590" y2="80" stroke="#1B1B22" strokeWidth="1" />
+                    <line x1="40" y1="20" x2="590" y2="20" stroke="#2A2A33" strokeWidth="1" />
+                    <line x1="40" y1="50" x2="590" y2="50" stroke="#2A2A33" strokeWidth="1" />
+                    <line x1="40" y1="80" x2="590" y2="80" stroke="#2A2A33" strokeWidth="1" />
 
                     {/* Y Axis Labels */}
                     <text x="35" y="24" fill="#A1A1AA" fontSize="9" textAnchor="end">₹36k</text>
                     <text x="35" y="54" fill="#A1A1AA" fontSize="9" textAnchor="end">₹20k</text>
                     <text x="35" y="84" fill="#A1A1AA" fontSize="9" textAnchor="end">₹0k</text>
 
+                    {/* Area under Net Revenue */}
+                    <path
+                      d="M 60 80 L 500 80 L 560 20 L 560 80 Z"
+                      fill="url(#previewRevFill)"
+                    />
+
                     {/* Dashed Total Invoiced Line */}
                     <path
                       d="M 60 80 L 115 80 L 170 80 L 225 80 L 280 80 L 335 78 L 390 55 L 445 68 L 500 80 L 560 20"
                       fill="none"
-                      stroke="#555555"
+                      stroke="#52525B"
                       strokeWidth="1.5"
                       strokeDasharray="3 3"
                     />
@@ -190,7 +207,7 @@ export const DashboardPreviewMock: React.FC = () => {
                     <path
                       d="M 60 80 L 115 80 L 170 80 L 225 80 L 280 80 L 335 80 L 390 80 L 445 80 L 500 80 L 560 20"
                       fill="none"
-                      stroke="#ffffff"
+                      stroke="#F7F7F8"
                       strokeWidth="2"
                     />
 
@@ -220,9 +237,9 @@ export const DashboardPreviewMock: React.FC = () => {
         </div>
       </div>
 
-      {/* Black fade overlay covering the portal preview from bottom */}
+      {/* Obsidian fade overlay covering the portal preview from bottom */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-48 sm:h-64 md:h-80 bg-gradient-to-t from-black via-black/80 to-transparent z-20"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-44 sm:h-56 md:h-72 bg-gradient-to-t from-[#0B0B0E] via-[#0B0B0E]/85 to-transparent z-20"
         aria-hidden="true"
       />
     </div>
