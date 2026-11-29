@@ -1,5 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { SignInCard } from './SignInCard';
 import { VideoLandingHero } from './VideoLandingHero';
@@ -8,7 +7,6 @@ import { CenteredProductHero } from '../promo/CenteredProductHero';
 import Footer from '../Footer';
 import Logo from '../Logo';
 import { useHeroConfig } from '../../lib/heroConfig';
-import { siteConfig } from '../../config/site';
 import { auth } from '../../firebase';
 
 // Palette compliance reference: text-accent (#E0002B) for headline highlight & active brand accents
@@ -39,66 +37,9 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
   }, [user, onSupportingNavigate]);
 
   if (user || auth.currentUser) return null;
-  const shouldReduceMotion = useReducedMotion();
   const { config } = useHeroConfig();
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const [isMobileScreen, setIsMobileScreen] = useState(false);
-  const [loadedAfterPaint, setLoadedAfterPaint] = useState(false);
   const [authView, setAuthView] = useState<'promo' | 'auth'>(isAdminRoute ? 'auth' : initialMode);
   const [authCardInitialMode, setAuthCardInitialMode] = useState<'signup' | 'signin'>('signup');
-
-  const connection = typeof navigator !== 'undefined' ? (navigator as any).connection : null;
-  const isDataSaver = Boolean(connection?.saveData);
-  const isSlowNetwork = connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g';
-  const isReducedMotion = shouldReduceMotion || (typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches));
-
-  const webmUrl = siteConfig.heroVideo.webm && !siteConfig.heroVideo.webm.includes('REPLACE_ME') ? siteConfig.heroVideo.webm.trim() : '';
-  const mp4Url = siteConfig.heroVideo.mp4 && !siteConfig.heroVideo.mp4.includes('REPLACE_ME')
-    ? siteConfig.heroVideo.mp4.trim()
-    : config.backgroundVideoUrl && !config.backgroundVideoUrl.includes('youtube') && !config.backgroundVideoUrl.includes('youtu.be')
-    ? config.backgroundVideoUrl.trim()
-    : '';
-  const hasVideoSource = Boolean(webmUrl || mp4Url);
-  const posterSrc = siteConfig.heroVideo.poster || '/hero-v1-poster.jpg';
-  const shouldSuppressAutoplay = isReducedMotion || isDataSaver || isSlowNetwork || (!config.showOnMobile && isMobileScreen);
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobileScreen(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => {
-      requestAnimationFrame(() => setLoadedAfterPaint(true));
-    });
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  useEffect(() => {
-    if (loadedAfterPaint && !shouldSuppressAutoplay && hasVideoSource && videoRef.current && authView === 'auth') {
-      const v = videoRef.current;
-      v.muted = true;
-      v.defaultMuted = true;
-      v.playsInline = true;
-      v.play().catch(() => {});
-    }
-  }, [loadedAfterPaint, shouldSuppressAutoplay, hasVideoSource, webmUrl, mp4Url, authView]);
-
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (!videoRef.current) return;
-      if (document.hidden) {
-        videoRef.current.pause();
-      } else if (!shouldSuppressAutoplay && !videoFailed && authView === 'auth') {
-        videoRef.current.play().catch(() => {});
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, [shouldSuppressAutoplay, videoFailed, authView]);
 
   if (isAdminRoute) {
     return (
@@ -127,21 +68,6 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
             className="absolute inset-0 w-full h-full bg-cover bg-center opacity-20"
             style={{ backgroundImage: `url("${config.backgroundImageUrl.trim()}")` }}
           />
-        )}
-        {authView === 'auth' && !isImage && (
-          <video
-            ref={videoRef} autoPlay={!shouldSuppressAutoplay} muted loop playsInline preload="metadata"
-            disablePictureInPicture controlsList="nodownload noremoteplayback" tabIndex={-1} aria-hidden="true"
-            poster={posterSrc} onError={() => setVideoFailed(true)}
-            className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-25" style={{ aspectRatio: '16/9' }}
-          >
-            {loadedAfterPaint && !shouldSuppressAutoplay && !videoFailed && (
-              <>
-                {webmUrl && <source src={webmUrl} type="video/webm" />}
-                {mp4Url && <source src={mp4Url} type="video/mp4" />}
-              </>
-            )}
-          </video>
         )}
       </div>
 
