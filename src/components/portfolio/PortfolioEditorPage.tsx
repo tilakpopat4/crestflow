@@ -1,24 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { User } from 'firebase/auth';
-import { collection, deleteDoc, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 import { Eye, Globe, Lock, Save } from 'lucide-react';
-import { db } from '../../firebase';
 import { UserProfile, WorkItem } from '../../types';
-import {
-  PortfolioAvailability,
-  PortfolioCtaLabel,
-  PortfolioServiceItem,
-  PortfolioThemePreset,
-  PortfolioWorkItem,
-  PublicPortfolioProfile,
-} from '../../types/portfolio';
-import { CURATED_ACCENT_PALETTE, resolveAccessibleAccent } from '../../shared/portfolioContrast';
-import { ALLOWED_CTA_LABELS, computePortfolioCompleteness, sanitizePlainText, validatePortfolioUsername } from '../../shared/portfolioValidation';
+import { PortfolioWorkItem, PublicPortfolioProfile } from '../../types/portfolio';
+import { resolveAccessibleAccent } from '../../shared/portfolioContrast';
+import { computePortfolioCompleteness, sanitizePlainText, validatePortfolioUsername } from '../../shared/portfolioValidation';
 import { isAllowedImageUrl, sanitizeExternalHttpsUrl } from '../../shared/portfolioEmbeds';
 import { useAccess } from '../../hooks/useAccess';
 import { useFirestore } from '../../hooks/useFirestore';
 import { getUserHandle } from '../../lib/userHandle';
 import { SITE_URL } from '../../lib/siteConfig';
+import { PortfolioIdentityForm } from './PortfolioIdentityForm';
 import { PortfolioWorksManager } from './PortfolioWorksManager';
 import { PortfolioSharePanel } from './PortfolioSharePanel';
 import { PublicPortfolioPage } from './PublicPortfolioPage';
@@ -66,8 +58,6 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
   const [works, setWorks] = useState<PortfolioWorkItem[]>([]);
   const [skillsText, setSkillsText] = useState('');
   const [highlightsText, setHighlightsText] = useState('');
-  const [svcName, setSvcName] = useState('');
-  const [svcRate, setSvcRate] = useState('');
   const [showMobilePreview, setShowMobilePreview] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
@@ -75,24 +65,23 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
   useEffect(() => {
     if (!handle || isExploring) return;
     let active = true;
-    Promise.all([
-      getDoc(doc(db, 'publicProfiles', handle)),
-      getDocs(collection(db, 'publicProfiles', handle, 'works')),
-    ]).then(([profSnap, worksSnap]) => {
-      if (!active) return;
-      if (profSnap.exists()) {
-        const loaded = profSnap.data() as PublicPortfolioProfile;
-        setForm((prev) => ({ ...prev, ...loaded, username: handle, userId: user.uid }));
-        setSkillsText((loaded.skills || []).join(', '));
-        setHighlightsText((loaded.highlights || []).join('\n'));
-      }
-      const wList = worksSnap.docs.map((d) => d.data() as PortfolioWorkItem).sort((a, b) => a.order - b.order);
-      setWorks(wList);
-    }).catch(() => {});
+    user.getIdToken()
+      .then((tok) => fetch(`/api/portfolio/me?handle=${encodeURIComponent(handle)}`, { headers: { Authorization: `Bearer ${tok}` } }))
+      .then((r) => r.json())
+      .then((j: { success?: boolean; profile?: PublicPortfolioProfile | null; works?: PortfolioWorkItem[] }) => {
+        if (!active || !j.success) return;
+        if (j.profile) {
+          setForm((prev) => ({ ...prev, ...j.profile, username: handle, userId: user.uid }));
+          setSkillsText((j.profile.skills || []).join(', '));
+          setHighlightsText((j.profile.highlights || []).join('\n'));
+        }
+        if (Array.isArray(j.works)) setWorks(j.works);
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
-  }, [handle, user.uid, isExploring]);
+  }, [handle, user, isExploring]);
 
   const { accent, adjusted } = resolveAccessibleAccent(form.accentColor, form.themePreset);
   const completeness = computePortfolioCompleteness({
@@ -142,8 +131,15 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
         },
         updatedAt: Date.now(),
       };
-      await setDoc(doc(db, 'publicProfiles', uCheck.handle), next, { merge: true });
-      setForm(next);
+      const tok = await user.getIdToken();
+      const res = await fetch('/api/portfolio/me', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(next),
+      });
+      const json = (await res.json()) as { success?: boolean; profile?: PublicPortfolioProfile; error?: string };
+      if (!res.ok || !json.success) throw new Error(json.error || 'Save failed.');
+      setForm(json.profile || next);
       setMsg('Portfolio saved.');
     } catch (err: any) {
       setMsg(err?.message || 'Save failed.');
@@ -191,74 +187,18 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
             {completeness.suggestions[0] && <p className="text-xs text-[#A1A1AA]">Next: {completeness.suggestions[0]}</p>}
           </div>
 
-          <div className="p-5 rounded-xl bg-[#131318] border border-[#2A2A33] space-y-4">
-            <h2 className="text-base font-semibold">Theme &amp; Identity</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {(['studio_dark', 'editorial_light', 'bold_color'] as PortfolioThemePreset[]).map((p) => (
-                <button key={p} type="button" onClick={() => setForm({ ...form, themePreset: p })} className={`px-3 py-2 rounded-lg text-xs font-semibold border cursor-pointer capitalize ${form.themePreset === p ? 'border-[#E0002B] bg-[#1B1B22]' : 'border-[#2A2A33] bg-[#0B0B0E]'}`}>
-                  {p.replace('_', ' ')}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {CURATED_ACCENT_PALETTE.map((c) => (
-                <button key={c} type="button" onClick={() => setForm({ ...form, accentColor: c })} aria-label={`Accent ${c}`} className="w-7 h-7 rounded-full border-2 cursor-pointer" style={{ backgroundColor: c, borderColor: form.accentColor === c ? '#FFFFFF' : 'transparent' }} />
-              ))}
-              <input type="color" value={form.accentColor} onChange={(e) => setForm({ ...form, accentColor: e.target.value })} aria-label="Custom accent color" className="w-8 h-8 rounded bg-transparent border-0 cursor-pointer" />
-              {adjusted && <span className="text-[11px] text-[#FFB020]">Auto-adjusted to {accent} for WCAG AA contrast</span>}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" placeholder="Display name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
-              <input type="text" placeholder="Job title" value={form.jobTitle} onChange={(e) => setForm({ ...form, jobTitle: e.target.value })} className={inputCls} />
-              <input type="text" maxLength={80} placeholder="Hero headline (max 80 chars)" value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} className={`${inputCls} sm:col-span-2`} />
-              <input type="text" placeholder="Location (city, optional)" value={form.location || ''} onChange={(e) => setForm({ ...form, location: e.target.value })} className={inputCls} />
-              <input type="text" placeholder="Reply time (e.g. within 24 hours)" value={form.responseTimeText} onChange={(e) => setForm({ ...form, responseTimeText: e.target.value })} className={inputCls} />
-              <select value={form.availability} onChange={(e) => setForm({ ...form, availability: e.target.value as PortfolioAvailability })} className={inputCls}>
-                <option value="open">Open for new projects</option>
-                <option value="limited">Limited availability</option>
-                <option value="closed">Not taking new clients</option>
-              </select>
-              <select value={form.ctaLabel} onChange={(e) => setForm({ ...form, ctaLabel: e.target.value as PortfolioCtaLabel })} className={inputCls}>
-                {ALLOWED_CTA_LABELS.map((l) => <option key={l} value={l}>{l}</option>)}
-              </select>
-            </div>
-            <textarea rows={3} placeholder="Short bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} className={inputCls} />
-            <input type="url" placeholder="Cover image URL (allowlisted HTTPS)" value={form.coverImageUrl || ''} onChange={(e) => setForm({ ...form, coverImageUrl: e.target.value })} className={inputCls} />
-            <input type="text" placeholder="Tools &amp; skills (comma-separated)" value={skillsText} onChange={(e) => setSkillsText(e.target.value)} className={inputCls} />
-            <textarea rows={2} placeholder="Highlights (one per line, e.g. 20+ campaigns delivered)" value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} className={inputCls} />
-
-            <div className="space-y-2">
-              <div className="flex flex-wrap gap-2">
-                <input type="text" placeholder="Service name" value={svcName} onChange={(e) => setSvcName(e.target.value)} className={`${inputCls} sm:w-48`} />
-                <input type="number" placeholder="Starting ₹ (optional)" value={svcRate} onChange={(e) => setSvcRate(e.target.value)} className={`${inputCls} sm:w-40`} />
-                <button type="button" onClick={() => {
-                  if (!svcName.trim()) return;
-                  const item: PortfolioServiceItem = { id: crypto.randomUUID(), name: sanitizePlainText(svcName, 60), startingPriceInr: svcRate ? Number(svcRate) : undefined };
-                  setForm({ ...form, services: [...form.services, item] });
-                  setSvcName(''); setSvcRate('');
-                }} className="px-3 py-2 rounded-lg text-xs font-semibold bg-[#1B1B22] border border-[#2A2A33] cursor-pointer">Add service</button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {form.services.map((s) => (
-                  <span key={s.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#1B1B22] border border-[#2A2A33] text-xs">
-                    {s.name}{s.startingPriceInr ? ` (₹${s.startingPriceInr})` : ''}
-                    <button type="button" onClick={() => setForm({ ...form, services: form.services.filter((x) => x.id !== s.id) })} className="text-[#F0607A] bg-transparent border-0 cursor-pointer">×</button>
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-4 text-xs text-[#A1A1AA]">
-              <label className="inline-flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={form.searchIndexable} onChange={(e) => setForm({ ...form, searchIndexable: e.target.checked })} />
-                Allow search engines to index (noindex when off)
-              </label>
-              <label className="inline-flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={form.showContactButton} onChange={(e) => setForm({ ...form, showContactButton: e.target.checked, publicContactEmail: e.target.checked ? (profile?.email || user.email || '') : '' })} />
-                Show direct contact button
-              </label>
-            </div>
-          </div>
+          <PortfolioIdentityForm
+            form={form}
+            setForm={setForm}
+            accent={accent}
+            adjusted={adjusted}
+            skillsText={skillsText}
+            setSkillsText={setSkillsText}
+            highlightsText={highlightsText}
+            setHighlightsText={setHighlightsText}
+            defaultContactEmail={profile?.email || user.email || ''}
+            inputCls={inputCls}
+          />
 
           <div className="p-5 rounded-xl bg-[#131318] border border-[#2A2A33]">
             <PortfolioWorksManager
@@ -267,17 +207,39 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
               workLogItems={workLogItems}
               onSaveWork={async (item) => {
                 if (!access.requireAccess('publish_portal', 'Activate a plan to save portfolio works.')) return;
-                await setDoc(doc(db, 'publicProfiles', handle, 'works', item.id), item, { merge: true });
-                setWorks((prev) => [...prev.filter((w) => w.id !== item.id), item].sort((a, b) => a.order - b.order));
+                const tok = await user.getIdToken();
+                const res = await fetch('/api/portfolio/works', {
+                  method: 'POST',
+                  headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ handle, work: item }),
+                });
+                const json = (await res.json()) as { success?: boolean; work?: PortfolioWorkItem; error?: string };
+                if (!res.ok || !json.success) throw new Error(json.error || 'Failed to save work item.');
+                const saved = json.work || item;
+                setWorks((prev) => [...prev.filter((w) => w.id !== saved.id), saved].sort((a, b) => a.order - b.order));
               }}
               onDeleteWork={async (id) => {
                 if (!access.requireAccess('publish_portal', 'Activate a plan to delete portfolio works.')) return;
-                await deleteDoc(doc(db, 'publicProfiles', handle, 'works', id));
+                const tok = await user.getIdToken();
+                const res = await fetch(`/api/portfolio/works/${encodeURIComponent(id)}?handle=${encodeURIComponent(handle)}`, {
+                  method: 'DELETE',
+                  headers: { Authorization: `Bearer ${tok}` },
+                });
+                if (!res.ok) throw new Error('Failed to delete work item.');
                 setWorks((prev) => prev.filter((w) => w.id !== id));
               }}
               onReorderWorks={async (next) => {
                 setWorks(next);
-                await Promise.all(next.map((w) => setDoc(doc(db, 'publicProfiles', handle, 'works', w.id), { order: w.order }, { merge: true })));
+                const tok = await user.getIdToken();
+                await Promise.all(
+                  next.map((w) =>
+                    fetch('/api/portfolio/works', {
+                      method: 'POST',
+                      headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ handle, work: w }),
+                    }),
+                  ),
+                );
               }}
             />
           </div>

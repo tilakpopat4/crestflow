@@ -8,6 +8,12 @@ import { parsePortfolioMediaUrl } from '../../src/shared/portfolioEmbeds';
 import { validatePortfolioUsername } from '../../src/shared/portfolioValidation';
 import { PortfolioTestimonial, PortfolioWorkItem, PublicPortfolioProfile } from '../../src/types/portfolio';
 import { handlePublicPortfolioSubmit } from './publicPortfolioSubmit';
+import {
+  handleGetOwnerPortfolio,
+  handleSaveOwnerPortfolio,
+  handleSaveOwnerWork,
+  handleDeleteOwnerWork,
+} from './portfolioOwner';
 
 function getIsoWeekKey(ts = Date.now()): string {
   const d = new Date(ts);
@@ -241,6 +247,19 @@ export async function handlePortfolioRoutes(request: Request, env: Env, url: URL
   }
   if (url.pathname === '/api/portfolio/stats' && request.method === 'GET') {
     return handleGetPortfolioStats(request, env);
+  }
+  if (url.pathname === '/api/portfolio/me' && request.method === 'GET') {
+    return handleGetOwnerPortfolio(request, env, url);
+  }
+  if (url.pathname === '/api/portfolio/me' && request.method === 'POST') {
+    return handleSaveOwnerPortfolio(request, env);
+  }
+  if (url.pathname === '/api/portfolio/works' && request.method === 'POST') {
+    return handleSaveOwnerWork(request, env);
+  }
+  const delWorkMatch = url.pathname.match(/^\/api\/portfolio\/works\/([a-zA-Z0-9_-]+)$/);
+  if (delWorkMatch && request.method === 'DELETE') {
+    return handleDeleteOwnerWork(request, env, url, delWorkMatch[1]);
   }
   return null;
 }

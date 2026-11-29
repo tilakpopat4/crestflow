@@ -77,6 +77,7 @@ describe('Public Portfolio Security, Embed Allowlist, Contrast & XSS Suite', () 
       'src/components/portfolio/PortfolioEditorPage.tsx',
       'worker/routes/publicPortfolio.ts',
       'worker/routes/publicPortfolioSubmit.ts',
+      'worker/routes/portfolioOwner.ts',
     ];
     for (const rel of files) {
       const lines = fs.readFileSync(path.join(process.cwd(), rel), 'utf8').split(/\r?\n/).length;
