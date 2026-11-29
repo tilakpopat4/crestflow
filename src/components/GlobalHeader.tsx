@@ -69,7 +69,7 @@ export default function GlobalHeader({
   });
 
   return (
-    <header className="sticky top-0 z-30 bg-[#131318] border-b border-[#2A2A33] px-3 py-2.5 md:px-8 md:py-3 transition-colors">
+    <header className="sticky top-0 z-30 bg-[#131318] border-b border-[#2A2A33] px-3 pt-[max(env(safe-area-inset-top),0.625rem)] pb-2.5 md:px-8 md:py-3 transition-colors">
       <div className="max-w-7xl mx-auto flex flex-wrap md:flex-nowrap items-center justify-between gap-2 md:gap-4">
         <div className="flex items-center gap-2 md:hidden shrink-0">
           <Logo className="w-7 h-7" />

@@ -62,7 +62,7 @@ export default function Sidebar({
     <nav
       style={{ '--sidebar-width': `${width}px` } as React.CSSProperties}
       className={clsx(
-        "fixed md:relative bottom-0 left-0 w-full bg-[#131318] text-[#F7F7F8] flex md:flex-col md:h-full z-20 border-r border-[#2A2A33] border-t md:border-t-0 pb-[max(env(safe-area-inset-bottom),4px)] md:pb-0",
+        "fixed md:relative bottom-0 left-0 w-full bg-[#131318] text-[#F7F7F8] flex md:flex-col md:h-full z-20 md:border-r border-[#2A2A33] border-t md:border-t-0 pb-[max(env(safe-area-inset-bottom),4px)] md:pb-0",
         isResizing ? "transition-none" : "transition-all duration-200 ease-in-out",
         isCollapsed
           ? "md:w-0 md:-translate-x-full md:opacity-0 md:pointer-events-none md:border-r-0 overflow-hidden"

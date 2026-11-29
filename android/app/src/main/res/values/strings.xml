@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CrestFlow</string>
+    <string name="title_activity_main">CrestFlow</string>
+    <string name="package_name">space.crestflow.app</string>
+    <string name="custom_url_scheme">space.crestflow.app</string>
+</resources>
