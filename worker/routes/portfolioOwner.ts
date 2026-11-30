@@ -78,8 +78,8 @@ export async function handleSaveOwnerPortfolio(request: Request, env: Env): Prom
     }
   }
 
-  const preset = body.themePreset === 'editorial_light' || body.themePreset === 'bold_color' ? body.themePreset : 'studio_dark';
-  const { accent } = resolveAccessibleAccent(String(body.accentColor || '#E0002B'), preset);
+  const preset = 'studio_dark';
+  const { accent } = resolveAccessibleAccent('#2563EB', preset);
 
   const cleanDoc: PublicPortfolioProfile = {
     userId: gate.user.uid,

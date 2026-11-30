@@ -15,8 +15,8 @@ interface PublicPortfolioPageProps {
 export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, isPreview = false }) => {
   const { profile, works, testimonials, acceptingRequests } = data;
   const reduced = useReducedMotion();
-  const tokens = THEME_PRESET_TOKENS[profile.themePreset || 'studio_dark'];
-  const { accent, onAccent } = resolveAccessibleAccent(profile.accentColor || '#E0002B', profile.themePreset || 'studio_dark');
+  const tokens = THEME_PRESET_TOKENS.studio_dark;
+  const { accent, onAccent } = resolveAccessibleAccent('#2563EB', 'studio_dark');
 
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);

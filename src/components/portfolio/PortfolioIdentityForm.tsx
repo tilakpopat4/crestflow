@@ -3,17 +3,13 @@ import {
   PortfolioAvailability,
   PortfolioCtaLabel,
   PortfolioServiceItem,
-  PortfolioThemePreset,
   PublicPortfolioProfile,
 } from '../../types/portfolio';
-import { CURATED_ACCENT_PALETTE } from '../../shared/portfolioContrast';
 import { ALLOWED_CTA_LABELS, sanitizePlainText } from '../../shared/portfolioValidation';
 
 interface PortfolioIdentityFormProps {
   form: PublicPortfolioProfile;
   setForm: React.Dispatch<React.SetStateAction<PublicPortfolioProfile>>;
-  accent: string;
-  adjusted: boolean;
   skillsText: string;
   setSkillsText: (v: string) => void;
   highlightsText: string;
@@ -25,8 +21,6 @@ interface PortfolioIdentityFormProps {
 export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
   form,
   setForm,
-  accent,
-  adjusted,
   skillsText,
   setSkillsText,
   highlightsText,
@@ -39,21 +33,7 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
 
   return (
     <div className="p-5 rounded-xl bg-[#131318] border border-[#2A2A33] space-y-4">
-      <h2 className="text-base font-semibold">Theme &amp; Identity</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        {(['studio_dark', 'editorial_light', 'bold_color'] as PortfolioThemePreset[]).map((p) => (
-          <button key={p} type="button" onClick={() => setForm({ ...form, themePreset: p })} className={`px-3 py-2 rounded-lg text-xs font-semibold border cursor-pointer capitalize ${form.themePreset === p ? 'border-[#E0002B] bg-[#1B1B22]' : 'border-[#2A2A33] bg-[#0B0B0E]'}`}>
-            {p.replace('_', ' ')}
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {CURATED_ACCENT_PALETTE.map((c) => (
-          <button key={c} type="button" onClick={() => setForm({ ...form, accentColor: c })} aria-label={`Accent ${c}`} className="w-7 h-7 rounded-full border-2 cursor-pointer" style={{ backgroundColor: c, borderColor: form.accentColor === c ? '#FFFFFF' : 'transparent' }} />
-        ))}
-        <input type="color" value={form.accentColor} onChange={(e) => setForm({ ...form, accentColor: e.target.value })} aria-label="Custom accent color" className="w-8 h-8 rounded bg-transparent border-0 cursor-pointer" />
-        {adjusted && <span className="text-[11px] text-[#FFB020]">Auto-adjusted to {accent} for WCAG AA contrast</span>}
-      </div>
+      <h2 className="text-base font-semibold">Portfolio Details</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input type="text" placeholder="Display name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
         <input type="text" placeholder="Job title" value={form.jobTitle} onChange={(e) => setForm({ ...form, jobTitle: e.target.value })} className={inputCls} />
@@ -70,7 +50,6 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
         </select>
       </div>
       <textarea rows={3} placeholder="Short bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} className={inputCls} />
-      <input type="url" placeholder="Cover image URL (allowlisted HTTPS)" value={form.coverImageUrl || ''} onChange={(e) => setForm({ ...form, coverImageUrl: e.target.value })} className={inputCls} />
       <input type="text" placeholder="Tools &amp; skills (comma-separated)" value={skillsText} onChange={(e) => setSkillsText(e.target.value)} className={inputCls} />
       <textarea rows={2} placeholder="Highlights (one per line, e.g. 20+ campaigns delivered)" value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} className={inputCls} />
 

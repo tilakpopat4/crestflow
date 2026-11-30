@@ -32,7 +32,7 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
     isPublished: false,
     searchIndexable: false,
     themePreset: 'studio_dark',
-    accentColor: '#E0002B',
+    accentColor: '#2563EB',
     name: profile?.name || user.displayName || 'Freelancer',
     jobTitle: profile?.professionalTitle || 'Freelancer',
     headline: '',
@@ -83,7 +83,7 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
     };
   }, [handle, user, isExploring]);
 
-  const { accent, adjusted } = resolveAccessibleAccent(form.accentColor, form.themePreset);
+  const { accent } = resolveAccessibleAccent('#2563EB', 'studio_dark');
   const completeness = computePortfolioCompleteness({
     name: form.name,
     jobTitle: form.jobTitle,
@@ -190,8 +190,6 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
           <PortfolioIdentityForm
             form={form}
             setForm={setForm}
-            accent={accent}
-            adjusted={adjusted}
             skillsText={skillsText}
             setSkillsText={setSkillsText}
             highlightsText={highlightsText}

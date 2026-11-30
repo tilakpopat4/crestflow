@@ -30,7 +30,6 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
   const reduced = useReducedMotion();
   const yearsText = formatYearsActive(profile.freelanceStartDate);
   const avail = AVAILABILITY_LABELS[profile.availability || 'open'];
-  const coverUrl = profile.coverImageUrl ? sanitizeExternalHttpsUrl(profile.coverImageUrl) : null;
   const socials = Object.entries(profile.socialLinks || {})
     .map(([key, url]) => [key, url ? sanitizeExternalHttpsUrl(url) : null] as const)
     .filter((entry): entry is [string, string] => Boolean(entry[1]));
@@ -41,59 +40,37 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
       className="relative min-h-[100svh] flex flex-col justify-between px-4 sm:px-8 py-8 sm:py-12 overflow-hidden"
       style={{ backgroundColor: tokens.bg, color: tokens.text }}
     >
-      {coverUrl ? (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-cover bg-center opacity-20 pointer-events-none"
-          style={{ backgroundImage: `url(${coverUrl})` }}
-        />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-20 pointer-events-none"
-          style={{ background: `radial-gradient(circle at 80% 15%, ${accent}33, transparent 55%)` }}
-        />
-      )}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-20 pointer-events-none"
+        style={{ background: `radial-gradient(circle at 80% 15%, ${accent}33, transparent 55%)` }}
+      />
 
       <div className="relative z-10 max-w-5xl w-full mx-auto flex-1 flex flex-col justify-center py-6 space-y-6">
         <motion.div
           initial={reduced ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
-          className="flex flex-wrap items-center gap-4"
+          className="space-y-3 min-w-0"
         >
-          {profile.photoURL && (
-            <motion.img
-              initial={reduced ? false : { opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.25 }}
-              src={profile.photoURL}
-              alt={profile.name}
-              referrerPolicy="no-referrer"
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border"
-              style={{ borderColor: tokens.border }}
-            />
+          <span
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium"
+            style={{ backgroundColor: tokens.raised, color: tokens.text }}
+          >
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: avail.dot }} aria-hidden="true" />
+            {avail.label}
+          </span>
+          <h1
+            className="text-5xl sm:text-7xl font-normal uppercase tracking-[0.04em] leading-[0.95]"
+            style={{ fontFamily: '"Bebas Neue", "Inter", sans-serif' }}
+          >
+            {profile.name}
+          </h1>
+          {profile.jobTitle && (
+            <p className="text-base sm:text-xl font-medium" style={{ color: tokens.muted }}>
+              {profile.jobTitle}
+            </p>
           )}
-          <div className="space-y-2 min-w-0">
-            <span
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium"
-              style={{ backgroundColor: tokens.raised, color: tokens.text }}
-            >
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: avail.dot }} aria-hidden="true" />
-              {avail.label}
-            </span>
-            <h1
-              className="text-4xl sm:text-6xl font-normal tracking-[0.03em] leading-[1.02]"
-              style={{ fontFamily: '"Bebas Neue", "Inter", sans-serif' }}
-            >
-              {profile.name}
-            </h1>
-            {profile.jobTitle && (
-              <p className="text-base sm:text-xl font-medium" style={{ color: tokens.muted }}>
-                {profile.jobTitle}
-              </p>
-            )}
-          </div>
         </motion.div>
 
         {profile.headline && (
@@ -134,8 +111,8 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
                 initial={reduced ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.03, 0.2) }}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium border"
-                style={{ backgroundColor: tokens.surface, borderColor: tokens.border }}
+                className="px-3 py-1.5 rounded-lg text-xs font-medium"
+                style={{ backgroundColor: tokens.raised }}
               >
                 {svc.name}
                 {typeof svc.startingPriceInr === 'number' && svc.startingPriceInr > 0
@@ -151,8 +128,8 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
             {profile.skills.map((skill) => (
               <span
                 key={skill}
-                className="px-2.5 py-1 rounded text-xs font-mono border"
-                style={{ backgroundColor: tokens.raised, borderColor: tokens.border, color: tokens.muted }}
+                className="px-2.5 py-1 rounded text-xs font-mono"
+                style={{ backgroundColor: tokens.raised, color: tokens.muted }}
               >
                 {skill}
               </span>
@@ -181,16 +158,16 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
           <button
             type="button"
             onClick={() => onScrollTo('work')}
-            className="px-5 py-3 rounded-lg text-sm font-semibold border cursor-pointer"
-            style={{ backgroundColor: tokens.raised, borderColor: tokens.border, color: tokens.text }}
+            className="px-5 py-3 rounded-lg text-sm font-semibold border-0 cursor-pointer"
+            style={{ backgroundColor: tokens.raised, color: tokens.text }}
           >
             See my work
           </button>
           {profile.showContactButton && profile.publicContactEmail && (
             <a
               href={`mailto:${profile.publicContactEmail}`}
-              className="inline-flex items-center gap-1.5 px-4 py-3 rounded-lg text-sm font-medium border"
-              style={{ borderColor: tokens.border, color: tokens.text }}
+              className="inline-flex items-center gap-1.5 px-4 py-3 rounded-lg text-sm font-medium"
+              style={{ backgroundColor: tokens.raised, color: tokens.text }}
             >
               <Mail size={14} /> Contact
             </a>
@@ -201,8 +178,8 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded border"
-              style={{ borderColor: tokens.border, color: tokens.muted }}
+              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded"
+              style={{ backgroundColor: tokens.raised, color: tokens.muted }}
             >
               <span className="capitalize">{key}</span>
               <ExternalLink size={12} aria-hidden="true" />
