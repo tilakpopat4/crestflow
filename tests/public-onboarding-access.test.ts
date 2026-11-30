@@ -5,23 +5,15 @@ import { resolveRoute } from '../src/lib/router';
 import { getOnboardingUrl, getPublicProfileUrl } from '../src/lib/userHandle';
 
 describe('Public Onboarding & Unified Profile Route Suite', () => {
-  it('1. Unified Routing: /:username/publicprofile resolves to /:username/onboarding', () => {
-    const onboardingMatch = resolveRoute('/tilakpopat2007/onboarding');
-    assert.strictEqual(onboardingMatch.isSpecialMode, 'freelancer_profile');
-    assert.strictEqual(onboardingMatch.path, '/tilakpopat2007/onboarding');
-    assert.strictEqual(onboardingMatch.params.username, 'tilakpopat2007');
-    assert.strictEqual(onboardingMatch.params.mode, 'onboarding');
+  it('1. Unified Routing: /portfolio/:portfolioId requires unguessable IDs and blocks predictable onboarding URLs', () => {
+    const portfolioMatch = resolveRoute('/portfolio/a1b2c3d4e5f67890');
+    assert.strictEqual(portfolioMatch.isSpecialMode, 'freelancer_profile');
+    assert.strictEqual(portfolioMatch.path, '/portfolio/a1b2c3d4e5f67890');
+    assert.strictEqual(portfolioMatch.params.freelancerId, 'a1b2c3d4e5f67890');
 
-    const publicProfileMatch = resolveRoute('/tilakpopat2007/publicprofile');
-    assert.strictEqual(publicProfileMatch.isSpecialMode, 'freelancer_profile');
-    assert.strictEqual(publicProfileMatch.path, '/tilakpopat2007/onboarding');
-    assert.strictEqual(publicProfileMatch.params.username, 'tilakpopat2007');
-    assert.strictEqual(publicProfileMatch.params.mode, 'onboarding');
-
-    const legacyProfileMatch = resolveRoute('/publicprofile/user_123');
-    assert.strictEqual(legacyProfileMatch.isSpecialMode, 'freelancer_profile');
-    assert.strictEqual(legacyProfileMatch.path, '/onboarding/user_123');
-    assert.strictEqual(legacyProfileMatch.params.freelancerId, 'user_123');
+    assert.strictEqual(resolveRoute('/tilakpopat2007/onboarding').route, 'not_found');
+    assert.strictEqual(resolveRoute('/tilakpopat2007/publicprofile').route, 'not_found');
+    assert.strictEqual(resolveRoute('/publicprofile/user_123').route, 'not_found');
   });
 
   it('2. URL Canonicalization: getPublicProfileUrl returns getOnboardingUrl', () => {

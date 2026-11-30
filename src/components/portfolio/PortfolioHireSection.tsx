@@ -86,7 +86,8 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
     }
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/public/portfolio/${encodeURIComponent(profile.username)}/submit`, {
+      const targetId = profile.portfolioId || profile.username;
+      const res = await fetch(`/api/public/portfolio/${encodeURIComponent(targetId)}/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -45,20 +45,13 @@ export function isKnownAppRoute(pathname: string): boolean {
   ]);
 
   if (known.has(clean)) return true;
-  if (/^\/[a-z0-9_-]+\/(?:onboarding|publicprofile|public-profile)$/.test(clean)) return true;
-  if (/^\/(?:onboarding|client-onboarding|publicprofile|public-profile)\/[a-z0-9_-]+$/.test(clean)) return true;
+  if (/^\/portfolio\/[a-z0-9_-]{12,64}$/.test(clean)) return true;
   if (/^\/invoice\/[a-z0-9_-]+$/i.test(clean)) return true;
   return false;
 }
 
 export async function handleStaticAsset(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-
-  const legacyPublicMatch = url.pathname.match(/^\/([a-zA-Z0-9_-]+)\/(?:publicprofile|public-profile)\/?$/i);
-  if (legacyPublicMatch) {
-    return Response.redirect(`${url.origin}/${legacyPublicMatch[1].toLowerCase()}/onboarding`, 301);
-  }
-
   const response = await env.ASSETS.fetch(request);
 
   if (url.pathname === '/sw.js') {
@@ -140,16 +133,16 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
       } catch {}
     }
 
-    const onboardingHandle = extractOnboardingHandle(url.pathname);
-    if (onboardingHandle) {
+    const portfolioId = extractOnboardingHandle(url.pathname);
+    if (portfolioId) {
       try {
         const rawHtml = await response.text();
-        const profile = await fetchFreelancerPublicMeta(onboardingHandle, env);
+        const profile = await fetchFreelancerPublicMeta(portfolioId, env);
         if (profile && profile.isPublished) {
           if (!profile.searchIndexable) {
             headers.set('X-Robots-Tag', 'noindex, nofollow');
           }
-          const personalizedHtml = injectPersonalizedOnboardingMeta(rawHtml, profile, `${url.origin}/${onboardingHandle}/onboarding`);
+          const personalizedHtml = injectPersonalizedOnboardingMeta(rawHtml, profile, `${url.origin}/portfolio/${portfolioId}`);
           headers.set('Content-Type', 'text/html; charset=utf-8');
           return new Response(personalizedHtml, { status: 200, statusText: 'OK', headers });
         }
@@ -157,7 +150,7 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
         headers.set('Content-Type', 'text/html; charset=utf-8');
         return new Response(rawHtml, { status: 404, statusText: 'Not Found', headers });
       } catch (err) {
-        console.warn('[handleStaticAsset] Onboarding meta injection failed:', err);
+        console.warn('[handleStaticAsset] Portfolio meta injection failed:', err);
       }
     }
 

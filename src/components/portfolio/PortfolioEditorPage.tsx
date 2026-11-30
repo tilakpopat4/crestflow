@@ -148,7 +148,7 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
     }
   };
 
-  const portfolioUrl = `${SITE_URL}/${handle}/onboarding`;
+  const portfolioUrl = form.portfolioId ? `${SITE_URL}/portfolio/${form.portfolioId}` : '';
   const inputCls = 'w-full px-3 py-2 bg-[#1B1B22] border border-[#2A2A33] rounded-lg text-sm text-[#F7F7F8] focus:outline-none focus:ring-2 focus:ring-[#FF2D4A]';
 
   return (
@@ -156,7 +156,9 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Portfolio Editor</h1>
-          <p className="text-sm text-[#A1A1AA]">Personalize your public page at /{handle}/onboarding</p>
+          <p className="text-sm text-[#A1A1AA]">
+            {form.portfolioId ? `Private share link: /portfolio/${form.portfolioId}` : 'Save your portfolio to generate a private /portfolio/<id> link'}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => setShowMobilePreview((v) => !v)} className="xl:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#1B1B22] border border-[#2A2A33] cursor-pointer">

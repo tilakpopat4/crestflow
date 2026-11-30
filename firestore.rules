@@ -85,7 +85,7 @@ service cloud.firestore {
 
     function isValidPublicPortfolio(data) {
       return data.keys().hasOnly([
-          'userId', 'username', 'isPublished', 'searchIndexable', 'themePreset', 'accentColor', 'name',
+          'userId', 'username', 'portfolioId', 'isPublished', 'searchIndexable', 'themePreset', 'accentColor', 'name',
           'jobTitle', 'headline', 'bio', 'aboutText', 'availability', 'responseTimeText', 'location',
           'freelanceStartDate', 'coverImageUrl', 'photoURL', 'ctaLabel', 'showContactButton',
           'publicContactEmail', 'publicWhatsApp', 'services', 'skills', 'highlights', 'socialLinks',
@@ -93,6 +93,7 @@ service cloud.firestore {
         ])
         && data.userId is string && data.userId == request.auth.uid
         && data.username is string && data.username.size() >= 3 && data.username.size() <= 30
+        && (!('portfolioId' in data) || (data.portfolioId is string && data.portfolioId.size() <= 64))
         && data.isPublished is bool && data.searchIndexable is bool
         && data.themePreset in ['studio_dark', 'editorial_light', 'bold_color']
         && data.accentColor is string && data.accentColor.matches('^#[0-9A-Fa-f]{6}$')
@@ -195,6 +196,7 @@ service cloud.firestore {
       }
     }
     match /portfolioStats/{userId} { allow read: if isOwner(userId) || isAdmin(); allow write: if false; }
+    match /portfolioLinks/{linkId} { allow read, write: if false; }
 
     // 5. Notes
     match /notes/{noteId} {

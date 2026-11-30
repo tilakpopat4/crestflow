@@ -34,6 +34,14 @@ export async function handleGetOwnerPortfolio(request: Request, env: Env, url: U
       if (raw.userId && raw.userId !== user.uid) {
         return jsonResponse({ error: 'This handle belongs to another account.' }, 403, request, env);
       }
+      if (!raw.portfolioId) {
+        const newId = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+        raw.portfolioId = newId;
+        await Promise.all([
+          setFirestoreDoc(creds, `publicProfiles/${check.handle}`, { ...raw, portfolioId: newId }),
+          setFirestoreDoc(creds, `portfolioLinks/${newId}`, { handle: check.handle, userId: user.uid, updatedAt: Date.now() }),
+        ]);
+      }
       profile = raw as PublicPortfolioProfile;
     }
   }
@@ -67,6 +75,7 @@ export async function handleSaveOwnerPortfolio(request: Request, env: Env): Prom
 
   const saToken = await getGoogleAccessToken(gate.creds);
   const base = `https://firestore.googleapis.com/v1/projects/${gate.creds.project_id}/databases/(default)/documents`;
+  let existingPortfolioId = '';
   const existingRes = await fetch(`${base}/publicProfiles/${encodeURIComponent(check.handle)}`, {
     headers: { Authorization: `Bearer ${saToken}` },
   });
@@ -76,14 +85,17 @@ export async function handleSaveOwnerPortfolio(request: Request, env: Env): Prom
     if (existingUid && existingUid !== gate.user.uid) {
       return jsonResponse({ error: 'This handle belongs to another account.' }, 403, request, env);
     }
+    existingPortfolioId = doc.fields?.portfolioId ? String(fromFirestoreValue(doc.fields.portfolioId)) : '';
   }
 
+  const portfolioId = existingPortfolioId || crypto.randomUUID().replace(/-/g, '').slice(0, 16);
   const preset = 'studio_dark';
   const { accent } = resolveAccessibleAccent('#2563EB', preset);
 
   const cleanDoc: PublicPortfolioProfile = {
     userId: gate.user.uid,
     username: check.handle,
+    portfolioId,
     isPublished: body.isPublished === true,
     searchIndexable: body.searchIndexable === true,
     themePreset: preset,
@@ -113,7 +125,10 @@ export async function handleSaveOwnerPortfolio(request: Request, env: Env): Prom
     updatedAt: Date.now(),
   };
 
-  await setFirestoreDoc(gate.creds, `publicProfiles/${check.handle}`, cleanDoc);
+  await Promise.all([
+    setFirestoreDoc(gate.creds, `publicProfiles/${check.handle}`, cleanDoc),
+    setFirestoreDoc(gate.creds, `portfolioLinks/${portfolioId}`, { handle: check.handle, userId: gate.user.uid, updatedAt: Date.now() }),
+  ]);
   return jsonResponse({ success: true, profile: cleanDoc }, 200, request, env);
 }
 

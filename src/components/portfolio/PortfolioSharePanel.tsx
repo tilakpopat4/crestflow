@@ -20,6 +20,10 @@ export const PortfolioSharePanel: React.FC<PortfolioSharePanelProps> = ({
   const [buckets, setBuckets] = useState<PortfolioWeeklyStatsBucket[]>([]);
 
   useEffect(() => {
+    if (!portfolioUrl) {
+      setQrDataUrl('');
+      return;
+    }
     QRCode.toDataURL(portfolioUrl, { width: 160, margin: 1 }).then(setQrDataUrl).catch(() => {});
   }, [portfolioUrl]);
 

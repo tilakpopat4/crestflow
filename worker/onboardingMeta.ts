@@ -17,19 +17,13 @@ export interface PublicFreelancerMeta {
 }
 
 /**
- * Extracts username from onboarding routes:
- * - /:username/onboarding
- * - /onboarding/:username
+ * Extracts unguessable portfolioId from /portfolio/:portfolioId.
+ * Predictable /:username/onboarding routes are intentionally rejected.
  */
 export function extractOnboardingHandle(pathname: string): string | null {
-  const clean = pathname.toLowerCase().replace(/\/+$/, '');
-  const userMatch = clean.match(/^\/([a-z0-9_-]+)\/onboarding$/);
-  if (userMatch) return userMatch[1];
-
-  const legacyMatch = clean.match(/^\/(?:onboarding|client-onboarding)\/([a-z0-9_-]+)$/);
-  if (legacyMatch) return legacyMatch[1];
-
-  return null;
+  const clean = pathname.replace(/\/+$/, '');
+  const match = clean.match(/^\/portfolio\/([a-zA-Z0-9_-]{12,64})$/i);
+  return match ? match[1] : null;
 }
 
 /**
@@ -77,102 +71,47 @@ export function escapeHtml(str: string): string {
 /**
  * Fetches public freelancer data for link preview personalization.
  */
-export async function fetchFreelancerPublicMeta(handle: string, env: Env): Promise<PublicFreelancerMeta | null> {
-  const projectId = env.FIREBASE_PROJECT_ID || 'crestflow-14f4b';
+export async function fetchFreelancerPublicMeta(portfolioId: string, env: Env): Promise<PublicFreelancerMeta | null> {
+  if (!/^[a-zA-Z0-9_-]{12,64}$/.test(portfolioId) || !env.FIREBASE_SERVICE_ACCOUNT) return null;
 
-  // 1. Fetch from canonical publicProfiles/{handle} via service account
-  if (env.FIREBASE_SERVICE_ACCOUNT) {
-    try {
-      const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
-      const token = await getGoogleAccessToken(creds);
-      const pubUrl = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents/publicProfiles/${encodeURIComponent(handle)}`;
-      const res = await fetch(pubUrl, { headers: { Authorization: `Bearer ${token}` } });
-      if (res.ok) {
-        const doc = (await res.json()) as { fields?: Record<string, any> };
-        if (doc.fields) {
-          const raw: Record<string, any> = {};
-          for (const [k, v] of Object.entries(doc.fields)) raw[k] = fromFirestoreValue(v);
-          return {
-            userId: raw.userId || handle,
-            username: raw.username || handle,
-            name: raw.name || 'Freelancer',
-            professionalTitle: raw.jobTitle || '',
-            headline: raw.headline || '',
-            servicesDescription: raw.headline || '',
-            workExperienceBio: raw.bio || '',
-            photoURL: raw.photoURL || '',
-            coverImageUrl: raw.coverImageUrl || '',
-            freelanceStartDate: raw.freelanceStartDate || null,
-            isPublished: raw.isPublished === true,
-            searchIndexable: raw.searchIndexable === true,
-          };
-        }
-      }
-    } catch (err) {
-      console.warn('[OnboardingMeta] publicProfiles fetch error:', err);
-    }
-  }
-
-  // 2. Fallback to legacy public_profiles
   try {
-    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/public_profiles/${encodeURIComponent(handle)}`;
-    const res = await fetch(url);
-    if (res.ok) {
-      const doc = await res.json() as { fields?: Record<string, any> };
-      if (doc.fields) {
-        const raw: Record<string, any> = {};
-        for (const [k, v] of Object.entries(doc.fields)) {
-          raw[k] = fromFirestoreValue(v);
-        }
-        return {
-          userId: raw.userId || handle,
-          username: raw.username || handle,
-          name: raw.name || 'Freelancer',
-          professionalTitle: raw.professionalTitle || '',
-          servicesDescription: raw.servicesDescription || '',
-          workExperienceBio: raw.workExperienceBio || '',
-          photoURL: raw.photoURL || '',
-          freelanceStartDate: raw.freelanceStartDate || null,
-        };
-      }
-    }
+    const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
+    const token = await getGoogleAccessToken(creds);
+    const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
+    const linkRes = await fetch(`${base}/portfolioLinks/${encodeURIComponent(portfolioId)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!linkRes.ok) return null;
+    const linkDoc = (await linkRes.json()) as { fields?: Record<string, any> };
+    const handle = linkDoc.fields?.handle ? String(fromFirestoreValue(linkDoc.fields.handle)) : '';
+    if (!handle) return null;
+
+    const res = await fetch(`${base}/publicProfiles/${encodeURIComponent(handle)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return null;
+    const doc = (await res.json()) as { fields?: Record<string, any> };
+    if (!doc.fields) return null;
+    const raw: Record<string, any> = {};
+    for (const [k, v] of Object.entries(doc.fields)) raw[k] = fromFirestoreValue(v);
+    return {
+      userId: raw.userId || handle,
+      username: raw.username || handle,
+      name: raw.name || 'Freelancer',
+      professionalTitle: raw.jobTitle || '',
+      headline: raw.headline || '',
+      servicesDescription: raw.headline || '',
+      workExperienceBio: raw.bio || '',
+      photoURL: raw.photoURL || '',
+      coverImageUrl: raw.coverImageUrl || '',
+      freelanceStartDate: raw.freelanceStartDate || null,
+      isPublished: raw.isPublished === true,
+      searchIndexable: raw.searchIndexable === true,
+    };
   } catch (err) {
-    console.warn('[OnboardingMeta] public_profiles fetch error:', err);
+    console.warn('[OnboardingMeta] portfolioLinks fetch error:', err);
+    return null;
   }
-
-  // 2. Fallback via service account
-  const rawCreds = env.FIREBASE_SERVICE_ACCOUNT;
-  if (rawCreds) {
-    try {
-      const creds = parseServiceAccount(rawCreds);
-      const token = await getGoogleAccessToken(creds);
-      const directUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/profiles/${encodeURIComponent(handle)}`;
-      const res = await fetch(directUrl, { headers: { Authorization: `Bearer ${token}` } });
-      if (res.ok) {
-        const doc = await res.json() as { fields?: Record<string, any> };
-        if (doc.fields) {
-          const raw: Record<string, any> = {};
-          for (const [k, v] of Object.entries(doc.fields)) {
-            raw[k] = fromFirestoreValue(v);
-          }
-          return {
-            userId: raw.userId || handle,
-            username: raw.username || handle,
-            name: raw.name || 'Freelancer',
-            professionalTitle: raw.professionalTitle || '',
-            servicesDescription: raw.servicesDescription || '',
-            workExperienceBio: raw.workExperienceBio || '',
-            photoURL: raw.photoURL || '',
-            freelanceStartDate: raw.freelanceStartDate || null,
-          };
-        }
-      }
-    } catch (err) {
-      console.warn('[OnboardingMeta] service account fallback failed:', err);
-    }
-  }
-
-  return null;
 }
 
 /**
