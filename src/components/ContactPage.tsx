@@ -1,14 +1,43 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export default function ContactPage() {
+  const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const widgetRef = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!siteKey || !widgetRef.current) return;
+    let mounted = true;
+    const renderWidget = () => {
+      if (mounted && (window as any).turnstile && widgetRef.current) {
+        widgetRef.current.innerHTML = '';
+        (window as any).turnstile.render(widgetRef.current, {
+          sitekey: siteKey,
+          callback: (tok: string) => setTurnstileToken(tok),
+        });
+      }
+    };
+    if ((window as any).turnstile) {
+      renderWidget();
+    } else {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.onload = renderWidget;
+      document.head.appendChild(script);
+    }
+    return () => {
+      mounted = false;
+    };
+  }, [siteKey]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,6 +56,9 @@ export default function ContactPage() {
     }
     if (!message.trim()) {
       newErrors.message = 'Please enter your message.';
+    }
+    if (siteKey && !turnstileToken) {
+      newErrors.turnstile = 'Please complete the human verification check.';
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -47,6 +79,7 @@ export default function ContactPage() {
           senderEmail: email.trim(),
           subject: subject.trim(),
           message: message.trim(),
+          turnstileToken,
         }),
       });
 
@@ -189,6 +222,15 @@ export default function ContactPage() {
             {submitError && !isSubmitted && (
               <div className="p-3 bg-[#131318] dark:bg-[#131318] border border-[#2A2A33] dark:border-[#2A2A33] rounded-lg text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">
                 {submitError}
+              </div>
+            )}
+
+            {siteKey && (
+              <div>
+                <div ref={widgetRef} />
+                {errors.turnstile && (
+                  <p className="text-xs text-[#E0002B] dark:text-[#F0607A] mt-1">{errors.turnstile}</p>
+                )}
               </div>
             )}
 

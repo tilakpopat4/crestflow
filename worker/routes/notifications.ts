@@ -36,27 +36,83 @@ export {
   EMAIL_REGEX,
 };
 
-// In-memory rate-limiter: Max requests per windowMs
+// Cross-isolate rate-limiter backed by Cloudflare KV.
+// Note: Cloudflare KV get+put counters are eventually consistent and approximate under concurrent requests.
 const rateLimits = new Map<string, number[]>();
+let kvMissingLogged = false;
 
-export function checkRateLimit(key: string, maxRequests = 5, windowMs = 60000): boolean {
+function isTestRuntime(): boolean {
+  if (typeof process === 'undefined') return false;
+  return (
+    process.env.NODE_ENV === 'test' ||
+    Boolean(process.env.NODE_TEST_CONTEXT) ||
+    process.argv.some((a) => a.endsWith('.test.ts'))
+  );
+}
+
+export async function checkRateLimit(
+  key: string,
+  maxRequests = 5,
+  windowMs = 60000,
+  env?: Env
+): Promise<'allowed' | 'limited' | 'unavailable'> {
+  if (env?.RATE_LIMIT_KV) {
+    const ttlSeconds = Math.max(60, Math.ceil(windowMs / 1000));
+    const kvKey = `rl:${key}`;
+    const raw = await env.RATE_LIMIT_KV.get(kvKey).catch(() => null);
+    const current = raw ? parseInt(raw, 10) || 0 : 0;
+    if (current >= maxRequests) {
+      return 'limited';
+    }
+    await env.RATE_LIMIT_KV.put(kvKey, String(current + 1), { expirationTtl: ttlSeconds }).catch(() => {});
+    return 'allowed';
+  }
+
+  if (!isTestRuntime()) {
+    if (!kvMissingLogged) {
+      kvMissingLogged = true;
+      console.error('[rate-limit] RATE_LIMIT_KV binding is missing in production; failing closed.');
+    }
+    return 'unavailable';
+  }
+
   const now = Date.now();
   const timestamps = (rateLimits.get(key) || []).filter((t) => now - t < windowMs);
   if (timestamps.length >= maxRequests) {
-    return false;
+    return 'limited';
   }
   timestamps.push(now);
   rateLimits.set(key, timestamps);
-  return true;
+  return 'allowed';
+}
+
+async function verifyContactTurnstile(secret: string | undefined, token: string, ip: string): Promise<'ok' | 'missing' | 'invalid'> {
+  if (!secret) return 'ok';
+  if (!token) return 'missing';
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+    });
+    const data = (await res.json()) as { success?: boolean };
+    return data.success === true ? 'ok' : 'invalid';
+  } catch {
+    return 'invalid';
+  }
 }
 
 /**
  * 1. POST /api/notify/contact
- * Public contact form endpoint with IP rate limiting and instant 48-hour auto-reply.
+ * Public contact form endpoint with cross-isolate rate limiting, Turnstile verification, and abuse-throttled auto-reply.
  */
 export async function handleNotifyContact(request: Request, env: Env): Promise<Response> {
   const clientIp = request.headers.get('cf-connecting-ip') || 'unknown_ip';
-  if (!checkRateLimit(`contact_${clientIp}`, 5, 60000)) {
+  const ipRateStatus = await checkRateLimit(`contact_${clientIp}`, 5, 60000, env);
+  if (ipRateStatus === 'unavailable') {
+    return jsonResponse({ error: 'Service temporarily unavailable.' }, 503);
+  }
+  if (ipRateStatus === 'limited') {
     return jsonResponse({ error: 'Too many requests. Please try again shortly.' }, 429);
   }
 
@@ -65,6 +121,18 @@ export async function handleNotifyContact(request: Request, env: Env): Promise<R
     body = await request.json();
   } catch {
     return jsonResponse({ error: 'Invalid JSON payload' }, 400);
+  }
+
+  const turnstileStatus = await verifyContactTurnstile(
+    env.TURNSTILE_SECRET_KEY,
+    typeof body?.turnstileToken === 'string' ? body.turnstileToken.trim() : '',
+    clientIp
+  );
+  if (turnstileStatus === 'missing') {
+    return jsonResponse({ error: 'Verification token is required.' }, 400);
+  }
+  if (turnstileStatus === 'invalid') {
+    return jsonResponse({ error: 'Human verification failed.' }, 403);
   }
 
   const { senderName, senderEmail, subject, message } = body || {};
@@ -122,38 +190,44 @@ export async function handleNotifyContact(request: Request, env: Env): Promise<R
 
   const dispatchResult = await dispatchEmailJob(env, creds, supportJob);
 
-  // 2. Dispatch instant auto-reply to the sender (48 hours response SLA)
-  const autoReplyKey = `contact_reply_${senderEmail.trim().toLowerCase()}_${now}`;
-  const autoReplyTemplateData = {
-    senderName: senderName.trim(),
-    subject: subject.trim(),
-    originalMessage: message.trim(),
-  };
+  // 2. Dispatch instant auto-reply to the sender (throttled per-email and per-IP to prevent third-party mail abuse)
+  const normalizedEmail = senderEmail.trim().toLowerCase();
+  const allowEmailReply = (await checkRateLimit(`contact_reply_email_${normalizedEmail}`, 2, 3600000, env)) === 'allowed';
+  const allowIpReply = (await checkRateLimit(`contact_reply_ip_${clientIp}`, 5, 3600000, env)) === 'allowed';
 
-  const { jobId: replyJobId } = await enqueueEmailJob(creds, {
-    eventType: 'contact_auto_reply',
-    recipient: senderEmail.trim(),
-    templateData: autoReplyTemplateData,
-    idempotencyKey: autoReplyKey,
-  });
+  if (allowEmailReply && allowIpReply) {
+    const autoReplyKey = `contact_reply_${normalizedEmail}_${now}`;
+    const autoReplyTemplateData = {
+      senderName: senderName.trim(),
+      subject: subject.trim(),
+      originalMessage: message.trim(),
+    };
 
-  const replyJob = {
-    jobId: replyJobId,
-    eventType: 'contact_auto_reply' as SupportedEventType,
-    recipient: senderEmail.trim(),
-    templateId: 'contact_auto_reply',
-    templateData: autoReplyTemplateData,
-    status: 'queued' as const,
-    scheduledAt: now,
-    createdAt: now,
-    updatedAt: now,
-    attemptCount: 0,
-    maxAttempts: 3,
-    nextAttemptAt: now,
-    idempotencyKey: autoReplyKey,
-  };
+    const { jobId: replyJobId } = await enqueueEmailJob(creds, {
+      eventType: 'contact_auto_reply',
+      recipient: senderEmail.trim(),
+      templateData: autoReplyTemplateData,
+      idempotencyKey: autoReplyKey,
+    });
 
-  await dispatchEmailJob(env, creds, replyJob);
+    const replyJob = {
+      jobId: replyJobId,
+      eventType: 'contact_auto_reply' as SupportedEventType,
+      recipient: senderEmail.trim(),
+      templateId: 'contact_auto_reply',
+      templateData: autoReplyTemplateData,
+      status: 'queued' as const,
+      scheduledAt: now,
+      createdAt: now,
+      updatedAt: now,
+      attemptCount: 0,
+      maxAttempts: 3,
+      nextAttemptAt: now,
+      idempotencyKey: autoReplyKey,
+    };
+
+    await dispatchEmailJob(env, creds, replyJob);
+  }
 
   return jsonResponse({
     success: true,

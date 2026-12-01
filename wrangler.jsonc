@@ -8,6 +8,12 @@
     "not_found_handling": "single-page-application",
     "binding": "ASSETS"
   },
+  "kv_namespaces": [
+    {
+      "binding": "RATE_LIMIT_KV",
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
+    }
+  ],
   // Cloudflare R2 bucket binding for custom videos (uncomment once bucket 'crestflow-videos' is created in Cloudflare Dashboard -> R2)
   // "r2_buckets": [
   //   {

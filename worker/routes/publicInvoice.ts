@@ -167,7 +167,14 @@ async function resolveVerifiedShare(
 ) {
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   const ipKey = await hashIdentifier(`${rateKeyPrefix}_${ip}`, 'pub_inv_rl');
-  if (!checkRateLimit(ipKey, maxPerMin, 60000)) {
+  const rateStatus = await checkRateLimit(ipKey, maxPerMin, 60000, env);
+  if (rateStatus === 'unavailable') {
+    return {
+      ok: false as const,
+      response: jsonResponse({ error: 'Service temporarily unavailable.' }, 503, request, env, NOINDEX_HEADERS),
+    };
+  }
+  if (rateStatus === 'limited') {
     return {
       ok: false as const,
       response: jsonResponse({ error: 'Too many requests.' }, 429, request, env, NOINDEX_HEADERS),

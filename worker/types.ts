@@ -35,11 +35,17 @@ export interface R2Bucket {
   head: (key: string) => Promise<R2UploadedObject | null>;
 }
 
+export interface KVNamespace {
+  get: (key: string) => Promise<string | null>;
+  put: (key: string, value: string, options?: { expirationTtl?: number }) => Promise<void>;
+}
+
 export interface Env {
   ASSETS: {
     fetch: (request: Request) => Promise<Response>;
   };
   VIDEOS_BUCKET?: R2Bucket;
+  RATE_LIMIT_KV?: KVNamespace;
   BASE_URL?: string;
   CRON_SECRET?: string;
 
@@ -54,6 +60,7 @@ export interface Env {
   FIREBASE_PROJECT_ID?: string;
   TRIAL_LEDGER_PEPPER?: string;
   TURNSTILE_SECRET_KEY?: string;
+  CSP_REPORT_ONLY?: string;
 
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;

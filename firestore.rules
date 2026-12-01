@@ -5,7 +5,7 @@ service cloud.firestore {
     // Default-deny catch-all rule
     match /{document=**} { allow read, write: if false; }
 
-    function isSignedIn() { return request.auth != null; }
+    function isSignedIn() { return request.auth != null && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid)); }
     function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
     function isValidId(id) { return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$'); }
 
@@ -25,6 +25,7 @@ service cloud.firestore {
     // Server-written authoritative entitlement check; missing entitlement doc = denied.
     function entitled(uid) {
       return isSignedIn() && request.auth.uid == uid
+        && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid))
         && exists(/databases/$(database)/documents/entitlements/$(uid))
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.status in ['trialing', 'active', 'grace']
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time;
@@ -239,8 +240,8 @@ service cloud.firestore {
     }
 
     // 8. Blocked Users, 9. Connection Diagnostics, 10. System Settings
-    match /blocked_users/{userId} { allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin()); allow list, write: if isAdmin(); }
-    match /_connection_test/{docId} { allow read: if true; }
+    match /blocked_users/{userId} { allow get: if request.auth != null && (request.auth.uid == userId || isAdmin()); allow list, write: if isAdmin(); }
+    match /_connection_test/{docId} { allow read: if isSignedIn(); allow write: if false; }
     match /platform_settings/{settingId} { allow read, write: if false; }
     match /system_settings/{settingId} {
       allow read, write: if false;
@@ -257,6 +258,6 @@ service cloud.firestore {
 
     // 12. Admin Users & Whitelist
     match /subscription_whitelist/{email} { allow read, write: if isAdmin(); }
-    match /admin_users/{email} { allow read: if isSignedIn(); allow write: if isAdmin(); }
+    match /admin_users/{email} { allow read, write: if isAdmin(); }
   }
 }

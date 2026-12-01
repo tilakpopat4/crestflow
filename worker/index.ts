@@ -31,7 +31,8 @@ import { handleAdminSendCampaign } from './routes/adminCampaignRoutes';
 import { handleGetGmailConfig, handleSaveGmailConfig, handleClearAdminEmailHistory } from './routes/adminGmailRoutes';
 import { handleSeoRoutes } from './routes/seo';
 import { processDueEmailJobs } from './emailDispatcher';
-import { handleStaticAsset } from './staticHandler';
+import { handleStaticAsset, applySecurityHeaders } from './staticHandler';
+import { AccountStatusUnavailableError, BlockedAccountError, enforceNotBlocked } from './auth';
 import { handleCreateClient, handleCreateInvoice } from './routes/limits';
 import { handleAdminSettings, handleGetPricingConfig, handleGetHeroConfig, handleGetFooterConfig } from './routes/adminSettings';
 import { handleGetPublicProfile } from './routes/publicProfile';
@@ -49,21 +50,11 @@ import {
   handleAuthorizeAiAction,
   handleAuthorizeInvoiceSend,
 } from './routes/entitlementActions';
-import {
-  handleLandingMediaUpload,
-  handleGetLandingVideo,
-  handleGetLandingPoster,
-  handleDeleteLandingMedia,
-} from './routes/landingMedia';
-import {
-  handleSaveGstProfile,
-  handleIssueGstInvoice,
-  handleCancelGstInvoice,
-} from './routes/gst';
+import { handleLandingMediaUpload, handleGetLandingVideo, handleGetLandingPoster, handleDeleteLandingMedia } from './routes/landingMedia';
+import { handleSaveGstProfile, handleIssueGstInvoice, handleCancelGstInvoice } from './routes/gst';
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
+async function handleRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
 
     if (request.method === 'OPTIONS') {
       return new Response(null, {
@@ -92,6 +83,8 @@ export default {
     }
 
     try {
+      await enforceNotBlocked(request, env);
+
       // Billing, Trial & Entitlement Endpoints
       if (url.pathname === '/api/create-subscription' && request.method === 'POST') {
         return await handleCreateSubscription(request, env);
@@ -273,9 +266,20 @@ export default {
 
       return jsonResponse({ error: 'Endpoint not found' }, 404, request, env);
     } catch (err: any) {
+      if (err instanceof BlockedAccountError) {
+        return jsonResponse({ error: 'Account blocked' }, 403, request, env);
+      }
+      if (err instanceof AccountStatusUnavailableError) {
+        return jsonResponse({ error: 'Account verification unavailable' }, 503, request, env);
+      }
       console.error('[Worker API Error]', err?.message || err);
       return jsonResponse({ error: 'Internal Server Error' }, 500, request, env);
     }
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    return applySecurityHeaders(await handleRequest(request, env));
   },
 
   async scheduled(controller: any, env: Env, ctx: any): Promise<void> {
@@ -283,10 +287,7 @@ export default {
       await handleCronReconciliation(env);
       await processDueEmailJobs(env, 10);
     };
-    if (ctx && typeof ctx.waitUntil === 'function') {
-      ctx.waitUntil(runCron());
-    } else {
-      await runCron();
-    }
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(runCron());
+    else await runCron();
   },
 };

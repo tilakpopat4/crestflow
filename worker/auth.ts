@@ -1,4 +1,23 @@
-import { VerifiedUser } from './types';
+import { Env, VerifiedUser } from './types';
+import { getFirestoreDoc, parseServiceAccount } from './firestore';
+
+export class BlockedAccountError extends Error {
+  status = 403;
+  constructor(message = 'Account blocked') {
+    super(message);
+    this.name = 'BlockedAccountError';
+  }
+}
+
+export class AccountStatusUnavailableError extends Error {
+  status = 503;
+  constructor(message = 'Account status verification unavailable') {
+    super(message);
+    this.name = 'AccountStatusUnavailableError';
+  }
+}
+
+const verifiedRequestCache = new WeakMap<Request, VerifiedUser>();
 
 interface JwkKey {
   kty: string;
@@ -65,7 +84,8 @@ async function getGoogleJwks(): Promise<JwkKey[]> {
  */
 export async function verifyFirebaseIdToken(
   idToken: string,
-  expectedProjectId: string
+  expectedProjectId: string,
+  env?: Env
 ): Promise<VerifiedUser> {
   const parts = idToken.split('.');
   if (parts.length !== 3) {
@@ -164,9 +184,50 @@ export async function verifyFirebaseIdToken(
     throw new Error('Invalid token subject UID');
   }
 
+  if (env?.FIREBASE_SERVICE_ACCOUNT) {
+    let blockedDoc: Record<string, any> | null;
+    try {
+      const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
+      blockedDoc = await getFirestoreDoc(creds, `blocked_users/${payload.sub}`);
+    } catch (err: any) {
+      console.error(`[auth] blocked_users lookup failed for uid=${payload.sub}:`, err?.message || err);
+      throw new AccountStatusUnavailableError('Account status verification unavailable');
+    }
+    if (blockedDoc) {
+      throw new BlockedAccountError('Account blocked');
+    }
+  }
+
   return {
     uid: payload.sub,
     email: payload.email,
     name: payload.name,
   };
+}
+
+/**
+ * Checks Bearer token (if present) once per Request, caches VerifiedUser,
+ * and throws BlockedAccountError (403) or AccountStatusUnavailableError (503).
+ */
+export async function enforceNotBlocked(request: Request, env: Env): Promise<VerifiedUser | null> {
+  const cached = verifiedRequestCache.get(request);
+  if (cached) return cached;
+
+  const header = request.headers.get('Authorization') || request.headers.get('authorization');
+  const match = header?.match(/^Bearer\s+(.+)$/i);
+  const token = match ? match[1].trim() : null;
+  if (!token || !env.FIREBASE_SERVICE_ACCOUNT) return null;
+  try {
+    const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
+    const verified = await verifyFirebaseIdToken(token, env.FIREBASE_PROJECT_ID || creds.project_id, env);
+    verifiedRequestCache.set(request, verified);
+    return verified;
+  } catch (err) {
+    if (err instanceof BlockedAccountError || err instanceof AccountStatusUnavailableError) throw err;
+    return null;
+  }
+}
+
+export function getCachedVerifiedUser(request: Request): VerifiedUser | undefined {
+  return verifiedRequestCache.get(request);
 }

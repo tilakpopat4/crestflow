@@ -5,6 +5,22 @@ import {
   injectPersonalizedOnboardingMeta,
 } from './onboardingMeta';
 
+const CSP_REPORT_ONLY_DEFAULT = false;
+
+export function applySecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Frame-Options', 'DENY');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export function isKnownAppRoute(pathname: string): boolean {
   const clean = pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const known = new Set([
@@ -98,17 +114,19 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
     const csp = [
       "default-src 'self'",
       "base-uri 'self'",
+      "frame-ancestors 'none'",
       "font-src 'self' https://fonts.gstatic.com data:",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "script-src 'self' 'unsafe-inline' https://apis.google.com https://checkout.razorpay.com https://challenges.cloudflare.com",
-      "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
-      "connect-src 'self' https://*.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.razorpay.com https://lumberjack.razorpay.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
-      "img-src 'self' data: blob: https://i.ytimg.com https://i.vimeocdn.com https://vumbnail.com https://drive.google.com https://lh3.googleusercontent.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
+      "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://*.firebaseapp.com https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
+      "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://api.razorpay.com https://lumberjack.razorpay.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
+      "img-src 'self' data: blob: https://*.googleusercontent.com https://firebasestorage.googleapis.com https://i.ytimg.com https://i.vimeocdn.com https://vumbnail.com https://drive.google.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
       "media-src 'self' https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh blob: data:",
       "object-src 'none'",
       "form-action 'self'",
     ].join('; ');
-    headers.set('Content-Security-Policy', csp);
+    const useReportOnly = CSP_REPORT_ONLY_DEFAULT || env.CSP_REPORT_ONLY === 'true' || env.CSP_REPORT_ONLY === '1';
+    headers.set(useReportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', csp);
 
     const isKnown = isKnownAppRoute(url.pathname);
     if (!isKnown) {

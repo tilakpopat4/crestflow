@@ -5,7 +5,7 @@ import {
   ServiceAccountCredentials,
   VerifiedUser,
 } from './types';
-import { verifyFirebaseIdToken } from './auth';
+import { AccountStatusUnavailableError, BlockedAccountError, getCachedVerifiedUser, verifyFirebaseIdToken } from './auth';
 import {
   getFirestoreDoc,
   getGoogleAccessToken,
@@ -273,8 +273,14 @@ export async function requireEntitlement(request: Request, env: Env, nowMs = Dat
   let user: VerifiedUser;
   try {
     creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
-    user = await verifyFirebaseIdToken(token, env.FIREBASE_PROJECT_ID || creds.project_id);
-  } catch {
+    user = getCachedVerifiedUser(request) || await verifyFirebaseIdToken(token, env.FIREBASE_PROJECT_ID || creds.project_id, env);
+  } catch (err) {
+    if (err instanceof BlockedAccountError) {
+      return { ok: false, response: errJson({ error: 'Account blocked' }, 403) };
+    }
+    if (err instanceof AccountStatusUnavailableError) {
+      return { ok: false, response: errJson({ error: 'Account verification unavailable' }, 503) };
+    }
     return { ok: false, response: errJson({ error: 'Invalid or expired authentication token.' }, 401) };
   }
 
