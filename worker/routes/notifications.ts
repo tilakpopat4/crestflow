@@ -86,7 +86,7 @@ export async function checkRateLimit(
   return 'allowed';
 }
 
-async function verifyContactTurnstile(secret: string | undefined, token: string, ip: string): Promise<'ok' | 'missing' | 'invalid'> {
+export async function verifyContactTurnstile(secret: string | undefined, token: string, ip: string): Promise<'ok' | 'missing' | 'invalid'> {
   if (!secret) return 'ok';
   if (!token) return 'missing';
   try {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { UserProfile } from '../types';
 import { auth } from '../firebase';
 import { Loader2 } from 'lucide-react';
@@ -22,6 +22,8 @@ interface PublicOnboardingFormProps {
   isSubmitting: boolean;
   onSubmit: (e: React.FormEvent) => void;
   onClear: () => void;
+  onTurnstileToken?: (token: string) => void;
+  turnstileError?: string;
 }
 
 /**
@@ -47,7 +49,37 @@ export default function PublicOnboardingForm({
   isSubmitting,
   onSubmit,
   onClear,
+  onTurnstileToken,
+  turnstileError,
 }: PublicOnboardingFormProps) {
+  const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+  const widgetRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!siteKey || !widgetRef.current) return;
+    let mounted = true;
+    const renderWidget = () => {
+      if (mounted && (window as any).turnstile && widgetRef.current) {
+        widgetRef.current.innerHTML = '';
+        (window as any).turnstile.render(widgetRef.current, {
+          sitekey: siteKey,
+          callback: (tok: string) => onTurnstileToken?.(tok),
+        });
+      }
+    };
+    if ((window as any).turnstile) {
+      renderWidget();
+    } else {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.onload = renderWidget;
+      document.head.appendChild(script);
+    }
+    return () => {
+      mounted = false;
+    };
+  }, [siteKey, onTurnstileToken]);
   return (
     <div className="bg-[#131318] dark:bg-[#131318] border-0 rounded-xl p-6 md:p-8 flex-1 flex flex-col justify-between">
       <h2 className="text-xl md:text-2xl font-bold text-[#F7F7F8] dark:text-white tracking-tight">
@@ -158,6 +190,15 @@ export default function PublicOnboardingForm({
             />
           </div>
         </div>
+
+        {siteKey && (
+          <div>
+            <div ref={widgetRef} />
+            {turnstileError && (
+              <p className="text-xs text-[#F0607A] mt-1">{turnstileError}</p>
+            )}
+          </div>
+        )}
 
         <div className="pt-3 flex items-center justify-between gap-4 mt-auto">
           <button

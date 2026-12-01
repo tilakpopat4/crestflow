@@ -64,7 +64,7 @@ export async function authenticateDriveUser(
   }
   const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
   const projectId = env.FIREBASE_PROJECT_ID || creds.project_id;
-  const user = await verifyFirebaseIdToken(idToken, projectId);
+  const user = await verifyFirebaseIdToken(idToken, projectId, env);
   return { creds, user };
 }
 

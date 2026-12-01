@@ -92,6 +92,7 @@ export interface ServiceAccountCredentials {
 export interface VerifiedUser {
   uid: string;
   email?: string;
+  email_verified?: boolean;
   name?: string;
   admin?: boolean;
 }

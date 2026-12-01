@@ -103,7 +103,9 @@ export async function verifyFirebaseIdToken(
     iat: number;
     sub: string;
     email?: string;
+    email_verified?: boolean;
     name?: string;
+    admin?: boolean;
   };
 
   try {
@@ -201,7 +203,9 @@ export async function verifyFirebaseIdToken(
   return {
     uid: payload.sub,
     email: payload.email,
+    email_verified: payload.email_verified === true,
     name: payload.name,
+    admin: payload.admin === true,
   };
 }
 

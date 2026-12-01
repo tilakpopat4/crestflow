@@ -38,8 +38,11 @@ describe('Security Hardening Firestore & Storage Rules Suite', () => {
     const normalDb = testEnv.authenticatedContext(U_NORMAL, { email: 'normal@test.com' }).firestore();
     await assertFails(normalDb.collection('admin_users').doc('admin@test.com').get());
 
-    const adminDb = testEnv.authenticatedContext(U_ADMIN, { email: 'admin@test.com', admin: true }).firestore();
+    const adminDb = testEnv.authenticatedContext(U_ADMIN, { email: 'admin@test.com', email_verified: true, admin: true }).firestore();
     await assertSucceeds(adminDb.collection('admin_users').doc('admin@test.com').get());
+
+    const unverifiedSuperDb = testEnv.authenticatedContext('uid_unv_super', { email: 'tilakpopat2007@gmail.com', email_verified: false }).firestore();
+    await assertFails(unverifiedSuperDb.collection('admin_users').doc('admin@test.com').get());
   });
 
   test('2. blocked_users: blocked user is denied on isSignedIn() and entitled() paths', async () => {
@@ -65,5 +68,15 @@ describe('Security Hardening Firestore & Storage Rules Suite', () => {
 
     const bigImgRef = storage.ref(`profilePictures/${U_NORMAL}/big.png`);
     await assertFails(bigImgRef.put(Buffer.alloc(2 * 1024 * 1024 + 10), { contentType: 'image/png' }));
+  });
+
+  test('5. profiles/{uid}/private/drive: denied for owner and other users (read and write)', async () => {
+    const ownerDb = testEnv.authenticatedContext(U_NORMAL, { email: 'user@test.com', email_verified: true }).firestore();
+    const otherDb = testEnv.authenticatedContext('user_other', { email: 'other@test.com', email_verified: true }).firestore();
+
+    await assertFails(ownerDb.collection('profiles').doc(U_NORMAL).collection('private').doc('drive').get());
+    await assertFails(ownerDb.collection('profiles').doc(U_NORMAL).collection('private').doc('drive').set({ refreshToken: 'leak' }));
+    await assertFails(otherDb.collection('profiles').doc(U_NORMAL).collection('private').doc('drive').get());
+    await assertFails(otherDb.collection('profiles').doc(U_NORMAL).collection('private').doc('drive').set({ refreshToken: 'leak' }));
   });
 });

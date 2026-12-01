@@ -33,6 +33,7 @@ export interface SubmitServiceRequestParams {
   proposedRate?: string;
   projectDetails: string;
   currentUser: { uid: string; email?: string | null };
+  turnstileToken?: string;
 }
 
 export async function submitOnboardingServiceRequest(params: SubmitServiceRequestParams): Promise<{
@@ -89,6 +90,7 @@ export async function submitOnboardingServiceRequest(params: SubmitServiceReques
       instagram: instagram?.trim() || undefined,
       proposedRate: proposedRate && !isNaN(Number(proposedRate)) ? Number(proposedRate) : undefined,
       projectDetails: projectDetails.trim(),
+      turnstileToken: params.turnstileToken,
     }),
   }).catch((notifyErr) => console.warn('Automated lead email notification failed:', notifyErr));
 

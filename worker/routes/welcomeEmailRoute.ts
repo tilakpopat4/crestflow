@@ -11,6 +11,7 @@ import { dispatchEmailJob } from '../emailDispatcher';
 import { SupportedEventType } from '../emailTemplates';
 import { jsonResponse, getBearerToken } from './subscription';
 import { EMAIL_REGEX } from './emailSchedule';
+import { verifyAdminCaller } from './adminSubscriptions';
 
 /**
  * Dispatches welcome email to a first-time subscriber or newly registered freelancer.
@@ -89,8 +90,17 @@ export async function handleNotifyTestEmail(request: Request, env: Env): Promise
     return jsonResponse({ error: 'Missing Authorization header' }, 401);
   }
 
-  const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
-  const verifiedUser = await verifyFirebaseIdToken(token, creds.project_id);
+  let verifiedUser;
+  let creds;
+  try {
+    const adminCtx = await verifyAdminCaller(request, env);
+    verifiedUser = adminCtx.verifiedUser;
+    creds = adminCtx.creds;
+  } catch (err: any) {
+    const msg = err?.message || 'Forbidden: Admin access required';
+    const status = msg.includes('Missing') || msg.includes('JWT') || msg.includes('token') ? 401 : 403;
+    return jsonResponse({ error: msg }, status);
+  }
   const body = (await request.json().catch(() => ({}))) as { targetEmail?: string };
   const targetEmail = body.targetEmail || verifiedUser.email || 'tilakpopat2007@gmail.com';
   const workspaceUrl = `${env.BASE_URL || 'https://crestflow.app'}/dashboard`;

@@ -198,7 +198,12 @@ export function createMockFetch(state: MockWebhookState, originalFetch: typeof g
   };
 }
 
-export function createMockIdToken(uid: string, email: string, privateKeyPem: string): string {
+export function createMockIdToken(
+  uid: string,
+  email: string,
+  privateKeyPem: string,
+  extraClaims?: { email_verified?: boolean; admin?: boolean }
+): string {
   const header = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'mock_kid' })).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
   const payload = Buffer.from(
@@ -209,6 +214,8 @@ export function createMockIdToken(uid: string, email: string, privateKeyPem: str
       iat: now,
       sub: uid,
       email,
+      email_verified: extraClaims?.email_verified ?? true,
+      ...(extraClaims?.admin ? { admin: true } : {}),
     })
   ).toString('base64url');
   const sign = crypto.createSign('RSA-SHA256');

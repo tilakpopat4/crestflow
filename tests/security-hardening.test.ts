@@ -219,4 +219,242 @@ describe('Security Hardening Verification Suite', () => {
     assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
     assert.ok(html.includes('&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;'));
   });
+
+  it('5. Admin & test-email hardening: non-admin & unverified admin rejected; verified & custom-claim admins pass', async () => {
+    const nonAdminTok = createMockIdToken('uid_clean_1', 'clean@test.com', keyPair.privateKey);
+    const resNonAdmin = await worker.fetch(
+      new Request('https://crestflow.space/api/notify/test-email', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${nonAdminTok}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetEmail: 'someone@example.com' }),
+      }),
+      testEnv,
+    );
+    assert.equal(resNonAdmin.status, 403);
+
+    const unverifiedAdminTok = createMockIdToken('uid_unv_admin', 'tilakpopat2007@gmail.com', keyPair.privateKey, { email_verified: false });
+    const resUnverified = await worker.fetch(
+      new Request('https://crestflow.space/api/notify/test-email', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${unverifiedAdminTok}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetEmail: 'someone@example.com' }),
+      }),
+      testEnv,
+    );
+    assert.equal(resUnverified.status, 403);
+
+    const verifiedAdminTok = createMockIdToken('uid_ver_admin', 'tilakpopat2007@gmail.com', keyPair.privateKey, { email_verified: true });
+    const resVerified = await worker.fetch(
+      new Request('https://crestflow.space/api/notify/test-email', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${verifiedAdminTok}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetEmail: 'target@example.com' }),
+      }),
+      testEnv,
+    );
+    assert.equal(resVerified.status, 200);
+
+    const claimAdminTok = createMockIdToken('uid_claim_admin', 'other@test.com', keyPair.privateKey, { email_verified: false, admin: true });
+    const resClaim = await worker.fetch(
+      new Request('https://crestflow.space/api/admin/settings', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${claimAdminTok}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ settingId: 'pricing_config', data: { updated: true } }),
+      }),
+      testEnv,
+    );
+    assert.equal(resClaim.status, 200);
+  });
+
+  it('6. /api/notify/new-client-request validates freelancerId, Turnstile, field lengths, and rate limits', async () => {
+    const turnstileEnv = {
+      ...testEnv,
+      TURNSTILE_SECRET_KEY: 'turnstile-secret-test',
+    };
+
+    // Invalid freelancerId values -> 400
+    for (const badId of ['../x', 'a/b', 'a?b=1']) {
+      const resBad = await worker.fetch(
+        new Request('https://crestflow.space/api/notify/new-client-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '20.0.0.1' },
+          body: JSON.stringify({
+            freelancerId: badId,
+            clientName: 'Acme',
+            contactName: 'Jane',
+            contactEmail: 'jane@acme.com',
+            contactPhone: '+919876543210',
+            projectDetails: 'Video edit',
+            turnstileToken: 'ok',
+          }),
+        }),
+        turnstileEnv,
+      );
+      assert.equal(resBad.status, 400);
+    }
+
+    // Missing Turnstile token -> 400
+    mockState.profiles!.set('freelancer_1', {
+      email: 'creator@test.com',
+      name: 'Creator',
+      emailNotificationsEnabled: true,
+    });
+    const resMissingTs = await worker.fetch(
+      new Request('https://crestflow.space/api/notify/new-client-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '20.0.0.2' },
+        body: JSON.stringify({
+          freelancerId: 'freelancer_1',
+          clientName: 'Acme',
+          contactName: 'Jane',
+          contactEmail: 'jane@acme.com',
+          contactPhone: '+919876543210',
+          projectDetails: 'Video edit',
+        }),
+      }),
+      turnstileEnv,
+    );
+    assert.equal(resMissingTs.status, 400);
+
+    // Invalid Turnstile token -> 403
+    mockState.turnstileValid = false;
+    const resBadTs = await worker.fetch(
+      new Request('https://crestflow.space/api/notify/new-client-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '20.0.0.3' },
+        body: JSON.stringify({
+          freelancerId: 'freelancer_1',
+          clientName: 'Acme',
+          contactName: 'Jane',
+          contactEmail: 'jane@acme.com',
+          contactPhone: '+919876543210',
+          projectDetails: 'Video edit',
+          turnstileToken: 'bad',
+        }),
+      }),
+      turnstileEnv,
+    );
+    assert.equal(resBadTs.status, 403);
+
+    // Overlong clientName -> 400
+    mockState.turnstileValid = true;
+    const resLong = await worker.fetch(
+      new Request('https://crestflow.space/api/notify/new-client-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '20.0.0.4' },
+        body: JSON.stringify({
+          freelancerId: 'freelancer_1',
+          clientName: 'x'.repeat(101),
+          contactName: 'Jane',
+          contactEmail: 'jane@acme.com',
+          contactPhone: '+919876543210',
+          projectDetails: 'Video edit',
+          turnstileToken: 'ok',
+        }),
+      }),
+      turnstileEnv,
+    );
+    assert.equal(resLong.status, 400);
+
+    // 6th request from same IP -> 429
+    for (let i = 0; i < 5; i++) {
+      const ok = await worker.fetch(
+        new Request('https://crestflow.space/api/notify/new-client-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '20.0.0.5' },
+          body: JSON.stringify({
+            freelancerId: 'freelancer_1',
+            clientName: 'Acme',
+            contactName: 'Jane',
+            contactEmail: 'jane@acme.com',
+            contactPhone: '+919876543210',
+            projectDetails: 'Video edit',
+            turnstileToken: 'ok',
+          }),
+        }),
+        turnstileEnv,
+      );
+      assert.equal(ok.status, 200);
+    }
+    const res6th = await worker.fetch(
+      new Request('https://crestflow.space/api/notify/new-client-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '20.0.0.5' },
+        body: JSON.stringify({
+          freelancerId: 'freelancer_1',
+          clientName: 'Acme',
+          contactName: 'Jane',
+          contactEmail: 'jane@acme.com',
+          projectDetails: 'Video edit',
+          turnstileToken: 'ok',
+        }),
+      }),
+      turnstileEnv,
+    );
+    assert.equal(res6th.status, 429);
+  });
+
+  it('7. /api/public-profile rejects invalid handles, removes profiles fallback, and strips private fields', async () => {
+    const resBad = await worker.fetch(new Request('https://crestflow.space/api/public-profile?handle=../x'), testEnv);
+    assert.equal(resBad.status, 400);
+
+    // Present in private profiles/{handle} only -> must 404 (no fallback)
+    mockState.profiles!.set('private_only', {
+      name: 'Secret',
+      phone: '+919999999999',
+      email: 'secret@test.com',
+      isPublicProfile: false,
+    });
+    const resPriv = await worker.fetch(new Request('https://crestflow.space/api/public-profile?handle=private_only'), testEnv);
+    assert.equal(resPriv.status, 404);
+
+    // Present in public_profiles/{handle} with extra private fields -> 200 without phone/email/tokens
+    mockState.extraDocs!.set('public_profiles/tilak', {
+      userId: 'uid_tilak',
+      username: 'tilak',
+      name: 'Tilak Popat',
+      professionalTitle: 'Video Editor',
+      phone: '+919876543210',
+      email: 'tilak@private.com',
+      refreshToken: 'secret-token',
+    });
+    const resPub = await worker.fetch(new Request('https://crestflow.space/api/public-profile?handle=tilak'), testEnv);
+    assert.equal(resPub.status, 200);
+    const body = (await resPub.json()) as { profile: Record<string, any> };
+    assert.equal(body.profile.name, 'Tilak Popat');
+    assert.equal(body.profile.phone, undefined);
+    assert.equal(body.profile.email, undefined);
+    assert.equal(body.profile.refreshToken, undefined);
+  });
+
+  it('8. /api/drive/status rejects blocked users (403) and never leaks refreshToken or accessToken', async () => {
+    const blockedTok = createMockIdToken('uid_blocked_1', 'blocked@test.com', keyPair.privateKey);
+    const resBlocked = await worker.fetch(
+      new Request('https://crestflow.space/api/drive/status', {
+        headers: { Authorization: `Bearer ${blockedTok}` },
+      }),
+      testEnv,
+    );
+    assert.equal(resBlocked.status, 403);
+
+    mockState.profiles!.set('uid_clean_1/private/drive', {
+      connected: true,
+      refreshToken: 'super-secret-refresh-token',
+      accessToken: 'temp-access-token',
+      expiresAt: Date.now() + 3600_000,
+      connectedEmail: 'clean@test.com',
+    });
+    const cleanTok = createMockIdToken('uid_clean_1', 'clean@test.com', keyPair.privateKey);
+    const resStatus = await worker.fetch(
+      new Request('https://crestflow.space/api/drive/status', {
+        headers: { Authorization: `Bearer ${cleanTok}` },
+      }),
+      testEnv,
+    );
+    assert.equal(resStatus.status, 200);
+    const statusJson = (await resStatus.json()) as Record<string, any>;
+    assert.equal(statusJson.connected, true);
+    assert.equal(statusJson.refreshToken, undefined);
+    assert.equal(statusJson.accessToken, undefined);
+  });
 });

@@ -11,9 +11,11 @@ service cloud.firestore {
 
     function isAdmin() {
       return isSignedIn() && (
-        (request.auth.token.email != null && request.auth.token.email == 'tilakpopat2007@gmail.com') ||
-        (request.auth.token.email != null && exists(/databases/$(database)/documents/admin_users/$(request.auth.token.email.lower()))) ||
-        request.auth.token.admin == true
+        request.auth.token.admin == true ||
+        (request.auth.token.email_verified == true && request.auth.token.email != null && (
+          request.auth.token.email == 'tilakpopat2007@gmail.com' ||
+          exists(/databases/$(database)/documents/admin_users/$(request.auth.token.email.lower()))
+        ))
       );
     }
 
@@ -174,7 +176,8 @@ service cloud.firestore {
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'isAdmin', 'is_admin', 'plan', 'entitlement', 'entitlementStatus', 'validUntil', 'subscriptionPlan', 'subscriptionStatus', 'currentPeriodEnd', 'currentPeriodStart', 'razorpaySubscriptionId', 'cancelAtPeriodEnd', 'accessUntil', 'trialUsed', 'trialClaimed', 'trialClaimedAt', 'trialStartedAt', 'trialEndsAt', 'hasHadTrial', 'createdAt']))
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['username', 'sampleWorks']) || entitled(profileId));
       allow delete: if isOwner(profileId);
-      match /private/{docId} { allow read: if isOwner(profileId); allow write: if isOwner(profileId) && entitled(profileId); }
+      match /private/drive { allow read, write: if false; }
+      match /private/{docId} { allow read: if docId != 'drive' && isOwner(profileId); allow write: if docId != 'drive' && isOwner(profileId) && entitled(profileId); }
     }
 
     // 4b. Legacy Public Profiles, 4c. Public Portfolio Profiles & Works, 4d. Portfolio Stats

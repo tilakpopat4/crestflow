@@ -264,9 +264,9 @@ describe('Server Entitlements, Worker Enforcement, Razorpay Verify & Public Invo
   it('4. Onboarding requests pause only after >30 days expired on /api/public-profile', async () => {
     const uidRecent = 'u_exp_10d';
     const uidOld = 'u_exp_45d';
-    state.profiles!.set('recentpro', { userId: uidRecent, username: 'recentpro', name: 'Recent Expiring' });
+    state.extraDocs!.set('public_profiles/recentpro', { userId: uidRecent, username: 'recentpro', name: 'Recent Expiring' });
     state.entitlements!.set(uidRecent, { userId: uidRecent, status: 'expired', validUntil: new Date(Date.now() - 10 * 86400_000).toISOString() });
-    state.profiles!.set('oldpro', { userId: uidOld, username: 'oldpro', name: 'Old Expiring' });
+    state.extraDocs!.set('public_profiles/oldpro', { userId: uidOld, username: 'oldpro', name: 'Old Expiring' });
     state.entitlements!.set(uidOld, { userId: uidOld, status: 'expired', validUntil: new Date(Date.now() - 45 * 86400_000).toISOString() });
 
     const r1 = await worker.fetch(new Request('https://crestflow.space/api/public-profile?handle=recentpro'), ENV);

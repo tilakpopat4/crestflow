@@ -1,7 +1,7 @@
 import { Env } from '../types';
-import { verifyFirebaseIdToken } from '../auth';
 import { getBearerToken } from './subscription';
 import { parseServiceAccount, getFirestoreDoc, setFirestoreDoc } from '../firestore';
+import { verifyAdminCaller } from './adminSubscriptions';
 
 function jsonResponse(data: any, status = 200, corsHeaders?: Record<string, string>): Response {
   return new Response(JSON.stringify(data), {
@@ -48,25 +48,8 @@ function getCorsHeaders(request: Request): Record<string, string> {
 }
 
 async function verifyAdminUser(request: Request, env: Env) {
-  const token = getBearerToken(request);
-  if (!token) throw new Error('Missing Authorization header');
-  const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
-  const projectId = env.FIREBASE_PROJECT_ID || creds.project_id;
-  const user = await verifyFirebaseIdToken(token, projectId);
-  const normalizedEmail = (user.email || '').trim().toLowerCase();
-  const isSuperAdmin = normalizedEmail === 'tilakpopat2007@gmail.com';
-  const hasAdminClaim = (user as any).admin === true;
-  let isDbAdmin = false;
-  if (!isSuperAdmin && !hasAdminClaim && normalizedEmail) {
-    try {
-      const adminDoc = await getFirestoreDoc(creds, `admin_users/${encodeURIComponent(normalizedEmail)}`);
-      isDbAdmin = Boolean(adminDoc);
-    } catch {}
-  }
-  if (!isSuperAdmin && !hasAdminClaim && !isDbAdmin) {
-    throw new Error('Forbidden: Admin access required');
-  }
-  return { user, creds };
+  const { verifiedUser, creds } = await verifyAdminCaller(request, env);
+  return { user: verifiedUser, creds };
 }
 
 /**

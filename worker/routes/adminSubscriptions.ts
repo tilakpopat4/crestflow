@@ -15,18 +15,21 @@ export async function verifyAdminCaller(request: Request, env: Env) {
   if (!idToken) throw new Error('Missing Authorization header');
   const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
   const projectId = env.FIREBASE_PROJECT_ID || creds.project_id;
-  const verifiedUser = await verifyFirebaseIdToken(idToken, projectId);
+  const verifiedUser = await verifyFirebaseIdToken(idToken, projectId, env);
   const callerEmail = (verifiedUser.email || '').trim().toLowerCase();
 
-  let isAuthorized = callerEmail === SUPER_ADMIN_EMAIL;
-  if (!isAuthorized) {
-    try {
-      const token = await getGoogleAccessToken(creds);
-      const url = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents/admin_users/${encodeURIComponent(callerEmail)}`;
-      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-      isAuthorized = res.status === 200;
-    } catch {
-      isAuthorized = false;
+  let isAuthorized = verifiedUser.admin === true;
+  if (!isAuthorized && verifiedUser.email_verified === true && callerEmail) {
+    isAuthorized = callerEmail === SUPER_ADMIN_EMAIL;
+    if (!isAuthorized) {
+      try {
+        const token = await getGoogleAccessToken(creds);
+        const url = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents/admin_users/${encodeURIComponent(callerEmail)}`;
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+        isAuthorized = res.status === 200;
+      } catch {
+        isAuthorized = false;
+      }
     }
   }
 
