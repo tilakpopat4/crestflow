@@ -144,6 +144,10 @@ export async function launchPlanCheckout(params: PlanCheckoutParams): Promise<{
   const options: Record<string, unknown> = {
     key: createData.keyId,
     name: 'CrestFlow Pro',
+    image:
+      typeof window !== 'undefined' && window.location.protocol === 'https:'
+        ? `${window.location.origin}/app_logo_icon.png`
+        : 'https://crestflow.space/app_logo_icon.png',
     description:
       mode === 'subscription'
         ? `${createData.planTitle || 'Pro'} Auto-Renewing Plan`
