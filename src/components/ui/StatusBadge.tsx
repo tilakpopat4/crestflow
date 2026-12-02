@@ -44,10 +44,10 @@ const STATUS_STYLE_MAP: Record<string, BadgeStyle> = {
   approved: { container: 'bg-badge-paid-bg text-badge-paid-fg text-xs font-semibold', icon: 'check' },
   accepted: { container: 'bg-badge-paid-bg text-badge-paid-fg text-xs font-semibold', icon: 'check' },
 
-  pending: { container: 'bg-badge-pending-bg text-badge-pending-fg border border-border-default text-xs font-medium', icon: 'clock' },
-  invoiced: { container: 'bg-badge-pending-bg text-badge-pending-fg border border-border-default text-xs font-medium', icon: 'clock' },
-  grace: { container: 'bg-badge-pending-bg text-badge-pending-fg border border-border-default text-xs font-medium', icon: 'clock' },
-  pending_review: { container: 'bg-badge-pending-bg text-badge-pending-fg border border-border-default text-xs font-medium', icon: 'clock' },
+  pending: { container: 'bg-badge-pending-bg text-badge-pending-fg text-xs font-medium', icon: 'clock' },
+  invoiced: { container: 'bg-badge-pending-bg text-badge-pending-fg text-xs font-medium', icon: 'clock' },
+  grace: { container: 'bg-badge-pending-bg text-badge-pending-fg text-xs font-medium', icon: 'clock' },
+  pending_review: { container: 'bg-badge-pending-bg text-badge-pending-fg text-xs font-medium', icon: 'clock' },
 
   overdue: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[15px] font-bold', icon: 'alert' },
   expired: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[15px] font-bold', icon: 'alert' },

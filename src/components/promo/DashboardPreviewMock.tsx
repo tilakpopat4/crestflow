@@ -88,7 +88,7 @@ export const DashboardPreviewMock: React.FC = () => {
                   <Calendar className="size-3 text-text-secondary" strokeWidth={1.5} />
                   <span>280 days worked</span>
                 </span>
-                <span className="text-xs text-text-primary bg-bg-surface-raised border border-border-default px-2 py-0.5 rounded-full">
+                <span className="text-xs text-text-primary bg-bg-surface-raised px-[9px] py-[3px] rounded-full">
                   Pro: 22 days left
                 </span>
               </div>

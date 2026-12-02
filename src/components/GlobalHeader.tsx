@@ -186,7 +186,7 @@ export default function GlobalHeader({
                   <img
                     src={user.photoURL}
                     alt="Profile"
-                    className="w-7 h-7 rounded-full object-cover border border-border-default"
+                    className="w-7 h-7 rounded-full object-cover"
                     referrerPolicy="no-referrer"
                     decoding="async"
                   />

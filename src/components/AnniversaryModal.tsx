@@ -53,7 +53,7 @@ export default function AnniversaryModal({
           </div>
 
           <div>
-            <div className="inline-block px-3 py-1 rounded-full bg-bg-surface-raised border border-border-default text-text-secondary text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="inline-block px-[13px] py-[5px] rounded-full bg-bg-surface-raised text-text-secondary text-xs font-bold uppercase tracking-wider mb-2">
               {isExactToday ? 'Milestone Reached Today' : 'Recent Career Milestone'}
             </div>
           </div>

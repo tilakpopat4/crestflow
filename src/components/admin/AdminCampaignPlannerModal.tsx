@@ -178,8 +178,8 @@ export default function AdminCampaignPlannerModal({
           <button
             type="button"
             onClick={() => setActiveTab('compose')}
-            className={`py-3 px-3 inline-flex items-center gap-1.5 border-b-2 transition-colors cursor-pointer ${
-              activeTab === 'compose' ? 'border-border-default text-text-primary font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
+            className={`pt-3 pb-[14px] px-3 inline-flex items-center gap-1.5 rounded-t-lg transition-colors cursor-pointer ${
+              activeTab === 'compose' ? 'bg-bg-surface-raised text-text-primary font-semibold' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             <Edit3 className="w-3.5 h-3.5" />
@@ -188,8 +188,8 @@ export default function AdminCampaignPlannerModal({
           <button
             type="button"
             onClick={() => setActiveTab('preview')}
-            className={`py-3 px-3 inline-flex items-center gap-1.5 border-b-2 transition-colors cursor-pointer ${
-              activeTab === 'preview' ? 'border-border-default text-text-primary font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
+            className={`pt-3 pb-[14px] px-3 inline-flex items-center gap-1.5 rounded-t-lg transition-colors cursor-pointer ${
+              activeTab === 'preview' ? 'bg-bg-surface-raised text-text-primary font-semibold' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             <Eye className="w-3.5 h-3.5" />

@@ -57,7 +57,7 @@ export default function AccessStatusBadgeButton({ onOpenSubscriptionModal }: Acc
       className={
         isCritical
           ? 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[15px] font-bold bg-badge-overdue-bg text-badge-overdue-fg cursor-pointer border-0 shrink-0'
-          : 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-150 bg-bg-surface-raised hover:bg-btn-secondary-hover text-text-primary cursor-pointer border border-border-default shrink-0'
+          : 'flex items-center gap-1.5 px-[11px] py-[7px] rounded-full text-xs font-medium transition-colors duration-150 bg-bg-surface-raised hover:bg-btn-secondary-hover text-text-primary cursor-pointer border-0 shrink-0'
       }
       title={title}
     >

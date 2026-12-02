@@ -176,7 +176,7 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
           <div>
             <h3 className="text-lg font-bold text-text-primary tracking-tight flex items-center gap-2">
               Sticky Notes
-              <span className="text-xs font-medium px-2 py-0.5 bg-bg-surface border border-border-default text-text-secondary rounded-full">
+              <span className="text-xs font-medium px-[9px] py-[3px] bg-bg-surface text-text-secondary rounded-full">
                 {notes.length}
               </span>
             </h3>
@@ -228,7 +228,7 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
         </div>
       ) : filteredNotes.length === 0 ? (
         <div className="py-12 border border-dashed border-border-default rounded-lg text-center space-y-2">
-          <div className="w-10 h-10 mx-auto rounded-full bg-bg-surface border border-border-default flex items-center justify-center text-text-secondary">
+          <div className="w-10 h-10 mx-auto rounded-full bg-bg-surface flex items-center justify-center text-text-secondary">
             <Pin size={20} strokeWidth={1.5} />
           </div>
           <p className="text-xs font-semibold text-text-primary">No sticky notes found</p>
@@ -370,8 +370,8 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
                         key={color}
                         type="button"
                         onClick={() => setFormData({ ...formData, color })}
-                        className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors duration-150 ${style.bg} ${
-                          isSelected ? 'border-border-strong' : 'border-border-default'
+                        className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors duration-150 ${style.bg} ${
+                          isSelected ? 'bg-bg-surface-raised font-bold' : ''
                         } cursor-pointer`}
                         title={color}
                       >

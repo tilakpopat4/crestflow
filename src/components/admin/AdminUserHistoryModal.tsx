@@ -87,7 +87,7 @@ export default function AdminUserHistoryModal({ user, isOpen, onClose }: AdminUs
               <img
                 src={displayUser.photoURL}
                 alt={displayUser.name}
-                className="w-11 h-11 rounded-full object-cover shrink-0 border border-border-default"
+                className="w-11 h-11 rounded-full object-cover shrink-0"
               />
             ) : (
               <div className="w-11 h-11 rounded-full bg-bg-surface flex items-center justify-center text-text-secondary font-bold shrink-0">

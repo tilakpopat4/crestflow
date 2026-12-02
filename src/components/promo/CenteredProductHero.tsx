@@ -21,7 +21,7 @@ export const CenteredProductHero: React.FC<CenteredProductHeroProps> = ({
       className="relative isolate overflow-hidden px-4 sm:px-6 md:px-8 pt-8 sm:pt-12 pb-0 max-w-[1280px] mx-auto w-full text-center flex-1 flex flex-col items-center justify-between min-h-0"
     >
       <div className="mx-auto max-w-4xl flex flex-col items-center">
-        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-bg-surface-raised border border-border-default text-xs font-medium tracking-wider uppercase text-text-secondary mb-4 sm:mb-5">
+        <span className="inline-flex items-center gap-2 px-[13px] py-[5px] rounded-full bg-bg-surface-raised text-xs font-medium tracking-wider uppercase text-text-secondary mb-4 sm:mb-5">
           Built for Indian freelancers &amp; studios
         </span>
 

@@ -166,7 +166,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
               aria-label="Toggle Platform Subscription System"
               onClick={() => handleToggleSubscription(!isSubscriptionEnabled)}
               disabled={togglingSubscription}
-              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 focus:outline-none cursor-pointer border-0 ${
+              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 cursor-pointer border-0 ${
                 isSubscriptionEnabled ? 'admin-toggle-active' : 'admin-toggle-inactive'
               }`}
             >
@@ -201,7 +201,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
               aria-label="Toggle AI Work Summarizer"
               onClick={() => handleToggleAi(!isAiEnabled)}
               disabled={togglingAi}
-              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 focus:outline-none cursor-pointer border-0 ${
+              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 cursor-pointer border-0 ${
                 isAiEnabled ? 'admin-toggle-active' : 'admin-toggle-inactive'
               }`}
             >

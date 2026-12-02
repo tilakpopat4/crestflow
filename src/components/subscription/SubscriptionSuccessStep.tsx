@@ -13,7 +13,7 @@ export const SubscriptionSuccessStep: React.FC<SubscriptionSuccessStepProps> = (
 
   return (
     <div className="text-center py-6 space-y-4">
-      <div className="w-12 h-12 rounded-full bg-bg-surface-raised border border-border-default text-text-primary mx-auto flex items-center justify-center">
+      <div className="w-12 h-12 rounded-full bg-bg-surface-raised text-text-primary mx-auto flex items-center justify-center">
         <ShieldCheck size={26} />
       </div>
       <div>

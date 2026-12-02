@@ -186,7 +186,7 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
           <motion.button
             onClick={() => setActiveTab('work')}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-            className={`relative pb-3 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-2 outline-none cursor-pointer border-0 bg-transparent ${
+            className={`relative pb-3 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer border-0 bg-transparent ${
               activeTab === 'work' ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -199,7 +199,7 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
           <motion.button
             onClick={() => setActiveTab('invoices')}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-            className={`relative pb-3 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-2 outline-none cursor-pointer border-0 bg-transparent ${
+            className={`relative pb-3 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer border-0 bg-transparent ${
               activeTab === 'invoices' ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -212,7 +212,7 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
           <motion.button
             onClick={() => setActiveTab('settings')}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-            className={`relative pb-3 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-2 outline-none cursor-pointer border-0 bg-transparent ${
+            className={`relative pb-3 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer border-0 bg-transparent ${
               activeTab === 'settings' ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
             }`}
           >

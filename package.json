@@ -13,6 +13,7 @@
     "test:security": "npx firebase-tools emulators:exec --only firestore \"npx tsx --test tests/billing-anti-bypass.test.ts tests/entitlements-rules.test.ts tests/security-rules-hardening.test.ts\"",
     "check:colors": "node scripts/check-colors.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
+    "check:pills": "node scripts/check-pill-borders.mjs",
     "deploy": "npm run build && npx wrangler deploy",
     "android:sync": "npm run build && npx cap sync android"
   },
