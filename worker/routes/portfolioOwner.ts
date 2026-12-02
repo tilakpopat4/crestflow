@@ -146,6 +146,7 @@ export async function handleSaveOwnerWork(request: Request, env: Env): Promise<R
     return jsonResponse({ error: 'Only YouTube, Vimeo, Google Drive preview, and allowlisted HTTPS image URLs are supported.' }, 400, request, env);
   }
 
+  const isExplicitImage = w.mediaType === 'image';
   const workId = sanitizePlainText(w.id || crypto.randomUUID(), 80);
   const cleanWork: PortfolioWorkItem = {
     id: workId,
@@ -155,9 +156,9 @@ export async function handleSaveOwnerWork(request: Request, env: Env): Promise<R
     year: sanitizePlainText(w.year || String(new Date().getFullYear()), 10),
     clientLabel: sanitizePlainText(w.clientLabel || '', 80),
     description: sanitizePlainText(w.description || '', 240),
-    mediaType: parsed.mediaType,
+    mediaType: isExplicitImage ? 'image' : parsed.mediaType,
     mediaUrl: parsed.mediaUrl,
-    embedUrl: parsed.embedUrl,
+    embedUrl: isExplicitImage ? '' : parsed.embedUrl,
     thumbnailUrl: typeof w.thumbnailUrl === 'string' && w.thumbnailUrl.startsWith('https://') ? w.thumbnailUrl : parsed.defaultThumbnailUrl,
     isPortrait: w.isPortrait === true,
     featured: w.featured === true,
