@@ -24,7 +24,7 @@ function collectFiles(dir, out = []) {
 }
 
 const PILL_CONTEXT_RE =
-  /rounded-full|role=["']tab["']|aria-selected|aria-pressed|aria-current|data-state=["'](?:active|on)["']|data-active|\.active\b|\.selected\b|\.current\b|\b(?:isActive|isSelected|activeTab|activeFilter|activeCategory|activePreset|statusFilter|STATUS_STYLE_MAP)\b|(?:filter|view)\s*===/;
+  /rounded-full|role=["']tab["']|aria-selected|aria-pressed|aria-current|data-state=["'](?:active|on)["']|data-active|\.active\b|\.selected\b|\.current\b|\b(?:isActive|isSelected|activeTab|activeFilter|activeCategory|activePreset|statusFilter|STATUS_STYLE_MAP)\b|(?:filter|view)\s*===|inline-flex\s+rounded-lg\s+bg-bg-surface/;
 
 // Ignore spinners, tiny dots, progress tracks, chart tooltips, pricing cards, and rectangular inputs
 const IGNORE_LINE_RE =

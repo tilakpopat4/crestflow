@@ -144,7 +144,7 @@ export default function ClientOnboardingTab({
           </p>
         </div>
         {isExploring && (
-          <span className="text-xs font-medium text-text-primary bg-bg-surface-raised border border-border-default px-2.5 py-1 rounded">
+          <span className="text-xs font-medium text-text-primary bg-bg-surface-raised px-[11px] py-[5px] rounded-full">
             Sample data
           </span>
         )}
@@ -208,7 +208,7 @@ export default function ClientOnboardingTab({
           />
         </div>
 
-        <div className="flex items-center gap-1 bg-bg-surface border border-border-default p-1 rounded-lg self-start sm:self-auto overflow-x-auto max-w-full">
+        <div className="flex items-center gap-1 bg-bg-surface p-[5px] rounded-lg self-start sm:self-auto overflow-x-auto max-w-full">
           {(['pending', 'accepted', 'declined', 'all'] as FilterStatus[]).map((tab) => {
             const isActive = statusFilter === tab;
             return (
@@ -219,7 +219,7 @@ export default function ClientOnboardingTab({
                 className={`relative px-3 py-1.5 rounded-md text-xs font-semibold capitalize transition-colors duration-120 cursor-pointer border-0 ${
                   isActive
                     ? 'bg-bg-surface-raised text-text-primary'
-                    : 'text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised'
+                    : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
                 }`}
               >
                 <span>

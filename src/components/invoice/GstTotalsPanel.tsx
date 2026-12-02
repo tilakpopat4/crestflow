@@ -27,7 +27,7 @@ export const GstTotalsPanel: React.FC<GstTotalsPanelProps> = ({
     <div className="rounded-xl bg-bg-surface border border-border-default p-4 space-y-3 text-xs">
       <div className="flex items-center justify-between gap-2">
         <span className="font-semibold text-text-primary">Tax &amp; Totals Summary</span>
-        <span className="px-2 py-0.5 rounded bg-bg-surface-raised border border-border-default text-[11px] font-medium text-text-secondary">
+        <span className="px-[9px] py-[3px] rounded-full bg-bg-surface-raised text-[11px] font-medium text-text-secondary">
           {taxMode === 'intra_cgst_sgst'
             ? 'CGST + SGST (Intra-state)'
             : taxMode === 'inter_igst'

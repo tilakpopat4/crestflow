@@ -14,6 +14,7 @@
     "check:colors": "node scripts/check-colors.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:pills": "node scripts/check-pill-borders.mjs",
+    "check:pills:runtime": "node scripts/audit-pills.mjs --phase=after",
     "deploy": "npm run build && npx wrangler deploy",
     "android:sync": "npm run build && npx cap sync android"
   },
@@ -49,6 +50,7 @@
     "@types/papaparse": "^5.5.2",
     "@types/qrcode": "^1.5.6",
     "esbuild": "^0.25.0",
+    "playwright": "^1.65.2",
     "sharp": "^0.35.3",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",

@@ -94,7 +94,7 @@ export default function ClientsTab({
           <div className="flex items-center gap-2.5 flex-wrap">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">Client Directory &amp; Profiles</h2>
             {isExploring && (
-              <span className="text-xs font-medium text-text-primary bg-bg-surface-raised border border-border-default px-2.5 py-1 rounded">
+              <span className="text-xs font-medium text-text-primary bg-bg-surface-raised px-[11px] py-[5px] rounded-full">
                 Sample data
               </span>
             )}

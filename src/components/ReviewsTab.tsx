@@ -109,7 +109,7 @@ export default function ReviewsTab({ user, profile }: ReviewsTabProps) {
           </p>
         </div>
         {isExploring && (
-          <span className="text-xs font-medium text-text-primary bg-bg-surface-raised border border-border-default px-2.5 py-1 rounded self-start">
+          <span className="text-xs font-medium text-text-primary bg-bg-surface-raised px-[11px] py-[5px] rounded-full self-start">
             Sample data
           </span>
         )}

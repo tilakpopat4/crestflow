@@ -177,7 +177,7 @@ export default function AdminEmailHistoryTable({ refreshSignal }: { refreshSigna
             />
           </div>
 
-          <div className="flex items-center bg-bg-app p-1 rounded-lg text-xs font-medium border border-border-default">
+          <div className="flex items-center bg-bg-app p-[5px] rounded-lg text-xs font-medium gap-0.5">
             {(['all', 'sent', 'failed', 'queued'] as const).map((s) => (
               <button
                 key={s}
@@ -186,7 +186,7 @@ export default function AdminEmailHistoryTable({ refreshSignal }: { refreshSigna
                 className={`px-3 py-1 rounded-md capitalize font-medium cursor-pointer transition-colors duration-120 border-0 text-xs ${
                   statusFilter === s
                     ? 'bg-bg-surface-raised text-text-primary font-semibold'
-                    : 'text-text-secondary hover:text-text-primary'
+                    : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
                 }`}
               >
                 {s}

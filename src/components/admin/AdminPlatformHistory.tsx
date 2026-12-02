@@ -107,7 +107,7 @@ export default function AdminPlatformHistory({
 
           <div className="flex items-center gap-2 flex-wrap">
             {/* Filter Pills */}
-            <div className="flex bg-bg-app p-1 rounded-lg text-xs font-medium border border-border-default">
+            <div className="flex bg-bg-app p-[5px] rounded-lg text-xs font-medium gap-0.5">
               {(['all', 'paid', 'invoiced', 'overdue'] as const).map((st) => (
                 <button
                   key={st}
@@ -115,7 +115,7 @@ export default function AdminPlatformHistory({
                   className={`px-3 py-1.5 rounded-md capitalize transition-colors duration-120 border-0 cursor-pointer text-xs ${
                     statusFilter === st
                       ? 'bg-bg-surface-raised text-text-primary font-semibold'
-                      : 'text-text-secondary hover:text-text-primary'
+                      : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
                   }`}
                 >
                   {st}

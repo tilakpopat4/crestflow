@@ -194,7 +194,7 @@ export function InvoiceTable({
                           <button
                             type="button"
                             onClick={() => onConfirmPaymentClaim?.(inv)}
-                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-text-primary hover:text-text-primary bg-bg-surface-raised border border-border-default px-2 py-0.5 rounded cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-text-primary hover:text-text-primary bg-bg-surface-raised px-[9px] py-[3px] rounded-full cursor-pointer border-0"
                             title="Client notified payment. Click to confirm Paid."
                           >
                             <CheckCircle2 size={10} />

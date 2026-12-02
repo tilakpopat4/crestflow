@@ -37,14 +37,14 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
         </div>
 
         {/* Filter Segmented Control */}
-        <div className="inline-flex rounded-lg bg-bg-surface border border-border-default p-0.5 text-xs font-medium shrink-0 self-start sm:self-auto">
+        <div className="inline-flex rounded-lg bg-bg-surface p-[3px] text-xs font-medium shrink-0 self-start sm:self-auto gap-0.5">
           <button
             type="button"
             onClick={() => setFilterType('all')}
             className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer border-0 ${
               filterType === 'all'
                 ? 'bg-bg-surface-raised text-text-primary font-semibold'
-                : 'text-text-secondary hover:text-text-primary'
+                : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
             }`}
           >
             All Clients
@@ -55,7 +55,7 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
             className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer border-0 ${
               filterType === 'due'
                 ? 'bg-bg-surface-raised text-text-primary font-semibold'
-                : 'text-text-secondary hover:text-text-primary'
+                : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
             }`}
           >
             Payment Due
@@ -66,7 +66,7 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
             className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer border-0 ${
               filterType === 'uptodate'
                 ? 'bg-bg-surface-raised text-text-primary font-semibold'
-                : 'text-text-secondary hover:text-text-primary'
+                : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
             }`}
           >
             Up to Date
@@ -77,7 +77,7 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
             className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer border-0 ${
               filterType === 'closed'
                 ? 'bg-bg-surface-raised text-text-primary font-semibold'
-                : 'text-text-secondary hover:text-text-primary'
+                : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
             }`}
           >
             Closed

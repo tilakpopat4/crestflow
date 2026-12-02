@@ -167,10 +167,10 @@ export default function AdminUserHistoryModal({ user, isOpen, onClose }: AdminUs
               <button
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
-                className={`pb-2.5 px-3 text-xs font-semibold inline-flex items-center gap-1.5 border-0 border-b-2 transition-colors duration-120 cursor-pointer shrink-0 ${
+                className={`py-1.5 px-3 text-xs font-semibold inline-flex items-center gap-1.5 rounded-lg border-0 transition-colors duration-120 cursor-pointer shrink-0 ${
                   isSel
-                    ? 'border-border-default text-accent-critical-critical'
-                    : 'border-transparent text-text-secondary hover:text-text-primary'
+                    ? 'bg-bg-surface-raised text-text-primary'
+                    : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />

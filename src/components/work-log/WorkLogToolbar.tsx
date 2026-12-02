@@ -42,7 +42,7 @@ export function WorkLogToolbar({
           <p className="text-text-secondary mt-1 text-sm">Client deliverables.</p>
         </div>
         {isExploring && (
-          <span className="text-xs font-medium text-text-primary bg-bg-surface-raised border border-border-default px-2.5 py-1 rounded">
+          <span className="text-xs font-medium text-text-primary bg-bg-surface-raised px-[11px] py-[5px] rounded-full">
             Sample data
           </span>
         )}
