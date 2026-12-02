@@ -32,6 +32,12 @@ interface PortfolioSetupWizardProps {
 }
 
 const TOTAL_STEPS = 4;
+const WIZARD_STEPS = [
+  { id: 1, title: 'Basic Identity', subtitle: 'Name and headline' },
+  { id: 2, title: 'Availability & Bio', subtitle: 'Status and story' },
+  { id: 3, title: 'Skills & Services', subtitle: 'Tools and rates' },
+  { id: 4, title: 'Sample Works', subtitle: 'Links and visibility' },
+] as const;
 
 /**
  * Step-by-step first-time portfolio builder ("Make Your Own Portfolio").
@@ -98,18 +104,43 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
 
   return (
     <div className="max-w-3xl mx-auto p-5 sm:p-7 rounded-xl bg-bg-surface border border-border-default space-y-6">
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs font-semibold text-text-secondary">
-          <span>Step {step} of {TOTAL_STEPS}</span>
-          <span className="font-mono tabular-figures">{Math.round((step / TOTAL_STEPS) * 100)}%</span>
-        </div>
-        <div className="h-1.5 rounded-full bg-bg-surface-raised overflow-hidden">
-          <div
-            className="h-full bg-btn-primary-bg transition-all duration-200"
-            style={{ width: `${(step / TOTAL_STEPS) * 100}%` }}
-          />
-        </div>
-      </div>
+      <nav aria-label="Portfolio setup progress" className="relative pt-1 pb-2">
+        <div
+          aria-hidden="true"
+          className="hidden sm:block absolute top-4 left-[12.5%] right-[12.5%] border-t border-dotted border-border-default"
+        />
+        <ol className="relative grid grid-cols-4 gap-2">
+          {WIZARD_STEPS.map((item) => {
+            const isDone = step > item.id;
+            const isCurrent = step === item.id;
+            return (
+              <li key={item.id} className="flex flex-col items-center text-center min-w-0">
+                <span
+                  className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold tabular-figures transition-colors ${
+                    isDone
+                      ? 'bg-pill-active-bg text-pill-active-fg'
+                      : isCurrent
+                      ? 'bg-btn-critical-bg text-btn-critical-fg'
+                      : 'bg-bg-surface-raised text-text-secondary'
+                  }`}
+                >
+                  {isDone ? <Check size={14} strokeWidth={2.5} /> : item.id}
+                </span>
+                <span
+                  className={`mt-2 text-[11px] sm:text-xs font-semibold leading-tight truncate max-w-full ${
+                    isDone || isCurrent ? 'text-text-primary' : 'text-text-secondary'
+                  }`}
+                >
+                  {item.title}
+                </span>
+                <span className="hidden sm:block mt-0.5 text-[11px] text-text-secondary leading-tight truncate max-w-full">
+                  {item.subtitle}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
 
       {step === 1 && (
         <div className="space-y-4">
