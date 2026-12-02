@@ -59,7 +59,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
       : works.filter((w) => w.category?.trim() === activeCategory);
     return [...list]
       .map((w) => (detectedPortraits[w.id] && !w.isPortrait ? { ...w, isPortrait: true } : w))
-      .sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
+      .sort((a, b) => a.order - b.order);
   }, [works, activeCategory, detectedPortraits]);
 
   const layoutBlocks = useMemo(() => packPortfolioWorks(filtered), [filtered]);
@@ -171,7 +171,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setSelectedCategory(cat)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors border-0"
+                      className="px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                       style={{
                         backgroundColor: active ? accent : tokens.surface,
                         color: active ? onAccent : tokens.text,

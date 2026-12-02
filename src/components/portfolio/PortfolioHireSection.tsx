@@ -119,10 +119,10 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
 
   const inputStyle = {
     backgroundColor: tokens.raised,
-    borderColor: tokens.border,
     color: tokens.text,
     ['--tw-ring-color' as string]: accent,
   };
+  const inputClassName = 'w-full px-3 py-2.5 rounded-lg border-0 text-sm focus:outline-none focus:ring-2';
 
   return (
     <section id="hire" aria-labelledby="hire-heading" className="py-16 px-4 sm:px-8 border-t" style={{ borderColor: tokens.border }}>
@@ -179,45 +179,45 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="hire-name" className="block text-xs font-semibold mb-1.5">Your name *</label>
-                <input id="hire-name" type="text" required value={contactName} onChange={(e) => setContactName(e.target.value)} className="w-full px-3 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2" style={inputStyle} />
+                <input id="hire-name" type="text" required value={contactName} onChange={(e) => setContactName(e.target.value)} className={inputClassName} style={inputStyle} />
               </div>
               <div>
                 <label htmlFor="hire-email" className="block text-xs font-semibold mb-1.5">Email *</label>
-                <input id="hire-email" type="email" required value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="w-full px-3 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2" style={inputStyle} />
+                <input id="hire-email" type="email" required value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className={inputClassName} style={inputStyle} />
               </div>
               <div>
                 <label htmlFor="hire-phone" className="block text-xs font-semibold mb-1.5">WhatsApp / Phone (optional)</label>
-                <input id="hire-phone" type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="w-full px-3 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2" style={inputStyle} />
+                <input id="hire-phone" type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className={inputClassName} style={inputStyle} />
               </div>
               <div>
                 <label htmlFor="hire-service" className="block text-xs font-semibold mb-1.5">Project type</label>
                 {profile.services.length > 0 ? (
-                  <select id="hire-service" value={serviceType} onChange={(e) => setServiceType(e.target.value)} className="w-full px-3 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2" style={inputStyle}>
+                  <select id="hire-service" value={serviceType} onChange={(e) => setServiceType(e.target.value)} className={inputClassName} style={inputStyle}>
                     {profile.services.map((s) => (
                       <option key={s.id || s.name} value={s.name}>{s.name}</option>
                     ))}
                     <option value="Other">Other</option>
                   </select>
                 ) : (
-                  <input id="hire-service" type="text" value={serviceType} onChange={(e) => setServiceType(e.target.value)} placeholder="e.g. Video editing" className="w-full px-3 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2" style={inputStyle} />
+                  <input id="hire-service" type="text" value={serviceType} onChange={(e) => setServiceType(e.target.value)} placeholder="e.g. Video editing" className={inputClassName} style={inputStyle} />
                 )}
               </div>
               <div>
                 <label htmlFor="hire-budget" className="block text-xs font-semibold mb-1.5">Budget range</label>
-                <input id="hire-budget" type="text" value={budgetRange} onChange={(e) => setBudgetRange(e.target.value)} placeholder="e.g. ₹15,000 - ₹30,000" className="w-full px-3 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2" style={inputStyle} />
+                <input id="hire-budget" type="text" value={budgetRange} onChange={(e) => setBudgetRange(e.target.value)} placeholder="e.g. ₹15,000 - ₹30,000" className={inputClassName} style={inputStyle} />
               </div>
               <div>
                 <label htmlFor="hire-timeline" className="block text-xs font-semibold mb-1.5">Timeline</label>
-                <input id="hire-timeline" type="text" value={timeline} onChange={(e) => setTimeline(e.target.value)} placeholder="e.g. 2 weeks" className="w-full px-3 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2" style={inputStyle} />
+                <input id="hire-timeline" type="text" value={timeline} onChange={(e) => setTimeline(e.target.value)} placeholder="e.g. 2 weeks" className={inputClassName} style={inputStyle} />
               </div>
             </div>
             <div>
               <label htmlFor="hire-desc" className="block text-xs font-semibold mb-1.5">Project description *</label>
-              <textarea id="hire-desc" required rows={4} maxLength={2000} value={projectDetails} onChange={(e) => setProjectDetails(e.target.value)} className="w-full px-3 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2" style={inputStyle} />
+              <textarea id="hire-desc" required rows={4} maxLength={2000} value={projectDetails} onChange={(e) => setProjectDetails(e.target.value)} className={inputClassName} style={inputStyle} />
             </div>
             <div>
               <label htmlFor="hire-ref" className="block text-xs font-semibold mb-1.5">Reference links (optional, https://)</label>
-              <input id="hire-ref" type="url" value={referenceLinks} onChange={(e) => setReferenceLinks(e.target.value)} placeholder="https://..." className="w-full px-3 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2" style={inputStyle} />
+              <input id="hire-ref" type="url" value={referenceLinks} onChange={(e) => setReferenceLinks(e.target.value)} placeholder="https://..." className={inputClassName} style={inputStyle} />
             </div>
             <label className="flex items-start gap-2.5 text-xs cursor-pointer" style={{ color: tokens.muted }}>
               <input type="checkbox" checked={consentGiven} onChange={(e) => setConsentGiven(e.target.checked)} className="mt-0.5" />
