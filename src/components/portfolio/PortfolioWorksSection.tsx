@@ -16,6 +16,18 @@ interface PortfolioWorksSectionProps {
   onSelectWork: (index: number, triggerEl: HTMLElement) => void;
 }
 
+function withAutoplay(embedUrl: string): string {
+  try {
+    const parsed = new URL(embedUrl);
+    if (!parsed.searchParams.has('autoplay')) {
+      parsed.searchParams.set('autoplay', '1');
+    }
+    return parsed.toString();
+  } catch {
+    return embedUrl;
+  }
+}
+
 export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
   works,
   testimonials,
@@ -29,6 +41,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
 }) => {
   const reduced = useReducedMotion();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [playingWorkIds, setPlayingWorkIds] = useState<Record<string, boolean>>({});
 
   const categories = useMemo(() => {
     const set = new Set<string>(['All']);
@@ -94,64 +107,84 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 grid-flow-dense items-start">
+            <div className="grid grid-cols-1 sm:grid-cols-6 gap-5 grid-flow-dense items-start">
               {filtered.map((item, idx) => {
                 const isVideo = item.mediaType !== 'image';
-                const aspectCls = item.isPortrait ? 'col-span-1 aspect-[9/16]' : 'sm:col-span-2 aspect-video';
+                const isPlaying = isVideo && Boolean(item.embedUrl) && Boolean(playingWorkIds[item.id]);
+                const aspectCls = item.isPortrait ? 'sm:col-span-2 aspect-[9/16]' : 'sm:col-span-3 aspect-video';
                 return (
-                  <motion.button
+                  <motion.div
                     key={item.id}
-                    type="button"
                     initial={reduced ? false : { opacity: 0, y: 12 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.04, 0.2) }}
-                    onClick={(e) => onSelectWork(works.findIndex((w) => w.id === item.id), e.currentTarget)}
-                    className={`group relative w-full rounded-xl overflow-hidden border transition-transform hover:-translate-y-0.5 cursor-pointer block text-left ${aspectCls}`}
+                    className={`group relative w-full rounded-xl overflow-hidden border ${aspectCls}`}
                     style={{ backgroundColor: tokens.raised, borderColor: tokens.border }}
                   >
-                    {item.thumbnailUrl ? (
-                      <img
-                        src={item.thumbnailUrl}
-                        alt={item.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    {isPlaying && item.embedUrl ? (
+                      <iframe
+                        src={withAutoplay(item.embedUrl)}
+                        title={item.title}
+                        className="w-full h-full border-0 block"
+                        allow="autoplay; encrypted-media; picture-in-picture"
+                        allowFullScreen
                       />
                     ) : (
-                      <div
-                        className="w-full h-full bg-bg-surface"
-                      />
-                    )}
-
-                    {isVideo && (
-                      <span
-                        className="absolute inset-0 flex items-center justify-center"
-                        aria-hidden="true"
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          if (isVideo && item.embedUrl) {
+                            setPlayingWorkIds((prev) => ({ ...prev, [item.id]: true }));
+                          } else {
+                            onSelectWork(works.findIndex((w) => w.id === item.id), e.currentTarget);
+                          }
+                        }}
+                        className="relative w-full h-full cursor-pointer block text-left border-0 bg-transparent p-0"
+                        aria-label={isVideo ? `Play ${item.title}` : `View ${item.title}`}
                       >
-                        <span
-                          className="w-12 h-12 rounded-full flex items-center justify-center  transition-transform duration-300 group-hover:scale-110"
-                          style={{ backgroundColor: accent, color: onAccent }}
-                        >
-                          <Play size={18} className="ml-0.5" />
-                        </span>
-                      </span>
-                    )}
+                        {item.thumbnailUrl ? (
+                          <img
+                            src={item.thumbnailUrl}
+                            alt={item.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-bg-surface" />
+                        )}
 
-                    {item.featured && (
-                      <span
-                        className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
-                        style={{ backgroundColor: accent, color: onAccent }}
-                      >
-                        Featured
-                      </span>
-                    )}
+                        {isVideo && (
+                          <span
+                            className="absolute inset-0 flex items-center justify-center"
+                            aria-hidden="true"
+                          >
+                            <span
+                              className="w-12 h-12 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+                              style={{ backgroundColor: accent, color: onAccent }}
+                            >
+                              <Play size={18} className="ml-0.5" />
+                            </span>
+                          </span>
+                        )}
 
-                    <div className="absolute inset-x-0 bottom-0 p-4">
-                      <h3 className="text-sm sm:text-base font-semibold text-text-primary line-clamp-2">
-                        {item.title}
-                      </h3>
-                    </div>
-                  </motion.button>
+                        {item.featured && (
+                          <span
+                            className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+                            style={{ backgroundColor: accent, color: onAccent }}
+                          >
+                            Featured
+                          </span>
+                        )}
+
+                        <div className="absolute inset-x-0 bottom-0 p-4">
+                          <h3 className="text-sm sm:text-base font-semibold text-text-primary line-clamp-2">
+                            {item.title}
+                          </h3>
+                        </div>
+                      </button>
+                    )}
+                  </motion.div>
                 );
               })}
             </div>
