@@ -62,13 +62,13 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
             const item: PortfolioServiceItem = { id: crypto.randomUUID(), name: sanitizePlainText(svcName, 60), startingPriceInr: svcRate ? Number(svcRate) : undefined };
             setForm({ ...form, services: [...form.services, item] });
             setSvcName(''); setSvcRate('');
-          }} className="px-3 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised border border-border-default cursor-pointer">Add service</button>
+          }} className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer">Add service</button>
         </div>
         <div className="flex flex-wrap gap-2">
           {form.services.map((s) => (
-            <span key={s.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-bg-surface-raised border border-border-default text-xs">
+            <span key={s.id} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface-raised text-xs">
               {s.name}{s.startingPriceInr ? ` (₹${s.startingPriceInr})` : ''}
-              <button type="button" onClick={() => setForm({ ...form, services: form.services.filter((x) => x.id !== s.id) })} className="text-accent-critical-critical bg-transparent border-0 cursor-pointer">×</button>
+              <button type="button" onClick={() => setForm({ ...form, services: form.services.filter((x) => x.id !== s.id) })} className="text-accent-critical bg-transparent border-0 cursor-pointer">×</button>
             </span>
           ))}
         </div>
