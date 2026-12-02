@@ -15,6 +15,34 @@ interface PortfolioWorksManagerProps {
   onReorderWorks: (next: PortfolioWorkItem[]) => Promise<void>;
 }
 
+function detectPortraitFromUrl(rawUrl: string): boolean {
+  const lower = rawUrl.trim().toLowerCase();
+  return (
+    /youtube\.com\/shorts\//.test(lower) ||
+    /instagram\.com\/(?:reel|reels)\//.test(lower) ||
+    /tiktok\.com\//.test(lower) ||
+    /[?&#/](?:portrait|vertical|9:16|9x16)\b/.test(lower)
+  );
+}
+
+async function resolveAutoPortrait(rawUrl: string, mediaType: PortfolioWorkItem['mediaType']): Promise<boolean> {
+  if (detectPortraitFromUrl(rawUrl)) return true;
+  if (mediaType !== 'image' || typeof Image === 'undefined') return false;
+  return new Promise((resolve) => {
+    const img = new Image();
+    const timer = setTimeout(() => resolve(false), 2500);
+    img.onload = () => {
+      clearTimeout(timer);
+      resolve(img.naturalHeight > img.naturalWidth);
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    img.src = rawUrl;
+  });
+}
+
 export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
   user,
   works,
@@ -30,8 +58,6 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
   const [clientLabel, setClientLabel] = useState('');
   const [description, setDescription] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
-  const [isPortrait, setIsPortrait] = useState(false);
-  const [status, setStatus] = useState<'draft' | 'published'>('draft');
   const [featured, setFeatured] = useState(false);
   const [permissionAck, setPermissionAck] = useState(false);
   const [fromWorkLog, setFromWorkLog] = useState(false);
@@ -40,6 +66,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
   const [showWorkLogPicker, setShowWorkLogPicker] = useState(false);
 
   const featuredCount = works.filter((w) => w.featured && w.id !== editingId).length;
+  const workLogWithLinks = workLogItems.filter((w) => Boolean(w.videoUrl?.trim()));
 
   const resetForm = () => {
     setEditingId(null);
@@ -49,8 +76,6 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
     setClientLabel('');
     setDescription('');
     setMediaUrl('');
-    setIsPortrait(false);
-    setStatus('draft');
     setFeatured(false);
     setPermissionAck(false);
     setFromWorkLog(false);
@@ -65,8 +90,6 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
     setClientLabel(item.clientLabel || '');
     setDescription(item.description);
     setMediaUrl(item.mediaUrl);
-    setIsPortrait(item.isPortrait);
-    setStatus(item.status);
     setFeatured(item.featured);
     setPermissionAck(true);
     setFromWorkLog(false);
@@ -81,7 +104,6 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
     setClientLabel('');
     setDescription(sanitizePlainText(w.description || '', 240));
     setMediaUrl(w.videoUrl || '');
-    setStatus('draft');
     setFeatured(false);
     setPermissionAck(false);
     setFromWorkLog(true);
@@ -119,6 +141,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
         if (meta.thumbnailUrl) thumbnailUrl = meta.thumbnailUrl;
       }
 
+      const autoPortrait = await resolveAutoPortrait(parsed.mediaUrl, parsed.mediaType);
       const existing = editingId ? works.find((w) => w.id === editingId) : undefined;
       const item: PortfolioWorkItem = {
         id: existing?.id || crypto.randomUUID(),
@@ -132,9 +155,9 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
         mediaUrl: parsed.mediaUrl,
         embedUrl: parsed.embedUrl,
         thumbnailUrl,
-        isPortrait,
+        isPortrait: autoPortrait,
         featured,
-        status,
+        status: 'published',
         order: existing ? existing.order : works.length,
         createdAt: existing?.createdAt || Date.now(),
         updatedAt: Date.now(),
@@ -162,36 +185,37 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-semibold text-text-primary">Sample Works ({works.length})</h3>
-        {workLogItems.some((w) => Boolean(w.videoUrl)) && (
-          <button
-            type="button"
-            onClick={() => setShowWorkLogPicker((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-bg-surface-raised border border-border-default text-text-primary hover:border-input-border-error cursor-pointer"
-          >
-            <FileDown size={14} /> Add from Work Log
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setShowWorkLogPicker((v) => !v)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 text-text-primary cursor-pointer"
+        >
+          <FileDown size={14} /> Add from Work Log
+        </button>
       </div>
 
       {showWorkLogPicker && (
         <div className="p-3 rounded-xl bg-bg-app border border-border-default space-y-2 max-h-56 overflow-y-auto">
           <p className="text-xs text-text-primary">
-            Pre-fills a draft work item. Only publish work you have permission to show.
+            Pick a Work Log entry to pre-fill this sample. Only publish work you have permission to show.
           </p>
-          {workLogItems
-            .filter((w) => Boolean(w.videoUrl))
-            .slice(0, 15)
-            .map((w) => (
+          {workLogWithLinks.length === 0 ? (
+            <p className="text-xs text-text-secondary py-2">
+              No Work Log entries with media links found yet. Add a link in Work Log or paste any URL below.
+            </p>
+          ) : (
+            workLogWithLinks.slice(0, 15).map((w) => (
               <button
                 key={w.id}
                 type="button"
                 onClick={() => handlePreFillFromWorkLog(w)}
-                className="w-full text-left px-3 py-2 rounded-lg bg-bg-surface hover:bg-bg-surface-raised border border-border-default flex items-center justify-between text-xs cursor-pointer"
+                className="w-full text-left px-3 py-2 rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 flex items-center justify-between text-xs cursor-pointer"
               >
                 <span className="truncate font-medium text-text-primary">{w.description}</span>
                 <span className="text-text-secondary shrink-0 ml-2">{new Date(w.date).getFullYear()}</span>
               </button>
-            ))}
+            ))
+          )}
         </div>
       )}
 
@@ -210,14 +234,6 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
             <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
             Featured (max 3)
           </label>
-          <label className="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" checked={isPortrait} onChange={(e) => setIsPortrait(e.target.checked)} />
-            Portrait / 9:16
-          </label>
-          <select value={status} onChange={(e) => setStatus(e.target.value as 'draft' | 'published')} className="px-2.5 py-1 bg-bg-surface-raised border border-border-default rounded text-text-primary">
-            <option value="draft">Draft (hidden)</option>
-            <option value="published">Published</option>
-          </select>
         </div>
 
         {fromWorkLog && (

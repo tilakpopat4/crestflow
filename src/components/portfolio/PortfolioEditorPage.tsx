@@ -10,6 +10,7 @@ import { useAccess } from '../../hooks/useAccess';
 import { useFirestore } from '../../hooks/useFirestore';
 import { getUserHandle } from '../../lib/userHandle';
 import { SITE_URL } from '../../lib/siteConfig';
+import { SAMPLE_WORK_ITEMS } from '../../data/sampleWorkspaceData';
 import { PortfolioIdentityForm } from './PortfolioIdentityForm';
 import { PortfolioWorksManager } from './PortfolioWorksManager';
 import { PortfolioSetupWizard } from './PortfolioSetupWizard';
@@ -26,7 +27,8 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
   const access = useAccess();
   const isExploring = access.state === 'none';
   const handle = useMemo(() => getUserHandle(profile, user), [profile, user]);
-  const { data: workLogItems } = useFirestore<WorkItem>('workItems', !isExploring ? user.uid : undefined);
+  const { data: fsWorkLogItems } = useFirestore<WorkItem>('workItems', !isExploring ? user.uid : undefined);
+  const workLogItems = isExploring ? SAMPLE_WORK_ITEMS : fsWorkLogItems;
 
   const [form, setForm] = useState<PublicPortfolioProfile>(() => ({
     userId: user.uid, username: handle, isPublished: false, searchIndexable: false,
