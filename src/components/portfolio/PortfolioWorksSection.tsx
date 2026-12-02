@@ -41,24 +41,26 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
   onSelectWork,
 }) => {
   const reduced = useReducedMotion();
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [playingWorkIds, setPlayingWorkIds] = useState<Record<string, boolean>>({});
   const [detectedPortraits, setDetectedPortraits] = useState<Record<string, boolean>>({});
 
   const categories = useMemo(() => {
-    const set = new Set<string>(['All']);
+    const set = new Set<string>();
     for (const w of works) if (w.category?.trim()) set.add(w.category.trim());
     return Array.from(set);
   }, [works]);
 
+  const activeCategory = categories.includes(selectedCategory) ? selectedCategory : (categories[0] || '');
+
   const filtered = useMemo(() => {
-    const list = selectedCategory === 'All'
+    const list = !activeCategory
       ? works
-      : works.filter((w) => w.category?.trim() === selectedCategory);
+      : works.filter((w) => w.category?.trim() === activeCategory);
     return [...list]
       .map((w) => (detectedPortraits[w.id] && !w.isPortrait ? { ...w, isPortrait: true } : w))
       .sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
-  }, [works, selectedCategory, detectedPortraits]);
+  }, [works, activeCategory, detectedPortraits]);
 
   const layoutBlocks = useMemo(() => packPortfolioWorks(filtered), [filtered]);
 
@@ -161,7 +163,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
             {categories.length > 1 && (
               <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter works by category">
                 {categories.map((cat) => {
-                  const active = selectedCategory === cat;
+                  const active = activeCategory === cat;
                   return (
                     <button
                       key={cat}
