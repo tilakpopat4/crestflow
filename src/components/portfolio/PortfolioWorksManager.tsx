@@ -5,7 +5,7 @@ import { WorkItem } from '../../types';
 import { PortfolioMediaType, PortfolioWorkItem } from '../../types/portfolio';
 import { parsePortfolioMediaUrl } from '../../shared/portfolioEmbeds';
 import { sanitizePlainText } from '../../shared/portfolioValidation';
-import { MediaKindOverride, resolveAutoPortrait, resolveWorkMediaChoice } from './portfolioMediaHelpers';
+import { MediaKindOverride, probeDriveIsImage, resolveAutoPortrait, resolveWorkMediaChoice } from './portfolioMediaHelpers';
 
 interface PortfolioWorksManagerProps {
   user: User;
@@ -114,7 +114,10 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
         body: JSON.stringify({ mediaUrl: parsed.mediaUrl }),
       });
       if (metaRes.ok) meta = (await metaRes.json()) as { thumbnailUrl?: string; mediaType?: PortfolioMediaType; embedUrl?: string };
-      const resolved = resolveWorkMediaChoice(parsed, mediaKind, meta);
+      let resolved = resolveWorkMediaChoice(parsed, mediaKind, meta);
+      if (mediaKind === 'auto' && resolved.mediaType === 'drive' && (await probeDriveIsImage(parsed.mediaUrl))) {
+        resolved = resolveWorkMediaChoice(parsed, 'image', meta);
+      }
       const autoPortrait = await resolveAutoPortrait(parsed.mediaUrl, resolved.mediaType, resolved.thumbnailUrl);
       const existing = editingId ? works.find((w) => w.id === editingId) : undefined;
       const item: PortfolioWorkItem = {

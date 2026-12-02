@@ -66,6 +66,29 @@ export function resolveWorkMediaChoice(
 }
 
 /**
+ * Probes whether a Google Drive file URL is an image by loading its view endpoint in an Image element.
+ */
+export async function probeDriveIsImage(rawUrl: string): Promise<boolean> {
+  if (typeof Image === 'undefined') return false;
+  const match = rawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]{10,120})/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]{10,120})/);
+  const driveId = match?.[1];
+  if (!driveId) return false;
+  return new Promise((resolve) => {
+    const img = new Image();
+    const timer = setTimeout(() => resolve(false), 4000);
+    img.onload = () => {
+      clearTimeout(timer);
+      resolve(img.naturalWidth > 0);
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    img.src = `https://drive.google.com/uc?export=view&id=${driveId}`;
+  });
+}
+
+/**
  * Appends autoplay=1 query parameter to an embed URL if not already present.
  */
 export function withAutoplay(embedUrl: string): string {

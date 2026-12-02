@@ -1,10 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Play, Star, Film } from 'lucide-react';
 import { PortfolioTestimonial, PortfolioWorkItem } from '../../types/portfolio';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
 import { packPortfolioWorks } from './portfolioLayoutPacker';
-import { withAutoplay } from './portfolioMediaHelpers';
+import { probeDriveIsImage, withAutoplay } from './portfolioMediaHelpers';
 
 interface PortfolioWorksSectionProps {
   works: PortfolioWorkItem[];
@@ -33,6 +33,21 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [playingWorkIds, setPlayingWorkIds] = useState<Record<string, boolean>>({});
   const [detectedPortraits, setDetectedPortraits] = useState<Record<string, boolean>>({});
+  const [detectedImages, setDetectedImages] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    let active = true;
+    works
+      .filter((w) => w.mediaType === 'drive' && detectedImages[w.id] === undefined)
+      .forEach((w) => {
+        void probeDriveIsImage(w.mediaUrl).then((isImg) => {
+          if (active && isImg) setDetectedImages((prev) => ({ ...prev, [w.id]: true }));
+        });
+      });
+    return () => {
+      active = false;
+    };
+  }, [works]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -54,7 +69,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
   const layoutBlocks = useMemo(() => packPortfolioWorks(filtered), [filtered]);
 
   const renderWorkCard = (item: PortfolioWorkItem, idx: number, extraCls: string) => {
-    const isVideo = item.mediaType !== 'image';
+    const isVideo = item.mediaType !== 'image' && !detectedImages[item.id];
     const isPlaying = isVideo && Boolean(item.embedUrl) && Boolean(playingWorkIds[item.id]);
     const imgSrc = item.thumbnailUrl || (isVideo ? '' : item.mediaUrl);
     const cardMedia = (
@@ -206,8 +221,9 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                       {renderWorkCard(block.portrait, bIdx * 3 + 2, 'aspect-[9/16] sm:aspect-auto sm:h-full')}
                     </div>
                   );
+                  const portraitIsImg = block.portrait.mediaType === 'image' || Boolean(detectedImages[block.portrait.id]);
                   return (
-                    <div key={`bento-${block.portrait.id}`} className={`grid grid-cols-1 sm:grid-cols-5 gap-5 ${block.portrait.mediaType === 'image' ? 'items-start' : 'items-stretch'}`}>
+                    <div key={`bento-${block.portrait.id}`} className={`grid grid-cols-1 sm:grid-cols-5 gap-5 ${portraitIsImg ? 'items-start' : 'items-stretch'}`}>
                       {block.portraitSide === 'left' ? <>{tall}{stack}</> : <>{stack}{tall}</>}
                     </div>
                   );
@@ -250,26 +266,15 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {testimonials.map((t) => (
-              <blockquote
-                key={t.id}
-                className="rounded-xl p-5 border space-y-3"
-                style={{ backgroundColor: tokens.surface, borderColor: tokens.border }}
-              >
+              <blockquote key={t.id} className="rounded-xl p-5 border space-y-3" style={{ backgroundColor: tokens.surface, borderColor: tokens.border }}>
                 <div className="flex items-center gap-1" aria-label={`${t.rating} out of 5 stars`}>
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      size={13}
-                      fill={i < t.rating ? accent : 'none'}
-                      style={{ color: i < t.rating ? accent : tokens.border }}
-                      aria-hidden="true"
-                    />
+                    <Star key={i} size={13} fill={i < t.rating ? accent : 'none'} style={{ color: i < t.rating ? accent : tokens.border }} aria-hidden="true" />
                   ))}
                 </div>
                 <p className="text-sm leading-relaxed">“{t.feedbackText}”</p>
                 <footer className="text-xs font-medium" style={{ color: tokens.muted }}>
-                  {t.clientName}
-                  {t.projectName ? ` • ${t.projectName}` : ''}
+                  {t.clientName}{t.projectName ? ` • ${t.projectName}` : ''}
                 </footer>
               </blockquote>
             ))}
