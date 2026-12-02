@@ -94,10 +94,10 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
               </p>
             </div>
           ) : (
-            <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 grid-flow-dense items-start">
               {filtered.map((item, idx) => {
                 const isVideo = item.mediaType !== 'image';
-                const aspectCls = item.isPortrait ? 'aspect-[9/16]' : 'aspect-video';
+                const aspectCls = item.isPortrait ? 'col-span-1 aspect-[9/16]' : 'sm:col-span-2 aspect-video';
                 return (
                   <motion.button
                     key={item.id}
@@ -107,7 +107,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.04, 0.2) }}
                     onClick={(e) => onSelectWork(works.findIndex((w) => w.id === item.id), e.currentTarget)}
-                    className={`group relative w-full break-inside-avoid rounded-xl overflow-hidden border transition-transform hover:-translate-y-0.5 cursor-pointer block text-left ${aspectCls}`}
+                    className={`group relative w-full rounded-xl overflow-hidden border transition-transform hover:-translate-y-0.5 cursor-pointer block text-left ${aspectCls}`}
                     style={{ backgroundColor: tokens.raised, borderColor: tokens.border }}
                   >
                     {item.thumbnailUrl ? (
