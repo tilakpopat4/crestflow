@@ -51,8 +51,8 @@ export function generateUpiQrCodeSvg(
         size: size,
         level: 'M',
         includeMargin: true,
-        bgColor: '#ffffff',
-        fgColor: '#000000'
+        bgColor: '#F1F1F1',
+        fgColor: '#0F0F0F'
       })
     );
   } catch (err) {
@@ -88,7 +88,7 @@ export async function generateUpiQrCodeDataUrl(
             width: 300,
             margin: 1,
             errorCorrectionLevel: 'M',
-            color: { dark: '#000000', light: '#ffffff' }
+            color: { dark: '#0F0F0F', light: '#F1F1F1' }
           },
           (err: any) => {
             if (!err) {
@@ -118,7 +118,7 @@ export async function generateUpiQrCodeDataUrl(
               width: 300,
               margin: 1,
               errorCorrectionLevel: 'M',
-              color: { dark: '#000000', light: '#ffffff' }
+              color: { dark: '#0F0F0F', light: '#F1F1F1' }
             },
             (err: any, url: string) => {
               if (!err && url && url.length > 100) {

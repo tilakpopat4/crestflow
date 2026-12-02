@@ -119,14 +119,14 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/25 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto cursor-pointer select-none"
+      className="fixed inset-0 z-50 bg-bg-app flex items-center justify-center p-3 sm:p-4 overflow-y-auto cursor-pointer select-none"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-surface-700 rounded-xl border border-surface-400 text-text-primary shadow-2xl max-w-lg w-full p-5 sm:p-6 space-y-5 cursor-default max-h-[90vh] overflow-y-auto"
+        className="bg-bg-surface-raised rounded-xl border border-border-default text-text-primary max-w-lg w-full p-5 sm:p-6 space-y-5 cursor-default max-h-[90vh] overflow-y-auto"
       >
         {/* Header - Clean typography without decorative icons */}
-        <div className="flex justify-between items-start border-b border-surface-400/80 pb-3.5">
+        <div className="flex justify-between items-start border-b border-border-default pb-3.5">
           <div>
             <h3 className="text-base sm:text-lg font-bold text-text-primary tracking-tight">
               Edit Rates &amp; Pricing
@@ -138,7 +138,7 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-text-muted hover:text-text-primary p-1.5 rounded-lg border-0 bg-transparent cursor-pointer transition-colors"
+            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg border-0 bg-transparent cursor-pointer transition-colors"
             title="Close"
           >
             <X size={18} />
@@ -169,13 +169,13 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -3 }}
                 transition={{ duration: 0.14 }}
-                className="space-y-1.5 p-3.5 bg-[#131318] dark:bg-[#0B0B0E] rounded-xl"
+                className="space-y-1.5 p-3.5 bg-bg-surface rounded-xl"
               >
-                <label className="block text-xs font-semibold text-[#F7F7F8] dark:text-[#F7F7F8]">
+                <label className="block text-xs font-semibold text-text-primary">
                   Fixed Monthly Retainer Amount ({currencySymbol}) *
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#A1A1AA]">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-secondary">
                     {currencySymbol}
                   </span>
                   <input
@@ -188,7 +188,7 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
                       setMonthlyRetainerAmount(e.target.value);
                       setDefaultRate(e.target.value);
                     }}
-                    className="w-full bg-surface-800 border border-surface-400 rounded-lg pl-8 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none transition-colors focus:border-surface-300"
+                    className="w-full bg-bg-surface border border-border-default rounded-lg pl-8 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none transition-colors focus:border-border-default"
                     placeholder="e.g. 25000"
                   />
                 </div>
@@ -209,7 +209,7 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
                   Default Rate per Reel / Deliverable ({currencySymbol}) *
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-muted">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-secondary">
                     {currencySymbol}
                   </span>
                   <input
@@ -219,7 +219,7 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
                     step="1"
                     value={defaultRate}
                     onChange={(e) => setDefaultRate(e.target.value)}
-                    className="w-full bg-surface-800 border border-surface-400 rounded-lg pl-8 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none transition-colors focus:border-surface-300"
+                    className="w-full bg-bg-surface border border-border-default rounded-lg pl-8 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none transition-colors focus:border-border-default"
                     placeholder="e.g. 1500"
                   />
                 </div>
@@ -233,7 +233,7 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
               On Site Shoot Rate ({currencySymbol}) (Optional)
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-muted">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-secondary">
                 {currencySymbol}
               </span>
               <input
@@ -242,7 +242,7 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
                 step="1"
                 value={onSiteShootRate}
                 onChange={(e) => setOnSiteShootRate(e.target.value)}
-                className="w-full bg-surface-800 border border-surface-400 rounded-lg pl-8 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none transition-colors focus:border-surface-300"
+                className="w-full bg-bg-surface border border-border-default rounded-lg pl-8 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none transition-colors focus:border-border-default"
                 placeholder="e.g. 5000"
               />
             </div>
@@ -254,7 +254,7 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
               Website Making Rate ({currencySymbol}) (Optional)
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-muted">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-secondary">
                 {currencySymbol}
               </span>
               <input
@@ -263,7 +263,7 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
                 step="1"
                 value={websiteMakingRate}
                 onChange={(e) => setWebsiteMakingRate(e.target.value)}
-                className="w-full bg-surface-800 border border-surface-400 rounded-lg pl-8 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none transition-colors focus:border-surface-300"
+                className="w-full bg-bg-surface border border-border-default rounded-lg pl-8 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none transition-colors focus:border-border-default"
                 placeholder="e.g. 15000"
               />
             </div>
@@ -280,25 +280,25 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
               step="1"
               value={revisionsIncluded}
               onChange={(e) => setRevisionsIncluded(e.target.value)}
-              className="w-full bg-surface-800 border border-surface-400 rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none transition-colors focus:border-surface-300"
+              className="w-full bg-bg-surface border border-border-default rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none transition-colors focus:border-border-default"
               placeholder="e.g. 2 (leave blank for unlimited)"
             />
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-2.5 pt-3.5 border-t border-surface-400/80">
+          <div className="flex justify-end gap-2.5 pt-3.5 border-t border-border-default">
             <button
               type="button"
               onClick={onClose}
               disabled={isSaving}
-              className="px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-600 rounded-lg cursor-pointer border-0 transition-colors bg-transparent"
+              className="px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised rounded-lg cursor-pointer border-0 transition-colors bg-transparent"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="bg-accent hover:bg-accent-hover disabled:opacity-50 text-white px-5 py-2 rounded-lg text-xs font-semibold transition-colors border-0 cursor-pointer shadow-xs"
+              className="bg-btn-critical-bg hover:bg-btn-critical-bg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg text-text-primary px-5 py-2 rounded-lg text-xs font-semibold transition-colors border-0 cursor-pointer"
             >
               <span>{isSaving ? 'Saving…' : 'Save Rates'}</span>
             </button>

@@ -51,19 +51,19 @@ export function ClientRatesInfoTab({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div
           onClick={onOpenRatesModal}
-          className="p-4 bg-surface-800 hover:bg-surface-700 rounded-xl space-y-1.5 cursor-pointer transition-colors border border-surface-400 group"
+          className="p-4 bg-bg-surface hover:bg-bg-surface-raised rounded-xl space-y-1.5 cursor-pointer transition-colors border border-border-default group"
           title="Click to modify billing basis"
         >
           <div className="flex justify-between items-center">
             <span className="text-[11px] text-text-secondary font-semibold uppercase tracking-wider">
               Payment Basis
             </span>
-            <Edit3 size={12} className="text-text-muted group-hover:text-text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+            <Edit3 size={12} className="text-text-secondary group-hover:text-text-primary transition-opacity" />
           </div>
           <div className="text-base font-semibold text-text-primary">
             {client.paymentBasis === 'monthly_retainer' ? 'Monthly Retainer' : 'Per Reel'}
           </div>
-          <span className="text-xs text-text-muted block font-mono tabular-nums">
+          <span className="text-xs text-text-secondary block font-mono tabular-nums">
             {client.paymentBasis === 'monthly_retainer'
               ? `Fixed ${formatCurrencyAmount(client.monthlyRetainerAmount || client.defaultRate || 0, client.currency)}/mo`
               : 'Billed per deliverable'}
@@ -72,57 +72,57 @@ export function ClientRatesInfoTab({
 
         <div
           onClick={onOpenRatesModal}
-          className="p-4 bg-surface-800 hover:bg-surface-700 rounded-xl space-y-1.5 cursor-pointer transition-colors border border-surface-400 group"
+          className="p-4 bg-bg-surface hover:bg-bg-surface-raised rounded-xl space-y-1.5 cursor-pointer transition-colors border border-border-default group"
           title="Click to modify default reel rate"
         >
           <div className="flex justify-between items-center">
             <span className="text-[11px] text-text-secondary font-semibold uppercase tracking-wider">
               Default Reel Rate
             </span>
-            <Edit3 size={12} className="text-text-muted group-hover:text-text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+            <Edit3 size={12} className="text-text-secondary group-hover:text-text-primary transition-opacity" />
           </div>
           <div className="text-xl font-bold text-text-primary font-mono tabular-nums">
             {formatCurrencyAmount(client.defaultRate, client.currency)}
           </div>
-          <span className="text-xs text-text-muted">Per video edit</span>
+          <span className="text-xs text-text-secondary">Per video edit</span>
         </div>
 
         <div
           onClick={onOpenRatesModal}
-          className="p-4 bg-surface-800 hover:bg-surface-700 rounded-xl space-y-1.5 cursor-pointer transition-colors border border-surface-400 group"
+          className="p-4 bg-bg-surface hover:bg-bg-surface-raised rounded-xl space-y-1.5 cursor-pointer transition-colors border border-border-default group"
           title="Click to modify on-site shoot rate"
         >
           <div className="flex justify-between items-center">
             <span className="text-[11px] text-text-secondary font-semibold uppercase tracking-wider">
               On Site Shoot Rate
             </span>
-            <Edit3 size={12} className="text-text-muted group-hover:text-text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+            <Edit3 size={12} className="text-text-secondary group-hover:text-text-primary transition-opacity" />
           </div>
           <div className="text-xl font-bold text-text-primary font-mono tabular-nums">
             {client.onSiteShootRate
               ? formatCurrencyAmount(client.onSiteShootRate, client.currency)
               : 'Not Set'}
           </div>
-          <span className="text-xs text-text-muted">Per shoot day</span>
+          <span className="text-xs text-text-secondary">Per shoot day</span>
         </div>
 
         <div
           onClick={onOpenRatesModal}
-          className="p-4 bg-surface-800 hover:bg-surface-700 rounded-xl space-y-1.5 cursor-pointer transition-colors border border-surface-400 group"
+          className="p-4 bg-bg-surface hover:bg-bg-surface-raised rounded-xl space-y-1.5 cursor-pointer transition-colors border border-border-default group"
           title="Click to modify website making rate"
         >
           <div className="flex justify-between items-center">
             <span className="text-[11px] text-text-secondary font-semibold uppercase tracking-wider">
               Website Making Rate
             </span>
-            <Edit3 size={12} className="text-text-muted group-hover:text-text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+            <Edit3 size={12} className="text-text-secondary group-hover:text-text-primary transition-opacity" />
           </div>
           <div className="text-xl font-bold text-text-primary font-mono tabular-nums">
             {client.websiteMakingRate
               ? formatCurrencyAmount(client.websiteMakingRate, client.currency)
               : 'Not Set'}
           </div>
-          <span className="text-xs text-text-muted">Per website project</span>
+          <span className="text-xs text-text-secondary">Per website project</span>
         </div>
       </div>
     </div>

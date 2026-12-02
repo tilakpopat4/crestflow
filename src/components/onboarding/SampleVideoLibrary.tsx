@@ -30,7 +30,7 @@ export default function SampleVideoLibrary({
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
+        <h2 className="text-base sm:text-lg font-semibold text-text-primary tracking-tight">
           Sample Videos
         </h2>
 
@@ -38,7 +38,7 @@ export default function SampleVideoLibrary({
           <button
             type="button"
             onClick={onOpenIntake}
-            className="px-3.5 py-1.5 bg-surface-500 hover:bg-surface-400 text-text-primary border-0 text-xs font-medium rounded-lg transition-colors cursor-pointer"
+            className="px-3.5 py-1.5 bg-bg-surface-raised hover:bg-border-default text-text-primary border-0 text-xs font-medium rounded-lg transition-colors cursor-pointer"
           >
             Project Brief
           </button>
@@ -46,21 +46,21 @@ export default function SampleVideoLibrary({
       </div>
 
       {!hasSamples ? (
-        <div className="bg-[#0B0B0E] border-0 rounded-xl p-8 text-center space-y-2.5">
-          <div className="w-11 h-11 mx-auto rounded-full bg-[#1B1B22] text-[#A1A1AA] flex items-center justify-center">
-            <Film className="w-5 h-5 text-[#A1A1AA]" />
+        <div className="bg-bg-app border-0 rounded-xl p-8 text-center space-y-2.5">
+          <div className="w-11 h-11 mx-auto rounded-full bg-bg-surface-raised text-text-secondary flex items-center justify-center">
+            <Film className="w-5 h-5 text-text-secondary" />
           </div>
-          <p className="text-sm font-semibold text-[#F7F7F8]">
+          <p className="text-sm font-semibold text-text-primary">
             No sample videos
           </p>
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-text-secondary">
             No videos published yet.
           </p>
           {onOpenIntake && (
             <button
               type="button"
               onClick={onOpenIntake}
-              className="mt-1 text-xs font-medium text-[#A1A1AA] hover:text-white cursor-pointer border-0 bg-transparent"
+              className="mt-1 text-xs font-medium text-text-secondary hover:text-text-primary cursor-pointer border-0 bg-transparent"
             >
               Request samples &rarr;
             </button>

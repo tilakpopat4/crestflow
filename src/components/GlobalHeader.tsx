@@ -69,15 +69,15 @@ export default function GlobalHeader({
   });
 
   return (
-    <header className="sticky top-0 z-30 bg-[#131318] border-b border-[#2A2A33] px-3 pt-[max(env(safe-area-inset-top),0.625rem)] pb-2.5 md:px-8 md:py-3 transition-colors">
-      <div className="max-w-7xl mx-auto flex flex-wrap md:flex-nowrap items-center justify-between gap-2 md:gap-4">
+    <header className="sticky top-0 z-30 bg-bg-surface border-b border-border-default px-3 pt-[max(env(safe-area-inset-top),0.625rem)] pb-2.5 md:px-6 md:py-2 transition-colors duration-150">
+      <div className="max-w-[1280px] mx-auto flex flex-wrap md:flex-nowrap items-center justify-between gap-2 md:gap-4">
         <div className="flex items-center gap-2 md:hidden shrink-0">
           <Logo className="w-7 h-7" />
-          <span className="font-bold text-[#F7F7F8] tracking-tight text-sm">
+          <span className="font-bold text-text-primary tracking-tight text-sm">
             {access.state === 'active' || access.state === 'grace' ? (
               <span className="inline-flex items-center gap-1.5">
                 <span>CrestFlow</span>
-                <span className="px-1.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase rounded bg-[#1B1B22] border border-[#FFC145]/40 text-[#FFC145] shrink-0">
+                <span className="px-1.5 py-0.5 text-xs font-semibold tracking-wider uppercase rounded-full bg-pill-active-bg text-pill-active-fg shrink-0">
                   PRO
                 </span>
               </span>
@@ -91,17 +91,17 @@ export default function GlobalHeader({
           <button
             type="button"
             onClick={onToggleSidebar}
-            className="hidden md:flex items-center justify-center p-2 rounded-lg text-[#A1A1AA] hover:text-[#F7F7F8] hover:bg-[#1B1B22] transition-colors cursor-pointer border-0 bg-transparent"
+            className="hidden md:flex items-center justify-center p-2 rounded-lg text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
             title={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-label="Toggle sidebar"
           >
-            <PanelLeft size={18} />
+            <PanelLeft size={18} strokeWidth={1.5} />
           </button>
         )}
 
         <div ref={search.searchRef} className="relative w-full md:w-auto md:flex-1 md:max-w-2xl mx-auto md:mx-0 order-last md:order-none min-w-0">
           <div className="relative flex items-center">
-            <Search size={16} className="absolute left-3 text-[#A1A1AA] pointer-events-none shrink-0" />
+            <Search size={16} strokeWidth={1.5} className="absolute left-3 text-text-secondary pointer-events-none shrink-0" />
             <input
               ref={search.inputRef}
               type="text"
@@ -112,7 +112,7 @@ export default function GlobalHeader({
               }}
               onFocus={() => search.setIsOpen(true)}
               placeholder="Search clients, work items, video links, invoices..."
-              className="w-full bg-[#1B1B22] focus:bg-[#131318] text-[#F7F7F8] text-xs md:text-sm pl-9 pr-10 md:pr-20 py-2 md:py-2.5 rounded-xl border border-[#2A2A33] focus:border-[#F7F7F8]/40 outline-none transition-colors placeholder:text-[#A1A1AA]"
+              className="w-full h-10 bg-input-bg text-input-fg text-sm pl-9 pr-10 md:pr-20 rounded-lg border border-input-border focus:border-input-border-focus transition-colors duration-150 placeholder:text-input-placeholder"
             />
             <div className="absolute right-3 flex items-center gap-1.5">
               {globalQuery ? (
@@ -122,14 +122,14 @@ export default function GlobalHeader({
                     setGlobalQuery('');
                     search.setIsOpen(false);
                   }}
-                  className="p-1 hover:bg-[#2A2A33] rounded-full text-[#A1A1AA] hover:text-[#F7F7F8] transition-colors cursor-pointer"
+                  className="p-1 hover:bg-pill-hover-bg rounded-full text-pill-inactive-fg hover:text-pill-hover-fg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
                   title="Clear search"
                   aria-label="Clear search"
                 >
-                  <X size={14} />
+                  <X size={14} strokeWidth={1.5} />
                 </button>
               ) : (
-                <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono font-semibold text-[#A1A1AA] bg-[#131318] border border-[#2A2A33] rounded-md pointer-events-none">
+                <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-xs font-semibold text-text-secondary bg-bg-surface-raised border border-border-default rounded pointer-events-none">
                   ⌘K
                 </kbd>
               )}
@@ -178,7 +178,7 @@ export default function GlobalHeader({
               <button
                 type="button"
                 onClick={onEditProfile}
-                className="p-1 rounded-full hover:bg-[#1B1B22] transition-colors cursor-pointer border-0 bg-transparent"
+                className="p-1 rounded-full hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
                 title="Open Profile Settings"
                 aria-label="Open Profile Settings"
               >
@@ -186,12 +186,12 @@ export default function GlobalHeader({
                   <img
                     src={user.photoURL}
                     alt="Profile"
-                    className="w-7 h-7 rounded-full object-cover border border-[#2A2A33]"
+                    className="w-7 h-7 rounded-full object-cover border border-border-default"
                     referrerPolicy="no-referrer"
                     decoding="async"
                   />
                 ) : (
-                  <div className="w-7 h-7 rounded-full bg-[#1B1B22] border border-[#2A2A33] text-[#F7F7F8] flex items-center justify-center text-xs font-semibold">
+                  <div className="w-7 h-7 rounded-full bg-avatar-bg text-avatar-fg flex items-center justify-center text-xs font-semibold">
                     {(profile?.name || user?.displayName)?.charAt(0) || 'U'}
                   </div>
                 )}
@@ -202,11 +202,11 @@ export default function GlobalHeader({
               <button
                 type="button"
                 onClick={onLogout}
-                className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F7F7F8] hover:bg-[#1B1B22] transition-colors cursor-pointer border-0 bg-transparent"
+                className="p-1.5 rounded-lg text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
                 title="Sign Out"
                 aria-label="Sign Out"
               >
-                <LogOut size={16} />
+                <LogOut size={16} strokeWidth={1.5} />
               </button>
             )}
           </div>

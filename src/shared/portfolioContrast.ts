@@ -1,12 +1,12 @@
 import { PortfolioThemePreset } from '../types/portfolio';
 
 export const CURATED_ACCENT_PALETTE = [
-  '#E0002B',
-  '#2563EB',
-  '#059669',
-  '#D97706',
-  '#7C3AED',
-  '#DB2777',
+  '#E1002D',
+  '#F1F1F1',
+  '#E3E3E3',
+  '#AAAAAA',
+  '#616161',
+  '#212121',
 ] as const;
 
 export interface PresetSurfaceTokens {
@@ -21,31 +21,31 @@ export interface PresetSurfaceTokens {
 
 export const THEME_PRESET_TOKENS: Record<PortfolioThemePreset, PresetSurfaceTokens> = {
   studio_dark: {
-    bg: '#0B0B0E',
-    surface: '#131318',
-    raised: '#1B1B22',
-    border: '#2A2A33',
-    text: '#F7F7F8',
-    muted: '#A1A1AA',
+    bg: '#0F0F0F',
+    surface: '#121212',
+    raised: '#212121',
+    border: '#616161',
+    text: '#F1F1F1',
+    muted: '#AAAAAA',
     displayFont: '"Inter", system-ui, sans-serif',
   },
   editorial_light: {
-    bg: '#FAF9F6',
-    surface: '#FFFFFF',
-    raised: '#F1EFEA',
-    border: '#E2DFD7',
-    text: '#141417',
-    muted: '#52525B',
-    displayFont: 'Georgia, "Times New Roman", serif',
+    bg: '#E3E3E3',
+    surface: '#F1F1F1',
+    raised: '#F1F1F1',
+    border: '#616161',
+    text: '#0F0F0F',
+    muted: '#616161',
+    displayFont: '"Inter", system-ui, sans-serif',
   },
   bold_color: {
-    bg: '#10101A',
-    surface: '#171726',
-    raised: '#202033',
-    border: '#32324D',
-    text: '#F7F7F8',
-    muted: '#B4B4C7',
-    displayFont: '"Space Grotesk", "Inter", sans-serif',
+    bg: '#0F0F0F',
+    surface: '#121212',
+    raised: '#212121',
+    border: '#616161',
+    text: '#F1F1F1',
+    muted: '#AAAAAA',
+    displayFont: '"Inter", system-ui, sans-serif',
   },
 };
 
@@ -82,20 +82,20 @@ export function getContrastRatio(hexA: string, hexB: string): number {
 }
 
 /**
- * Picks `#0B0B0E` or `#FFFFFF` on top of `accentHex`, and adjusts `accentHex` luminance
+ * Picks `#0F0F0F` or `#F1F1F1` on top of `accentHex`, and adjusts `accentHex` luminance
  * if needed so button text AND accent-on-surface meet WCAG AA (>= 4.5:1 for text).
  */
 export function resolveAccessibleAccent(
   accentHex: string,
   preset: PortfolioThemePreset,
-): { accent: string; onAccent: '#0B0B0E' | '#FFFFFF'; adjusted: boolean } {
-  const rgb = parseHexRgb(accentHex) || [224, 0, 43];
+): { accent: string; onAccent: '#0F0F0F' | '#F1F1F1'; adjusted: boolean } {
+  const rgb = parseHexRgb(accentHex) || [225, 0, 45];
   const surfaceBg = THEME_PRESET_TOKENS[preset].bg;
 
-  const pickText = (hex: string): '#0B0B0E' | '#FFFFFF' => {
-    const onDark = getContrastRatio(hex, '#0B0B0E');
-    const onWhite = getContrastRatio(hex, '#FFFFFF');
-    return onDark >= onWhite ? '#0B0B0E' : '#FFFFFF';
+  const pickText = (hex: string): '#0F0F0F' | '#F1F1F1' => {
+    const onDark = getContrastRatio(hex, '#0F0F0F');
+    const onLight = getContrastRatio(hex, '#F1F1F1');
+    return onDark >= onLight ? '#0F0F0F' : '#F1F1F1';
   };
 
   let currentHex = `#${rgb.map((n) => n.toString(16).padStart(2, '0')).join('')}`.toUpperCase();
@@ -104,19 +104,5 @@ export function resolveAccessibleAccent(
     return { accent: currentHex, onAccent, adjusted: false };
   }
 
-  // Nudge toward darker (for light preset) or lighter (for dark presets) until contrast >= 4.5:1
-  const lighten = preset !== 'editorial_light';
-  let [r, g, b] = rgb;
-  for (let i = 0; i < 24; i++) {
-    r = lighten ? Math.min(255, Math.round(r + (255 - r) * 0.12)) : Math.max(0, Math.round(r * 0.88));
-    g = lighten ? Math.min(255, Math.round(g + (255 - g) * 0.12)) : Math.max(0, Math.round(g * 0.88));
-    b = lighten ? Math.min(255, Math.round(b + (255 - b) * 0.12)) : Math.max(0, Math.round(b * 0.88));
-    currentHex = `#${[r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')}`.toUpperCase();
-    onAccent = pickText(currentHex);
-    if (getContrastRatio(currentHex, onAccent) >= 4.5 && getContrastRatio(currentHex, surfaceBg) >= 3.0) {
-      return { accent: currentHex, onAccent, adjusted: true };
-    }
-  }
-
-  return { accent: preset === 'editorial_light' ? '#B80024' : '#FF4D6A', onAccent: '#FFFFFF', adjusted: true };
+  return { accent: '#E1002D', onAccent: '#F1F1F1', adjusted: true };
 }

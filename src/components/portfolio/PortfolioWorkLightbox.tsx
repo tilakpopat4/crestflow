@@ -74,7 +74,7 @@ export const PortfolioWorkLightbox: React.FC<PortfolioWorkLightboxProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-app"
       role="dialog"
       aria-modal="true"
       aria-labelledby="lightbox-title"
@@ -87,7 +87,7 @@ export const PortfolioWorkLightbox: React.FC<PortfolioWorkLightboxProps> = ({
         initial={reduced ? false : { opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.18 }}
-        className={`w-full rounded-xl border overflow-hidden shadow-2xl ${item.isPortrait ? 'max-w-md' : 'max-w-4xl'}`}
+        className={`w-full rounded-xl border overflow-hidden ${item.isPortrait ? 'max-w-md' : 'max-w-4xl'}`}
         style={{ backgroundColor: tokens.surface, borderColor: tokens.border, color: tokens.text }}
       >
         <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: tokens.border }}>
@@ -105,7 +105,7 @@ export const PortfolioWorkLightbox: React.FC<PortfolioWorkLightboxProps> = ({
               disabled={!hasPrev}
               onClick={() => onChangeIndex(activeIndex - 1)}
               aria-label="Previous work"
-              className="p-2 rounded-lg border disabled:opacity-30 cursor-pointer"
+              className="p-2 rounded-lg border disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg cursor-pointer"
               style={{ borderColor: tokens.border, backgroundColor: tokens.raised, color: tokens.text }}
             >
               <ChevronLeft size={16} />
@@ -115,7 +115,7 @@ export const PortfolioWorkLightbox: React.FC<PortfolioWorkLightboxProps> = ({
               disabled={!hasNext}
               onClick={() => onChangeIndex(activeIndex + 1)}
               aria-label="Next work"
-              className="p-2 rounded-lg border disabled:opacity-30 cursor-pointer"
+              className="p-2 rounded-lg border disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg cursor-pointer"
               style={{ borderColor: tokens.border, backgroundColor: tokens.raised, color: tokens.text }}
             >
               <ChevronRight size={16} />
@@ -133,7 +133,7 @@ export const PortfolioWorkLightbox: React.FC<PortfolioWorkLightboxProps> = ({
           </div>
         </div>
 
-        <div className={`w-full bg-black relative ${item.isPortrait ? 'aspect-[9/16] max-h-[72vh] mx-auto' : 'aspect-video'}`}>
+        <div className={`w-full bg-bg-app relative ${item.isPortrait ? 'aspect-[9/16] max-h-[72vh] mx-auto' : 'aspect-video'}`}>
           {item.mediaType === 'image' ? (
             <img src={item.mediaUrl} alt={item.title} className="w-full h-full object-contain" />
           ) : iframeLoaded && item.embedUrl ? (
@@ -148,14 +148,14 @@ export const PortfolioWorkLightbox: React.FC<PortfolioWorkLightboxProps> = ({
             <button
               type="button"
               onClick={() => setIframeLoaded(true)}
-              className="w-full h-full relative flex items-center justify-center cursor-pointer border-0 bg-black p-0"
+              className="w-full h-full relative flex items-center justify-center cursor-pointer border-0 bg-bg-app p-0"
               aria-label={`Play ${item.title}`}
             >
               {item.thumbnailUrl && (
-                <img src={item.thumbnailUrl} alt={item.title} className="w-full h-full object-cover opacity-80" />
+                <img src={item.thumbnailUrl} alt={item.title} className="w-full h-full object-cover" />
               )}
               <span
-                className="absolute w-14 h-14 rounded-full flex items-center justify-center shadow-xl"
+                className="absolute w-14 h-14 rounded-full flex items-center justify-center"
                 style={{ backgroundColor: accent, color: onAccent }}
               >
                 <Play size={24} className="ml-0.5" />

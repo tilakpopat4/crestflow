@@ -29,8 +29,8 @@ const POPULAR_SPECIALTIES = [
 ];
 
 const INPUT_CLS =
-  'w-full px-3.5 py-2 text-xs rounded-lg border border-[#2A2A33] bg-[#1B1B22] text-[#F7F7F8] placeholder:text-[#8E8E98] focus:border-[#F7F7F8] outline-none transition-colors';
-const LBL_CLS = 'block text-xs font-semibold text-[#F7F7F8] mb-1.5';
+  'w-full px-3.5 py-2 text-xs rounded-lg border border-border-default bg-bg-surface-raised text-text-primary placeholder:text-text-secondary focus:border-border-strong outline-none transition-colors';
+const LBL_CLS = 'block text-xs font-semibold text-text-primary mb-1.5';
 
 /**
  * Trial-start onboarding wizard leading the user straight into creating their first invoice.
@@ -114,21 +114,21 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#0B0B0E] text-[#F7F7F8] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-lg rounded-xl bg-[#131318] border border-[#2A2A33] p-6 sm:p-7 space-y-6">
+    <div className="min-h-screen w-full bg-bg-app text-text-primary flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-lg rounded-xl bg-bg-surface border border-border-default p-6 sm:p-7 space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FFC145]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-primary">
               Step {step} of 3 · 7-Day Trial Active
             </span>
-            <h1 className="text-xl font-bold text-[#F7F7F8]">
+            <h1 className="text-xl font-bold text-text-primary">
               {step === 1
                 ? 'Set up your creator identity'
                 : step === 2
                 ? 'Add your first client'
                 : 'Add UPI ID for instant invoices'}
             </h1>
-            <p className="text-xs text-[#A1A1AA]">
+            <p className="text-xs text-text-secondary">
               {TRIAL_PROMISE_COPY}
             </p>
           </div>
@@ -136,7 +136,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
             <button
               type="button"
               onClick={onLogout}
-              className="text-xs text-[#A1A1AA] hover:text-[#F7F7F8] bg-transparent border-0 cursor-pointer"
+              className="text-xs text-text-secondary hover:text-text-primary bg-transparent border-0 cursor-pointer"
             >
               Sign out
             </button>
@@ -160,7 +160,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                     type="button"
                     onClick={() => setTitle(spec)}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-medium border cursor-pointer ${
-                      title === spec ? 'bg-[#E0002B] border-[#FF2D4A] text-white' : 'bg-[#1B1B22] border-[#2A2A33] text-[#A1A1AA] hover:text-[#F7F7F8]'
+                      title === spec ? 'bg-btn-critical-bg border-input-border-error text-text-primary' : 'bg-bg-surface-raised border-border-default text-text-secondary hover:text-text-primary'
                     }`}
                   >
                     {spec}
@@ -222,7 +222,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
           <div className="space-y-4">
             <div>
               <label htmlFor="onboard-upi" className={LBL_CLS}>
-                UPI ID / VPA <span className="text-[#FFC145]">(required to generate invoices)</span>
+                UPI ID / VPA <span className="text-text-primary">(required to generate invoices)</span>
               </label>
               <input
                 id="onboard-upi"
@@ -232,7 +232,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                 placeholder="e.g. yourname@okicici"
                 className={INPUT_CLS}
               />
-              <p className="mt-1.5 text-[11px] text-[#A1A1AA]">
+              <p className="mt-1.5 text-[11px] text-text-secondary">
                 Clients scan this embedded UPI QR code directly on every invoice with 0% platform commission.
               </p>
             </div>
@@ -240,12 +240,12 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
         )}
 
         {error && (
-          <div className="p-3 rounded-lg bg-[#1B1B22] border border-[#F0607A]/50 text-xs text-[#F0607A]">
+          <div className="p-3 rounded-lg bg-bg-surface-raised border border-input-border-error text-xs text-accent-critical-critical">
             {error}
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#2A2A33]">
+        <div className="flex items-center justify-between gap-3 pt-2 border-t border-border-default">
           {step > 1 ? (
             <button
               type="button"
@@ -254,12 +254,12 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                 setError(null);
                 setStep((s) => (s === 3 ? 2 : 1));
               }}
-              className="px-3.5 py-2 rounded-lg bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] text-xs font-semibold text-[#F7F7F8] cursor-pointer"
+              className="px-3.5 py-2 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-xs font-semibold text-text-primary cursor-pointer"
             >
               Back
             </button>
           ) : (
-            <span className="text-[11px] text-[#A1A1AA]">Takes under 30 seconds</span>
+            <span className="text-[11px] text-text-secondary">Takes under 30 seconds</span>
           )}
 
           <div className="flex items-center gap-2">
@@ -271,16 +271,16 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                   if (step === 1 && !isProfileValid) return setError('Name and role are required.');
                   setStep((s) => (s === 1 ? 2 : 3));
                 }}
-                className="px-4 py-2 rounded-lg cf-btn-primary text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer"
               >
                 Continue
               </button>
             ) : (
               <>
-                <button type="button" disabled={saving} onClick={() => void handleFinish('dashboard')} className="px-3.5 py-2 rounded-lg bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] text-xs font-semibold text-[#A1A1AA] hover:text-[#F7F7F8] cursor-pointer">
+                <button type="button" disabled={saving} onClick={() => void handleFinish('dashboard')} className="px-3.5 py-2 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
                   Open Dashboard
                 </button>
-                <button type="button" disabled={saving} onClick={() => void handleFinish('invoices')} className="px-4 py-2 rounded-lg cf-btn-primary text-xs font-semibold cursor-pointer disabled:opacity-50">
+                <button type="button" disabled={saving} onClick={() => void handleFinish('invoices')} className="px-4 py-2 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg">
                   {saving ? 'Saving...' : 'Create First Invoice'}
                 </button>
               </>

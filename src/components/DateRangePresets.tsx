@@ -22,7 +22,7 @@ export const DateRangePresets: React.FC<DateRangePresetsProps> = ({
   className = ''
 }) => {
   return (
-    <fieldset className={`min-w-0 border-[#2A2A33] dark:border-[#2A2A33] sm:w-36 sm:shrink-0 sm:border-r sm:p-2 ${className}`}>
+    <fieldset className={`min-w-0 border-border-default sm:w-36 sm:shrink-0 sm:border-r sm:p-2 ${className}`}>
       <legend className="sr-only">Presets</legend>
       <div className="flex gap-1.5 overflow-x-auto px-3 py-1 sm:flex-col sm:gap-0.5 sm:overflow-visible sm:p-0 [scrollbar-width:none]">
         {PRESET_OPTIONS.map(([key, label]) => (
@@ -30,10 +30,10 @@ export const DateRangePresets: React.FC<DateRangePresetsProps> = ({
             key={key}
             type="button"
             onClick={() => onSelectPreset(key)}
-            className={`h-8 px-2.5 rounded-lg text-xs font-medium text-left whitespace-nowrap transition-colors cursor-pointer ${
+            className={`h-8 px-2.5 rounded-lg text-xs text-left whitespace-nowrap transition-colors duration-150 cursor-pointer border-0 ${
               activePreset === key
-                ? 'bg-surface-500 text-text-primary border border-surface-400'
-                : 'text-[#A1A1AA] dark:text-[#A1A1AA] hover:bg-[#131318] dark:hover:bg-[#1B1B22]'
+                ? 'bg-pill-active-bg text-pill-active-fg font-semibold'
+                : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'
             }`}
           >
             {label}

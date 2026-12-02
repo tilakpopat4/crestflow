@@ -160,7 +160,7 @@ export async function launchPlanCheckout(params: PlanCheckoutParams): Promise<{
       mode,
     },
     theme: {
-      color: '#E0002B',
+      color: '#E1002D',
     },
     modal: {
       confirm_close: true,

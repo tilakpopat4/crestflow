@@ -177,14 +177,14 @@ export default function AdminSyncAuthModal({ isOpen, onClose, onSynced }: AdminS
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/25 backdrop-blur-sm select-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-app select-none"
       onClick={onClose}
     >
       <div
-        className="bg-surface-700 border border-surface-400 rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden text-text-primary"
+        className="bg-bg-surface-raised border border-border-default rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden text-text-primary"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-5 border-b border-surface-400/80 flex items-center justify-between">
+        <div className="p-5 border-b border-border-default flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-text-primary">Sync Firebase Authentication Users</h3>
             <p className="text-xs text-text-secondary mt-0.5">
@@ -193,7 +193,7 @@ export default function AdminSyncAuthModal({ isOpen, onClose, onSynced }: AdminS
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface-600 border-0 cursor-pointer bg-transparent transition-colors"
+            className="p-1.5 text-text-secondary hover:text-text-primary rounded-lg hover:bg-bg-surface-raised border-0 cursor-pointer bg-transparent transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -202,24 +202,24 @@ export default function AdminSyncAuthModal({ isOpen, onClose, onSynced }: AdminS
         <div className="p-5 space-y-6 overflow-y-auto text-xs">
           {/* Status Message */}
           {statusMessage && (
-            <div className="p-3 bg-[#131318] dark:bg-[#0B0B0E] border border-[#2A2A33] dark:border-[#2A2A33] rounded-lg text-[#F7F7F8] dark:text-[#F7F7F8] font-medium flex items-center gap-2">
-              <Check className="w-4 h-4 text-[#FF2D4A] shrink-0" />
+            <div className="p-3 bg-bg-surface border border-border-default rounded-lg text-text-primary font-medium flex items-center gap-2">
+              <Check className="w-4 h-4 text-accent-critical-critical shrink-0" />
               <span>{statusMessage}</span>
             </div>
           )}
 
           {/* Quick Sync Known Users */}
-          <div className="p-4 bg-[#131318] dark:bg-[#0B0B0E] border border-[#2A2A33] dark:border-[#2A2A33] rounded-lg space-y-2">
-            <div className="font-bold text-[#F7F7F8] dark:text-[#F7F7F8] text-sm">
+          <div className="p-4 bg-bg-surface border border-border-default rounded-lg space-y-2">
+            <div className="font-bold text-text-primary text-sm">
               Quick Sync Firebase Auth Accounts ({KNOWN_AUTH_USERS.length} detected)
             </div>
-            <p className="text-[#A1A1AA] dark:text-[#A1A1AA] leading-relaxed">
+            <p className="text-text-secondary leading-relaxed">
               Instantly create Firestore profile documents for all 10 registered accounts shown in your Firebase Authentication console so they appear in the Admin Portal.
             </p>
             <button
               onClick={handleSyncKnownUsers}
               disabled={isProcessing}
-              className="bg-accent hover:bg-accent-hover text-white font-semibold px-3.5 py-2 rounded-lg transition-colors duration-120 border-0 cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+              className="bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary font-semibold px-3.5 py-2 rounded-lg transition-colors duration-120 border-0 cursor-pointer inline-flex items-center gap-1.5 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
               <span>Sync All Detected Auth Users</span>
@@ -228,10 +228,10 @@ export default function AdminSyncAuthModal({ isOpen, onClose, onSynced }: AdminS
 
           {/* Paste Firebase Console Export */}
           <div className="space-y-2">
-            <div className="font-bold text-[#F7F7F8] dark:text-[#F7F7F8] text-sm">
+            <div className="font-bold text-text-primary text-sm">
               Import from Firebase Console Export (JSON or CSV)
             </div>
-            <p className="text-[#A1A1AA] leading-relaxed">
+            <p className="text-text-secondary leading-relaxed">
               In Firebase Console $\rightarrow$ Authentication $\rightarrow$ Users $\rightarrow$ click the three dots (`⋮`) menu $\rightarrow$ <strong>Export users</strong>. Paste the downloaded JSON or CSV below:
             </p>
             <textarea
@@ -239,20 +239,20 @@ export default function AdminSyncAuthModal({ isOpen, onClose, onSynced }: AdminS
               value={pasteData}
               onChange={(e) => setPasteData(e.target.value)}
               placeholder="Paste exported JSON or CSV lines here..."
-              className="w-full bg-[#131318] dark:bg-[#0B0B0E] border border-[#2A2A33] dark:border-[#2A2A33] rounded-lg p-3 font-mono text-xs text-[#F7F7F8] dark:text-[#F7F7F8] placeholder:text-[#A1A1AA] outline-none focus:border-[#FF2D4A]"
+              className="w-full bg-bg-surface border border-border-default rounded-lg p-3 font-mono text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-input-border-error"
             />
             <button
               onClick={handleImportPasted}
               disabled={isProcessing || !pasteData.trim()}
-              className="bg-[#131318] hover:bg-[#1B1B22] dark:bg-[#1B1B22] dark:hover:bg-[#1B1B22] text-[#F7F7F8] dark:text-[#F7F7F8] font-semibold px-3 py-1.5 rounded-lg transition-colors duration-120 border-0 cursor-pointer disabled:opacity-50"
+              className="bg-bg-surface hover:bg-bg-surface-raised text-text-primary font-semibold px-3 py-1.5 rounded-lg transition-colors duration-120 border-0 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
             >
               Import Pasted Accounts
             </button>
           </div>
 
           {/* Manual Add */}
-          <form onSubmit={handleAddSingle} className="space-y-2 border-t border-[#2A2A33] dark:border-[#2A2A33] pt-4">
-            <div className="font-bold text-[#F7F7F8] dark:text-[#F7F7F8] text-sm">
+          <form onSubmit={handleAddSingle} className="space-y-2 border-t border-border-default pt-4">
+            <div className="font-bold text-text-primary text-sm">
               Add Account Manually
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -262,27 +262,27 @@ export default function AdminSyncAuthModal({ isOpen, onClose, onSynced }: AdminS
                 value={singleEmail}
                 onChange={(e) => setSingleEmail(e.target.value)}
                 required
-                className="bg-[#131318] dark:bg-[#0B0B0E] border border-[#2A2A33] dark:border-[#2A2A33] rounded-lg px-3 py-1.5 text-xs text-[#F7F7F8] dark:text-[#F7F7F8] outline-none focus:border-[#FF2D4A]"
+                className="bg-bg-surface border border-border-default rounded-lg px-3 py-1.5 text-xs text-text-primary outline-none focus:border-input-border-error"
               />
               <input
                 type="text"
                 placeholder="Display Name"
                 value={singleName}
                 onChange={(e) => setSingleName(e.target.value)}
-                className="bg-surface-800 border border-surface-400 rounded-lg px-3 py-1.5 text-xs text-text-primary outline-none focus:border-surface-300"
+                className="bg-bg-surface border border-border-default rounded-lg px-3 py-1.5 text-xs text-text-primary outline-none focus:border-border-default"
               />
               <input
                 type="text"
                 placeholder="Firebase UID (optional)"
                 value={singleUid}
                 onChange={(e) => setSingleUid(e.target.value)}
-                className="bg-surface-800 border border-surface-400 rounded-lg px-3 py-1.5 text-xs text-text-primary outline-none focus:border-surface-300"
+                className="bg-bg-surface border border-border-default rounded-lg px-3 py-1.5 text-xs text-text-primary outline-none focus:border-border-default"
               />
             </div>
             <button
               type="submit"
               disabled={isProcessing || !singleEmail.trim()}
-              className="bg-accent hover:bg-accent-hover text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition-colors duration-120 border-0 cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
+              className="bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary font-semibold px-3 py-1.5 rounded-lg text-xs transition-colors duration-120 border-0 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg inline-flex items-center gap-1.5"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>Add to Directory</span>

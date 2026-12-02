@@ -18,17 +18,17 @@ interface DashboardMilestoneBannerProps {
 
 export const DashboardMilestoneBanner: React.FC<DashboardMilestoneBannerProps> = ({ journey }) => {
   return (
-    <div className="bg-surface-800 border border-surface-400 text-text-primary p-4 sm:p-5 rounded-xl flex items-center justify-between gap-4 relative animate-in fade-in duration-200">
+    <div className="bg-bg-surface border border-border-default text-text-primary p-4 sm:p-5 rounded-lg flex items-center justify-between gap-4 relative">
       <div className="flex items-center gap-3.5">
-        <div className="w-10 h-10 rounded-lg bg-surface-600 border border-surface-400 flex items-center justify-center shrink-0 text-text-secondary">
-          <Award size={20} />
+        <div className="w-10 h-10 rounded-lg bg-bg-surface-raised border border-border-default flex items-center justify-center shrink-0 text-text-secondary">
+          <Award size={20} strokeWidth={1.5} />
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wider bg-surface-600 text-text-secondary px-2 py-0.5 rounded border border-surface-400/60">
+            <span className="text-xs font-semibold uppercase tracking-wider bg-bg-surface-raised text-text-secondary px-2 py-0.5 rounded-full">
               Freelancing Journey
             </span>
-            <span className="text-xs text-text-secondary font-mono tabular-nums">
+            <span className="text-xs text-text-secondary tabular-figures">
               {journey.workedDays} days worked ({journey.formattedDuration})
             </span>
           </div>

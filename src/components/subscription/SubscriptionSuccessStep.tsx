@@ -13,7 +13,7 @@ export const SubscriptionSuccessStep: React.FC<SubscriptionSuccessStepProps> = (
 
   return (
     <div className="text-center py-6 space-y-4">
-      <div className="w-12 h-12 rounded-full bg-surface-600 border border-surface-400 text-text-primary mx-auto flex items-center justify-center">
+      <div className="w-12 h-12 rounded-full bg-bg-surface-raised border border-border-default text-text-primary mx-auto flex items-center justify-center">
         <ShieldCheck size={26} />
       </div>
       <div>
@@ -27,7 +27,7 @@ export const SubscriptionSuccessStep: React.FC<SubscriptionSuccessStepProps> = (
       <button
         type="button"
         onClick={onClose}
-        className="px-6 py-2.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors cursor-pointer border-0"
+        className="px-6 py-2.5 text-xs font-semibold text-text-primary bg-btn-critical-bg hover:bg-btn-critical-bg rounded-lg transition-colors cursor-pointer border-0"
       >
         Start Using CrestFlow Pro
       </button>

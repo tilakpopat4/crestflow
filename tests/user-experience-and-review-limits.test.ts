@@ -22,8 +22,8 @@ describe('User Experience, Domain, and Review Limits Suite', () => {
     // Active tabs must not be bg-white with text-slate-900 because text-slate-900 gets overridden to light text in index.css
     assert.ok(!tabsFile.includes('bg-white dark:bg-slate-900 text-slate-900'), 'Must not use bg-white with text-slate-900');
     assert.ok(
-      tabsFile.includes("bg-[#1B1B22] text-white") || tabsFile.includes("bg-[#282828] text-white"),
-      'Active tab must use graphite/raised bg with explicit white text'
+      tabsFile.includes('bg-bg-surface-raised') || tabsFile.includes('bg-pill-active-bg'),
+      'Active tab must use semantic surface/pill token'
     );
   });
 

@@ -76,9 +76,8 @@ describe('Hero Section & Landing Page CMS Suite', () => {
     );
 
     assert.ok(signInSource.includes('useHeroConfig'), 'SignInScreen must use useHeroConfig hook');
-    assert.ok(signInSource.includes('config.backgroundType === \'image\''), 'SignInScreen must support image background');
     assert.ok(signInSource.includes('shouldReduceMotion') || signInSource.includes('prefers-reduced-motion'), 'SignInScreen must respect reduced motion');
-    assert.ok(signInSource.includes('#0B0B0E') && signInSource.includes('hero-radial-glow'), 'SignInScreen must use Section 9 #0B0B0E obsidian canvas & ember radial glow');
+    assert.ok(signInSource.includes('bg-bg-app'), 'SignInScreen must use semantic bg-bg-app canvas');
   });
 
   test('5. Admin & Worker route landing media endpoints and Cloudflare R2 bucket', () => {

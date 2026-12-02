@@ -29,13 +29,13 @@ export const DriveWorkItemFields: React.FC<DriveWorkItemFieldsProps> = ({
   <div className="space-y-3 text-left">
     {clients.length > 0 && (
       <div>
-        <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
+        <label className="block text-xs font-semibold text-text-secondary mb-1">
           Associate with Client (for work log)
         </label>
         <select
           value={clientId}
           onChange={(e) => onClientChange(e.target.value)}
-          className="w-full p-2.5 bg-[#1B1B22] text-[#F7F7F8] border border-[#2A2A33] rounded-lg text-xs outline-none cursor-pointer"
+          className="w-full p-2.5 bg-bg-surface-raised text-text-primary border border-border-default rounded-lg text-xs outline-none cursor-pointer"
         >
           <option value="">None (Just generate links)</option>
           {clients.map((c) => (
@@ -46,7 +46,7 @@ export const DriveWorkItemFields: React.FC<DriveWorkItemFieldsProps> = ({
     )}
 
     <div>
-      <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
+      <label className="block text-xs font-semibold text-text-secondary mb-1">
         Deliverable Description {fileCount > 1 ? '(Base name)' : ''}
       </label>
       <input
@@ -54,31 +54,31 @@ export const DriveWorkItemFields: React.FC<DriveWorkItemFieldsProps> = ({
         value={description}
         onChange={(e) => onDescriptionChange(e.target.value)}
         placeholder="e.g. YouTube Video Edit"
-        className="w-full p-2.5 bg-[#1B1B22] text-[#F7F7F8] border border-[#2A2A33] rounded-lg text-xs outline-none"
+        className="w-full p-2.5 bg-bg-surface-raised text-text-primary border border-border-default rounded-lg text-xs outline-none"
       />
     </div>
 
     {clientId && (
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">Quantity</label>
+          <label className="block text-xs font-semibold text-text-secondary mb-1">Quantity</label>
           <input
             type="number"
             min="1"
             value={quantity}
             onChange={(e) => onQuantityChange(e.target.value)}
-            className="w-full p-2.5 bg-[#1B1B22] text-[#F7F7F8] border border-[#2A2A33] rounded-lg text-xs outline-none font-mono"
+            className="w-full p-2.5 bg-bg-surface-raised text-text-primary border border-border-default rounded-lg text-xs outline-none font-mono"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">Rate (₹)</label>
+          <label className="block text-xs font-semibold text-text-secondary mb-1">Rate (₹)</label>
           <input
             type="number"
             min="0"
             value={rate}
             onChange={(e) => onRateChange(e.target.value)}
             placeholder="Optional"
-            className="w-full p-2.5 bg-[#1B1B22] text-[#F7F7F8] border border-[#2A2A33] rounded-lg text-xs outline-none font-mono"
+            className="w-full p-2.5 bg-bg-surface-raised text-text-primary border border-border-default rounded-lg text-xs outline-none font-mono"
           />
         </div>
       </div>

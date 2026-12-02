@@ -28,7 +28,7 @@ export const ReviewRequestCard: React.FC<ReviewRequestCardProps> = ({
   const selectedClient = clients.find((c) => c.id === selectedClientId);
 
   return (
-    <Card className="p-6 flex flex-col justify-between bg-surface-700 border-0 shadow-none">
+    <Card className="p-6 flex flex-col justify-between bg-bg-surface-raised border-0">
       <div className="space-y-4">
         <h3 className="font-semibold text-text-primary text-sm tracking-tight">
           Request Review
@@ -41,7 +41,7 @@ export const ReviewRequestCard: React.FC<ReviewRequestCardProps> = ({
           <select
             value={selectedClientId}
             onChange={(e) => onSelectClient(e.target.value)}
-            className="w-full border border-surface-400 rounded-lg px-3 py-2 text-xs sm:text-sm bg-surface-800 text-text-primary outline-none transition-colors focus:border-surface-300 font-medium cursor-pointer"
+            className="w-full border border-border-default rounded-lg px-3 py-2 text-xs sm:text-sm bg-bg-surface text-text-primary outline-none transition-colors focus:border-border-default font-medium cursor-pointer"
           >
             <option value="">Select client</option>
             {clients.map((c) => (
@@ -85,7 +85,7 @@ export const ReviewRequestCard: React.FC<ReviewRequestCardProps> = ({
             </Button>
           </>
         ) : (
-          <div className="w-full text-center text-xs text-text-muted bg-surface-800/60 border-0 py-2.5 rounded-lg">
+          <div className="w-full text-center text-xs text-text-secondary bg-bg-surface border-0 py-2.5 rounded-lg">
             Select a client to share link
           </div>
         )}

@@ -125,21 +125,21 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
   };
 
   const isRegistered = regType !== 'unregistered';
-  const inputCls = 'block h-10 w-full rounded-lg bg-[#1B1B22] px-3 text-sm text-[#F7F7F8] border border-[#2A2A33] focus:border-[#F7F7F8] outline-none';
+  const inputCls = 'block h-10 w-full rounded-lg bg-bg-surface-raised px-3 text-sm text-text-primary border border-border-default focus:border-border-strong outline-none';
 
   return (
-    <section id="gst-settings-link" className="grid grid-cols-1 gap-x-8 gap-y-4 pt-8 border-t border-[#2A2A33] lg:grid-cols-[13rem_minmax(0,1fr)]">
+    <section id="gst-settings-link" className="grid grid-cols-1 gap-x-8 gap-y-4 pt-8 border-t border-border-default lg:grid-cols-[13rem_minmax(0,1fr)]">
       <div>
-        <h2 className="text-base font-semibold text-[#F7F7F8]">GST registration</h2>
-        <p className="mt-1 text-xs text-[#A1A1AA] leading-relaxed">
+        <h2 className="text-base font-semibold text-text-primary">GST registration</h2>
+        <p className="mt-1 text-xs text-text-secondary leading-relaxed">
           Optional tax profile. GST can be charged only by registered persons.
         </p>
       </div>
 
-      <div className="rounded-xl bg-[#131318] border border-[#2A2A33] overflow-hidden">
+      <div className="rounded-xl bg-bg-surface border border-border-default overflow-hidden">
         <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 sm:p-6">
           <div className="sm:col-span-2">
-            <label htmlFor="gst-reg-type" className="block text-xs font-semibold text-[#F7F7F8] mb-1.5">
+            <label htmlFor="gst-reg-type" className="block text-xs font-semibold text-text-primary mb-1.5">
               Registration type
             </label>
             <select
@@ -155,8 +155,8 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
           </div>
 
           <div>
-            <label htmlFor="gst-gstin" className="block text-xs font-semibold text-[#F7F7F8] mb-1.5">
-              GSTIN {isRegistered && <span className="text-[#F0607A]">*</span>}
+            <label htmlFor="gst-gstin" className="block text-xs font-semibold text-text-primary mb-1.5">
+              GSTIN {isRegistered && <span className="text-accent-critical-critical">*</span>}
             </label>
             <input
               id="gst-gstin"
@@ -166,21 +166,21 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
               disabled={!isRegistered}
               onChange={(e) => handleGstinChange(e.target.value)}
               placeholder="24ABCDE1234F1Z5"
-              className={`${inputCls} font-mono uppercase disabled:opacity-50`}
+              className={`${inputCls} font-mono uppercase disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
             />
-            {gstinError && <p className="mt-1 text-xs text-[#F0607A]">{gstinError}</p>}
+            {gstinError && <p className="mt-1 text-xs text-accent-critical-critical">{gstinError}</p>}
           </div>
 
           <div>
-            <label htmlFor="gst-state" className="block text-xs font-semibold text-[#F7F7F8] mb-1.5">
-              State {isRegistered && <span className="text-[#F0607A]">*</span>}
+            <label htmlFor="gst-state" className="block text-xs font-semibold text-text-primary mb-1.5">
+              State {isRegistered && <span className="text-accent-critical-critical">*</span>}
             </label>
             <select
               id="gst-state"
               value={stateCode}
               disabled={!isRegistered}
               onChange={(e) => setStateCode(e.target.value)}
-              className={`${inputCls} disabled:opacity-50`}
+              className={`${inputCls} disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
             >
               <option value="">Select state</option>
               {GST_STATES.map((s) => (
@@ -223,12 +223,12 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
           />
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-[#2A2A33] bg-[#1B1B22] px-5 py-3">
+        <div className="flex items-center justify-end gap-3 border-t border-border-default bg-bg-surface-raised px-5 py-3">
           <button
             type="button"
             disabled={isSaving}
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0002B] hover:bg-[#FF2D4A] px-4 py-2 text-xs font-semibold text-white cursor-pointer border-0 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-btn-critical-bg hover:bg-btn-critical-bg px-4 py-2 text-xs font-semibold text-text-primary cursor-pointer border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
           >
             {savedOk && <Check size={14} />}
             <span>{isSaving ? 'Saving...' : savedOk ? 'Saved' : 'Save GST details'}</span>

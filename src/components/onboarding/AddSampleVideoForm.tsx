@@ -52,9 +52,9 @@ export const AddSampleVideoForm: React.FC<AddSampleVideoFormProps> = ({ onAdd, o
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-3.5 bg-surface-800 border border-surface-400 rounded-lg space-y-3 text-xs">
+    <form onSubmit={handleSubmit} className="p-3.5 bg-bg-surface border border-border-default rounded-lg space-y-3 text-xs">
       {formError && (
-        <p className="text-accent font-medium">{formError}</p>
+        <p className="text-accent-critical font-medium">{formError}</p>
       )}
 
       <div>
@@ -64,7 +64,7 @@ export const AddSampleVideoForm: React.FC<AddSampleVideoFormProps> = ({ onAdd, o
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="e.g. Nike Brand Campaign Edit"
-          className="w-full px-2.5 py-1.5 border border-surface-400 rounded bg-surface-700 text-text-primary placeholder:text-text-muted focus:border-surface-300 outline-none"
+          className="w-full px-2.5 py-1.5 border border-border-default rounded bg-bg-surface-raised text-text-primary placeholder:text-text-secondary focus:border-border-default outline-none"
           required
         />
       </div>
@@ -76,7 +76,7 @@ export const AddSampleVideoForm: React.FC<AddSampleVideoFormProps> = ({ onAdd, o
           value={videoUrl}
           onChange={(e) => setVideoUrl(e.target.value)}
           placeholder="https://drive.google.com/file/d/.../view"
-          className="w-full px-2.5 py-1.5 border border-surface-400 rounded bg-surface-700 text-text-primary placeholder:text-text-muted font-mono text-[11px] focus:border-surface-300 outline-none"
+          className="w-full px-2.5 py-1.5 border border-border-default rounded bg-bg-surface-raised text-text-primary placeholder:text-text-secondary font-mono text-[11px] focus:border-border-default outline-none"
           required
         />
       </div>
@@ -87,7 +87,7 @@ export const AddSampleVideoForm: React.FC<AddSampleVideoFormProps> = ({ onAdd, o
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-2.5 py-1.5 border border-surface-400 rounded bg-surface-700 text-text-primary focus:border-surface-300 outline-none cursor-pointer"
+            className="w-full px-2.5 py-1.5 border border-border-default rounded bg-bg-surface-raised text-text-primary focus:border-border-default outline-none cursor-pointer"
           >
             <option value="Reels">Reels / Shorts</option>
             <option value="Commercial">Commercial / Ad</option>
@@ -104,7 +104,7 @@ export const AddSampleVideoForm: React.FC<AddSampleVideoFormProps> = ({ onAdd, o
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Short highlight note"
-            className="w-full px-2.5 py-1.5 border border-surface-400 rounded bg-surface-700 text-text-primary placeholder:text-text-muted focus:border-surface-300 outline-none"
+            className="w-full px-2.5 py-1.5 border border-border-default rounded bg-bg-surface-raised text-text-primary placeholder:text-text-secondary focus:border-border-default outline-none"
           />
         </div>
       </div>

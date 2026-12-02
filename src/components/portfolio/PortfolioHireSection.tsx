@@ -147,7 +147,7 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
         ) : submitted ? (
           <div className="rounded-xl p-6 border space-y-3" style={{ backgroundColor: tokens.raised, borderColor: accent }}>
             <div className="flex items-center gap-2 text-sm font-semibold">
-              <CheckCircle2 size={18} style={{ color: '#2DD4A0' }} aria-hidden="true" />
+              <CheckCircle2 size={18} style={{ color: '#F1F1F1' }} aria-hidden="true" />
               Request received
             </div>
             <p className="text-sm" style={{ color: tokens.muted }}>
@@ -224,11 +224,11 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
               <span>I agree that my details are shared with {profile.name} to respond to this inquiry.</span>
             </label>
             {siteKey && <div ref={widgetRef} />}
-            {errorMsg && <p className="text-xs font-medium text-[#F0607A]">{errorMsg}</p>}
+            {errorMsg && <p className="text-xs font-medium text-accent-critical-critical">{errorMsg}</p>}
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-lg text-sm font-semibold cursor-pointer border-0 disabled:opacity-60"
+              className="w-full py-3 rounded-lg text-sm font-semibold cursor-pointer border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
               style={{ backgroundColor: accent, color: onAccent }}
             >
               {submitting ? 'Sending request...' : 'Send project request'}

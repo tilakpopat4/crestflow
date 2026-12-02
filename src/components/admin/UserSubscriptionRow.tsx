@@ -49,81 +49,81 @@ export default function UserSubscriptionRow({
   const isSubActive = isLifetime || (isEntitledStatus && (!expiryDate || expiryDate.getTime() > now));
 
   return (
-    <tr className="hover:bg-[#131318]/50 dark:hover:bg-[#1B1B22] transition-colors duration-120">
+    <tr className="hover:bg-bg-surface transition-colors duration-120">
       <td className="p-4">
-        <div className="font-bold text-[#F7F7F8] dark:text-[#F7F7F8] text-sm">
+        <div className="font-bold text-text-primary text-sm">
           {profile.name || 'Anonymous User'}
         </div>
         {profile.email && (
-          <div className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA] mt-0.5">
+          <div className="text-xs text-text-secondary mt-0.5">
             {profile.email}
           </div>
         )}
         <div
-          className="font-mono text-xs text-[#A1A1AA] dark:text-[#A1A1AA] mt-0.5 select-all"
+          className="font-mono text-xs text-text-secondary mt-0.5 select-all"
           title="User UID"
         >
           {profile.id}
         </div>
         {profile.professional_title && (
-          <div className="text-[#A1A1AA] dark:text-[#A1A1AA] text-xs mt-0.5">
+          <div className="text-text-secondary text-xs mt-0.5">
             {profile.professional_title}
           </div>
         )}
       </td>
       <td className="p-4">
-        {profile.phone && <div className="text-[#A1A1AA] dark:text-[#A1A1AA] text-sm font-medium">{profile.phone}</div>}
-        {profile.upi_id && <div className="font-mono text-xs text-[#A1A1AA] mt-0.5">{profile.upi_id}</div>}
+        {profile.phone && <div className="text-text-secondary text-sm font-medium">{profile.phone}</div>}
+        {profile.upi_id && <div className="font-mono text-xs text-text-secondary mt-0.5">{profile.upi_id}</div>}
       </td>
       <td className="p-4">
-        <div className="text-xs font-semibold text-[#F7F7F8] dark:text-[#F7F7F8]">
+        <div className="text-xs font-semibold text-text-primary">
           {profile.invoicesCount || 0} Invoices
         </div>
-        <div className="text-[11px] text-[#A1A1AA] mt-0.5">
+        <div className="text-[11px] text-text-secondary mt-0.5">
           ₹{(profile.totalBilled || 0).toLocaleString()} billed · {profile.clientsCount || 0} clients
         </div>
       </td>
       <td className="p-4">
         {isBlocked ? (
-          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-[#F0607A]">
-            <span className="w-2 h-2 rounded-full bg-[#E0002B]" />
+          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-critical-critical">
+            <span className="w-2 h-2 rounded-full bg-btn-critical-bg" />
             <span>Blocked</span>
           </div>
         ) : isLifetime ? (
-          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-[#FFC145]">
-            <span className="w-2 h-2 rounded-full bg-[#FFC145]" />
+          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-text-primary">
+            <span className="w-2 h-2 rounded-full bg-bg-surface-raised" />
             <span>Lifetime Pro</span>
           </div>
         ) : isSubActive ? (
-          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2DD4A0]">
-            <span className="w-2 h-2 rounded-full bg-[#2DD4A0]" />
+          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-text-primary">
+            <span className="w-2 h-2 rounded-full bg-badge-paid-bg" />
             <span>{profile.subscription_status === 'trialing' ? 'Trial' : profile.subscription_status === 'grace' ? 'Grace' : 'Active Pro'}</span>
           </div>
         ) : (
-          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-[#A1A1AA]">
+          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary">
             <span className="w-2 h-2 rounded-full admin-indicator-inactive" />
             <span>No Active Plan</span>
           </div>
         )}
       </td>
-      <td className="p-4 text-[#A1A1AA] dark:text-[#A1A1AA] text-xs font-medium">
+      <td className="p-4 text-text-secondary text-xs font-medium">
         {expiryDate ? expiryDate.toLocaleDateString() : '—'}
       </td>
       <td className="p-4 text-right">
         <div className="inline-flex items-center gap-1.5">
           <button
             onClick={() => onViewHistory(profile)}
-            className="bg-[#131318] hover:bg-[#1B1B22] dark:bg-[#1B1B22] dark:hover:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#A1A1AA] font-semibold text-xs px-2.5 py-1.5 rounded-lg transition-colors duration-120 inline-flex items-center gap-1 border-0 cursor-pointer"
+            className="bg-bg-surface hover:bg-bg-surface-raised text-text-secondary font-semibold text-xs px-2.5 py-1.5 rounded-lg transition-colors duration-120 inline-flex items-center gap-1 border-0 cursor-pointer"
             title="Inspect full user activity & history"
           >
-            <FileText className="w-3.5 h-3.5 text-[#A1A1AA]" />
+            <FileText className="w-3.5 h-3.5 text-text-secondary" />
             <span>History</span>
           </button>
 
           <button
             onClick={() => onGrantDays(profile.id, profile.name, false)}
             disabled={isProcessing}
-            className="bg-surface-500 hover:bg-surface-400 text-text-primary border border-surface-400 font-semibold text-xs px-2.5 py-1.5 rounded-lg transition-colors duration-120 disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+            className="bg-bg-surface-raised hover:bg-border-default text-text-primary border border-border-default font-semibold text-xs px-2.5 py-1.5 rounded-lg transition-colors duration-120 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg inline-flex items-center gap-1 cursor-pointer"
             title="Add 30 days to user's entitlement"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -134,7 +134,7 @@ export default function UserSubscriptionRow({
             <button
               onClick={() => onGrantDays(profile.id, profile.name, true)}
               disabled={isProcessing}
-              className="bg-[#1B1B22] hover:bg-[#2A2A33] text-[#FFC145] border border-[#2A2A33] font-semibold text-xs px-2.5 py-1.5 rounded-lg transition-colors duration-120 disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+              className="bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary border border-border-default font-semibold text-xs px-2.5 py-1.5 rounded-lg transition-colors duration-120 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg inline-flex items-center gap-1 cursor-pointer"
               title="Grant Lifetime Pro access"
             >
               <span>Lifetime</span>
@@ -145,10 +145,10 @@ export default function UserSubscriptionRow({
             <button
               onClick={() => onRevoke(profile.id, profile.name)}
               disabled={isProcessing}
-              className="bg-[#131318] hover:bg-[#1B1B22] dark:bg-[#1B1B22] dark:hover:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#A1A1AA] font-semibold text-xs px-2.5 py-1.5 rounded-lg transition-colors duration-120 disabled:opacity-50 inline-flex items-center gap-1 border-0 cursor-pointer"
+              className="bg-bg-surface hover:bg-bg-surface-raised text-text-secondary font-semibold text-xs px-2.5 py-1.5 rounded-lg transition-colors duration-120 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg inline-flex items-center gap-1 border-0 cursor-pointer"
               title="Revoke subscription access"
             >
-              <XCircle className="w-3.5 h-3.5 text-[#F0607A]" />
+              <XCircle className="w-3.5 h-3.5 text-accent-critical-critical" />
               <span>Revoke</span>
             </button>
           )}
@@ -156,14 +156,14 @@ export default function UserSubscriptionRow({
           <button
             onClick={() => onToggleBlock(profile.id, isBlocked)}
             disabled={isProcessing}
-            className={`font-semibold text-xs px-2 py-1.5 rounded-lg transition-colors duration-120 disabled:opacity-50 inline-flex items-center gap-1 border-0 cursor-pointer ${
+            className={`font-semibold text-xs px-2 py-1.5 rounded-lg transition-colors duration-120 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg inline-flex items-center gap-1 border-0 cursor-pointer ${
               isBlocked
-                ? 'bg-[#131318] hover:bg-[#1B1B22] dark:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#F7F7F8]'
-                : 'text-[#A1A1AA] hover:text-[#E0002B] dark:hover:text-[#F0607A] hover:bg-[#131318] dark:hover:bg-[#1B1B22]'
+                ? 'bg-bg-surface hover:bg-bg-surface-raised text-text-secondary'
+                : 'text-text-secondary hover:text-accent-critical-critical hover:bg-bg-surface'
             }`}
             title={isBlocked ? 'Unblock user' : 'Block user'}
           >
-            {isBlocked ? <CheckCircle className="w-3.5 h-3.5 text-[#FF2D4A]" /> : <Ban className="w-3.5 h-3.5" />}
+            {isBlocked ? <CheckCircle className="w-3.5 h-3.5 text-accent-critical-critical" /> : <Ban className="w-3.5 h-3.5" />}
             <span>{isBlocked ? 'Unblock' : 'Block'}</span>
           </button>
         </div>

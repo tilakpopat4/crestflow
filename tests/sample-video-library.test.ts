@@ -75,8 +75,8 @@ describe('Sample Video Library Connected to Google Drive Suite', () => {
     const cardContent = fs.readFileSync('src/components/onboarding/SampleVideoCard.tsx', 'utf-8');
     // Does not render iframe in the card preview (prevents duplicate Google play button)
     assert.ok(!cardContent.includes('<iframe'), 'SampleVideoCard must not render an iframe in the thumbnail preview');
-    // Uses solid black background for pure pillarboxing without white translucent bleed
-    assert.ok(cardContent.includes('bg-black'), 'Card viewport must use solid bg-black');
+    // Uses solid bg-bg-app (#0F0F0F) for pure pillarboxing without translucent bleed
+    assert.ok(cardContent.includes('bg-bg-app'), 'Card viewport must use solid bg-bg-app');
     // Does not overlay duplicate play button when thumbnail is active
     assert.ok(cardContent.includes('!showThumbnail'), 'Card must only show fallback play indicator when no thumbnail is present');
   });

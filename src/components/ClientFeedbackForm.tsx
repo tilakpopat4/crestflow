@@ -167,8 +167,8 @@ export default function ClientFeedbackForm() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#131318] dark:bg-[#0B0B0E] flex items-center justify-center p-4">
-        <Loader2 className="w-8 h-8 animate-spin text-accent" />
+      <div className="min-h-screen bg-bg-surface flex items-center justify-center p-4">
+        <Loader2 className="w-8 h-8 animate-spin text-accent-critical" />
       </div>
     );
   }
@@ -210,35 +210,35 @@ export default function ClientFeedbackForm() {
   }
 
   return (
-    <div className="min-h-screen bg-[#131318] dark:bg-[#0B0B0E] flex flex-col items-center justify-center p-4 font-sans text-[#F7F7F8] dark:text-[#F7F7F8] transition-colors duration-150">
-      <div className="max-w-lg w-full bg-[#131318] dark:bg-[#131318] rounded-xl shadow-xl border border-[#2A2A33] dark:border-[#2A2A33] overflow-hidden relative animate-in fade-in duration-300">
+    <div className="min-h-screen bg-bg-surface flex flex-col items-center justify-center p-4 font-sans text-text-primary transition-colors duration-150">
+      <div className="max-w-lg w-full bg-bg-surface rounded-xl border border-border-default overflow-hidden relative animate-in fade-in duration-300">
         {/* Header */}
-        <div className="p-6 md:p-8 bg-[#131318] text-white flex items-center justify-between border-b border-[#2A2A33]">
+        <div className="p-6 md:p-8 bg-bg-surface text-text-primary flex items-center justify-between border-b border-border-default">
           <div className="flex items-center gap-3">
-            <Logo className="w-9 h-9 shadow-sm" />
+            <Logo className="w-9 h-9" />
             <div className="flex flex-col">
-              <h2 className="font-extrabold text-lg tracking-tight leading-none text-white">CrestFlow</h2>
-              <span className="text-[9px] text-accent font-bold uppercase tracking-wider mt-1">Client Feedback Portal</span>
+              <h2 className="font-extrabold text-lg tracking-tight leading-none text-text-primary">CrestFlow</h2>
+              <span className="text-[9px] text-accent-critical font-bold uppercase tracking-wider mt-1">Client Feedback Portal</span>
             </div>
           </div>
-          <span className="text-xs text-[#A1A1AA] font-medium">Leave Review</span>
+          <span className="text-xs text-text-secondary font-medium">Leave Review</span>
         </div>
 
         {/* Content */}
         <form onSubmit={handleSubmit} className="p-6 md:p-8 space-y-6">
           <div className="space-y-2">
-            <h1 className="text-xl font-bold text-[#F7F7F8] dark:text-[#F7F7F8]">Share Your Experience</h1>
-            <p className="text-[#A1A1AA] dark:text-[#A1A1AA] text-xs md:text-sm leading-relaxed">
+            <h1 className="text-xl font-bold text-text-primary">Share Your Experience</h1>
+            <p className="text-text-secondary text-xs md:text-sm leading-relaxed">
               Hi there! Please take a moment to leave a review for <span className="font-semibold text-text-primary">{freelancerName}</span>. Your review helps build trust and improve future collaborations.
             </p>
-            <p className="text-[11px] text-[#A1A1AA] font-mono">
+            <p className="text-[11px] text-text-secondary font-mono">
               Signed in as {currentUser.email} • 1 review permitted per account
             </p>
           </div>
 
           {error && (
-            <div className="bg-[#0B0B0E] border border-red-600/40 text-[#F0607A] p-4 rounded-xl text-xs font-semibold flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-[#F0607A] flex-shrink-0 mt-0.5" />
+            <div className="bg-bg-app border border-input-border-error text-accent-critical-critical p-4 rounded-xl text-xs font-semibold flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-accent-critical-critical flex-shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
@@ -267,7 +267,7 @@ export default function ClientFeedbackForm() {
             <button
               type="submit"
               disabled={isSubmitting || rating === 0 || !feedbackText.trim() || !clientName.trim()}
-              className="w-full py-3 px-4 bg-accent hover:bg-accent-hover text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors duration-120 shadow-xs disabled:opacity-50 cursor-pointer border-0"
+              className="w-full py-3 px-4 bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors duration-120 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg cursor-pointer border-0"
             >
               {isSubmitting ? (
                 <>

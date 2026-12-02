@@ -21,7 +21,7 @@ export interface DataTableProps<T> {
 
 /**
  * Standard Design System DataTable.
- * Uses surface-600 headers, uppercase column labels, surface-500 row hover,
+ * Uses bg-surface-raised headers, uppercase column labels, bg-surface-raised row hover,
  * and tabular numeric right alignment.
  */
 export function DataTable<T>({
@@ -39,19 +39,19 @@ export function DataTable<T>({
   return (
     <div
       className={cn(
-        "w-full overflow-x-auto rounded-xl border border-surface-400 bg-surface-700 select-none",
+        "w-full overflow-x-auto rounded-lg border border-border-default bg-bg-surface select-none",
         className
       )}
     >
       <table className="w-full text-left border-collapse">
-        <thead>
-          <tr className="border-b border-surface-400 bg-surface-600/70">
+        <thead className="sticky top-0 bg-table-header-bg z-10">
+          <tr className="border-b border-table-divider">
             {columns.map((col) => (
               <th
                 key={col.key}
                 style={{ width: col.width }}
                 className={cn(
-                  "py-2.5 px-3.5 text-[11px] font-semibold uppercase tracking-wider text-text-secondary select-none whitespace-nowrap",
+                  "py-3 px-4 text-xs font-semibold uppercase tracking-wider text-table-header-fg select-none whitespace-nowrap",
                   col.align === 'right' && "text-right",
                   col.align === 'center' && "text-center",
                   col.className
@@ -62,22 +62,22 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-surface-400/60 text-xs">
+        <tbody className="divide-y divide-table-divider text-sm">
           {data.map((row, idx) => (
             <tr
               key={keyExtractor(row, idx)}
               onClick={() => onRowClick?.(row)}
               className={cn(
-                "transition-colors duration-120 group",
-                onRowClick ? "cursor-pointer hover:bg-surface-500/70" : "hover:bg-surface-600/30"
+                "h-12 transition-colors duration-150 group",
+                onRowClick ? "cursor-pointer hover:bg-table-row-hover" : "hover:bg-table-row-hover"
               )}
             >
               {columns.map((col) => (
                 <td
                   key={col.key}
                   className={cn(
-                    "py-3 px-3.5 text-text-primary whitespace-nowrap",
-                    col.align === 'right' && "text-right font-mono tabular-nums",
+                    "py-3 px-4 text-text-primary whitespace-nowrap",
+                    col.align === 'right' && "text-right tabular-figures",
                     col.align === 'center' && "text-center",
                     col.className
                   )}

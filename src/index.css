@@ -1,8 +1,7 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 
-@variant dark (&:where(.dark, .dark *));
-
-/* Self-hosted font faces (3 downloaded weights total, font-display: swap) */
+/* Self-hosted sans family (400/600; 500/700 synthesize cleanly or fall back to system UI) */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -19,226 +18,188 @@
   src: url('/fonts/inter-600.woff2') format('woff2');
 }
 
-@font-face {
-  font-family: 'Anton';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/anton-400.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Bebas Neue';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/bebas-neue-400.woff2?v=2') format('woff2');
-}
-
 @theme {
-  /* Core CrestFlow Brand Tokens (GEMINI.md Section 9) */
-  --color-canvas: #0B0B0E;
-  --color-surface: #131318;
-  --color-raised: #1B1B22;
-  --color-line: #2A2A33;
-  --color-brand: #E0002B;
-  --color-brand-glow: #FF2D4A;
-  --color-gold: #FFC145;
-  --color-mint: #2DD4A0;
-  --color-amber-status: #FFB020;
-  --color-rose-status: #F0607A;
+  /* Completely replace Tailwind default colors */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-inherit: inherit;
 
-  /* Semantic Surface & Text Mapping */
-  --color-surface-900: #0B0B0E;
-  --color-surface-800: #131318;
-  --color-surface-700: #1B1B22;
-  --color-surface-600: #2A2A33;
-  --color-surface-500: #262630;
-  --color-surface-400: #2A2A33;
-  --color-surface-300: #3A3A47;
+  /* The 8 Approved Palette Tokens */
+  --color-black-900: #0F0F0F;
+  --color-black-800: #121212;
+  --color-gray-800: #212121;
+  --color-gray-600: #616161;
+  --color-gray-400: #AAAAAA;
+  --color-gray-200: #E3E3E3;
+  --color-gray-100: #F1F1F1;
+  --color-red: #E1002D;
 
-  --color-text-primary: #F7F7F8;
-  --color-text-secondary: #A1A1AA;
-  --color-text-muted: #8E8E98;
+  /* Semantic Tokens */
+  --color-bg-app: var(--bg-app);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-surface-raised: var(--bg-surface-raised);
+  --color-bg-inset: var(--bg-inset);
 
-  --color-accent: #E0002B;
-  --color-accent-hover: #FF2D4A;
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
 
-  /* Neutral Slate mapping tuned to dark obsidian surfaces (AA contrast safe) */
-  --color-slate-50: #1B1B22;
-  --color-slate-100: #131318;
-  --color-slate-200: #2A2A33;
-  --color-slate-300: #3A3A47;
-  --color-slate-400: #A1A1AA;
-  --color-slate-500: #A1A1AA;
-  --color-slate-600: #C4C4CC;
-  --color-slate-700: #F7F7F8;
-  --color-slate-800: #F4F4F5;
-  --color-slate-900: #F7F7F8;
-  --color-slate-950: #FFFFFF;
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-on-accent: var(--text-on-accent);
+  --color-text-on-light: var(--text-on-light);
 
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-accent-critical: var(--accent-critical);
+  --color-focus-ring: var(--focus-ring);
+
+  /* Component State Tokens */
+  --color-btn-primary-bg: var(--btn-primary-bg);
+  --color-btn-primary-fg: var(--btn-primary-fg);
+  --color-btn-primary-hover: var(--btn-primary-hover-bg);
+  --color-btn-secondary-bg: var(--btn-secondary-bg);
+  --color-btn-secondary-fg: var(--btn-secondary-fg);
+  --color-btn-secondary-border: var(--btn-secondary-border);
+  --color-btn-secondary-hover: var(--btn-secondary-hover-bg);
+  --color-btn-disabled-bg: var(--btn-disabled-bg);
+  --color-btn-disabled-fg: var(--btn-disabled-fg);
+  --color-btn-critical-bg: var(--btn-critical-bg);
+  --color-btn-critical-fg: var(--btn-critical-fg);
+
+  --color-pill-inactive-fg: var(--pill-inactive-fg);
+  --color-pill-hover-bg: var(--pill-hover-bg);
+  --color-pill-hover-fg: var(--pill-hover-fg);
+  --color-pill-active-bg: var(--pill-active-bg);
+  --color-pill-active-fg: var(--pill-active-fg);
+
+  --color-input-bg: var(--input-bg);
+  --color-input-fg: var(--input-fg);
+  --color-input-placeholder: var(--input-placeholder);
+  --color-input-border: var(--input-border);
+  --color-input-border-focus: var(--input-border-focus);
+  --color-input-border-error: var(--input-border-error);
+
+  --color-badge-paid-bg: var(--badge-paid-bg);
+  --color-badge-paid-fg: var(--badge-paid-fg);
+  --color-badge-pending-bg: var(--badge-pending-bg);
+  --color-badge-pending-fg: var(--badge-pending-fg);
+  --color-badge-draft-bg: var(--badge-draft-bg);
+  --color-badge-draft-fg: var(--badge-draft-fg);
+  --color-badge-overdue-bg: var(--badge-overdue-bg);
+  --color-badge-overdue-fg: var(--badge-overdue-fg);
+
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 @layer base {
   :root {
     color-scheme: dark;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
+    accent-color: var(--c-gray-100);
   }
 
   html, body {
     overflow-x: clip;
     overscroll-behavior-y: none;
     min-height: 100svh;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #0B0B0E;
-    color: #F7F7F8;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    line-height: 1.25;
   }
 
   *, *::before, *::after {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    border-color: #2A2A33;
+    border-color: var(--border-default);
+  }
+
+  ::selection {
+    background-color: var(--c-gray-100);
+    color: var(--c-black-900);
   }
 
   :focus-visible {
-    outline: 2px solid #F7F7F8;
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+
+  a, a:visited {
+    color: var(--text-primary);
+    text-decoration: underline;
+  }
+
+  a:hover {
+    font-weight: 600;
+  }
+
+  /* Browser autofill override (sole permitted box-shadow) */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--input-fg);
+    box-shadow: 0 0 0 1000px var(--input-bg) inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  /* Form controls */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    background-color: var(--input-bg);
+    color: var(--input-fg);
+    border: 1px solid var(--input-border);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--input-border-focus);
+  }
+
+  select option {
+    background-color: var(--bg-surface-raised);
+    color: var(--text-primary);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--input-placeholder);
+  }
+
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  progress {
+    accent-color: var(--c-gray-100);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
   }
 }
 
-/* Marketing headlines & big hero/KPI numerals strictly (Anton weight 400) */
-.font-hero-condensed,
-.font-anton-display {
-  font-family: 'Anton', 'Inter', system-ui, sans-serif;
-  font-weight: 400;
-  letter-spacing: 0.01em;
-}
-
-.font-display {
-  font-family: 'Inter', system-ui, sans-serif;
-  letter-spacing: -0.025em;
-}
-
-/* Monospace numeric alignment */
 .tabular-figures {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
 
-/* Primary action button + permitted Decision-4 glow ONLY on hover */
-.btn-primary,
-.cf-btn-primary {
-  background-color: #E0002B;
-  color: #FFFFFF;
-  border: 1px solid transparent;
-  transition: background-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+/* Step skeleton animation (no shimmer gradients) */
+@keyframes cf-skeleton-step {
+  0%, 49% { background-color: var(--skeleton-a); }
+  50%, 100% { background-color: var(--skeleton-b); }
 }
 
-.btn-primary:hover:not(:disabled),
-.cf-btn-primary:hover:not(:disabled) {
-  background-color: #FF2D4A;
-  box-shadow: 0 0 22px rgba(255, 45, 74, 0.32);
-}
-
-/* Hero atmospheric glow & hairline grid pattern */
-.landing-grid-pattern {
-  background-image:
-    linear-gradient(to right, rgba(42, 42, 51, 0.45) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(42, 42, 51, 0.45) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-.hero-radial-glow {
-  background: radial-gradient(ellipse 68% 55% at 50% 0%, rgba(255, 45, 74, 0.14), rgba(224, 0, 43, 0.05) 45%, transparent 75%);
-}
-
-.best-value-glow {
-  border-color: rgba(255, 45, 74, 0.55);
-  box-shadow: 0 0 28px rgba(255, 45, 74, 0.16);
-}
-
-/* Admin switch controls */
-button.admin-toggle-switch,
-.admin-toggle-switch {
-  width: 2.75rem;
-  height: 1.5rem;
-  padding: 2px;
-  border-radius: 9999px;
-  transition: background-color 180ms ease, border-color 180ms ease;
-}
-
-.admin-toggle-switch.admin-toggle-active {
-  background-color: #E0002B;
-  border: 1px solid #FF2D4A;
-}
-
-.admin-toggle-switch.admin-toggle-inactive {
-  background-color: #1B1B22;
-  border: 1px solid #2A2A33;
-}
-
-.admin-toggle-knob {
-  background-color: #F7F7F8;
-  border-radius: 9999px;
-}
-
-.admin-indicator-active {
-  background-color: #E0002B;
-}
-
-.admin-indicator-inactive {
-  background-color: #8E8E98;
-}
-
-/* Sidebar & shell surfaces */
-aside,
-aside nav,
-nav.sidebar {
-  background-color: #131318;
-  border-color: #2A2A33;
-}
-
-/* Form controls */
-input:not([type="checkbox"]):not([type="radio"]),
-select,
-textarea {
-  background-color: #131318;
-  color: #F7F7F8;
-  border: 1px solid #2A2A33;
-}
-
-select option {
-  background-color: #1B1B22;
-  color: #F7F7F8;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: #8E8E98;
-}
-
-input[type="checkbox"] {
-  background-color: #131318;
-  border: 1.5px solid #A1A1AA;
-  border-radius: 3px;
-  min-width: 16px;
-  min-height: 16px;
-}
-
-input[type="checkbox"]:checked,
-input[type="checkbox"]:indeterminate {
-  background-color: #E0002B;
-  border-color: #E0002B;
-}
-
-/* Interactive transitions & reduced motion support */
-button:not(:disabled),
-[role="button"]:not([aria-disabled="true"]) {
-  cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+.cf-skeleton {
+  background-color: var(--skeleton-a);
+  animation: cf-skeleton-step 1200ms steps(1, end) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -247,14 +208,16 @@ button:not(:disabled),
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .cf-skeleton {
+    animation: none;
+    background-color: var(--skeleton-a);
+  }
 }
 
-/* Safe area insets for notched iPhones (bottom nav) */
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
   nav.fixed.bottom-0 {
     padding-bottom: max(env(safe-area-inset-bottom), 6px);
   }
-
   @media (max-width: 767px) {
     main {
       padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
@@ -262,11 +225,11 @@ button:not(:disabled),
   }
 }
 
-/* Custom subtle scrollbars */
+/* Scrollbars */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #2A2A33; border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: #3A3A47; }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+
 table { min-width: 100%; }
 .overflow-x-auto { -webkit-overflow-scrolling: touch; }
 .scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }

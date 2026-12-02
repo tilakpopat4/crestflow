@@ -142,18 +142,18 @@ export const GstReportsPage: React.FC<GstReportsPageProps> = ({ invoices }) => {
   };
 
   return (
-    <div className="rounded-xl bg-[#131318] border border-[#2A2A33] p-5 space-y-5">
+    <div className="rounded-xl bg-bg-surface border border-border-default p-5 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold text-[#F7F7F8]">GST summary &amp; GSTR-1 export</h3>
-          <p className="text-xs text-[#A1A1AA]">CrestFlow does not file GST returns. Share this CSV with your CA.</p>
+          <h3 className="text-base font-semibold text-text-primary">GST summary &amp; GSTR-1 export</h3>
+          <p className="text-xs text-text-secondary">CrestFlow does not file GST returns. Share this CSV with your CA.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={selectedFy}
             onChange={(e) => { setSelectedFy(e.target.value); setSelectedMonth('ALL'); }}
             aria-label="Financial year"
-            className="h-9 px-3 rounded-lg bg-[#1B1B22] border border-[#2A2A33] text-xs text-[#F7F7F8]"
+            className="h-9 px-3 rounded-lg bg-bg-surface-raised border border-border-default text-xs text-text-primary"
           >
             {availableFys.map((fy) => (
               <option key={fy} value={fy}>FY {fy}</option>
@@ -163,7 +163,7 @@ export const GstReportsPage: React.FC<GstReportsPageProps> = ({ invoices }) => {
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
             aria-label="Month filter"
-            className="h-9 px-3 rounded-lg bg-[#1B1B22] border border-[#2A2A33] text-xs text-[#F7F7F8]"
+            className="h-9 px-3 rounded-lg bg-bg-surface-raised border border-border-default text-xs text-text-primary"
           >
             <option value="ALL">All months</option>
             {monthsInFy.map((m) => (
@@ -173,7 +173,7 @@ export const GstReportsPage: React.FC<GstReportsPageProps> = ({ invoices }) => {
           <button
             type="button"
             onClick={handleExportGstr1Csv}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] text-xs font-semibold text-[#F7F7F8] cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-xs font-semibold text-text-primary cursor-pointer"
           >
             <Download size={14} />
             <span>Export GSTR-1 CSV</span>
@@ -182,29 +182,29 @@ export const GstReportsPage: React.FC<GstReportsPageProps> = ({ invoices }) => {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 tabular-nums">
-        <div className="rounded-lg bg-[#1B1B22] border border-[#2A2A33] p-3">
-          <div className="text-[11px] text-[#A1A1AA]">Taxable value</div>
-          <div className="mt-1 text-base font-bold font-mono text-[#F7F7F8]">{formatPaiseInr(summary.taxablePaise)}</div>
+        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3">
+          <div className="text-[11px] text-text-secondary">Taxable value</div>
+          <div className="mt-1 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.taxablePaise)}</div>
         </div>
-        <div className="rounded-lg bg-[#1B1B22] border border-[#2A2A33] p-3">
-          <div className="text-[11px] text-[#A1A1AA]">CGST</div>
-          <div className="mt-1 text-base font-bold font-mono text-[#F7F7F8]">{formatPaiseInr(summary.cgstPaise)}</div>
+        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3">
+          <div className="text-[11px] text-text-secondary">CGST</div>
+          <div className="mt-1 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.cgstPaise)}</div>
         </div>
-        <div className="rounded-lg bg-[#1B1B22] border border-[#2A2A33] p-3">
-          <div className="text-[11px] text-[#A1A1AA]">SGST</div>
-          <div className="mt-1 text-base font-bold font-mono text-[#F7F7F8]">{formatPaiseInr(summary.sgstPaise)}</div>
+        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3">
+          <div className="text-[11px] text-text-secondary">SGST</div>
+          <div className="mt-1 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.sgstPaise)}</div>
         </div>
-        <div className="rounded-lg bg-[#1B1B22] border border-[#2A2A33] p-3">
-          <div className="text-[11px] text-[#A1A1AA]">IGST</div>
-          <div className="mt-1 text-base font-bold font-mono text-[#F7F7F8]">{formatPaiseInr(summary.igstPaise)}</div>
+        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3">
+          <div className="text-[11px] text-text-secondary">IGST</div>
+          <div className="mt-1 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.igstPaise)}</div>
         </div>
-        <div className="rounded-lg bg-[#1B1B22] border border-[#2A2A33] p-3">
-          <div className="text-[11px] text-[#A1A1AA]">Credit note adj. ({summary.count} docs)</div>
-          <div className="mt-1 text-base font-bold font-mono text-[#F7F7F8]">{formatPaiseInr(summary.cnAdjustPaise)}</div>
+        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3">
+          <div className="text-[11px] text-text-secondary">Credit note adj. ({summary.count} docs)</div>
+          <div className="mt-1 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.cnAdjustPaise)}</div>
         </div>
       </div>
 
-      <p className="flex items-center gap-1.5 text-[11px] text-[#A1A1AA]">
+      <p className="flex items-center gap-1.5 text-[11px] text-text-secondary">
         <AlertCircle size={13} />
         <span>CrestFlow does not file GST returns. B2CL threshold (₹2,50,000) and HSN/SAC splits should be verified with your CA.</span>
       </p>

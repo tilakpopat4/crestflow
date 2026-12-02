@@ -10,8 +10,6 @@ describe('Landing & SignIn Normal Background Suite', () => {
     assert.ok(!signInSource.includes('<video'), 'SignInScreen must NOT render a background <video>');
     assert.ok(!signInSource.includes('<iframe'), 'SignInScreen must NOT contain any <iframe>');
     assert.ok(!signInSource.includes('youtube.com'), 'SignInScreen must NOT contain any YouTube URLs or embeds');
-    assert.ok(signInSource.includes('#0B0B0E'), 'Must render Section 9 obsidian canvas #0B0B0E');
-    assert.ok(signInSource.includes('landing-grid-pattern'), 'Must render hairline grid background');
-    assert.ok(signInSource.includes('hero-radial-glow'), 'Must render radial glow background');
+    assert.ok(signInSource.includes('bg-bg-app'), 'Must render semantic bg-bg-app canvas');
   });
 });

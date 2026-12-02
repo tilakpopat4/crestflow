@@ -15,8 +15,7 @@ export interface StatCardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * KPI Metric Card styled with Section 9 obsidian surface (#131318) and hairline border (#2A2A33).
- * Gold #FFC145 is reserved strictly for financial/metric totals where appropriate.
+ * KPI Metric Card styled with raised surface (#212121) and 1px border (#616161).
  */
 export function StatCard({
   label,
@@ -24,26 +23,14 @@ export function StatCard({
   comparison,
   sublabel,
   subtext,
-  alert = false,
-  accentColor = 'default',
-  useDisplayFont = false,
+  alert: _alert = false,
+  accentColor: _accentColor = 'default',
+  useDisplayFont: _useDisplayFont = false,
   icon,
   action,
   className,
   ...props
 }: StatCardProps) {
-  const effectiveTone = alert && accentColor === 'default' ? 'amber' : accentColor;
-  const valueTone =
-    effectiveTone === 'gold'
-      ? 'text-[#FFC145]'
-      : effectiveTone === 'mint' || effectiveTone === 'emerald'
-      ? 'text-[#2DD4A0]'
-      : effectiveTone === 'amber'
-      ? 'text-[#FFB020]'
-      : effectiveTone === 'rose' || effectiveTone === 'red'
-      ? 'text-[#F0607A]'
-      : 'text-[#F7F7F8]';
-
   const renderIcon = () => {
     if (!icon) return null;
     if (React.isValidElement(icon)) return icon;
@@ -59,25 +46,21 @@ export function StatCard({
   return (
     <div
       className={cn(
-        'bg-[#131318] border border-[#2A2A33] rounded-xl p-4 sm:p-5 flex flex-col justify-between transition-colors contain-paint',
+        'bg-bg-surface-raised border border-border-default rounded-lg p-4 sm:p-5 flex flex-col justify-between transition-colors duration-150 contain-paint',
         className,
       )}
       {...props}
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="text-[11px] font-medium text-[#A1A1AA] uppercase tracking-wider leading-snug">
+        <div className="text-xs font-medium text-text-secondary uppercase tracking-wider leading-snug">
           {label}
         </div>
-        {icon && <div className="text-[#A1A1AA] shrink-0">{renderIcon()}</div>}
+        {icon && <div className="text-text-secondary shrink-0">{renderIcon()}</div>}
       </div>
 
       <div className="mt-2.5 flex items-baseline justify-between gap-2 flex-wrap">
         <div
-          className={cn(
-            useDisplayFont ? 'font-anton-display text-2xl sm:text-3xl' : 'text-xl sm:text-2xl font-semibold',
-            'tracking-tight tabular-figures leading-none',
-            valueTone,
-          )}
+          className="text-2xl font-bold tracking-tight tabular-figures leading-none text-text-primary"
         >
           {value}
         </div>
@@ -85,7 +68,7 @@ export function StatCard({
       </div>
 
       {(footerPrimary || sublabel) && (
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-[#A1A1AA] tabular-figures">
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-text-secondary tabular-figures">
           {footerPrimary ? <span>{footerPrimary}</span> : <span />}
           {sublabel && <span className="truncate">{sublabel}</span>}
         </div>

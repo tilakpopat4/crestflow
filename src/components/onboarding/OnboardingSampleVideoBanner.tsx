@@ -35,7 +35,7 @@ export const OnboardingSampleVideoBanner: React.FC<OnboardingSampleVideoBannerPr
 
   return (
     <>
-      <Card className="h-full p-4 sm:p-5 flex flex-col justify-between gap-4 bg-surface-700 border-surface-400">
+      <Card className="h-full p-4 sm:p-5 flex flex-col justify-between gap-4 bg-bg-surface-raised border-border-default">
         <div className="space-y-1">
           <h2 className="text-sm font-semibold text-text-primary tracking-tight">
             Sample Videos
@@ -63,7 +63,7 @@ export const OnboardingSampleVideoBanner: React.FC<OnboardingSampleVideoBannerPr
               href={`${onboardingUrl}?view=samples`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3 h-9 bg-surface-600 hover:bg-surface-500 text-text-primary text-xs font-medium rounded-lg inline-flex items-center gap-1.5 no-underline transition-colors"
+              className="px-3 h-9 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary text-xs font-medium rounded-lg inline-flex items-center gap-1.5 no-underline transition-colors"
             >
               <ExternalLink size={13} />
               <span>Preview</span>

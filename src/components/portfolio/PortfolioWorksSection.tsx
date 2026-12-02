@@ -119,15 +119,9 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                       />
                     ) : (
                       <div
-                        className="w-full h-full"
-                        style={{ background: `linear-gradient(135deg, ${accent}33, ${tokens.raised})` }}
+                        className="w-full h-full bg-bg-surface"
                       />
                     )}
-
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10 transition-opacity duration-300 group-hover:from-black/90"
-                    />
 
                     {isVideo && (
                       <span
@@ -135,7 +129,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                         aria-hidden="true"
                       >
                         <span
-                          className="w-12 h-12 rounded-full flex items-center justify-center shadow-2xl backdrop-blur-sm transition-transform duration-300 group-hover:scale-110"
+                          className="w-12 h-12 rounded-full flex items-center justify-center  transition-transform duration-300 group-hover:scale-110"
                           style={{ backgroundColor: accent, color: onAccent }}
                         >
                           <Play size={18} className="ml-0.5" />
@@ -145,7 +139,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
 
                     {item.featured && (
                       <span
-                        className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold shadow-md"
+                        className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
                         style={{ backgroundColor: accent, color: onAccent }}
                       >
                         Featured
@@ -153,7 +147,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                     )}
 
                     <div className="absolute inset-x-0 bottom-0 p-4">
-                      <h3 className="text-sm sm:text-base font-semibold text-white line-clamp-2 drop-shadow-sm">
+                      <h3 className="text-sm sm:text-base font-semibold text-text-primary line-clamp-2">
                         {item.title}
                       </h3>
                     </div>

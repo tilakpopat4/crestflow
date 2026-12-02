@@ -53,7 +53,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
       >
         <caption
           id={`${id}-caption`}
-          className="pb-2 text-sm/9 font-medium text-[#F7F7F8] dark:text-[#F7F7F8]"
+          className="pb-2 text-sm leading-9 font-medium text-text-primary"
         >
           {monthName(view)}
         </caption>
@@ -64,7 +64,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                 key={name}
                 scope="col"
                 abbr={name}
-                className="h-8 text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA]"
+                className="h-8 text-xs font-medium text-text-secondary"
               >
                 {name.slice(0, 2)}
               </th>
@@ -86,7 +86,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                     aria-selected={a.selected === 'true' ? true : a.selected === 'false' ? false : Boolean(a.selected)}
                     data-range={a.range}
                     data-edge={a.edge}
-                    className="group p-0 first:rounded-l-lg last:rounded-r-lg aria-selected:bg-[#1B1B22] data-[range=end]:rounded-r-lg data-[range=preview]:bg-[#1B1B22] data-[range=single]:rounded-lg data-[range=start]:rounded-l-lg"
+                    className="group p-0 first:rounded-l-lg last:rounded-r-lg aria-selected:bg-bg-surface data-[range=end]:rounded-r-lg data-[range=preview]:bg-bg-surface data-[range=single]:rounded-lg data-[range=start]:rounded-l-lg"
                   >
                     <button
                       type="button"
@@ -97,7 +97,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                       onClick={() => !a.disabled && onPickDay(c.day)}
                       onFocus={() => onFocusDay(c.day)}
                       onPointerEnter={(e) => onHoverDay(e, c.day, a.disabled)}
-                      className="relative flex h-9 sm:h-10 w-full cursor-pointer items-center justify-center rounded-lg text-xs sm:text-sm text-text-primary tabular-nums transition-[background-color] duration-120 group-data-edge:bg-accent group-data-edge:text-white hover:bg-surface-600 group-data-edge:hover:bg-accent-hover group-data-[range=middle]:hover:bg-surface-600 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-400 aria-disabled:cursor-not-allowed aria-disabled:text-text-muted aria-disabled:hover:bg-transparent aria-[current=date]:font-semibold aria-[current=date]:after:absolute aria-[current=date]:after:bottom-1.5 aria-[current=date]:after:left-1/2 aria-[current=date]:after:size-1 aria-[current=date]:after:-translate-x-1/2 aria-[current=date]:after:rounded-full aria-[current=date]:after:bg-current motion-reduce:transition-none"
+                      className="relative flex h-9 sm:h-10 w-full cursor-pointer items-center justify-center rounded-lg text-xs sm:text-sm text-text-primary tabular-figures transition-colors duration-150 group-data-edge:bg-pill-active-bg group-data-edge:text-pill-active-fg group-data-edge:font-semibold hover:bg-pill-hover-bg group-data-edge:hover:bg-btn-primary-hover group-data-[range=middle]:hover:bg-pill-hover-bg focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring aria-disabled:cursor-not-allowed aria-disabled:text-text-secondary aria-disabled:hover:bg-transparent aria-[current=date]:font-semibold aria-[current=date]:after:absolute aria-[current=date]:after:bottom-1.5 aria-[current=date]:after:left-1/2 aria-[current=date]:after:size-1 aria-[current=date]:after:-translate-x-1/2 aria-[current=date]:after:rounded-full aria-[current=date]:after:bg-current motion-reduce:transition-none"
                     >
                       {a.text}
                     </button>

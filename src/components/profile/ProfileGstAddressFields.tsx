@@ -42,8 +42,8 @@ export const ProfileGstAddressFields: React.FC<ProfileGstAddressFieldsProps> = (
 }) => (
   <>
     <div>
-      <label htmlFor="gst-legal-name" className="block text-xs font-semibold text-[#F7F7F8] mb-1.5">
-        Legal name {isRegistered && <span className="text-[#F0607A]">*</span>}
+      <label htmlFor="gst-legal-name" className="block text-xs font-semibold text-text-primary mb-1.5">
+        Legal name {isRegistered && <span className="text-accent-critical-critical">*</span>}
       </label>
       <input
         id="gst-legal-name"
@@ -52,13 +52,13 @@ export const ProfileGstAddressFields: React.FC<ProfileGstAddressFieldsProps> = (
         disabled={!isRegistered}
         onChange={(e) => setLegalName(e.target.value)}
         placeholder="Legal business or personal name"
-        className={`${inputCls} disabled:opacity-50`}
+        className={`${inputCls} disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
       />
     </div>
 
     <div>
-      <label htmlFor="gst-trade-name" className="block text-xs font-semibold text-[#F7F7F8] mb-1.5">
-        Trade name <span className="text-[#A1A1AA] font-normal">(optional)</span>
+      <label htmlFor="gst-trade-name" className="block text-xs font-semibold text-text-primary mb-1.5">
+        Trade name <span className="text-text-secondary font-normal">(optional)</span>
       </label>
       <input
         id="gst-trade-name"
@@ -67,7 +67,7 @@ export const ProfileGstAddressFields: React.FC<ProfileGstAddressFieldsProps> = (
         disabled={!isRegistered}
         onChange={(e) => setTradeName(e.target.value)}
         placeholder="Studio or brand name"
-        className={`${inputCls} disabled:opacity-50`}
+        className={`${inputCls} disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
       />
     </div>
 
@@ -79,7 +79,7 @@ export const ProfileGstAddressFields: React.FC<ProfileGstAddressFieldsProps> = (
         onChange={(e) => setAddress({ ...address, line1: e.target.value })}
         placeholder="Registered address line 1"
         aria-label="Registered address line 1"
-        className={`${inputCls} disabled:opacity-50`}
+        className={`${inputCls} disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
       />
       <input
         type="text"
@@ -88,7 +88,7 @@ export const ProfileGstAddressFields: React.FC<ProfileGstAddressFieldsProps> = (
         onChange={(e) => setAddress({ ...address, line2: e.target.value })}
         placeholder="Address line 2 (optional)"
         aria-label="Registered address line 2"
-        className={`${inputCls} disabled:opacity-50`}
+        className={`${inputCls} disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
       />
       <input
         type="text"
@@ -97,7 +97,7 @@ export const ProfileGstAddressFields: React.FC<ProfileGstAddressFieldsProps> = (
         onChange={(e) => setAddress({ ...address, city: e.target.value })}
         placeholder="City"
         aria-label="City"
-        className={`${inputCls} disabled:opacity-50`}
+        className={`${inputCls} disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
       />
       <input
         type="text"
@@ -107,12 +107,12 @@ export const ProfileGstAddressFields: React.FC<ProfileGstAddressFieldsProps> = (
         onChange={(e) => setAddress({ ...address, pincode: e.target.value.replace(/\D/g, '') })}
         placeholder="Pincode (6 digits)"
         aria-label="Pincode"
-        className={`${inputCls} font-mono disabled:opacity-50`}
+        className={`${inputCls} font-mono disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
       />
     </div>
 
     <div>
-      <label htmlFor="gst-pan" className="block text-xs font-semibold text-[#F7F7F8] mb-1.5">
+      <label htmlFor="gst-pan" className="block text-xs font-semibold text-text-primary mb-1.5">
         PAN (auto-derived from GSTIN)
       </label>
       <input
@@ -122,13 +122,13 @@ export const ProfileGstAddressFields: React.FC<ProfileGstAddressFieldsProps> = (
         value={pan}
         disabled={!isRegistered}
         onChange={(e) => setPan(e.target.value.toUpperCase())}
-        className={`${inputCls} font-mono uppercase disabled:opacity-50`}
+        className={`${inputCls} font-mono uppercase disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
       />
     </div>
 
     <div className="grid grid-cols-2 gap-3">
       <div>
-        <label htmlFor="gst-default-rate" className="block text-xs font-semibold text-[#F7F7F8] mb-1.5">
+        <label htmlFor="gst-default-rate" className="block text-xs font-semibold text-text-primary mb-1.5">
           Default GST %
         </label>
         <select
@@ -136,7 +136,7 @@ export const ProfileGstAddressFields: React.FC<ProfileGstAddressFieldsProps> = (
           value={defaultRate}
           disabled={regType !== 'regular'}
           onChange={(e) => setDefaultRate(Number(e.target.value))}
-          className={`${inputCls} disabled:opacity-50`}
+          className={`${inputCls} disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
         >
           {GST_RATE_SLABS.map((r) => (
             <option key={r} value={r}>{r}%</option>
@@ -144,7 +144,7 @@ export const ProfileGstAddressFields: React.FC<ProfileGstAddressFieldsProps> = (
         </select>
       </div>
       <div>
-        <label htmlFor="gst-prefix" className="block text-xs font-semibold text-[#F7F7F8] mb-1.5">
+        <label htmlFor="gst-prefix" className="block text-xs font-semibold text-text-primary mb-1.5">
           Prefix (max 5)
         </label>
         <input

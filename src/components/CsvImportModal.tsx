@@ -177,14 +177,14 @@ export default function CsvImportModal({ isOpen, onClose, userId, onImportSucces
   };
 
   return (
-    <div className="fixed inset-0 bg-black/25 backdrop-blur-sm flex items-center justify-center z-[9999] p-4 select-none">
-      <div className="bg-surface-700 rounded-xl max-w-md w-full shadow-2xl overflow-hidden border border-surface-400 text-text-primary animate-in fade-in zoom-in-95 duration-150">
-        <div className="flex justify-between items-center p-5 border-b border-surface-400/80">
+    <div className="fixed inset-0 bg-bg-app flex items-center justify-center z-[9999] p-4 select-none">
+      <div className="bg-bg-surface-raised rounded-xl max-w-md w-full overflow-hidden border border-border-default text-text-primary animate-in fade-in zoom-in-95 duration-150">
+        <div className="flex justify-between items-center p-5 border-b border-border-default">
           <h3 className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
-            <FileType size={18} className="text-accent" />
+            <FileType size={18} className="text-accent-critical" />
             Import Client Report
           </h3>
-          <button onClick={onClose} className="text-text-muted hover:text-text-primary transition-colors cursor-pointer border-0 bg-transparent" disabled={isImporting}>
+          <button onClick={onClose} className="text-text-secondary hover:text-text-primary transition-colors cursor-pointer border-0 bg-transparent" disabled={isImporting}>
             <X size={18} />
           </button>
         </div>
@@ -195,36 +195,36 @@ export default function CsvImportModal({ isOpen, onClose, userId, onImportSucces
           </p>
 
           {error && (
-            <div className="p-3 bg-surface-800 text-accent border border-accent/40 text-xs font-medium rounded-lg flex items-start gap-2">
+            <div className="p-3 bg-bg-surface text-accent-critical border border-input-border-error text-xs font-medium rounded-lg flex items-start gap-2">
               <AlertTriangle size={16} className="shrink-0 mt-0.5" />
               {error}
             </div>
           )}
 
           {successMsg && (
-            <div className="p-3 bg-surface-800 text-text-primary border border-surface-400 text-xs font-medium rounded-lg flex items-start gap-2">
-              <CheckCircle2 size={16} className="text-accent shrink-0 mt-0.5" />
+            <div className="p-3 bg-bg-surface text-text-primary border border-border-default text-xs font-medium rounded-lg flex items-start gap-2">
+              <CheckCircle2 size={16} className="text-accent-critical shrink-0 mt-0.5" />
               {successMsg}
             </div>
           )}
 
           <label className="block">
             <div className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer
-              ${isImporting ? 'border-surface-400 bg-surface-800 opacity-75 cursor-not-allowed' : 'border-surface-400 bg-surface-800 hover:border-surface-300'}`}
+              ${isImporting ? 'border-border-default bg-bg-surface cursor-not-allowed' : 'border-border-default bg-bg-surface hover:border-border-default'}`}
             >
               {isImporting ? (
                 <div className="flex flex-col items-center gap-3">
-                  <Loader2 size={28} className="text-accent animate-spin" />
+                  <Loader2 size={28} className="text-accent-critical animate-spin" />
                   <span className="text-xs font-semibold text-text-secondary">Processing file...</span>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-3">
-                  <div className="w-11 h-11 bg-surface-700 border border-surface-400 rounded-xl shadow-xs flex items-center justify-center">
-                    <Upload size={18} className="text-accent" />
+                  <div className="w-11 h-11 bg-bg-surface-raised border border-border-default rounded-xl flex items-center justify-center">
+                    <Upload size={18} className="text-accent-critical" />
                   </div>
                   <div>
                     <span className="text-xs font-bold text-text-primary block">Click to upload CSV</span>
-                    <span className="text-[11px] text-text-muted">Must be a Client Work History export</span>
+                    <span className="text-[11px] text-text-secondary">Must be a Client Work History export</span>
                   </div>
                 </div>
               )}

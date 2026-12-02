@@ -58,7 +58,7 @@ export function InvoiceLineItemsEditor({
         {effectiveReels.map((reel) => (
           <div
             key={reel.id}
-            className="grid grid-cols-12 gap-2 items-center bg-surface-800 p-2.5 rounded-lg border-0"
+            className="grid grid-cols-12 gap-2 items-center bg-bg-surface p-2.5 rounded-lg border-0"
           >
             <div className="col-span-12 sm:col-span-6">
               <input
@@ -66,7 +66,7 @@ export function InvoiceLineItemsEditor({
                 value={reel.title}
                 onChange={(e) => onUpdateReel(reel.id, 'title', e.target.value)}
                 placeholder="Description"
-                className="w-full bg-surface-900 border border-surface-400 rounded px-2.5 py-1.5 text-xs text-text-primary outline-none focus:border-surface-300"
+                className="w-full bg-bg-app border border-border-default rounded px-2.5 py-1.5 text-xs text-text-primary outline-none focus:border-border-default"
               />
             </div>
             <div className="col-span-4 sm:col-span-2">
@@ -75,7 +75,7 @@ export function InvoiceLineItemsEditor({
                 min="1"
                 value={reel.quantity}
                 onChange={(e) => onUpdateReel(reel.id, 'quantity', Number(e.target.value))}
-                className="w-full bg-surface-900 border border-surface-400 rounded px-2 py-1.5 text-xs text-text-primary font-mono outline-none focus:border-surface-300"
+                className="w-full bg-bg-app border border-border-default rounded px-2 py-1.5 text-xs text-text-primary font-mono outline-none focus:border-border-default"
                 title="Quantity"
               />
             </div>
@@ -85,7 +85,7 @@ export function InvoiceLineItemsEditor({
                 min="0"
                 value={reel.rate}
                 onChange={(e) => onUpdateReel(reel.id, 'rate', Number(e.target.value))}
-                className="w-full bg-surface-900 border border-surface-400 rounded px-2 py-1.5 text-xs text-text-primary font-mono outline-none focus:border-surface-300"
+                className="w-full bg-bg-app border border-border-default rounded px-2 py-1.5 text-xs text-text-primary font-mono outline-none focus:border-border-default"
                 title="Rate"
               />
             </div>

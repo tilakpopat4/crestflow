@@ -51,25 +51,25 @@ export const PortfolioSharePanel: React.FC<PortfolioSharePanelProps> = ({
   const latest = buckets[0];
 
   return (
-    <div className="p-4 rounded-xl bg-[#0B0B0E] border border-[#2A2A33] space-y-4">
+    <div className="p-4 rounded-xl bg-bg-app border border-border-default space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#F7F7F8]">
+        <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
           <QrCode size={16} /> Share &amp; Weekly Stats
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1B1B22] border border-[#2A2A33] text-[#F7F7F8] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-bg-surface-raised border border-border-default text-text-primary cursor-pointer"
           >
-            {copied ? <Check size={13} className="text-[#2DD4A0]" /> : <Copy size={13} />}
+            {copied ? <Check size={13} className="text-text-primary" /> : <Copy size={13} />}
             {copied ? 'Copied' : 'Copy link'}
           </button>
           <a
             href={waShare}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1B1B22] border border-[#2A2A33] text-[#F7F7F8]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-bg-surface-raised border border-border-default text-text-primary"
           >
             <MessageCircle size={13} /> WhatsApp
           </a>
@@ -77,15 +77,15 @@ export const PortfolioSharePanel: React.FC<PortfolioSharePanelProps> = ({
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
-        {qrDataUrl && <img src={qrDataUrl} alt="Portfolio QR code" className="w-24 h-24 rounded-lg bg-white p-1" />}
-        <div className="space-y-1.5 text-xs text-[#A1A1AA]">
-          <div className="flex items-center gap-1.5 text-[#F7F7F8] font-medium">
+        {qrDataUrl && <img src={qrDataUrl} alt="Portfolio QR code" className="w-24 h-24 rounded-lg bg-pill-active-bg p-1" />}
+        <div className="space-y-1.5 text-xs text-text-secondary">
+          <div className="flex items-center gap-1.5 text-text-primary font-medium">
             <BarChart3 size={14} /> Cookie-free weekly activity
           </div>
           {latest ? (
             <p className="font-mono">
-              {latest.weekKey}: <span className="text-[#F7F7F8]">{latest.views}</span> views •{' '}
-              <span className="text-[#2DD4A0]">{latest.submissions}</span> requests
+              {latest.weekKey}: <span className="text-text-primary">{latest.views}</span> views •{' '}
+              <span className="text-text-primary">{latest.submissions}</span> requests
             </p>
           ) : (
             <p>No views recorded yet this week.</p>

@@ -179,31 +179,31 @@ export default function GoogleDriveUploadModal({
   return (
     <div
       onClick={() => { if (!isUploading) onClose(); }}
-      className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-6 cursor-pointer"
+      className="fixed inset-0 bg-bg-app z-50 flex items-center justify-center p-3 sm:p-6 cursor-pointer"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#131318] border border-[#2A2A33] text-[#F7F7F8] rounded-xl shadow-2xl max-w-lg w-full overflow-hidden cursor-default flex flex-col max-h-[92vh]"
+        className="bg-bg-surface border border-border-default text-text-primary rounded-xl max-w-lg w-full overflow-hidden cursor-default flex flex-col max-h-[92vh]"
       >
-        <div className="p-4 sm:p-5 border-b border-[#2A2A33] flex items-center justify-between gap-3 bg-[#131318]">
+        <div className="p-4 sm:p-5 border-b border-border-default flex items-center justify-between gap-3 bg-bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#1B1B22] border border-[#2A2A33] text-[#F7F7F8] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-bg-surface-raised border border-border-default text-text-primary flex items-center justify-center shrink-0">
               <UploadCloud size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-sm sm:text-base text-[#F7F7F8]">Upload to Google Drive</h3>
+                <h3 className="font-bold text-sm sm:text-base text-text-primary">Upload to Google Drive</h3>
                 {hasConnectedDrive && (
-                  <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#2DD4A0]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4A0] shrink-0" />
+                  <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-text-primary">
+                    <span className="w-1.5 h-1.5 rounded-full bg-badge-paid-bg shrink-0" />
                     Connected
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#A1A1AA]">Saves to dedicated "Work Logs" folder automatically</p>
+              <p className="text-xs text-text-secondary">Saves to dedicated "Work Logs" folder automatically</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} disabled={isUploading} className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F7F7F8] hover:bg-[#1B1B22] transition-colors disabled:opacity-50 cursor-pointer border-0">
+          <button type="button" onClick={onClose} disabled={isUploading} className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised transition-colors disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg cursor-pointer border-0">
             <X size={18} />
           </button>
         </div>
@@ -266,13 +266,13 @@ export default function GoogleDriveUploadModal({
                 onRateChange={setRate}
               />
 
-              <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[#2A2A33]">
-                <button type="button" onClick={onClose} disabled={isUploading} className="px-4 py-2 rounded-lg text-xs font-semibold text-[#A1A1AA] hover:text-[#F7F7F8] transition-colors cursor-pointer border-0 bg-transparent">
+              <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-border-default">
+                <button type="button" onClick={onClose} disabled={isUploading} className="px-4 py-2 rounded-lg text-xs font-semibold text-text-secondary hover:text-text-primary transition-colors cursor-pointer border-0 bg-transparent">
                   Cancel
                 </button>
                 <button
                   type="button" onClick={handleStartUpload} disabled={isUploading || selectedFiles.length === 0}
-                  className="px-5 py-2.5 bg-[#E0002B] hover:bg-[#FF2D4A] text-[#F7F7F8] rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer border-0 disabled:opacity-50"
+                  className="px-5 py-2.5 bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
                 >
                   <UploadCloud size={15} />
                   <span>

@@ -18,15 +18,11 @@ interface Particle {
 }
 
 const FESTIVE_COLORS = [
-  '#FFB020', // warm gold
-  '#FFB020', // bright yellow
-  '#2DD4A0', // emerald
-  '#2DD4A0', // mint
-  '#FF2D4A', // electric indigo
-  '#38bdf8', // sky blue
-  '#f43f5e', // coral rose
-  '#a855f7', // soft purple
-  '#ffffff', // bright spark
+  '#F1F1F1',
+  '#E3E3E3',
+  '#AAAAAA',
+  '#616161',
+  '#E1002D',
 ];
 
 /**

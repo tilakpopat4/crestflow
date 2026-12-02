@@ -26,24 +26,24 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         {/* Search Input */}
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" size={15} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" size={15} />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search clients by name, sub-client, or email..."
-            className="w-full bg-surface-700 border border-surface-400 rounded-lg pl-9 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-surface-400/90 transition-colors"
+            className="w-full bg-bg-surface-raised border border-border-default rounded-lg pl-9 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-default transition-colors"
           />
         </div>
 
         {/* Filter Segmented Control */}
-        <div className="inline-flex rounded-lg bg-surface-800 border border-surface-400 p-0.5 text-xs font-medium shrink-0 self-start sm:self-auto">
+        <div className="inline-flex rounded-lg bg-bg-surface border border-border-default p-0.5 text-xs font-medium shrink-0 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setFilterType('all')}
             className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer border-0 ${
               filterType === 'all'
-                ? 'bg-surface-600 text-text-primary shadow-xs font-semibold'
+                ? 'bg-bg-surface-raised text-text-primary font-semibold'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -54,7 +54,7 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
             onClick={() => setFilterType('due')}
             className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer border-0 ${
               filterType === 'due'
-                ? 'bg-surface-600 text-text-primary shadow-xs font-semibold'
+                ? 'bg-bg-surface-raised text-text-primary font-semibold'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -65,7 +65,7 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
             onClick={() => setFilterType('uptodate')}
             className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer border-0 ${
               filterType === 'uptodate'
-                ? 'bg-surface-600 text-text-primary shadow-xs font-semibold'
+                ? 'bg-bg-surface-raised text-text-primary font-semibold'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -76,7 +76,7 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
             onClick={() => setFilterType('closed')}
             className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer border-0 ${
               filterType === 'closed'
-                ? 'bg-surface-600 text-text-primary shadow-xs font-semibold'
+                ? 'bg-bg-surface-raised text-text-primary font-semibold'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -87,13 +87,13 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
 
       {/* Keep toolbar clean; action-based UpgradeSheet opens only on gated mutation */}
       {subscriptionState && subscriptionState.isExploring && (
-        <div className="flex items-center justify-between text-xs bg-[#131318] border border-[#2A2A33] px-3.5 py-2 rounded-lg text-[#A1A1AA]">
+        <div className="flex items-center justify-between text-xs bg-bg-surface border border-border-default px-3.5 py-2 rounded-lg text-text-secondary">
           <span>Viewing sample client directory ({clientsCount}).</span>
           {onOpenSubscriptionModal && (
             <button
               type="button"
               onClick={onOpenSubscriptionModal}
-              className="font-medium text-[#FFC145] hover:underline cursor-pointer border-0 bg-transparent"
+              className="font-medium text-text-primary hover:underline cursor-pointer border-0 bg-transparent"
             >
               Start 7-day free trial &rarr;
             </button>

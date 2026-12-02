@@ -102,8 +102,8 @@ export function PublicInvoicePage({ invoiceId, token }: PublicInvoicePageProps) 
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0B0B0E] text-[#F7F7F8] flex items-center justify-center p-6">
-        <div className="flex items-center gap-2 text-xs text-[#A1A1AA]">
+      <div className="min-h-screen bg-bg-app text-text-primary flex items-center justify-center p-6">
+        <div className="flex items-center gap-2 text-xs text-text-secondary">
           <Loader2 size={16} className="animate-spin" />
           <span>Loading invoice...</span>
         </div>
@@ -113,11 +113,11 @@ export function PublicInvoicePage({ invoiceId, token }: PublicInvoicePageProps) 
 
   if (error || !invoice) {
     return (
-      <div className="min-h-screen bg-[#0B0B0E] text-[#F7F7F8] flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-xl bg-[#131318] border border-[#2A2A33] p-6 text-center space-y-3">
-          <AlertCircle size={24} className="text-[#F0607A] mx-auto" />
-          <h1 className="text-base font-semibold text-[#F7F7F8]">Invoice link unavailable</h1>
-          <p className="text-xs text-[#A1A1AA] leading-relaxed">
+      <div className="min-h-screen bg-bg-app text-text-primary flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-xl bg-bg-surface border border-border-default p-6 text-center space-y-3">
+          <AlertCircle size={24} className="text-accent-critical-critical mx-auto" />
+          <h1 className="text-base font-semibold text-text-primary">Invoice link unavailable</h1>
+          <p className="text-xs text-text-secondary leading-relaxed">
             {error || 'Ask your freelancer to share a new invoice payment link.'}
           </p>
         </div>
@@ -129,18 +129,18 @@ export function PublicInvoicePage({ invoiceId, token }: PublicInvoicePageProps) 
   const currency = invoice.currency || 'INR';
 
   return (
-    <div className="min-h-screen bg-[#0B0B0E] text-[#F7F7F8] py-8 px-4 sm:px-6">
-      <div className="max-w-2xl mx-auto rounded-xl bg-[#131318] border border-[#2A2A33] overflow-hidden">
-        <div className="p-6 border-b border-[#2A2A33] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="min-h-screen bg-bg-app text-text-primary py-8 px-4 sm:px-6">
+      <div className="max-w-2xl mx-auto rounded-xl bg-bg-surface border border-border-default overflow-hidden">
+        <div className="p-6 border-b border-border-default flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
               Invoice {invoice.invoiceNumber || invoice.id.slice(0, 8)}
             </div>
-            <h1 className="text-lg font-semibold text-[#F7F7F8]">
+            <h1 className="text-lg font-semibold text-text-primary">
               {invoice.payeeName || 'Freelancer Invoice'}
             </h1>
-            <p className="text-xs text-[#A1A1AA]">
-              Billed to <span className="text-[#F7F7F8] font-medium">{invoice.clientName}</span> &middot;{' '}
+            <p className="text-xs text-text-secondary">
+              Billed to <span className="text-text-primary font-medium">{invoice.clientName}</span> &middot;{' '}
               {new Date(invoice.date).toLocaleDateString('en-IN', {
                 day: '2-digit',
                 month: 'short',
@@ -152,13 +152,13 @@ export function PublicInvoicePage({ invoiceId, token }: PublicInvoicePageProps) 
           <div className="text-left sm:text-right space-y-1">
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                isPaid ? 'text-[#2DD4A0]' : 'text-[#FFB020]'
+                isPaid ? 'text-text-primary' : 'text-text-primary'
               }`}
             >
               {isPaid ? <CheckCircle2 size={14} /> : <Clock size={14} />}
               <span>{isPaid ? 'Paid' : 'Pending payment'}</span>
             </span>
-            <div className="font-anton-display text-2xl sm:text-3xl text-[#FFC145] tabular-figures">
+            <div className="font-anton-display text-2xl sm:text-3xl text-text-primary tabular-figures">
               {formatCurrencyAmount(invoice.totalAmount, currency)}
             </div>
           </div>
@@ -167,27 +167,27 @@ export function PublicInvoicePage({ invoiceId, token }: PublicInvoicePageProps) 
         <div className="p-6 space-y-5">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-[#2A2A33] text-[#A1A1AA]">
+              <tr className="border-b border-border-default text-text-secondary">
                 <th className="py-2 font-semibold">Item</th>
                 <th className="py-2 font-semibold text-right">Qty</th>
                 <th className="py-2 font-semibold text-right">Rate</th>
                 <th className="py-2 font-semibold text-right">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#2A2A33]">
+            <tbody className="divide-y divide-border-default">
               {invoice.reels.map((item) => (
                 <tr key={item.id}>
-                  <td className="py-2.5 pr-3 text-[#F7F7F8]">
+                  <td className="py-2.5 pr-3 text-text-primary">
                     <div>{item.title}</div>
                     {item.subClientName && (
-                      <div className="text-[11px] text-[#A1A1AA]">{item.subClientName}</div>
+                      <div className="text-[11px] text-text-secondary">{item.subClientName}</div>
                     )}
                   </td>
-                  <td className="py-2.5 text-right tabular-figures text-[#A1A1AA]">{item.quantity}</td>
-                  <td className="py-2.5 text-right tabular-figures text-[#A1A1AA]">
+                  <td className="py-2.5 text-right tabular-figures text-text-secondary">{item.quantity}</td>
+                  <td className="py-2.5 text-right tabular-figures text-text-secondary">
                     {formatCurrencyAmount(item.rate, currency)}
                   </td>
-                  <td className="py-2.5 text-right tabular-figures font-medium text-[#F7F7F8]">
+                  <td className="py-2.5 text-right tabular-figures font-medium text-text-primary">
                     {formatCurrencyAmount(item.quantity * item.rate, currency)}
                   </td>
                 </tr>

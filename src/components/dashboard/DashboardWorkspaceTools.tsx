@@ -27,83 +27,83 @@ export const DashboardWorkspaceTools: React.FC<DashboardWorkspaceToolsProps> = (
   profile,
 }) => {
   return (
-    <div className="bg-surface-700 border border-surface-400 p-4 sm:p-6 rounded-xl shadow-2xs">
+    <div className="bg-bg-surface-raised border border-border-default p-4 sm:p-6 rounded-lg">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-4">
         <div>
           <h3 className="text-xs sm:text-sm font-semibold text-text-primary uppercase tracking-wider">
             Workspace Tools
           </h3>
-          <p className="text-[11px] sm:text-xs text-text-secondary mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             {isAiEnabled
               ? 'Quick access to scratchpad notes and Gemini AI summaries'
               : 'Quick access to scratchpad notes and client snippets'}
           </p>
         </div>
-        <div className="inline-flex p-0.5 bg-surface-800 border border-surface-400 rounded-lg shrink-0 self-start sm:self-auto flex-wrap">
+        <div className="inline-flex gap-1 p-1 bg-bg-surface rounded-lg shrink-0 self-start sm:self-auto flex-wrap">
           <button
             type="button"
             onClick={() => setActiveWorkspaceTool((prev) => (prev === 'notes' ? 'none' : 'notes'))}
-            className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer border-0 ${
+            className={`px-3 py-1.5 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${
               activeWorkspaceTool === 'notes'
-                ? 'bg-surface-600 text-text-primary shadow-xs'
-                : 'text-text-secondary hover:text-text-primary'
+                ? 'bg-pill-active-bg text-pill-active-fg font-semibold'
+                : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'
             }`}
           >
-            <StickyNoteIcon size={13} /> Notes {activeWorkspaceTool === 'notes' ? '(Active)' : ''}
+            <StickyNoteIcon size={13} strokeWidth={1.5} /> Notes {activeWorkspaceTool === 'notes' ? '(Active)' : ''}
           </button>
           {isAiEnabled && (
             <button
               type="button"
               onClick={() => setActiveWorkspaceTool((prev) => (prev === 'ai' ? 'none' : 'ai'))}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer border-0 ${
+              className={`px-3 py-1.5 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${
                 activeWorkspaceTool === 'ai'
-                  ? 'bg-surface-600 text-text-primary shadow-xs'
-                  : 'text-text-secondary hover:text-text-primary'
+                  ? 'bg-pill-active-bg text-pill-active-fg font-semibold'
+                  : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'
               }`}
             >
-              <FileText size={13} /> AI Summarizer {activeWorkspaceTool === 'ai' ? '(Active)' : ''}
+              <FileText size={13} strokeWidth={1.5} /> AI Summarizer {activeWorkspaceTool === 'ai' ? '(Active)' : ''}
             </button>
           )}
           {journey && (
             <button
               type="button"
               onClick={() => setActiveWorkspaceTool((prev) => (prev === 'milestones' ? 'none' : 'milestones'))}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer border-0 ${
+              className={`px-3 py-1.5 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${
                 activeWorkspaceTool === 'milestones'
-                  ? 'bg-surface-600 text-text-primary shadow-xs'
-                  : 'text-text-secondary hover:text-text-primary'
+                  ? 'bg-pill-active-bg text-pill-active-fg font-semibold'
+                  : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'
               }`}
             >
-              <Award size={13} /> Milestones {activeWorkspaceTool === 'milestones' ? '(Active)' : ''}
+              <Award size={13} strokeWidth={1.5} /> Milestones {activeWorkspaceTool === 'milestones' ? '(Active)' : ''}
             </button>
           )}
         </div>
       </div>
 
       {activeWorkspaceTool === 'notes' && (
-        <div className="animate-in fade-in duration-200">
+        <div>
           <StickyNotesWidget user={user} clients={clients} />
         </div>
       )}
 
       {isAiEnabled && activeWorkspaceTool === 'ai' && (
-        <div className="animate-in fade-in duration-200">
+        <div>
           <AISummarizer clients={clients} workItems={workItems} profile={profile} />
         </div>
       )}
 
       {activeWorkspaceTool === 'milestones' && journey && (
-        <div className="bg-surface-800 border border-surface-400 text-text-primary p-4 sm:p-5 rounded-xl flex items-center justify-between gap-4 relative animate-in fade-in duration-200">
+        <div className="bg-bg-surface border border-border-default text-text-primary p-4 sm:p-5 rounded-lg flex items-center justify-between gap-4 relative">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-lg bg-surface-600 border border-surface-400 flex items-center justify-center shrink-0 text-text-secondary">
-              <Award size={20} />
+            <div className="w-10 h-10 rounded-lg bg-bg-surface-raised border border-border-default flex items-center justify-center shrink-0 text-text-secondary">
+              <Award size={20} strokeWidth={1.5} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold uppercase tracking-wider bg-surface-600 text-text-secondary px-2 py-0.5 rounded border border-surface-400/60">
+                <span className="text-xs font-semibold uppercase tracking-wider bg-bg-surface-raised text-text-secondary px-2 py-0.5 rounded-full">
                   Freelancing Journey
                 </span>
-                <span className="text-xs text-text-secondary font-mono tabular-nums">
+                <span className="text-xs text-text-secondary tabular-figures">
                   {journey.workedDays} days worked ({journey.formattedDuration})
                 </span>
               </div>

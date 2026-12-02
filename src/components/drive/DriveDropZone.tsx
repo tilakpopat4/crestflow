@@ -32,10 +32,10 @@ export const DriveDropZone: React.FC<DriveDropZoneProps> = ({
     onDrop={onDrop}
     className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
       isDragging
-        ? 'border-[#E0002B] bg-[#1B1B22]'
+        ? 'border-input-border-error bg-bg-surface-raised'
         : selectedFiles.length
-        ? 'border-[#2A2A33] bg-[#1B1B22]/50'
-        : 'border-[#2A2A33] hover:border-[#A1A1AA] bg-[#1B1B22]'
+        ? 'border-border-default bg-bg-surface-raised'
+        : 'border-border-default hover:border-[#AAAAAA] bg-bg-surface-raised'
     }`}
   >
     <input
@@ -58,14 +58,14 @@ export const DriveDropZone: React.FC<DriveDropZoneProps> = ({
       />
     ) : (
       <div className="space-y-2">
-        <div className="w-10 h-10 rounded-xl bg-[#131318] border border-[#2A2A33] text-[#F7F7F8] flex items-center justify-center mx-auto">
+        <div className="w-10 h-10 rounded-xl bg-bg-surface border border-border-default text-text-primary flex items-center justify-center mx-auto">
           <UploadCloud size={20} />
         </div>
         <div>
-          <span className="text-xs font-bold text-[#F7F7F8]">Click to select files</span>{' '}
-          <span className="text-xs text-[#A1A1AA]">or drag and drop multiple files</span>
+          <span className="text-xs font-bold text-text-primary">Click to select files</span>{' '}
+          <span className="text-xs text-text-secondary">or drag and drop multiple files</span>
         </div>
-        <p className="text-[11px] text-[#A1A1AA]">Supports multiple videos, images, PDFs, ZIP archives</p>
+        <p className="text-[11px] text-text-secondary">Supports multiple videos, images, PDFs, ZIP archives</p>
       </div>
     )}
   </div>

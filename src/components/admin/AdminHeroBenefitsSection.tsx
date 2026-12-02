@@ -28,18 +28,18 @@ export const AdminHeroBenefitsSection: React.FC<AdminHeroBenefitsSectionProps> =
   onRemoveAllBenefits,
 }) => {
   return (
-    <div className="bg-[#131318] border border-[#2A2A33] rounded-xl p-5 space-y-4">
+    <div className="bg-bg-surface border border-border-default rounded-xl p-5 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <h3 className="text-sm font-bold text-text-primary uppercase tracking-wider flex items-center gap-2">
             <span>Feature &amp; Benefit Chips</span>
             {!showBenefits && (
-              <span className="text-[10px] px-2 py-0.5 rounded bg-[#FFB020]/10 text-[#FFB020] font-medium normal-case">
+              <span className="text-[10px] px-2 py-0.5 rounded bg-bg-surface-raised text-text-primary font-medium normal-case">
                 Hidden on Landing
               </span>
             )}
           </h3>
-          <p className="text-xs text-[#A1A1AA] mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             Add, edit, or completely remove the feature cards shown on the hero.
           </p>
         </div>
@@ -51,8 +51,8 @@ export const AdminHeroBenefitsSection: React.FC<AdminHeroBenefitsSectionProps> =
               onClick={() => onToggleShowBenefits(!showBenefits)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer border ${
                 showBenefits
-                  ? 'bg-[#1B1B22] hover:bg-[#2A2A33] text-[#F7F7F8] border-[#2A2A33]'
-                  : 'bg-[#FFB020]/15 text-amber-300 border-[#FFB020]/30'
+                  ? 'bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary border-border-default'
+                  : 'bg-bg-surface-raised text-text-primary border-border-default'
               }`}
             >
               {showBenefits ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -64,7 +64,7 @@ export const AdminHeroBenefitsSection: React.FC<AdminHeroBenefitsSectionProps> =
             <button
               type="button"
               onClick={onRemoveAllBenefits}
-              className="px-2.5 py-1.5 bg-[#1B1B22] hover:bg-red-950/40 text-[#A1A1AA] hover:text-[#F0607A] rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer border border-[#2A2A33]"
+              className="px-2.5 py-1.5 bg-bg-surface-raised hover:bg-bg-inset text-text-secondary hover:text-accent-critical-critical rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer border border-border-default"
               title="Remove all benefit chips"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -75,7 +75,7 @@ export const AdminHeroBenefitsSection: React.FC<AdminHeroBenefitsSectionProps> =
           <button
             type="button"
             onClick={onAddBenefit}
-            className="px-3 py-1.5 bg-[#1B1B22] hover:bg-[#2A2A33] text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer border-0"
+            className="px-3 py-1.5 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer border-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Benefit</span>
@@ -84,29 +84,29 @@ export const AdminHeroBenefitsSection: React.FC<AdminHeroBenefitsSectionProps> =
       </div>
 
       {!showBenefits ? (
-        <div className="p-4 bg-[#0B0B0E] border border-dashed border-[#2A2A33] rounded-lg text-center space-y-2">
-          <p className="text-xs text-[#A1A1AA]">
-            Feature &amp; benefit cards are currently <strong className="text-white">completely hidden</strong> from the landing page for a clean, minimal look.
+        <div className="p-4 bg-bg-app border border-dashed border-border-default rounded-lg text-center space-y-2">
+          <p className="text-xs text-text-secondary">
+            Feature &amp; benefit cards are currently <strong className="text-text-primary">completely hidden</strong> from the landing page for a clean, minimal look.
           </p>
           {onToggleShowBenefits && (
             <button
               type="button"
               onClick={() => onToggleShowBenefits(true)}
-              className="px-3 py-1 bg-[#1B1B22] hover:bg-[#2A2A33] text-white text-xs rounded font-medium cursor-pointer border-0"
+              className="px-3 py-1 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary text-xs rounded font-medium cursor-pointer border-0"
             >
               Show Cards on Hero
             </button>
           )}
         </div>
       ) : benefits.length === 0 ? (
-        <div className="p-4 bg-[#0B0B0E] border border-dashed border-[#2A2A33] rounded-lg text-center space-y-2">
-          <p className="text-xs text-[#A1A1AA]">
+        <div className="p-4 bg-bg-app border border-dashed border-border-default rounded-lg text-center space-y-2">
+          <p className="text-xs text-text-secondary">
             All benefit chips have been removed. The landing hero will display without any cards.
           </p>
           <button
             type="button"
             onClick={onAddBenefit}
-            className="px-3 py-1 bg-[#1B1B22] hover:bg-[#2A2A33] text-white text-xs rounded font-medium inline-flex items-center gap-1 cursor-pointer border-0"
+            className="px-3 py-1 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary text-xs rounded font-medium inline-flex items-center gap-1 cursor-pointer border-0"
           >
             <Plus className="w-3 h-3" />
             <span>Add a Benefit</span>
@@ -115,36 +115,36 @@ export const AdminHeroBenefitsSection: React.FC<AdminHeroBenefitsSectionProps> =
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {benefits.map((b, idx) => (
-            <div key={b.id} className="bg-[#0B0B0E] border border-[#2A2A33] p-3 rounded-lg space-y-2 relative group">
+            <div key={b.id} className="bg-bg-app border border-border-default p-3 rounded-lg space-y-2 relative group">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono text-[#A1A1AA] font-semibold">#{idx + 1}</span>
+                <span className="text-[11px] font-mono text-text-secondary font-semibold">#{idx + 1}</span>
                 <button
                   type="button"
                   onClick={() => onRemoveBenefit(b.id)}
                   title="Remove this benefit"
-                  className="text-[#A1A1AA] hover:text-[#F0607A] p-1 rounded transition-colors cursor-pointer border-0 bg-transparent inline-flex items-center gap-1 text-[11px]"
+                  className="text-text-secondary hover:text-accent-critical-critical p-1 rounded transition-colors cursor-pointer border-0 bg-transparent inline-flex items-center gap-1 text-[11px]"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Remove</span>
                 </button>
               </div>
               <div>
-                <label className="block text-[10px] font-medium text-[#A1A1AA] mb-0.5">Benefit Title</label>
+                <label className="block text-[10px] font-medium text-text-secondary mb-0.5">Benefit Title</label>
                 <input
                   type="text"
                   value={b.title}
                   onChange={(e) => onUpdateBenefit(b.id, 'title', e.target.value)}
-                  className="w-full bg-[#131318] border border-[#2A2A33] rounded px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#2A2A33]"
+                  className="w-full bg-bg-surface border border-border-default rounded px-2.5 py-1.5 text-xs text-text-primary outline-none focus:border-border-default"
                   placeholder="Feature name..."
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-medium text-[#A1A1AA] mb-0.5">Description</label>
+                <label className="block text-[10px] font-medium text-text-secondary mb-0.5">Description</label>
                 <textarea
                   rows={2}
                   value={b.description}
                   onChange={(e) => onUpdateBenefit(b.id, 'description', e.target.value)}
-                  className="w-full bg-[#131318] border border-[#2A2A33] rounded p-2 text-xs text-white outline-none focus:border-[#2A2A33] leading-relaxed"
+                  className="w-full bg-bg-surface border border-border-default rounded p-2 text-xs text-text-primary outline-none focus:border-border-default leading-relaxed"
                   placeholder="Short explanation..."
                 />
               </div>

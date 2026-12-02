@@ -156,17 +156,17 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
     await onReorderWorks(next.map((w, i) => ({ ...w, order: i })));
   };
 
-  const inputCls = 'w-full px-3 py-2 bg-[#1B1B22] border border-[#2A2A33] rounded-lg text-sm text-[#F7F7F8] focus:outline-none focus:ring-2 focus:ring-[#FF2D4A]';
+  const inputCls = 'w-full px-3 py-2 bg-bg-surface-raised border border-border-default rounded-lg text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-[#E1002D]';
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-base font-semibold text-[#F7F7F8]">Sample Works ({works.length})</h3>
+        <h3 className="text-base font-semibold text-text-primary">Sample Works ({works.length})</h3>
         {workLogItems.some((w) => Boolean(w.videoUrl)) && (
           <button
             type="button"
             onClick={() => setShowWorkLogPicker((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1B1B22] border border-[#2A2A33] text-[#F7F7F8] hover:border-[#FF2D4A] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-bg-surface-raised border border-border-default text-text-primary hover:border-input-border-error cursor-pointer"
           >
             <FileDown size={14} /> Add from Work Log
           </button>
@@ -174,8 +174,8 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
       </div>
 
       {showWorkLogPicker && (
-        <div className="p-3 rounded-xl bg-[#0B0B0E] border border-[#2A2A33] space-y-2 max-h-56 overflow-y-auto">
-          <p className="text-xs text-[#FFB020]">
+        <div className="p-3 rounded-xl bg-bg-app border border-border-default space-y-2 max-h-56 overflow-y-auto">
+          <p className="text-xs text-text-primary">
             Pre-fills a draft work item. Only publish work you have permission to show.
           </p>
           {workLogItems
@@ -186,16 +186,16 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
                 key={w.id}
                 type="button"
                 onClick={() => handlePreFillFromWorkLog(w)}
-                className="w-full text-left px-3 py-2 rounded-lg bg-[#131318] hover:bg-[#1B1B22] border border-[#2A2A33] flex items-center justify-between text-xs cursor-pointer"
+                className="w-full text-left px-3 py-2 rounded-lg bg-bg-surface hover:bg-bg-surface-raised border border-border-default flex items-center justify-between text-xs cursor-pointer"
               >
-                <span className="truncate font-medium text-[#F7F7F8]">{w.description}</span>
-                <span className="text-[#A1A1AA] shrink-0 ml-2">{new Date(w.date).getFullYear()}</span>
+                <span className="truncate font-medium text-text-primary">{w.description}</span>
+                <span className="text-text-secondary shrink-0 ml-2">{new Date(w.date).getFullYear()}</span>
               </button>
             ))}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="p-4 rounded-xl bg-[#0B0B0E] border border-[#2A2A33] space-y-3">
+      <form onSubmit={handleSubmit} className="p-4 rounded-xl bg-bg-app border border-border-default space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input type="text" required placeholder="Project title *" value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} />
           <input type="text" placeholder="Category (e.g. Reels, Motion)" value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} />
@@ -205,7 +205,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
         <input type="url" required placeholder="YouTube, Vimeo, Google Drive preview, or HTTPS image URL *" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className={inputCls} />
         <input type="text" maxLength={240} placeholder="One-line description" value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls} />
 
-        <div className="flex flex-wrap items-center gap-4 text-xs text-[#A1A1AA]">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-text-secondary">
           <label className="inline-flex items-center gap-1.5 cursor-pointer">
             <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
             Featured (max 3)
@@ -214,28 +214,28 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
             <input type="checkbox" checked={isPortrait} onChange={(e) => setIsPortrait(e.target.checked)} />
             Portrait / 9:16
           </label>
-          <select value={status} onChange={(e) => setStatus(e.target.value as 'draft' | 'published')} className="px-2.5 py-1 bg-[#1B1B22] border border-[#2A2A33] rounded text-[#F7F7F8]">
+          <select value={status} onChange={(e) => setStatus(e.target.value as 'draft' | 'published')} className="px-2.5 py-1 bg-bg-surface-raised border border-border-default rounded text-text-primary">
             <option value="draft">Draft (hidden)</option>
             <option value="published">Published</option>
           </select>
         </div>
 
         {fromWorkLog && (
-          <label className="flex items-start gap-2 p-2.5 rounded-lg bg-[#1B1B22] border border-[#FFB020]/40 text-xs text-[#FFB020] cursor-pointer">
+          <label className="flex items-start gap-2 p-2.5 rounded-lg bg-bg-surface-raised border border-border-default text-xs text-text-primary cursor-pointer">
             <input type="checkbox" checked={permissionAck} onChange={(e) => setPermissionAck(e.target.checked)} className="mt-0.5" />
             <span>Only publish work you have permission to show. I confirm I have rights to display this sample.</span>
           </label>
         )}
 
-        {error && <p className="text-xs text-[#F0607A]">{error}</p>}
+        {error && <p className="text-xs text-accent-critical-critical">{error}</p>}
 
         <div className="flex items-center gap-2">
-          <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#E0002B] hover:bg-[#FF2D4A] text-[#F7F7F8] border-0 cursor-pointer disabled:opacity-60">
+          <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary border-0 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg">
             {editingId ? <CheckCircle2 size={14} /> : <Plus size={14} />}
             {saving ? 'Saving...' : editingId ? 'Update Work' : 'Add Work'}
           </button>
           {editingId && (
-            <button type="button" onClick={resetForm} className="px-3 py-2 rounded-lg text-xs bg-[#1B1B22] border border-[#2A2A33] text-[#A1A1AA] cursor-pointer">
+            <button type="button" onClick={resetForm} className="px-3 py-2 rounded-lg text-xs bg-bg-surface-raised border border-border-default text-text-secondary cursor-pointer">
               Cancel
             </button>
           )}
@@ -244,22 +244,22 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
 
       <div className="space-y-2">
         {works.map((w, i) => (
-          <div key={w.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0B0B0E] border border-[#2A2A33]">
+          <div key={w.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-bg-app border border-border-default">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-[#F7F7F8] truncate">{w.title}</span>
-                {w.featured && <Star size={12} className="text-[#FFC145] shrink-0" />}
-                <span className={`px-1.5 py-0.5 rounded text-[10px] ${w.status === 'published' ? 'bg-[#2DD4A0]/15 text-[#2DD4A0]' : 'bg-[#1B1B22] text-[#A1A1AA]'}`}>
+                <span className="text-sm font-medium text-text-primary truncate">{w.title}</span>
+                {w.featured && <Star size={12} className="text-text-primary shrink-0" />}
+                <span className={`px-1.5 py-0.5 rounded text-[10px] ${w.status === 'published' ? 'bg-badge-paid-bg text-text-primary' : 'bg-bg-surface-raised text-text-secondary'}`}>
                   {w.status}
                 </span>
               </div>
-              <p className="text-xs text-[#A1A1AA] truncate">{w.category} • {w.mediaType}</p>
+              <p className="text-xs text-text-secondary truncate">{w.category} • {w.mediaType}</p>
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              <button type="button" onClick={() => moveItem(i, -1)} disabled={i === 0} aria-label="Move up" className="p-1.5 rounded bg-[#1B1B22] text-[#A1A1AA] disabled:opacity-30 border-0 cursor-pointer"><ArrowUp size={13} /></button>
-              <button type="button" onClick={() => moveItem(i, 1)} disabled={i === works.length - 1} aria-label="Move down" className="p-1.5 rounded bg-[#1B1B22] text-[#A1A1AA] disabled:opacity-30 border-0 cursor-pointer"><ArrowDown size={13} /></button>
-              <button type="button" onClick={() => handleEdit(w)} className="px-2.5 py-1 rounded text-xs bg-[#1B1B22] text-[#F7F7F8] border border-[#2A2A33] cursor-pointer">Edit</button>
-              <button type="button" onClick={() => onDeleteWork(w.id)} aria-label="Delete work" className="p-1.5 rounded bg-[#1B1B22] text-[#F0607A] border-0 cursor-pointer"><Trash2 size={13} /></button>
+              <button type="button" onClick={() => moveItem(i, -1)} disabled={i === 0} aria-label="Move up" className="p-1.5 rounded bg-bg-surface-raised text-text-secondary disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg border-0 cursor-pointer"><ArrowUp size={13} /></button>
+              <button type="button" onClick={() => moveItem(i, 1)} disabled={i === works.length - 1} aria-label="Move down" className="p-1.5 rounded bg-bg-surface-raised text-text-secondary disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg border-0 cursor-pointer"><ArrowDown size={13} /></button>
+              <button type="button" onClick={() => handleEdit(w)} className="px-2.5 py-1 rounded text-xs bg-bg-surface-raised text-text-primary border border-border-default cursor-pointer">Edit</button>
+              <button type="button" onClick={() => onDeleteWork(w.id)} aria-label="Delete work" className="p-1.5 rounded bg-bg-surface-raised text-accent-critical-critical border-0 cursor-pointer"><Trash2 size={13} /></button>
             </div>
           </div>
         ))}

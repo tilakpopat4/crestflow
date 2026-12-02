@@ -22,7 +22,7 @@ const maxWidthMap = {
 
 /**
  * Standard Design System Modal.
- * Subtle backdrop with level 2 surface-700 card and 1px surface-400 border.
+ * Subtle backdrop with level 2 bg-surface-raised card and 1px border-default border.
  */
 export function Modal({
   isOpen,
@@ -46,12 +46,12 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/25 backdrop-blur-sm select-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-app select-none"
       onClick={onClose}
     >
       <div
         className={cn(
-          "w-full bg-surface-700 border border-surface-400 rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 text-text-primary",
+          "w-full bg-bg-surface-raised border border-border-default rounded-xl overflow-hidden transition-colors duration-200 text-text-primary",
           maxWidthMap[maxWidth],
           className
         )}
@@ -60,7 +60,7 @@ export function Modal({
         aria-modal="true"
       >
         {(title || description) && (
-          <div className="flex items-start justify-between p-4 sm:p-5 border-b border-surface-400/80">
+          <div className="flex items-start justify-between p-4 sm:p-5 border-b border-border-default">
             <div className="space-y-0.5 min-w-0 pr-4">
               {title && (
                 <h3 className="text-base font-semibold text-text-primary tracking-tight truncate">
@@ -76,10 +76,10 @@ export function Modal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1 text-text-secondary hover:text-text-primary hover:bg-surface-600 rounded-lg transition-colors border-0 cursor-pointer shrink-0"
+              className="p-2 text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg rounded-lg transition-colors duration-150 border-0 cursor-pointer shrink-0"
               title="Close modal"
             >
-              <X size={16} />
+              <X size={16} strokeWidth={1.5} />
             </button>
           </div>
         )}

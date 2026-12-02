@@ -26,7 +26,7 @@ export const DriveFileList: React.FC<DriveFileListProps> = ({
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between text-xs text-[#A1A1AA] px-0.5">
+      <div className="flex items-center justify-between text-xs text-text-secondary px-0.5">
         <span>
           {files.length} {files.length === 1 ? 'file' : 'files'} selected ({formatBytes(totalBytes)})
         </span>
@@ -34,7 +34,7 @@ export const DriveFileList: React.FC<DriveFileListProps> = ({
           type="button"
           onClick={onAddMoreClick}
           disabled={disabled}
-          className="inline-flex items-center gap-1 text-[#F7F7F8] hover:text-white transition-colors cursor-pointer border-0 bg-transparent text-xs font-semibold disabled:opacity-50"
+          className="inline-flex items-center gap-1 text-text-primary hover:text-text-primary transition-colors cursor-pointer border-0 bg-transparent text-xs font-semibold disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
         >
           <Plus size={13} />
           <span>Add more</span>
@@ -47,17 +47,17 @@ export const DriveFileList: React.FC<DriveFileListProps> = ({
           return (
             <div
               key={`${file.name}-${file.size}-${idx}`}
-              className="flex items-center justify-between gap-3 p-2.5 bg-[#1B1B22] border border-[#2A2A33] rounded-lg text-left"
+              className="flex items-center justify-between gap-3 p-2.5 bg-bg-surface-raised border border-border-default rounded-lg text-left"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-md bg-[#131318] border border-[#2A2A33] text-[#A1A1AA] flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-md bg-bg-surface border border-border-default text-text-secondary flex items-center justify-center shrink-0">
                   {isVideo ? <Video size={16} /> : <File size={16} />}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#F7F7F8] truncate max-w-[240px] sm:max-w-xs">
+                  <div className="text-xs font-semibold text-text-primary truncate max-w-[240px] sm:max-w-xs">
                     {file.name}
                   </div>
-                  <div className="text-[11px] text-[#A1A1AA] font-mono">
+                  <div className="text-[11px] text-text-secondary font-mono">
                     {formatBytes(file.size)}
                   </div>
                 </div>
@@ -71,7 +71,7 @@ export const DriveFileList: React.FC<DriveFileListProps> = ({
                     onRemoveFile(idx);
                   }}
                   title="Remove file"
-                  className="p-1 text-[#A1A1AA] hover:text-[#F0607A] hover:bg-[#131318] rounded transition-colors cursor-pointer border-0"
+                  className="p-1 text-text-secondary hover:text-accent-critical-critical hover:bg-bg-surface rounded transition-colors cursor-pointer border-0"
                 >
                   <X size={14} />
                 </button>

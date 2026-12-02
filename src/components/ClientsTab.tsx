@@ -94,7 +94,7 @@ export default function ClientsTab({
           <div className="flex items-center gap-2.5 flex-wrap">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">Client Directory &amp; Profiles</h2>
             {isExploring && (
-              <span className="text-xs font-medium text-[#FFC145] bg-[#1B1B22] border border-[#2A2A33] px-2.5 py-1 rounded">
+              <span className="text-xs font-medium text-text-primary bg-bg-surface-raised border border-border-default px-2.5 py-1 rounded">
                 Sample data
               </span>
             )}
@@ -123,14 +123,14 @@ export default function ClientsTab({
       </div>
 
       {access.isExpired && pendingLeads > 0 && (
-        <div className="rounded-xl bg-[#131318] border border-[#FFB020]/40 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-          <span className="text-[#F7F7F8]">
-            <strong className="text-[#FFB020]">{pendingLeads} waiting</strong>, reactivate to respond.
+        <div className="rounded-xl bg-bg-surface border border-border-default p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <span className="text-text-primary">
+            <strong className="text-text-primary">{pendingLeads} waiting</strong>, reactivate to respond.
           </span>
           <button
             type="button"
             onClick={() => access.requireAccess('manage_onboarding')}
-            className="px-3 py-1 rounded-lg cf-btn-primary text-xs font-semibold cursor-pointer shrink-0"
+            className="px-3 py-1 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer shrink-0"
           >
             Reactivate
           </button>
@@ -155,8 +155,8 @@ export default function ClientsTab({
 
       <div className="grid grid-cols-1 min-[960px]:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
         {clients.length === 0 ? (
-          <div className="col-span-full py-16 px-6 text-center bg-surface-700 border border-surface-400 rounded-xl p-8 space-y-4 max-w-lg mx-auto my-4">
-            <div className="w-12 h-12 rounded-xl bg-surface-600 border border-surface-400 text-text-secondary flex items-center justify-center mx-auto">
+          <div className="col-span-full py-16 px-6 text-center bg-bg-surface-raised border border-border-default rounded-xl p-8 space-y-4 max-w-lg mx-auto my-4">
+            <div className="w-12 h-12 rounded-xl bg-bg-surface-raised border border-border-default text-text-secondary flex items-center justify-center mx-auto">
               <Users size={22} />
             </div>
             <div className="space-y-1.5">
@@ -172,8 +172,8 @@ export default function ClientsTab({
             </div>
           </div>
         ) : filteredClients.length === 0 ? (
-          <div className="col-span-full py-16 px-6 text-center bg-surface-700 border border-surface-400 rounded-xl p-8 space-y-3 max-w-md mx-auto my-4">
-            <div className="w-12 h-12 rounded-xl bg-surface-600 border border-surface-400 text-text-muted flex items-center justify-center mx-auto">
+          <div className="col-span-full py-16 px-6 text-center bg-bg-surface-raised border border-border-default rounded-xl p-8 space-y-3 max-w-md mx-auto my-4">
+            <div className="w-12 h-12 rounded-xl bg-bg-surface-raised border border-border-default text-text-secondary flex items-center justify-center mx-auto">
               <Search size={22} />
             </div>
             <div className="space-y-1">

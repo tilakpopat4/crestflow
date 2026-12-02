@@ -15,9 +15,9 @@ interface PortfolioHeroProps {
 }
 
 const AVAILABILITY_LABELS: Record<PublicPortfolioProfile['availability'], { label: string; dot: string }> = {
-  open: { label: 'Open for new projects', dot: '#2DD4A0' },
-  limited: { label: 'Limited availability', dot: '#FFB020' },
-  closed: { label: 'Not taking new clients', dot: '#F0607A' },
+  open: { label: 'Open for new projects', dot: '#F1F1F1' },
+  limited: { label: 'Limited availability', dot: '#F1F1F1' },
+  closed: { label: 'Not taking new clients', dot: '#E1002D' },
 };
 
 export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
@@ -40,12 +40,6 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
       className="relative min-h-[100svh] flex flex-col justify-between px-4 sm:px-8 py-8 sm:py-12 overflow-hidden"
       style={{ backgroundColor: tokens.bg, color: tokens.text }}
     >
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 opacity-20 pointer-events-none"
-        style={{ background: `radial-gradient(circle at 80% 15%, ${accent}33, transparent 55%)` }}
-      />
-
       <div className="relative z-10 max-w-5xl w-full mx-auto flex-1 flex flex-col justify-center py-6 space-y-6">
         <motion.div
           initial={reduced ? false : { opacity: 0, y: 12 }}

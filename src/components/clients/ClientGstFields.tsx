@@ -17,7 +17,7 @@ interface ClientGstFieldsProps {
 }
 
 const inputCls =
-  'w-full px-3 py-2 bg-surface-800 border border-surface-400 rounded-lg text-xs text-text-primary placeholder:text-text-muted focus:border-surface-300 outline-none';
+  'w-full px-3 py-2 bg-bg-surface border border-border-default rounded-lg text-xs text-text-primary placeholder:text-text-secondary focus:border-border-default outline-none';
 
 /**
  * Optional client GSTIN, legal name, state, and billing address fields for ClientFormModal.
@@ -54,14 +54,14 @@ export const ClientGstFields: React.FC<ClientGstFieldsProps> = ({
   };
 
   return (
-    <div className="md:col-span-2 pt-3 border-t border-surface-400/80 space-y-3">
+    <div className="md:col-span-2 pt-3 border-t border-border-default space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-text-primary">GST &amp; billing details (optional)</span>
         <select
           value={clientType}
           onChange={(e) => setClientType(e.target.value as 'business' | 'individual')}
           aria-label="Client type"
-          className="px-2.5 py-1 bg-surface-800 border border-surface-400 rounded-lg text-xs text-text-primary"
+          className="px-2.5 py-1 bg-bg-surface border border-border-default rounded-lg text-xs text-text-primary"
         >
           <option value="business">Business (B2B)</option>
           <option value="individual">Individual (B2C)</option>
@@ -79,7 +79,7 @@ export const ClientGstFields: React.FC<ClientGstFieldsProps> = ({
             aria-label="Client GSTIN"
             className={`${inputCls} font-mono uppercase`}
           />
-          {gstinError && <p className="mt-1 text-[11px] text-rose-status">{gstinError}</p>}
+          {gstinError && <p className="mt-1 text-[11px] text-accent-critical-status">{gstinError}</p>}
         </div>
 
         <select

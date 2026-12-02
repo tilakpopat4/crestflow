@@ -40,7 +40,7 @@ export function WorkLogMobileCards({
 }: WorkLogMobileCardsProps) {
   return (
     <div className="md:hidden">
-      <div className="flex items-center justify-between p-3.5 bg-surface-800 border-0 text-xs font-semibold text-text-secondary">
+      <div className="flex items-center justify-between p-3.5 bg-bg-surface border-0 text-xs font-semibold text-text-secondary">
         <label className="flex items-center gap-2.5 cursor-pointer select-none">
           <Checkbox
             checked={allVisibleSelected}
@@ -51,13 +51,13 @@ export function WorkLogMobileCards({
           <span>All ({sortedWork.length})</span>
         </label>
         {selectedCount > 0 && (
-          <span className="text-[11px] font-normal text-text-muted">
+          <span className="text-[11px] font-normal text-text-secondary">
             {selectedCount} selected
           </span>
         )}
       </div>
 
-      <div className="divide-y divide-surface-400/60">
+      <div className="divide-y divide-border-default">
         {sortedWork.map((work) => {
           const client = clients.find((c) => c.id === work.clientId);
           const videoUrl = extractVideoUrl(work);
@@ -77,7 +77,7 @@ export function WorkLogMobileCards({
               key={work.id}
               className={clsx(
                 'p-4 space-y-3 transition-colors',
-                isSelected && 'bg-surface-600/50'
+                isSelected && 'bg-bg-surface-raised'
               )}
             >
               <div className="flex items-start justify-between gap-2.5">
@@ -92,7 +92,7 @@ export function WorkLogMobileCards({
                       {client?.name || 'Unknown'}
                     </h4>
                     {work.subClientName && (
-                      <p className="text-xs text-text-muted truncate mt-0.5">
+                      <p className="text-xs text-text-secondary truncate mt-0.5">
                         {work.subClientName}
                       </p>
                     )}
@@ -104,12 +104,12 @@ export function WorkLogMobileCards({
                 </div>
               </div>
 
-              <div className="bg-surface-800 rounded-lg p-3 border-0 space-y-1.5">
+              <div className="bg-bg-surface rounded-lg p-3 border-0 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-medium text-text-primary break-words flex-1">
                     {work.description}{' '}
                     {work.quantity > 1 && (
-                      <span className="text-text-muted font-normal font-mono tabular-nums">
+                      <span className="text-text-secondary font-normal font-mono tabular-nums">
                         ×{work.quantity}
                       </span>
                     )}
@@ -119,7 +119,7 @@ export function WorkLogMobileCards({
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-text-muted pt-1">
+                <div className="flex items-center justify-between text-[11px] text-text-secondary pt-1">
                   <span className="font-mono tabular-nums">{formattedDate}</span>
                   {videoUrl && (
                     <button
@@ -139,7 +139,7 @@ export function WorkLogMobileCards({
                     href={videoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-1.5 text-text-muted hover:text-text-primary hover:bg-surface-600 rounded transition-colors"
+                    className="p-1.5 text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised rounded transition-colors"
                     title="Open link"
                   >
                     <ExternalLink size={14} />

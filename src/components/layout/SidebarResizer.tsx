@@ -52,7 +52,7 @@ export const SidebarResizer: React.FC<SidebarResizerProps> = ({
       onDoubleClick={onDoubleClick}
       onKeyDown={handleKeyDown}
       className={clsx(
-        "hidden md:block absolute top-0 -right-1.5 w-3 h-full cursor-col-resize select-none z-30 group outline-none",
+        "hidden md:block absolute top-0 -right-1.5 w-3 h-full cursor-col-resize select-none z-30 group",
         isResizing && "cursor-col-resize"
       )}
       title="Drag to resize sidebar freely (Double-click or press Home to reset)"
@@ -62,8 +62,8 @@ export const SidebarResizer: React.FC<SidebarResizerProps> = ({
         className={clsx(
           "w-0.5 h-full mx-auto transition-colors duration-150",
           isResizing
-            ? "bg-[#1B1B22] w-1"
-            : "bg-transparent group-hover:bg-[#1B1B22] dark:group-hover:bg-[#1B1B22] group-focus-visible:bg-[#1B1B22]"
+            ? "bg-border-strong w-1"
+            : "bg-transparent group-hover:bg-border-default group-focus-visible:bg-border-strong"
         )}
       />
     </div>

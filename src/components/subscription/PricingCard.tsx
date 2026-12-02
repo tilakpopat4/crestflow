@@ -14,7 +14,7 @@ interface PricingCardProps {
 
 /**
  * Pricing tier card styled in obsidian Section 9 tokens.
- * Yearly Best-Value card receives subtle permitted #FF2D4A border highlight & badge.
+ * Yearly Best-Value card receives subtle permitted #E1002D border highlight & badge.
  */
 export const PricingCard: React.FC<PricingCardProps> = ({
   plan,
@@ -38,22 +38,22 @@ export const PricingCard: React.FC<PricingCardProps> = ({
     <div
       className={`rounded-xl p-5 flex flex-col justify-between transition-colors ${
         isBestValue
-          ? 'bg-[#1B1B22] border best-value-glow'
+          ? 'bg-bg-surface-raised border best-value-glow'
           : isSelected
-          ? 'bg-[#1B1B22] border border-[#FF2D4A]/60'
-          : 'bg-[#131318] border border-[#2A2A33]'
+          ? 'bg-bg-surface-raised border border-input-border-error'
+          : 'bg-bg-surface border border-border-default'
       }`}
     >
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-2 min-h-[1.5rem]">
-          <span className="text-sm font-semibold text-[#F7F7F8]">{plan.name}</span>
+          <span className="text-sm font-semibold text-text-primary">{plan.name}</span>
           {isBestValue ? (
-            <span className="px-2 py-0.5 rounded bg-[#131318] border border-[#FFC145]/40 text-[10px] font-semibold uppercase tracking-wider text-[#FFC145] shrink-0">
+            <span className="px-2 py-0.5 rounded bg-bg-surface border border-border-default text-[10px] font-semibold uppercase tracking-wider text-text-primary shrink-0">
               Best value
             </span>
           ) : (
             plan.savingsBadge && (
-              <span className="px-2 py-0.5 rounded bg-[#1B1B22] border border-[#2DD4A0]/40 text-[10px] font-semibold text-[#2DD4A0] shrink-0">
+              <span className="px-2 py-0.5 rounded bg-bg-surface-raised border border-border-default text-[10px] font-semibold text-text-primary shrink-0">
                 {plan.savingsBadge}
               </span>
             )
@@ -62,13 +62,13 @@ export const PricingCard: React.FC<PricingCardProps> = ({
 
         <div className="space-y-1">
           <div className="flex items-baseline gap-1.5">
-            <span className="font-anton-display text-3xl text-[#F7F7F8] tabular-figures">
+            <span className="font-anton-display text-3xl text-text-primary tabular-figures">
               ₹{plan.price}
             </span>
-            <span className="text-xs text-[#A1A1AA]">{plan.periodLabel}</span>
+            <span className="text-xs text-text-secondary">{plan.periodLabel}</span>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-[#A1A1AA] tabular-figures min-h-[1rem]">
+          <div className="flex items-center gap-2 text-xs text-text-secondary tabular-figures min-h-[1rem]">
             {isTrial ? (
               <span>No card needed · 7 days full access</span>
             ) : (
@@ -76,21 +76,21 @@ export const PricingCard: React.FC<PricingCardProps> = ({
                 <span>~₹{plan.monthlyEquivalent}/mo</span>
                 {perDayText && <span>· {perDayText}</span>}
                 {plan.savingsBadge && isBestValue && (
-                  <span className="text-[#2DD4A0] font-semibold">· {plan.savingsBadge}</span>
+                  <span className="text-text-primary font-semibold">· {plan.savingsBadge}</span>
                 )}
               </>
             )}
           </div>
         </div>
 
-        <p className="text-xs text-[#A1A1AA] leading-relaxed min-h-[2.25rem]">
+        <p className="text-xs text-text-secondary leading-relaxed min-h-[2.25rem]">
           {isTrial ? TRIAL_PROMISE_COPY : plan.description}
         </p>
 
-        <ul className="space-y-2 pt-2 border-t border-[#2A2A33]">
+        <ul className="space-y-2 pt-2 border-t border-border-default">
           {plan.features.slice(0, 4).map((feature) => (
-            <li key={feature} className="flex items-start gap-2 text-xs text-[#F7F7F8]">
-              <Check size={13} className="text-[#2DD4A0] shrink-0 mt-0.5" />
+            <li key={feature} className="flex items-start gap-2 text-xs text-text-primary">
+              <Check size={13} className="text-text-primary shrink-0 mt-0.5" />
               <span>{feature}</span>
             </li>
           ))}
@@ -102,10 +102,10 @@ export const PricingCard: React.FC<PricingCardProps> = ({
           type="button"
           disabled={isDisabled}
           onClick={() => onSelect(plan)}
-          className={`w-full py-2.5 px-4 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-50 ${
+          className={`w-full py-2.5 px-4 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg ${
             isBestValue || isTrial
-              ? 'cf-btn-primary text-white'
-              : 'bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] text-[#F7F7F8]'
+              ? 'bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-text-primary'
+              : 'bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-text-primary'
           }`}
         >
           {loading && <Loader2 size={13} className="animate-spin" />}
@@ -121,7 +121,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({
         </button>
 
         {disclosureText && (
-          <p className="text-[11px] text-[#A1A1AA] text-center leading-snug">
+          <p className="text-[11px] text-text-secondary text-center leading-snug">
             {disclosureText}
           </p>
         )}

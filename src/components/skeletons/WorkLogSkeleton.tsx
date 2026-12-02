@@ -27,9 +27,9 @@ export const WorkLogSkeleton: React.FC = () => {
       </div>
 
       {/* Work Table Container */}
-      <div className="rounded-xl border border-[#2A2A33] bg-[#131318] overflow-hidden">
+      <div className="rounded-lg border border-border-default bg-bg-surface-raised overflow-hidden">
         {/* Table Header Row */}
-        <div className="grid grid-cols-12 gap-3 px-5 py-3.5 border-b border-[#2A2A33] bg-[#1B1B22]">
+        <div className="grid grid-cols-12 gap-3 px-5 py-3.5 border-b border-border-default bg-bg-surface">
           <div className="col-span-1 flex items-center">
             <Skeleton className="h-4 w-4" rounded="sm" />
           </div>
@@ -48,7 +48,7 @@ export const WorkLogSkeleton: React.FC = () => {
         </div>
 
         {/* Table Body Rows */}
-        <div className="divide-y divide-[#2A2A33]">
+        <div className="divide-y divide-border-default">
           {[1, 2, 3, 4, 5, 6, 7].map((i) => (
             <div key={i} className="grid grid-cols-12 gap-3 px-5 py-4 items-center">
               <div className="col-span-1 flex items-center">

@@ -10,7 +10,7 @@ import Logo from '../Logo';
 import { useHeroConfig } from '../../lib/heroConfig';
 import { auth } from '../../firebase';
 
-// Palette compliance reference: text-accent (#E0002B) for headline highlight & active brand accents
+// Palette compliance reference: text-accent-critical (#E1002D) for headline highlight & active brand accents
 interface SignInScreenProps {
   user?: any;
   isAdminRoute: boolean;
@@ -45,7 +45,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
 
   if (isAdminRoute) {
     return (
-      <div className="min-h-screen w-full flex flex-col justify-between font-sans relative select-none text-[#F7F7F8] bg-[#0B0B0E]">
+      <div className="min-h-screen w-full flex flex-col justify-between font-sans relative select-none text-text-primary bg-bg-app">
         <main className="flex-1 flex items-center justify-center p-4 sm:p-6 relative z-10 max-w-md mx-auto w-full">
           <SignInCard isAdminRoute={isAdminRoute} isSigningIn={isSigningIn} onLogin={onLogin} onEmailSignUp={onEmailSignUp} onEmailSignIn={onEmailSignIn} onSupportingNavigate={onSupportingNavigate} />
         </main>
@@ -54,45 +54,29 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
     );
   }
 
-  const isImage = config.backgroundType === 'image' || Boolean(config.backgroundImageUrl?.trim());
-
   return (
     <div
-      style={{ backgroundColor: '#0B0B0E' }}
-      className="min-h-screen w-full flex flex-col justify-between font-sans relative overflow-x-hidden select-none text-[#F7F7F8] bg-[#0B0B0E]"
+      className="min-h-screen w-full flex flex-col justify-between font-sans relative overflow-x-hidden select-none text-text-primary bg-bg-app"
     >
-      {/* Background Engine: Obsidian canvas + hairline grid + permitted radial ember glow */}
-      <div className="fixed inset-0 w-full h-full overflow-hidden pointer-events-none z-0 select-none bg-[#0B0B0E]">
-        <div className="absolute inset-0 landing-grid-pattern opacity-65" aria-hidden="true" />
-        <div className="absolute inset-0 hero-radial-glow" aria-hidden="true" />
-        {authView === 'auth' && isImage && config.backgroundImageUrl?.trim() && (
-          <div
-            className="absolute inset-0 w-full h-full bg-cover bg-center opacity-20"
-            style={{ backgroundImage: `url("${config.backgroundImageUrl.trim()}")` }}
-          />
-        )}
-      </div>
-
-      {/* Top Header Navbar - 100% transparent */}
+      {/* Top Header Navbar */}
       <header
-        style={{ backgroundColor: 'transparent' }}
-        className="relative z-30 w-full !bg-transparent bg-transparent px-4 sm:px-8 py-3.5 sm:py-4"
+        className="relative z-30 w-full bg-bg-surface border-b border-border-default px-4 sm:px-8 py-3.5 sm:py-4"
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+        <div className="max-w-[1280px] mx-auto flex items-center justify-between">
           <button
             type="button"
             onClick={() => setAuthView('promo')}
-            className="flex items-center gap-2.5 cursor-pointer border-none bg-transparent"
+            className="flex items-center gap-2.5 cursor-pointer border-0 bg-transparent"
           >
             <Logo className="w-7 h-7" />
-            <span className="font-bold text-white text-base tracking-tight">CrestFlow</span>
+            <span className="font-bold text-text-primary text-base tracking-tight">CrestFlow</span>
           </button>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => onSupportingNavigate('pricing')}
-              className="text-xs font-medium px-3 py-1.5 rounded-lg text-[#A1A1AA] hover:text-white transition-colors duration-120 cursor-pointer border-none bg-transparent"
+              className="text-xs font-medium px-3 py-1.5 rounded-full text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
             >
               Compare Plans
             </button>
@@ -101,14 +85,14 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => { setAuthCardInitialMode('signin'); setAuthView('auth'); }}
-                  className="text-xs font-medium px-3 py-1.5 rounded-lg text-[#A1A1AA] hover:text-white transition-colors duration-120 cursor-pointer border-none bg-transparent"
+                  className="text-xs font-medium px-3 py-1.5 rounded-full text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
                 >
                   Sign In
                 </button>
                 <button
                   type="button"
                   onClick={() => { setAuthCardInitialMode('signup'); setAuthView('auth'); }}
-                  className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-accent hover:bg-accent-hover text-white transition-colors duration-120 cursor-pointer border-none"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg transition-colors duration-150 cursor-pointer border-0"
                 >
                   Start 7-Day Trial
                 </button>
@@ -117,7 +101,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setAuthView('promo')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors duration-120 cursor-pointer border-none bg-[#1B1B22] rounded-lg"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-btn-secondary-fg bg-btn-secondary-bg hover:bg-btn-secondary-hover border border-btn-secondary-border transition-colors duration-150 cursor-pointer rounded-lg"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Overview</span>
@@ -194,17 +178,9 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
         </main>
       )}
 
-      {/* Slight Obsidian Fade From Bottom, Behind The Footer */}
-      <div
-        className="pointer-events-none absolute bottom-0 inset-x-0 h-40 sm:h-56 bg-gradient-to-t from-[#0B0B0E] via-[#0B0B0E]/85 to-transparent z-20"
-        aria-hidden="true"
-      />
-
-      {/* Minimal Footer */}
+      {/* Footer */}
       <div className="relative z-30 w-full mt-auto">
-        <Footer variant="minimal" transparent={true} onNavigate={onSupportingNavigate} className="!bg-transparent border-none" />
-        {/* Slight obsidian fade from bottom, below the footer */}
-        <div className="w-full h-4 sm:h-6 bg-gradient-to-t from-[#0B0B0E] to-transparent pointer-events-none" aria-hidden="true" />
+        <Footer variant="minimal" onNavigate={onSupportingNavigate} />
       </div>
     </div>
   );

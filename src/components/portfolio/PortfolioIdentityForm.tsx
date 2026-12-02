@@ -32,7 +32,7 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
   const [svcRate, setSvcRate] = useState('');
 
   return (
-    <div className="p-5 rounded-xl bg-[#131318] border border-[#2A2A33] space-y-4">
+    <div className="p-5 rounded-xl bg-bg-surface border border-border-default space-y-4">
       <h2 className="text-base font-semibold">Portfolio Details</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input type="text" placeholder="Display name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
@@ -62,19 +62,19 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
             const item: PortfolioServiceItem = { id: crypto.randomUUID(), name: sanitizePlainText(svcName, 60), startingPriceInr: svcRate ? Number(svcRate) : undefined };
             setForm({ ...form, services: [...form.services, item] });
             setSvcName(''); setSvcRate('');
-          }} className="px-3 py-2 rounded-lg text-xs font-semibold bg-[#1B1B22] border border-[#2A2A33] cursor-pointer">Add service</button>
+          }} className="px-3 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised border border-border-default cursor-pointer">Add service</button>
         </div>
         <div className="flex flex-wrap gap-2">
           {form.services.map((s) => (
-            <span key={s.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#1B1B22] border border-[#2A2A33] text-xs">
+            <span key={s.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-bg-surface-raised border border-border-default text-xs">
               {s.name}{s.startingPriceInr ? ` (₹${s.startingPriceInr})` : ''}
-              <button type="button" onClick={() => setForm({ ...form, services: form.services.filter((x) => x.id !== s.id) })} className="text-[#F0607A] bg-transparent border-0 cursor-pointer">×</button>
+              <button type="button" onClick={() => setForm({ ...form, services: form.services.filter((x) => x.id !== s.id) })} className="text-accent-critical-critical bg-transparent border-0 cursor-pointer">×</button>
             </span>
           ))}
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-4 text-xs text-[#A1A1AA]">
+      <div className="flex flex-wrap gap-4 text-xs text-text-secondary">
         <label className="inline-flex items-center gap-2 cursor-pointer">
           <input type="checkbox" checked={form.searchIndexable} onChange={(e) => setForm({ ...form, searchIndexable: e.target.checked })} />
           Allow search engines to index (noindex when off)

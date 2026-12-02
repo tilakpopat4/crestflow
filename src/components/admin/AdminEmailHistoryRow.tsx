@@ -25,53 +25,53 @@ export default function AdminEmailHistoryRow({
   const isFailed = item.status === 'failed' || item.status === 'retry_pending';
 
   return (
-    <tr className="hover:bg-[#131318]/50 dark:hover:bg-[#1B1B22] transition-colors">
+    <tr className="hover:bg-bg-surface transition-colors">
       <td className="py-3 px-4 whitespace-nowrap">
         <div className="flex items-center gap-1.5 text-[13px] font-medium">
           <span
             className={`w-1.5 h-1.5 rounded-full ${
               isSent
-                ? 'bg-[#E0002B] dark:bg-indigo-400'
+                ? 'bg-btn-critical-bg'
                 : isFailed
-                ? 'bg-[#E0002B] dark:bg-red-400'
-                : 'bg-[#2A2A33]'
+                ? 'bg-btn-critical-bg'
+                : 'bg-bg-surface-raised'
             }`}
           />
           <span
             className={
               isSent
-                ? 'text-[#FF2D4A] dark:text-[#FF2D4A]'
+                ? 'text-accent-critical-critical'
                 : isFailed
-                ? 'text-[#E0002B] dark:text-[#F0607A]'
-                : 'text-[#A1A1AA] dark:text-[#A1A1AA]'
+                ? 'text-accent-critical-critical'
+                : 'text-text-secondary'
             }
           >
             {isSent ? 'Sent' : isFailed ? 'Failed' : item.status}
           </span>
         </div>
       </td>
-      <td className="py-3 px-4 whitespace-nowrap font-mono text-[#F7F7F8] dark:text-[#F7F7F8]">
+      <td className="py-3 px-4 whitespace-nowrap font-mono text-text-primary">
         {item.recipient}
       </td>
       <td className="py-3 px-4 max-w-xs">
-        <div className="font-medium text-[#F7F7F8] dark:text-[#F7F7F8] truncate" title={item.subject}>
+        <div className="font-medium text-text-primary truncate" title={item.subject}>
           {item.subject || item.eventType}
         </div>
-        <div className="text-[11px] text-[#A1A1AA] font-mono">
+        <div className="text-[11px] text-text-secondary font-mono">
           {item.eventType}
         </div>
       </td>
-      <td className="py-3 px-4 whitespace-nowrap text-[#A1A1AA] dark:text-[#A1A1AA]">
+      <td className="py-3 px-4 whitespace-nowrap text-text-secondary">
         {formatDate(item.sentAt || item.createdAt)}
       </td>
-      <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-[#A1A1AA] dark:text-[#A1A1AA] max-w-[140px] truncate" title={item.providerMessageId || item.jobId}>
+      <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-text-secondary max-w-[140px] truncate" title={item.providerMessageId || item.jobId}>
         {item.providerMessageId || item.jobId}
       </td>
       <td className="py-3 px-4 whitespace-nowrap text-right space-x-1">
         <button
           type="button"
           onClick={() => onInspect(item)}
-          className="px-2 py-1 bg-[#131318] hover:bg-[#1B1B22] dark:bg-[#1B1B22] dark:hover:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#A1A1AA] rounded text-xs cursor-pointer transition-colors"
+          className="px-2 py-1 bg-bg-surface hover:bg-bg-surface-raised text-text-secondary rounded text-xs cursor-pointer transition-colors"
         >
           Inspect
         </button>
@@ -80,7 +80,7 @@ export default function AdminEmailHistoryRow({
             type="button"
             onClick={() => onRetry(item.jobId)}
             disabled={isRetrying}
-            className="px-2 py-1 bg-accent hover:bg-accent-hover text-white rounded text-xs cursor-pointer transition-colors disabled:opacity-50"
+            className="px-2 py-1 bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary rounded text-xs cursor-pointer transition-colors disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
           >
             {isRetrying ? 'Retrying...' : 'Retry'}
           </button>

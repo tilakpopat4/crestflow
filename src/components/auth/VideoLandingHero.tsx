@@ -8,15 +8,14 @@ interface VideoLandingHeroProps {
 }
 
 /**
- * VideoLandingHero renders the left hero content on the sign-in screen
- * matching Section 9 obsidian surfaces, Anton condensed headline, and calm card contrast.
+ * VideoLandingHero renders the left hero content on the sign-in screen.
  */
 export const VideoLandingHero: React.FC<VideoLandingHeroProps> = ({ config }) => {
   const renderHeadline = () => {
     if (!config.headlineHighlight || !config.headline.includes(config.headlineHighlight)) {
       return (
         <>
-          Invoice. Scan. <span className="text-[#E0002B]">Get Paid.</span>
+          Invoice. Scan. <span className="text-accent-critical-critical">Get Paid.</span>
         </>
       );
     }
@@ -24,7 +23,7 @@ export const VideoLandingHero: React.FC<VideoLandingHeroProps> = ({ config }) =>
     return (
       <>
         {before}
-        <span className="text-[#E0002B]">{config.headlineHighlight}</span>
+        <span className="text-accent-critical-critical">{config.headlineHighlight}</span>
         {after}
       </>
     );
@@ -37,11 +36,11 @@ export const VideoLandingHero: React.FC<VideoLandingHeroProps> = ({ config }) =>
       }`}
     >
       <div>
-        <h1 className="font-hero-condensed text-4xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal tracking-wide text-[#F7F7F8] leading-[1.04]">
+        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-text-primary leading-tight">
           {renderHeadline()}
         </h1>
         <p
-          className={`text-xs sm:text-sm lg:text-base text-[#A1A1AA] mt-3 sm:mt-4 leading-relaxed ${
+          className={`text-sm sm:text-base text-text-secondary mt-3 sm:mt-4 leading-relaxed ${
             config.cardAlignment === 'center' ? 'max-w-2xl mx-auto' : 'max-w-xl'
           }`}
         >
@@ -60,9 +59,9 @@ export const VideoLandingHero: React.FC<VideoLandingHeroProps> = ({ config }) =>
           }`}
         >
           {config.benefits.map((b) => (
-            <div key={b.id} className="bg-[#131318] border border-[#2A2A33] p-3.5 rounded-xl text-left">
-              <p className="text-xs font-semibold text-[#F7F7F8]">{b.title}</p>
-              <p className="text-[11px] text-[#A1A1AA] mt-0.5 leading-relaxed">{b.description}</p>
+            <div key={b.id} className="bg-bg-surface-raised border border-border-default p-4 rounded-lg text-left">
+              <p className="text-sm font-semibold text-text-primary">{b.title}</p>
+              <p className="text-xs text-text-secondary mt-1 leading-relaxed">{b.description}</p>
             </div>
           ))}
         </div>

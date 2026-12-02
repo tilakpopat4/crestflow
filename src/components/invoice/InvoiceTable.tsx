@@ -77,22 +77,22 @@ export function InvoiceTable({
   });
 
   return (
-    <div className="bg-surface-700 border-0 rounded-xl overflow-hidden">
+    <div className="bg-bg-surface-raised border-0 rounded-xl overflow-hidden">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4">
         <div className="relative w-full sm:w-72">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search invoices..."
-            className="w-full bg-surface-800 text-xs pl-9 pr-7 py-2 rounded-lg border border-surface-400 text-text-primary placeholder:text-text-muted outline-none focus:border-surface-300"
+            className="w-full bg-bg-surface text-xs pl-9 pr-7 py-2 rounded-lg border border-border-default text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary cursor-pointer bg-transparent border-0 p-0"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer bg-transparent border-0 p-0"
             >
               <X size={13} />
             </button>
@@ -116,7 +116,7 @@ export function InvoiceTable({
       <div className="overflow-x-auto w-full max-w-full">
         <table className="w-full min-w-[960px] text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-surface-800 text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
+            <tr className="bg-bg-surface text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
               <th className="py-3 px-4">Invoice</th>
               <th className="py-3 px-4">Client</th>
               <th className="py-3 px-4">Items</th>
@@ -125,10 +125,10 @@ export function InvoiceTable({
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-400/50">
+          <tbody className="divide-y divide-border-default">
             {filteredInvoices.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-text-muted">
+                <td colSpan={6} className="py-10 text-center text-text-secondary">
                   {searchQuery ? 'No matching invoices.' : 'No invoices yet.'}
                 </td>
               </tr>
@@ -144,12 +144,12 @@ export function InvoiceTable({
                 const subClient = inv.reels.find((r) => Boolean(r.subClientName))?.subClientName;
 
                 return (
-                  <tr key={inv.id} className="hover:bg-surface-600/40 transition-colors">
+                  <tr key={inv.id} className="hover:bg-bg-surface-raised transition-colors">
                     <td className="py-3 px-4 whitespace-nowrap min-w-[130px]">
                       <div className="font-semibold text-text-primary font-mono tabular-nums">
                         {formatInvoiceNumber(inv, allInvoices)}
                       </div>
-                      <div className="text-[11px] text-text-muted mt-0.5 font-mono tabular-nums">
+                      <div className="text-[11px] text-text-secondary mt-0.5 font-mono tabular-nums">
                         {formattedDate}
                       </div>
                     </td>
@@ -157,7 +157,7 @@ export function InvoiceTable({
                     <td className="py-3 px-4 font-semibold text-text-primary">
                       <div>{inv.clientName}</div>
                       {subClient && (
-                        <div className="text-xs text-text-muted font-normal mt-0.5">
+                        <div className="text-xs text-text-secondary font-normal mt-0.5">
                           {subClient}
                         </div>
                       )}
@@ -172,7 +172,7 @@ export function InvoiceTable({
                         </span>
                       </div>
                       <div
-                        className="text-[11px] text-text-muted truncate max-w-[260px] mt-0.5"
+                        className="text-[11px] text-text-secondary truncate max-w-[260px] mt-0.5"
                         title={inv.reels.map((r) => r.title).join(', ')}
                       >
                         {inv.reels.map((r) => r.title).join(', ')}
@@ -194,7 +194,7 @@ export function InvoiceTable({
                           <button
                             type="button"
                             onClick={() => onConfirmPaymentClaim?.(inv)}
-                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#FFB020] hover:text-[#FFC145] bg-[#1B1B22] border border-[#FFB020]/40 px-2 py-0.5 rounded cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-text-primary hover:text-text-primary bg-bg-surface-raised border border-border-default px-2 py-0.5 rounded cursor-pointer"
                             title="Client notified payment. Click to confirm Paid."
                           >
                             <CheckCircle2 size={10} />
@@ -218,7 +218,7 @@ export function InvoiceTable({
                             {shareLoadingId === inv.id ? (
                               <Loader2 size={12} className="animate-spin" />
                             ) : sharedLinks[inv.id] ? (
-                              <Check size={12} className="text-[#2DD4A0]" />
+                              <Check size={12} className="text-text-primary" />
                             ) : !canWrite ? (
                               <Lock size={11} />
                             ) : (
@@ -237,7 +237,7 @@ export function InvoiceTable({
                             title="Revoke public invoice link"
                             className="h-7 w-7"
                           >
-                            <Link2Off size={13} className="text-[#F0607A]" />
+                            <Link2Off size={13} className="text-accent-critical-critical" />
                           </Button>
                         )}
 
@@ -253,7 +253,7 @@ export function InvoiceTable({
                         </Button>
 
                         <Button variant="ghost" size="icon" onClick={() => onRedownloadPdf(inv)} disabled={downloadingPdfId === inv.id} title="Download PDF" className="h-7 w-7 border-0">
-                          {downloadingPdfId === inv.id ? <Loader2 size={13} className="animate-spin text-text-muted" /> : <Download size={13} />}
+                          {downloadingPdfId === inv.id ? <Loader2 size={13} className="animate-spin text-text-secondary" /> : <Download size={13} />}
                         </Button>
                         <Button variant="ghost" size="icon" onClick={() => onEditInvoice(inv)} title={inv.lifecycleStatus === 'issued' ? 'Issued invoices are locked' : 'Edit Invoice'} disabled={inv.lifecycleStatus === 'issued' || inv.lifecycleStatus === 'cancelled'} className="h-7 w-7 border-0">
                           {!canWrite || inv.lifecycleStatus === 'issued' || inv.lifecycleStatus === 'cancelled' ? <Lock size={12} /> : <Edit2 size={13} />}

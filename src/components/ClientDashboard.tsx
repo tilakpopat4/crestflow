@@ -122,11 +122,11 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
 
       {/* Closed Client Banner */}
       {client.isClosed && (
-        <div className="flex items-center gap-3 bg-surface-700 border border-surface-400 rounded-xl px-4 py-3 w-full min-w-0">
-          <Archive size={18} className="text-text-muted shrink-0" />
+        <div className="flex items-center gap-3 bg-bg-surface-raised border border-border-default rounded-xl px-4 py-3 w-full min-w-0">
+          <Archive size={18} className="text-text-secondary shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-text-primary truncate">This client is closed</p>
-            <p className="text-xs text-text-muted">
+            <p className="text-xs text-text-secondary">
               Work is no longer active. All history, invoices, and data are preserved.
               {client.closedAt && ` Closed on ${new Date(client.closedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}.`}
             </p>
@@ -181,13 +181,13 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
       </div>
 
       {/* Tabs Navigation */}
-      <div className="bg-surface-700 border border-surface-400 rounded-xl overflow-hidden">
+      <div className="bg-bg-surface-raised border border-border-default rounded-xl overflow-hidden">
         <div className="px-4 md:px-6 pt-3 flex gap-4 md:gap-6 overflow-x-auto scrollbar-none">
           <motion.button
             onClick={() => setActiveTab('work')}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
             className={`relative pb-3 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-2 outline-none cursor-pointer border-0 bg-transparent ${
-              activeTab === 'work' ? 'text-text-primary' : 'text-text-muted hover:text-text-primary'
+              activeTab === 'work' ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             <ClipboardList size={15} /> Work Logs ({clientWorkItems.length})
@@ -200,7 +200,7 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
             onClick={() => setActiveTab('invoices')}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
             className={`relative pb-3 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-2 outline-none cursor-pointer border-0 bg-transparent ${
-              activeTab === 'invoices' ? 'text-text-primary' : 'text-text-muted hover:text-text-primary'
+              activeTab === 'invoices' ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             <FileText size={15} /> Invoices ({clientInvoices.length})
@@ -213,7 +213,7 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
             onClick={() => setActiveTab('settings')}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
             className={`relative pb-3 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-2 outline-none cursor-pointer border-0 bg-transparent ${
-              activeTab === 'settings' ? 'text-text-primary' : 'text-text-muted hover:text-text-primary'
+              activeTab === 'settings' ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             <DollarSign size={15} /> Client Rates &amp; Info

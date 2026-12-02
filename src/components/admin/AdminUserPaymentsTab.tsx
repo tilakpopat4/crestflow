@@ -46,16 +46,16 @@ export default function AdminUserPaymentsTab({ user, subscription }: AdminUserPa
   const getStatusColor = (st: string) => {
     switch (st.toLowerCase()) {
       case 'active':
-        return 'text-[#FF2D4A] dark:text-[#FF2D4A] bg-[#E0002B]';
+        return 'text-accent-critical-critical bg-btn-critical-bg';
       case 'trialing':
-        return 'text-[#FF2D4A] dark:text-[#FF2D4A] bg-[#E0002B]';
+        return 'text-accent-critical-critical bg-btn-critical-bg';
       case 'expired':
-        return 'text-[#E0002B] dark:text-[#F0607A] bg-[#E0002B]';
+        return 'text-accent-critical-critical bg-btn-critical-bg';
       case 'cancelled':
       case 'past_due':
-        return 'text-[#A1A1AA] dark:text-[#A1A1AA] bg-[#2A2A33]';
+        return 'text-text-secondary bg-bg-surface-raised';
       default:
-        return 'text-[#A1A1AA] bg-[#2A2A33]';
+        return 'text-text-secondary bg-bg-surface-raised';
     }
   };
 
@@ -67,83 +67,83 @@ export default function AdminUserPaymentsTab({ user, subscription }: AdminUserPa
     <div className="space-y-4 text-xs">
       {/* Primary Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-3.5 bg-[#131318] dark:bg-[#0B0B0E] rounded-lg border border-[#2A2A33] dark:border-[#2A2A33] space-y-1">
-          <div className="text-[#A1A1AA] font-semibold uppercase text-[10px] tracking-wide">Subscription Plan</div>
-          <div className="text-sm font-bold text-[#F7F7F8] dark:text-[#F7F7F8] capitalize">
+        <div className="p-3.5 bg-bg-surface rounded-lg border border-border-default space-y-1">
+          <div className="text-text-secondary font-semibold uppercase text-[10px] tracking-wide">Subscription Plan</div>
+          <div className="text-sm font-bold text-text-primary capitalize">
             {cycle === 'trial' ? '7-Day Trial' : `Pro ${cycle}`}
           </div>
-          <div className="text-[11px] text-[#A1A1AA]">
+          <div className="text-[11px] text-text-secondary">
             {plan === 'pro' || status === 'active' || status === 'trialing' ? 'Full Workspace Access' : 'Free Workspace'}
           </div>
         </div>
 
-        <div className="p-3.5 bg-[#131318] dark:bg-[#0B0B0E] rounded-lg border border-[#2A2A33] dark:border-[#2A2A33] space-y-1">
-          <div className="text-[#A1A1AA] font-semibold uppercase text-[10px] tracking-wide">Amount Paid</div>
-          <div className="text-sm font-bold text-[#F7F7F8] dark:text-[#F7F7F8]">
+        <div className="p-3.5 bg-bg-surface rounded-lg border border-border-default space-y-1">
+          <div className="text-text-secondary font-semibold uppercase text-[10px] tracking-wide">Amount Paid</div>
+          <div className="text-sm font-bold text-text-primary">
             {amountPaid > 0 ? `₹${amountPaid.toLocaleString('en-IN')}` : 'Free'}
           </div>
-          <div className="text-[11px] text-[#A1A1AA]">
+          <div className="text-[11px] text-text-secondary">
             Method: {paymentMethod}
           </div>
         </div>
 
-        <div className="p-3.5 bg-[#131318] dark:bg-[#0B0B0E] rounded-lg border border-[#2A2A33] dark:border-[#2A2A33] space-y-1">
-          <div className="text-[#A1A1AA] font-semibold uppercase text-[10px] tracking-wide">Status</div>
+        <div className="p-3.5 bg-bg-surface rounded-lg border border-border-default space-y-1">
+          <div className="text-text-secondary font-semibold uppercase text-[10px] tracking-wide">Status</div>
           <div className={`text-sm font-bold inline-flex items-center gap-1.5 ${textColor}`}>
             <span className={`w-2 h-2 rounded-full ${dotBg}`} />
             <span className="capitalize">{status}</span>
           </div>
-          <div className="text-[11px] text-[#A1A1AA]">
+          <div className="text-[11px] text-text-secondary">
             {isCurrentlyActive ? 'Access Entitlement Valid' : 'Access Restricted'}
           </div>
         </div>
       </div>
 
       {/* Transaction & Razorpay Identifiers */}
-      <div className="bg-[#131318] dark:bg-[#0B0B0E] rounded-lg border border-[#2A2A33] dark:border-[#2A2A33] p-4 space-y-3">
-        <div className="text-xs font-bold text-[#F7F7F8] dark:text-[#F7F7F8]">
+      <div className="bg-bg-surface rounded-lg border border-border-default p-4 space-y-3">
+        <div className="text-xs font-bold text-text-primary">
           Payment Authorization & Settlement Details
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-0.5">
-            <span className="text-[#A1A1AA] uppercase text-[10px] font-semibold">Payment / Order Reference</span>
-            <p className="font-mono text-[#F7F7F8] dark:text-[#F7F7F8] select-all truncate text-[11px]">
+            <span className="text-text-secondary uppercase text-[10px] font-semibold">Payment / Order Reference</span>
+            <p className="font-mono text-text-primary select-all truncate text-[11px]">
               {paymentId}
             </p>
           </div>
 
           <div className="space-y-0.5">
-            <span className="text-[#A1A1AA] uppercase text-[10px] font-semibold">UPI VPA Handle</span>
-            <p className="font-mono text-[#F7F7F8] dark:text-[#F7F7F8] truncate text-[11px]">
+            <span className="text-text-secondary uppercase text-[10px] font-semibold">UPI VPA Handle</span>
+            <p className="font-mono text-text-primary truncate text-[11px]">
               {paymentVpa || '—'}
             </p>
           </div>
 
           <div className="space-y-0.5">
-            <span className="text-[#A1A1AA] uppercase text-[10px] font-semibold">Transaction Date</span>
-            <p className="font-medium text-[#F7F7F8] dark:text-[#F7F7F8]">
+            <span className="text-text-secondary uppercase text-[10px] font-semibold">Transaction Date</span>
+            <p className="font-medium text-text-primary">
               {paymentDate ? paymentDate.toLocaleString() : '—'}
             </p>
           </div>
 
           <div className="space-y-0.5">
-            <span className="text-[#A1A1AA] uppercase text-[10px] font-semibold">Access Validity Period</span>
-            <p className="font-medium text-[#F7F7F8] dark:text-[#F7F7F8]">
+            <span className="text-text-secondary uppercase text-[10px] font-semibold">Access Validity Period</span>
+            <p className="font-medium text-text-primary">
               {accessExpiryDate ? accessExpiryDate.toLocaleString() : 'No Active Expiry'}
             </p>
           </div>
 
           <div className="space-y-0.5">
-            <span className="text-[#A1A1AA] uppercase text-[10px] font-semibold">7-Day Free Trial Status</span>
-            <p className="font-medium text-[#F7F7F8] dark:text-[#F7F7F8]">
+            <span className="text-text-secondary uppercase text-[10px] font-semibold">7-Day Free Trial Status</span>
+            <p className="font-medium text-text-primary">
               {hasTrialClaimed ? 'Claimed / Used' : 'Available for Claim'}
             </p>
           </div>
 
           <div className="space-y-0.5">
-            <span className="text-[#A1A1AA] uppercase text-[10px] font-semibold">First-Time Welcome Email</span>
-            <p className="font-medium text-[#F7F7F8] dark:text-[#F7F7F8]">
+            <span className="text-text-secondary uppercase text-[10px] font-semibold">First-Time Welcome Email</span>
+            <p className="font-medium text-text-primary">
               {hasTrialClaimed || status === 'active' ? 'Dispatched on First Payment' : 'Pending First Payment'}
             </p>
           </div>

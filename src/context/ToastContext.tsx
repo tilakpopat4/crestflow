@@ -47,22 +47,25 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         className="fixed bottom-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"
       >
         {toasts.map((toast) => {
+          const isError = toast.tone === 'error';
           const icon =
             toast.tone === 'success' ? (
-              <CheckCircle2 size={15} className="text-[#2DD4A0] shrink-0" />
-            ) : toast.tone === 'warning' ? (
-              <AlertCircle size={15} className="text-[#FFB020] shrink-0" />
-            ) : toast.tone === 'error' ? (
-              <AlertCircle size={15} className="text-[#F0607A] shrink-0" />
+              <CheckCircle2 size={16} strokeWidth={1.5} className="shrink-0" />
+            ) : toast.tone === 'warning' || isError ? (
+              <AlertCircle size={16} strokeWidth={1.5} className="shrink-0" />
             ) : (
-              <Info size={15} className="text-[#A1A1AA] shrink-0" />
+              <Info size={16} strokeWidth={1.5} className="shrink-0" />
             );
 
           return (
             <div
               key={toast.id}
               role="status"
-              className="pointer-events-auto flex items-start gap-2.5 rounded-lg bg-[#1B1B22] border border-[#2A2A33] px-3.5 py-2.5 text-xs text-[#F7F7F8]"
+              className={
+                isError
+                  ? 'pointer-events-auto flex items-start gap-2.5 rounded-lg bg-badge-overdue-bg text-badge-overdue-fg px-4 py-3 text-[15px] font-bold'
+                  : 'pointer-events-auto flex items-start gap-2.5 rounded-lg bg-badge-paid-bg text-badge-paid-fg border border-border-default px-4 py-3 text-sm font-medium'
+              }
             >
               <span className="mt-0.5">{icon}</span>
               <span className="flex-1 leading-relaxed">{toast.message}</span>
@@ -70,9 +73,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="text-[#A1A1AA] hover:text-[#F7F7F8] bg-transparent border-0 p-0.5 cursor-pointer"
+                className="bg-transparent border-0 p-1 cursor-pointer text-current"
               >
-                <X size={13} />
+                <X size={14} strokeWidth={1.5} />
               </button>
             </div>
           );

@@ -87,13 +87,13 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
       <div
         role="region"
         aria-label="Explorer mode banner"
-        className="sticky top-0 z-20 w-full bg-[#131318] border-b border-[#2A2A33] px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        className="sticky top-0 z-20 w-full bg-bg-surface border-b border-border-default px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
       >
-        <div className="flex items-center gap-2 text-xs text-[#F7F7F8]">
-          <Sparkles size={14} className="text-[#FFC145] shrink-0" />
+        <div className="flex items-center gap-2 text-xs text-text-primary">
+          <Sparkles size={14} className="text-text-primary shrink-0" />
           <span>
             You are exploring with sample data. Start your free 7-day trial.{' '}
-            <span className="text-[#A1A1AA] hidden md:inline">{TRIAL_PROMISE_COPY}</span>
+            <span className="text-text-secondary hidden md:inline">{TRIAL_PROMISE_COPY}</span>
           </span>
         </div>
 
@@ -101,7 +101,7 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
           type="button"
           disabled={startingTrial}
           onClick={handleStartTrial}
-          className="px-3.5 py-1.5 rounded-lg cf-btn-primary text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-50"
+          className="px-3.5 py-1.5 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
         >
           {startingTrial ? (
             <>
@@ -122,13 +122,13 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
       <div
         role="region"
         aria-label="Payment grace period notice"
-        className="w-full bg-[#131318] border-b border-[#FFB020]/50 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+        className="w-full bg-bg-surface border-b border-border-default px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
       >
-        <div className="flex items-center gap-2 text-xs text-[#F7F7F8]">
-          <AlertTriangle size={14} className="text-[#FFB020] shrink-0" />
+        <div className="flex items-center gap-2 text-xs text-text-primary">
+          <AlertTriangle size={14} className="text-text-primary shrink-0" />
           <span>
             Renewal payment failed. Grace access active for{' '}
-            <strong className="text-[#FFB020]">{access.daysLeft}</strong> more{' '}
+            <strong className="text-text-primary">{access.daysLeft}</strong> more{' '}
             {access.daysLeft === 1 ? 'day' : 'days'} before editing locks.
           </span>
         </div>
@@ -140,7 +140,7 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
               benefit: 'Update payment now to keep uninterrupted workspace access.',
             })
           }
-          className="px-3 py-1.5 rounded-lg bg-[#E0002B] hover:bg-[#FF2D4A] text-white text-xs font-semibold border-0 cursor-pointer shrink-0"
+          className="px-3 py-1.5 rounded-lg bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary text-xs font-semibold border-0 cursor-pointer shrink-0"
         >
           Update payment
         </button>
@@ -163,15 +163,15 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
       <div
         role="region"
         aria-label="Plan expired banner"
-        className="w-full bg-[#131318] border-b border-[#F0607A]/50 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+        className="w-full bg-bg-surface border-b border-input-border-error px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
       >
         <div className="space-y-1">
-          <p className="text-xs font-medium text-[#F7F7F8]">
+          <p className="text-xs font-medium text-text-primary">
             {access.state === 'suspended'
               ? 'This account is suspended. Your existing data remains readable and exportable anytime.'
               : `Your plan ended on ${endedOn}. Your data is safe. Export it any time, or reactivate to keep working.`}
           </p>
-          <p className="text-[11px] text-[#A1A1AA] tabular-figures">
+          <p className="text-[11px] text-text-secondary tabular-figures">
             {clients.length} {clients.length === 1 ? 'client' : 'clients'}, {invoices.length}{' '}
             {invoices.length === 1 ? 'invoice' : 'invoices'},{' '}
             {formatCurrencyAmount(trackedInr, 'INR')} tracked are here when you come back.
@@ -182,7 +182,7 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
           <button
             type="button"
             onClick={handleExportJson}
-            className="px-3 py-1.5 rounded-lg bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] text-xs font-medium text-[#F7F7F8] inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-xs font-medium text-text-primary inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Download size={13} />
             <span>Export JSON</span>
@@ -190,7 +190,7 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
           <button
             type="button"
             onClick={handleExportCsvAll}
-            className="px-3 py-1.5 rounded-lg bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] text-xs font-medium text-[#F7F7F8] inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-xs font-medium text-text-primary inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Download size={13} />
             <span>Export CSV</span>
@@ -204,7 +204,7 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
                   benefit: 'Reactivate CrestFlow Pro to resume adding clients, logging work, and sending invoices.',
                 })
               }
-              className="px-3.5 py-1.5 rounded-lg cf-btn-primary text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
             >
               <span>Reactivate</span>
               <ArrowUpRight size={13} />

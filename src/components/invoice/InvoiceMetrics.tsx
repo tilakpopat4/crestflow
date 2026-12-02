@@ -32,7 +32,7 @@ export function InvoiceMetrics({
         value={formatCurrencyAmount(totalEarned, currency)}
         icon={IndianRupee}
         subtext={`${paidCount} paid`}
-        className="border-0 shadow-none"
+        className="border-0"
       />
 
       <StatCard
@@ -41,21 +41,21 @@ export function InvoiceMetrics({
         icon={Clock}
         alert={pendingAmount > 0}
         subtext={`${pendingCount} awaiting`}
-        className="border-0 shadow-none"
+        className="border-0"
       />
 
       <StatCard
         label="Total Invoiced"
         value={formatCurrencyAmount(totalInvoiced, currency)}
         icon={CheckCircle2}
-        className="border-0 shadow-none"
+        className="border-0"
       />
 
       <StatCard
         label="Invoices"
         value={totalCount}
         icon={FileText}
-        className="border-0 shadow-none"
+        className="border-0"
       />
     </div>
   );

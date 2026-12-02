@@ -41,7 +41,7 @@ export function ClientHeaderCard({
   };
 
   return (
-    <div className="bg-surface-700 border border-surface-400 rounded-xl p-4 sm:p-6 shadow-xs relative overflow-hidden w-full min-w-0">
+    <div className="bg-bg-surface-raised border border-border-default rounded-xl p-4 sm:p-6 relative overflow-hidden w-full min-w-0">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6 w-full min-w-0">
         <div className="flex items-start gap-3 sm:gap-4 min-w-0">
           {client.logoUrl ? (
@@ -51,14 +51,14 @@ export function ClientHeaderCard({
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
-              className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-surface-400 shrink-0 bg-surface-600"
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-border-default shrink-0 bg-bg-surface-raised"
               onError={(e) => {
                 e.currentTarget.onerror = null;
                 e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(client.name)}&background=282828&color=ffffff&size=128&rounded=true&bold=true`;
               }}
             />
           ) : (
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-surface-600 border border-surface-400 text-text-primary flex items-center justify-center font-bold text-2xl shrink-0">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-bg-surface-raised border border-border-default text-text-primary flex items-center justify-center font-bold text-2xl shrink-0">
               {client.name.charAt(0).toUpperCase()}
             </div>
           )}
@@ -73,16 +73,16 @@ export function ClientHeaderCard({
 
             <div className="mt-2 flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-1.5 text-xs text-text-secondary min-w-0">
               <span className="flex items-center gap-1.5 truncate">
-                <Phone size={13} className="text-text-muted shrink-0" />
+                <Phone size={13} className="text-text-secondary shrink-0" />
                 <span className="font-mono">{client.phone}</span>
               </span>
               {client.email && (
                 <span className="flex items-center gap-1.5 truncate">
-                  <Mail size={13} className="text-text-muted shrink-0" />
+                  <Mail size={13} className="text-text-secondary shrink-0" />
                   <span>{client.email}</span>
                 </span>
               )}
-              <span className="text-text-muted truncate">
+              <span className="text-text-secondary truncate">
                 Since:{' '}
                 {client.clientFrom
                   ? new Date(client.clientFrom + '-01').toLocaleDateString('en-IN', {
@@ -117,7 +117,7 @@ export function ClientHeaderCard({
             </div>
 
             {client.workExperience && (
-              <div className="mt-3 text-xs text-text-secondary bg-surface-800 border border-surface-400/70 p-2.5 rounded-lg max-w-xl">
+              <div className="mt-3 text-xs text-text-secondary bg-bg-surface border border-border-default p-2.5 rounded-lg max-w-xl">
                 <span className="font-semibold text-text-primary">Experience / Notes:</span>{' '}
                 {client.workExperience}
               </div>
@@ -135,7 +135,7 @@ export function ClientHeaderCard({
           >
             <Mail
               size={13}
-              className={client.emailRemindersEnabled !== false ? 'text-text-primary' : 'text-text-muted'}
+              className={client.emailRemindersEnabled !== false ? 'text-text-primary' : 'text-text-secondary'}
             />
             <span>Email: {client.emailRemindersEnabled !== false ? 'ON' : 'OFF'}</span>
           </Button>
@@ -147,7 +147,7 @@ export function ClientHeaderCard({
             className="gap-1.5"
             title="Export client history as CSV"
           >
-            <Download size={13} className="text-text-muted" />
+            <Download size={13} className="text-text-secondary" />
             <span>CSV</span>
           </Button>
 
@@ -155,7 +155,7 @@ export function ClientHeaderCard({
             href={generateWhatsAppReminder(client, statusInfo as any)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 bg-surface-500 hover:bg-surface-400 text-text-primary px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border border-surface-400"
+            className="inline-flex items-center gap-1.5 bg-bg-surface-raised hover:bg-border-default text-text-primary px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border border-border-default"
           >
             <Send size={13} />
             <span>WhatsApp</span>

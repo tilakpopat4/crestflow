@@ -100,14 +100,14 @@ export default function BillingPage({
 
   const statusTone =
     access.state === 'active'
-      ? 'text-[#2DD4A0]'
+      ? 'text-text-primary'
       : access.state === 'trialing'
-      ? 'text-[#FFC145]'
+      ? 'text-text-primary'
       : access.state === 'grace'
-      ? 'text-[#FFB020]'
+      ? 'text-text-primary'
       : access.state === 'expired' || access.state === 'suspended'
-      ? 'text-[#F0607A]'
-      : 'text-[#A1A1AA]';
+      ? 'text-accent-critical-critical'
+      : 'text-text-secondary';
 
   const statusLabel =
     access.state === 'none'
@@ -127,11 +127,11 @@ export default function BillingPage({
       : 'Expired';
 
   return (
-    <div className="min-h-full bg-[#0B0B0E] text-[#F7F7F8] p-6 md:p-8 flex flex-col items-center">
+    <div className="min-h-full bg-bg-app text-text-primary p-6 md:p-8 flex flex-col items-center">
       <div className="w-full max-w-3xl space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#F7F7F8]">Billing &amp; Membership</h1>
-          <p className="text-xs text-[#A1A1AA] mt-1">
+          <h1 className="text-2xl font-bold tracking-tight text-text-primary">Billing &amp; Membership</h1>
+          <p className="text-xs text-text-secondary mt-1">
             Server-verified membership state, valid dates, cancellation, and workspace backups.
           </p>
         </div>
@@ -140,8 +140,8 @@ export default function BillingPage({
           <div
             className={`p-3.5 rounded-xl border text-xs flex items-start gap-2 ${
               feedback.type === 'success'
-                ? 'bg-[#131318] border-[#2DD4A0]/40 text-[#2DD4A0]'
-                : 'bg-[#131318] border-[#F0607A]/40 text-[#F0607A]'
+                ? 'bg-bg-surface border-border-default text-text-primary'
+                : 'bg-bg-surface border-input-border-error text-accent-critical-critical'
             }`}
           >
             <AlertCircle size={14} className="shrink-0 mt-0.5" />
@@ -149,13 +149,13 @@ export default function BillingPage({
           </div>
         )}
 
-        <div className="rounded-xl bg-[#131318] border border-[#2A2A33] p-6 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#2A2A33]">
+        <div className="rounded-xl bg-bg-surface border border-border-default p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border-default">
             <div>
-              <div className="text-xs uppercase tracking-wider text-[#A1A1AA] font-semibold">
+              <div className="text-xs uppercase tracking-wider text-text-secondary font-semibold">
                 Current Plan
               </div>
-              <div className="text-lg font-bold text-[#F7F7F8] mt-1">
+              <div className="text-lg font-bold text-text-primary mt-1">
                 {access.state === 'trialing'
                   ? 'CrestFlow Pro (7-Day Free Trial)'
                   : access.isLifetime
@@ -169,15 +169,15 @@ export default function BillingPage({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div className="rounded-lg bg-[#1B1B22] border border-[#2A2A33] p-3.5">
-              <div className="text-[#A1A1AA]">Valid until</div>
-              <div className="text-sm font-semibold text-[#F7F7F8] mt-1 tabular-figures">
+            <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3.5">
+              <div className="text-text-secondary">Valid until</div>
+              <div className="text-sm font-semibold text-text-primary mt-1 tabular-figures">
                 {access.isLifetime ? 'Lifetime' : formatDate(access.validUntil)}
               </div>
             </div>
-            <div className="rounded-lg bg-[#1B1B22] border border-[#2A2A33] p-3.5">
-              <div className="text-[#A1A1AA]">Billing mode</div>
-              <div className="text-sm font-semibold text-[#F7F7F8] mt-1">
+            <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3.5">
+              <div className="text-text-secondary">Billing mode</div>
+              <div className="text-sm font-semibold text-text-primary mt-1">
                 {access.state === 'trialing'
                   ? 'Cardless trial (no charge)'
                   : access.checkoutMode === 'order' || access.cancelAtPeriodEnd
@@ -195,7 +195,7 @@ export default function BillingPage({
                 <button
                   type="button"
                   onClick={() => access.openUpgradeSheet({ action: 'upgrade' })}
-                  className="px-4 py-2 rounded-lg cf-btn-primary text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <span>{access.state === 'none' ? 'Start 7-day free trial' : 'Reactivate Pro'}</span>
                   <ArrowUpRight size={13} />
@@ -204,7 +204,7 @@ export default function BillingPage({
               <button
                 type="button"
                 onClick={onNavigateToPricing}
-                className="px-3.5 py-2 rounded-lg bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] text-xs font-semibold text-[#F7F7F8] cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-xs font-semibold text-text-primary cursor-pointer"
               >
                 Compare plans
               </button>
@@ -216,7 +216,7 @@ export default function BillingPage({
                     type="button"
                     disabled={cancelling}
                     onClick={handleCancel}
-                    className="px-3.5 py-2 rounded-lg bg-[#1B1B22] border border-[#2A2A33] text-xs font-semibold text-[#F0607A] cursor-pointer disabled:opacity-50"
+                    className="px-3.5 py-2 rounded-lg bg-bg-surface-raised border border-border-default text-xs font-semibold text-accent-critical-critical cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
                   >
                     {cancelling ? 'Cancelling...' : 'Cancel auto-renewal'}
                   </button>
@@ -227,14 +227,14 @@ export default function BillingPage({
               <button
                 type="button"
                 onClick={handleExportJson}
-                className="px-3 py-2 rounded-lg bg-[#1B1B22] border border-[#2A2A33] text-xs font-medium text-[#F7F7F8] inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-2 rounded-lg bg-bg-surface-raised border border-border-default text-xs font-medium text-text-primary inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Download size={13} /> Export JSON
               </button>
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="px-3 py-2 rounded-lg bg-[#1B1B22] border border-[#2A2A33] text-xs font-medium text-[#F7F7F8] inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-2 rounded-lg bg-bg-surface-raised border border-border-default text-xs font-medium text-text-primary inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Download size={13} /> Export CSV
               </button>
@@ -242,7 +242,7 @@ export default function BillingPage({
           </div>
 
           {access.state === 'active' && !access.isLifetime && (
-            <p className="text-[11px] text-[#A1A1AA]">
+            <p className="text-[11px] text-text-secondary">
               Mid-period plan switching is disabled in this release. Wait until {formatDate(access.validUntil)} or cancel auto-renewal to pick another billing cycle next period.
             </p>
           )}

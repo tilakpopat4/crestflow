@@ -40,44 +40,44 @@ export const AdminHeroVideoManager: React.FC<AdminHeroVideoManagerProps> = ({ dr
   const hasVideo = Boolean(activeVideoUrl && !activeVideoUrl.includes('REPLACE_ME'));
 
   return (
-    <div className="space-y-4 pt-3 border-t border-[#2A2A33]">
+    <div className="space-y-4 pt-3 border-t border-border-default">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <span className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-1.5">
-            <Video className="w-4 h-4 text-accent" />
+          <span className="text-xs font-semibold text-text-primary uppercase tracking-wider flex items-center gap-1.5">
+            <Video className="w-4 h-4 text-accent-critical" />
             <span>Self-Hosted Hero Video Background</span>
           </span>
-          <p className="text-[11px] text-[#A1A1AA]">Zero player controls • Native HTML5 &lt;video&gt; • UploadThing CDN</p>
+          <p className="text-[11px] text-text-secondary">Zero player controls • Native HTML5 &lt;video&gt; • UploadThing CDN</p>
         </div>
-        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950/60 text-[#2DD4A0] border border-emerald-800">
+        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-bg-surface-raised text-text-primary border border-border-default">
           UI-Free
         </span>
       </div>
 
       {/* Instructions Guide */}
-      <div className="bg-[#0B0B0E] p-3.5 rounded-lg border border-[#2A2A33] space-y-3">
-        <span className="block text-xs font-semibold text-white">How to Change the Landing Background Video</span>
-        <ol className="text-xs text-[#A1A1AA] space-y-2 list-decimal list-inside leading-relaxed">
+      <div className="bg-bg-app p-3.5 rounded-lg border border-border-default space-y-3">
+        <span className="block text-xs font-semibold text-text-primary">How to Change the Landing Background Video</span>
+        <ol className="text-xs text-text-secondary space-y-2 list-decimal list-inside leading-relaxed">
           <li>
-            <strong className="text-white">Upload your video:</strong> Upload your compressed <code className="text-accent bg-[#131318] px-1 py-0.5 rounded">.mp4</code> or <code className="text-accent bg-[#131318] px-1 py-0.5 rounded">.webm</code> (under 25 MB) to UploadThing or any CDN.
+            <strong className="text-text-primary">Upload your video:</strong> Upload your compressed <code className="text-accent-critical bg-bg-surface px-1 py-0.5 rounded">.mp4</code> or <code className="text-accent-critical bg-bg-surface px-1 py-0.5 rounded">.webm</code> (under 25 MB) to UploadThing or any CDN.
           </li>
           <li>
-            <strong className="text-white">Add URL to Environment Variables:</strong> Set <code className="text-white bg-[#131318] px-1 py-0.5 rounded">VITE_HERO_VIDEO_MP4</code> in your <code className="text-[#A1A1AA]">.env</code> or in <code className="text-[#A1A1AA]">wrangler.jsonc</code> under <code className="text-[#A1A1AA]">vars</code>.
+            <strong className="text-text-primary">Add URL to Environment Variables:</strong> Set <code className="text-text-primary bg-bg-surface px-1 py-0.5 rounded">VITE_HERO_VIDEO_MP4</code> in your <code className="text-text-secondary">.env</code> or in <code className="text-text-secondary">wrangler.jsonc</code> under <code className="text-text-secondary">vars</code>.
           </li>
           <li>
-            <strong className="text-white">Or Edit Config File:</strong> Directly update <code className="text-white bg-[#131318] px-1 py-0.5 rounded">src/config/site.ts</code> with your public URL.
+            <strong className="text-text-primary">Or Edit Config File:</strong> Directly update <code className="text-text-primary bg-bg-surface px-1 py-0.5 rounded">src/config/site.ts</code> with your public URL.
           </li>
           <li>
-            <strong className="text-white">Fallback Poster:</strong> Place your static poster image at <code className="text-white bg-[#131318] px-1 py-0.5 rounded">public/hero-v1-poster.jpg</code>.
+            <strong className="text-text-primary">Fallback Poster:</strong> Place your static poster image at <code className="text-text-primary bg-bg-surface px-1 py-0.5 rounded">public/hero-v1-poster.jpg</code>.
           </li>
         </ol>
 
         {/* Current Active Video Source Indicator */}
-        <div className="pt-2 border-t border-[#2A2A33] space-y-1">
-          <span className="text-[11px] text-[#A1A1AA] font-medium block">Current Active Stream Source:</span>
-          <div className="bg-[#0B0B0E] border border-[#2A2A33] rounded p-2 flex items-center justify-between gap-2 overflow-hidden">
-            <span className="text-xs font-mono text-[#2DD4A0] truncate select-all">
+        <div className="pt-2 border-t border-border-default space-y-1">
+          <span className="text-[11px] text-text-secondary font-medium block">Current Active Stream Source:</span>
+          <div className="bg-bg-app border border-border-default rounded p-2 flex items-center justify-between gap-2 overflow-hidden">
+            <span className="text-xs font-mono text-text-primary truncate select-all">
               {hasVideo ? activeVideoUrl : 'Using local static poster fallback (/hero-v1-poster.jpg)'}
             </span>
             {hasVideo && (
@@ -85,7 +85,7 @@ export const AdminHeroVideoManager: React.FC<AdminHeroVideoManagerProps> = ({ dr
                 href={activeVideoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[#A1A1AA] hover:text-white shrink-0 p-1"
+                className="text-text-secondary hover:text-text-primary shrink-0 p-1"
                 title="Open in new tab"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -96,9 +96,9 @@ export const AdminHeroVideoManager: React.FC<AdminHeroVideoManagerProps> = ({ dr
       </div>
 
       {/* Toggles: Video Enabled & Show on Mobile */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#0B0B0E] p-3 rounded-lg border border-[#2A2A33]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-bg-app p-3 rounded-lg border border-border-default">
         <label className="flex items-center justify-between gap-2 cursor-pointer">
-          <span className="text-xs text-white">Enable Video Background</span>
+          <span className="text-xs text-text-primary">Enable Video Background</span>
           <input
             type="checkbox"
             checked={draft.videoEnabled !== false}
@@ -107,8 +107,8 @@ export const AdminHeroVideoManager: React.FC<AdminHeroVideoManagerProps> = ({ dr
           />
         </label>
         <label className="flex items-center justify-between gap-2 cursor-pointer">
-          <span className="text-xs text-white inline-flex items-center gap-1">
-            <Smartphone className="w-3.5 h-3.5 text-[#A1A1AA]" />
+          <span className="text-xs text-text-primary inline-flex items-center gap-1">
+            <Smartphone className="w-3.5 h-3.5 text-text-secondary" />
             <span>Show on Mobile</span>
           </span>
           <input
@@ -121,10 +121,10 @@ export const AdminHeroVideoManager: React.FC<AdminHeroVideoManagerProps> = ({ dr
       </div>
 
       {/* Scrim Contrast Slider */}
-      <div className="bg-[#0B0B0E] p-3 rounded-lg border border-[#2A2A33] space-y-1.5">
-        <div className="flex justify-between text-xs text-[#A1A1AA]">
-          <span>Dark Scrim Contrast (#0B0B0E)</span>
-          <span className="font-mono text-white">{Math.round(draft.backgroundOverlayOpacity * 100)}%</span>
+      <div className="bg-bg-app p-3 rounded-lg border border-border-default space-y-1.5">
+        <div className="flex justify-between text-xs text-text-secondary">
+          <span>Dark Scrim Contrast (#0F0F0F)</span>
+          <span className="font-mono text-text-primary">{Math.round(draft.backgroundOverlayOpacity * 100)}%</span>
         </div>
         <input
           type="range"
@@ -135,7 +135,7 @@ export const AdminHeroVideoManager: React.FC<AdminHeroVideoManagerProps> = ({ dr
           onChange={(e) => setDraft((prev) => ({ ...prev, backgroundOverlayOpacity: parseFloat(e.target.value) }))}
           className="w-full accent-accent cursor-pointer"
         />
-        <p className="text-[11px] text-[#A1A1AA]">
+        <p className="text-[11px] text-text-secondary">
           Guarantees $\ge 4.5:1$ WCAG AA contrast ratio so headlines and inputs remain readable against any frame.
         </p>
       </div>
@@ -143,8 +143,8 @@ export const AdminHeroVideoManager: React.FC<AdminHeroVideoManagerProps> = ({ dr
       {/* Live Preview Player */}
       {hasVideo && (
         <div className="space-y-2">
-          <label className="block text-xs font-medium text-[#A1A1AA]">Live Video Preview</label>
-          <div className="relative rounded-lg overflow-hidden bg-black border border-[#2A2A33] aspect-video">
+          <label className="block text-xs font-medium text-text-secondary">Live Video Preview</label>
+          <div className="relative rounded-lg overflow-hidden bg-bg-app border border-border-default aspect-video">
             <video
               src={activeVideoUrl}
               poster={siteConfig.heroVideo.poster || draft.posterUrl || undefined}
@@ -157,19 +157,19 @@ export const AdminHeroVideoManager: React.FC<AdminHeroVideoManagerProps> = ({ dr
       )}
 
       {/* Optional Cloudflare R2 Upload Section */}
-      <div className="pt-2 border-t border-[#2A2A33]">
+      <div className="pt-2 border-t border-border-default">
         <button
           type="button"
           onClick={() => setShowR2Upload((prev) => !prev)}
-          className="w-full flex items-center justify-between text-xs text-[#A1A1AA] hover:text-white py-1 cursor-pointer border-0 bg-transparent"
+          className="w-full flex items-center justify-between text-xs text-text-secondary hover:text-text-primary py-1 cursor-pointer border-0 bg-transparent"
         >
           <span>Direct MP4 Upload to Cloudflare R2 (Optional)</span>
           {showR2Upload ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </button>
 
         {showR2Upload && (
-          <div className="mt-2.5 p-3 bg-[#0B0B0E] rounded-lg border border-[#2A2A33] space-y-2.5">
-            <p className="text-[11px] text-[#A1A1AA]">
+          <div className="mt-2.5 p-3 bg-bg-app rounded-lg border border-border-default space-y-2.5">
+            <p className="text-[11px] text-text-secondary">
               Upload video directly to your configured Cloudflare R2 storage bucket.
             </p>
             <input ref={videoFileInputRef} type="file" accept="video/mp4,video/webm" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUploadVideo(f); }} />
@@ -180,18 +180,18 @@ export const AdminHeroVideoManager: React.FC<AdminHeroVideoManagerProps> = ({ dr
                 type="button"
                 disabled={uploading}
                 onClick={() => videoFileInputRef.current?.click()}
-                className="px-3 py-1.5 bg-[#1B1B22] hover:bg-[#2A2A33] text-white rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer border-0"
+                className="px-3 py-1.5 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer border-0"
               >
-                <Upload className="w-3.5 h-3.5 text-accent" />
+                <Upload className="w-3.5 h-3.5 text-accent-critical" />
                 <span>Upload Video to R2</span>
               </button>
               {hasVideo && (
                 <>
-                  <button type="button" disabled={isCapturingPoster} onClick={handleExtractFirstFrame} className="px-3 py-1.5 bg-[#1B1B22] hover:bg-[#2A2A33] text-[#A1A1AA] hover:text-white rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer border-0">
+                  <button type="button" disabled={isCapturingPoster} onClick={handleExtractFirstFrame} className="px-3 py-1.5 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-secondary hover:text-text-primary rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer border-0">
                     <Camera className="w-3.5 h-3.5" />
                     <span>Capture Frame as Poster</span>
                   </button>
-                  <button type="button" onClick={() => posterFileInputRef.current?.click()} className="px-3 py-1.5 bg-[#1B1B22] hover:bg-[#2A2A33] text-[#A1A1AA] hover:text-white rounded-lg text-xs font-medium cursor-pointer border-0">
+                  <button type="button" onClick={() => posterFileInputRef.current?.click()} className="px-3 py-1.5 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-secondary hover:text-text-primary rounded-lg text-xs font-medium cursor-pointer border-0">
                     <span>Upload Poster</span>
                   </button>
                 </>
@@ -200,31 +200,31 @@ export const AdminHeroVideoManager: React.FC<AdminHeroVideoManagerProps> = ({ dr
 
             {uploading && (
               <div className="space-y-1">
-                <div className="flex justify-between text-xs text-[#A1A1AA]">
+                <div className="flex justify-between text-xs text-text-secondary">
                   <span>Uploading to R2...</span>
                   <span className="font-mono">{progress}%</span>
                 </div>
-                <div className="w-full h-1.5 bg-[#0B0B0E] rounded-full overflow-hidden">
-                  <div className="h-full bg-accent transition-all duration-150" style={{ width: `${progress}%` }} />
+                <div className="w-full h-1.5 bg-bg-app rounded-full overflow-hidden">
+                  <div className="h-full bg-btn-critical-bg transition-all duration-150" style={{ width: `${progress}%` }} />
                 </div>
               </div>
             )}
 
             {statusMessage && (
-              <div className="p-2 bg-emerald-950/40 border border-emerald-800 text-emerald-300 rounded text-xs flex items-center gap-2">
-                <Check className="w-4 h-4 shrink-0 text-[#2DD4A0]" />
+              <div className="p-2 bg-bg-surface-raised border border-border-default text-text-primary rounded text-xs flex items-center gap-2">
+                <Check className="w-4 h-4 shrink-0 text-text-primary" />
                 <span>{statusMessage}</span>
               </div>
             )}
 
             {errorMessage && (
-              <div className="p-2 bg-red-950/40 border border-red-800 text-red-300 rounded text-xs flex items-center justify-between gap-2">
+              <div className="p-2 bg-bg-inset border border-input-border-error text-accent-critical rounded text-xs flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-[#F0607A]" />
+                  <AlertCircle className="w-4 h-4 shrink-0 text-accent-critical-critical" />
                   <span>{errorMessage}</span>
                 </div>
                 {lastFailedFile && (
-                  <button type="button" onClick={() => handleUploadVideo(lastFailedFile)} className="px-2 py-1 bg-red-900/60 hover:bg-red-800 text-white rounded text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer border-0 shrink-0">
+                  <button type="button" onClick={() => handleUploadVideo(lastFailedFile)} className="px-2 py-1 bg-bg-inset hover:bg-bg-inset text-text-primary rounded text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer border-0 shrink-0">
                     <RefreshCw className="w-3 h-3" />
                     <span>Retry</span>
                   </button>

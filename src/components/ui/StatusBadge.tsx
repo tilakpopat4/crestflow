@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check, Clock, AlertCircle, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type StatusVariant =
@@ -32,30 +33,34 @@ export interface StatusBadgeProps {
   className?: string;
 }
 
-const STATUS_STYLE_MAP: Record<string, { dot: string; text: string }> = {
-  paid: { dot: 'bg-[#2DD4A0]', text: 'text-[#2DD4A0]' },
-  active: { dot: 'bg-[#2DD4A0]', text: 'text-[#2DD4A0]' },
-  approved: { dot: 'bg-[#2DD4A0]', text: 'text-[#2DD4A0]' },
-  accepted: { dot: 'bg-[#2DD4A0]', text: 'text-[#2DD4A0]' },
+type BadgeStyle = {
+  container: string;
+  icon: 'check' | 'clock' | 'alert' | 'draft';
+};
 
-  pending: { dot: 'bg-[#FFB020]', text: 'text-[#FFB020]' },
-  invoiced: { dot: 'bg-[#FFB020]', text: 'text-[#FFB020]' },
-  grace: { dot: 'bg-[#FFB020]', text: 'text-[#FFB020]' },
-  pending_review: { dot: 'bg-[#FFB020]', text: 'text-[#FFB020]' },
+const STATUS_STYLE_MAP: Record<string, BadgeStyle> = {
+  paid: { container: 'bg-badge-paid-bg text-badge-paid-fg text-xs font-semibold', icon: 'check' },
+  active: { container: 'bg-badge-paid-bg text-badge-paid-fg text-xs font-semibold', icon: 'check' },
+  approved: { container: 'bg-badge-paid-bg text-badge-paid-fg text-xs font-semibold', icon: 'check' },
+  accepted: { container: 'bg-badge-paid-bg text-badge-paid-fg text-xs font-semibold', icon: 'check' },
 
-  overdue: { dot: 'bg-[#F0607A]', text: 'text-[#F0607A]' },
-  expired: { dot: 'bg-[#F0607A]', text: 'text-[#F0607A]' },
-  declined: { dot: 'bg-[#F0607A]', text: 'text-[#F0607A]' },
-  changes_requested: { dot: 'bg-[#F0607A]', text: 'text-[#F0607A]' },
+  pending: { container: 'bg-badge-pending-bg text-badge-pending-fg border border-border-default text-xs font-medium', icon: 'clock' },
+  invoiced: { container: 'bg-badge-pending-bg text-badge-pending-fg border border-border-default text-xs font-medium', icon: 'clock' },
+  grace: { container: 'bg-badge-pending-bg text-badge-pending-fg border border-border-default text-xs font-medium', icon: 'clock' },
+  pending_review: { container: 'bg-badge-pending-bg text-badge-pending-fg border border-border-default text-xs font-medium', icon: 'clock' },
 
-  draft: { dot: 'bg-[#A1A1AA]', text: 'text-[#A1A1AA]' },
-  uninvoiced: { dot: 'bg-[#A1A1AA]', text: 'text-[#A1A1AA]' },
-  closed: { dot: 'bg-[#8E8E98]', text: 'text-[#A1A1AA]' },
+  overdue: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[15px] font-bold', icon: 'alert' },
+  expired: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[15px] font-bold', icon: 'alert' },
+  declined: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[15px] font-bold', icon: 'alert' },
+  changes_requested: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[15px] font-bold', icon: 'alert' },
+
+  draft: { container: 'bg-badge-draft-bg text-badge-draft-fg text-xs font-medium', icon: 'draft' },
+  uninvoiced: { container: 'bg-badge-draft-bg text-badge-draft-fg text-xs font-medium', icon: 'draft' },
+  closed: { container: 'bg-badge-draft-bg text-badge-draft-fg text-xs font-medium', icon: 'draft' },
 };
 
 /**
- * Calm plain-text status display with a 6px semantic indicator dot per GEMINI.md.
- * No pastel pill capsules, keeping tables crisp and scannable in dark mode and grayscale.
+ * Monochrome + critical-red status badge with mandatory icon + text (never color alone).
  */
 export function StatusBadge({
   status,
@@ -69,17 +74,24 @@ export function StatusBadge({
   const style = STATUS_STYLE_MAP[key] || STATUS_STYLE_MAP.draft;
   const displayLabel = label || status;
 
+  const Icon =
+    style.icon === 'check'
+      ? Check
+      : style.icon === 'clock'
+      ? Clock
+      : style.icon === 'alert'
+      ? AlertCircle
+      : FileText;
+
   const content = (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 text-[13px] font-medium whitespace-nowrap',
-        style.text,
+        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full whitespace-nowrap',
+        style.container,
         className,
       )}
     >
-      {showIndicator && (
-        <span className={cn('w-1.5 h-1.5 rounded-full shrink-0', style.dot)} aria-hidden="true" />
-      )}
+      {showIndicator && <Icon size={14} strokeWidth={1.5} aria-hidden="true" />}
       <span>{displayLabel}</span>
     </span>
   );
@@ -90,7 +102,7 @@ export function StatusBadge({
         type="button"
         onClick={onClick}
         title={title}
-        className="inline-flex items-center px-1.5 py-0.5 rounded hover:bg-[#1B1B22] transition-colors cursor-pointer border-0 bg-transparent"
+        className="inline-flex items-center p-0 rounded-full hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
       >
         {content}
       </button>

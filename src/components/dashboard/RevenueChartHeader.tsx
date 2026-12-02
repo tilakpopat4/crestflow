@@ -30,8 +30,8 @@ export const RevenueChartHeader: React.FC<RevenueChartHeaderProps> = ({
     monthsCount === 12
       ? 'Last 12 months'
       : startMonthLabel
-      ? `Since ${startMonthLabel}`
-      : `Last ${monthsCount} months`;
+        ? `Since ${startMonthLabel}`
+        : `Last ${monthsCount} months`;
 
   const seriesButtonLabel =
     monthsCount === 12 ? 'Last 12m' : `Last ${monthsCount}m`;
@@ -52,16 +52,16 @@ export const RevenueChartHeader: React.FC<RevenueChartHeaderProps> = ({
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-6">
       <div className="max-w-xl min-w-0">
-        <p className="text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
+        <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
           Net Revenue (INR)
         </p>
         <h3
           id={`chart-title-${chartId}`}
-          className="mt-1 text-base sm:text-lg font-semibold text-text-primary tracking-tight font-mono tabular-nums"
+          className="mt-1 text-base sm:text-lg font-semibold text-text-primary tracking-tight tabular-figures"
         >
           {headline}
         </h3>
-        <p className="mt-0.5 text-xs text-text-muted">
+        <p className="mt-0.5 text-xs text-text-secondary">
           {periodLabel}{totalPrev > 0 ? ` · vs ${comparisonLabel}` : ''}
         </p>
       </div>
@@ -72,13 +72,13 @@ export const RevenueChartHeader: React.FC<RevenueChartHeaderProps> = ({
           type="button"
           aria-pressed={shown.now}
           onClick={() => toggle('now')}
-          className="group/key inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap text-text-primary bg-surface-600 hover:bg-surface-500 border-0 transition-colors duration-150 aria-[pressed=false]:text-text-muted aria-[pressed=false]:bg-transparent aria-[pressed=false]:line-through"
+          className="group/key inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs whitespace-nowrap bg-pill-active-bg text-pill-active-fg font-semibold border-0 transition-colors duration-150 aria-[pressed=false]:text-pill-inactive-fg aria-[pressed=false]:bg-transparent aria-[pressed=false]:font-medium aria-[pressed=false]:hover:bg-pill-hover-bg aria-[pressed=false]:hover:text-pill-hover-fg aria-[pressed=false]:line-through"
         >
           <span
             aria-hidden="true"
-            className="flex size-3.5 shrink-0 items-center justify-center group-aria-[pressed=false]/key:opacity-30"
+            className="flex size-3.5 shrink-0 items-center justify-center"
           >
-            <span className="h-0.5 w-3.5 shrink-0 rounded-full bg-text-primary" />
+            <span className="h-0.5 w-3.5 shrink-0 rounded-full bg-current" />
           </span>
           <span>{seriesButtonLabel}</span>
         </button>
@@ -87,13 +87,13 @@ export const RevenueChartHeader: React.FC<RevenueChartHeaderProps> = ({
           type="button"
           aria-pressed={shown.prev}
           onClick={() => toggle('prev')}
-          className="group/key inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap text-text-primary bg-surface-600 hover:bg-surface-500 border-0 transition-colors duration-150 aria-[pressed=false]:text-text-muted aria-[pressed=false]:bg-transparent aria-[pressed=false]:line-through"
+          className="group/key inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs whitespace-nowrap bg-pill-active-bg text-pill-active-fg font-semibold border-0 transition-colors duration-150 aria-[pressed=false]:text-pill-inactive-fg aria-[pressed=false]:bg-transparent aria-[pressed=false]:font-medium aria-[pressed=false]:hover:bg-pill-hover-bg aria-[pressed=false]:hover:text-pill-hover-fg aria-[pressed=false]:line-through"
         >
           <span
             aria-hidden="true"
-            className="flex size-3.5 shrink-0 items-center justify-center group-aria-[pressed=false]/key:opacity-30"
+            className="flex size-3.5 shrink-0 items-center justify-center"
           >
-            <span className="w-3.5 shrink-0 border-t-2 border-dashed border-text-secondary" />
+            <span className="w-3.5 shrink-0 border-t-2 border-dashed border-current" />
           </span>
           <span>{hasPrevYearData ? 'Year before' : 'Invoiced'}</span>
         </button>

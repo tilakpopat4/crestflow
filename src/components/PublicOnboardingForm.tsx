@@ -81,8 +81,8 @@ export default function PublicOnboardingForm({
     };
   }, [siteKey, onTurnstileToken]);
   return (
-    <div className="bg-[#131318] dark:bg-[#131318] border-0 rounded-xl p-6 md:p-8 flex-1 flex flex-col justify-between">
-      <h2 className="text-xl md:text-2xl font-bold text-[#F7F7F8] dark:text-white tracking-tight">
+    <div className="bg-bg-surface border-0 rounded-xl p-6 md:p-8 flex-1 flex flex-col justify-between">
+      <h2 className="text-xl md:text-2xl font-bold text-text-primary tracking-tight">
         Project Brief
       </h2>
 
@@ -90,7 +90,7 @@ export default function PublicOnboardingForm({
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-semibold text-[#A1A1AA] mb-1 uppercase tracking-wider">
+              <label className="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
                 Company / Client *
               </label>
               <input
@@ -99,12 +99,12 @@ export default function PublicOnboardingForm({
                 placeholder="Acme Studio"
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#2A2A33] rounded-lg bg-[#1B1B22] text-[#F7F7F8] placeholder-slate-500 outline-none transition-colors duration-120 focus:border-[#2A2A33]"
+                className="w-full px-3.5 py-2.5 text-sm border border-border-default rounded-lg bg-bg-surface-raised text-text-primary placeholder:text-input-placeholder outline-none transition-colors duration-120 focus:border-border-default"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#A1A1AA] mb-1 uppercase tracking-wider">
+              <label className="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
                 Contact Name *
               </label>
               <input
@@ -113,14 +113,14 @@ export default function PublicOnboardingForm({
                 placeholder="Jane Smith"
                 value={contactName}
                 onChange={(e) => setContactName(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#2A2A33] rounded-lg bg-[#1B1B22] text-[#F7F7F8] placeholder-slate-500 outline-none transition-colors duration-120 focus:border-[#2A2A33]"
+                className="w-full px-3.5 py-2.5 text-sm border border-border-default rounded-lg bg-bg-surface-raised text-text-primary placeholder:text-input-placeholder outline-none transition-colors duration-120 focus:border-border-default"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-semibold text-[#A1A1AA] mb-1 uppercase tracking-wider">
+              <label className="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
                 Phone *
               </label>
               <input
@@ -129,12 +129,12 @@ export default function PublicOnboardingForm({
                 placeholder="+91 98765 43210"
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#2A2A33] rounded-lg bg-[#1B1B22] text-[#F7F7F8] placeholder-slate-500 outline-none transition-colors duration-120 focus:border-[#2A2A33]"
+                className="w-full px-3.5 py-2.5 text-sm border border-border-default rounded-lg bg-bg-surface-raised text-text-primary placeholder:text-input-placeholder outline-none transition-colors duration-120 focus:border-border-default"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#A1A1AA] mb-1 uppercase tracking-wider">
+              <label className="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
                 Email *
               </label>
               <input
@@ -143,14 +143,14 @@ export default function PublicOnboardingForm({
                 placeholder="client@example.com"
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#2A2A33] rounded-lg bg-[#1B1B22] text-[#F7F7F8] placeholder-slate-500 outline-none transition-colors duration-120 focus:border-[#2A2A33]"
+                className="w-full px-3.5 py-2.5 text-sm border border-border-default rounded-lg bg-bg-surface-raised text-text-primary placeholder:text-input-placeholder outline-none transition-colors duration-120 focus:border-border-default"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-semibold text-[#A1A1AA] mb-1 uppercase tracking-wider">
+              <label className="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
                 Instagram / Website
               </label>
               <input
@@ -158,12 +158,12 @@ export default function PublicOnboardingForm({
                 placeholder="https://instagram.com/brand"
                 value={instagram}
                 onChange={(e) => setInstagram(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#2A2A33] rounded-lg bg-[#1B1B22] text-[#F7F7F8] placeholder-slate-500 outline-none transition-colors duration-120 focus:border-[#2A2A33]"
+                className="w-full px-3.5 py-2.5 text-sm border border-border-default rounded-lg bg-bg-surface-raised text-text-primary placeholder:text-input-placeholder outline-none transition-colors duration-120 focus:border-border-default"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#A1A1AA] mb-1 uppercase tracking-wider">
+              <label className="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
                 Rate (₹/reel)
               </label>
               <input
@@ -171,13 +171,13 @@ export default function PublicOnboardingForm({
                 placeholder={String(profile.defaultRate || 1500)}
                 value={proposedRate}
                 onChange={(e) => setProposedRate(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#2A2A33] rounded-lg bg-[#1B1B22] text-[#F7F7F8] placeholder-slate-500 outline-none transition-colors duration-120 focus:border-[#2A2A33]"
+                className="w-full px-3.5 py-2.5 text-sm border border-border-default rounded-lg bg-bg-surface-raised text-text-primary placeholder:text-input-placeholder outline-none transition-colors duration-120 focus:border-border-default"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#A1A1AA] mb-1 uppercase tracking-wider">
+            <label className="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
               Details *
             </label>
             <textarea
@@ -186,7 +186,7 @@ export default function PublicOnboardingForm({
               placeholder="Editing needs, style, frequency..."
               value={projectDetails}
               onChange={(e) => setProjectDetails(e.target.value)}
-              className="w-full p-3 text-sm border border-[#2A2A33] rounded-lg bg-[#1B1B22] text-[#F7F7F8] placeholder-slate-500 outline-none transition-colors duration-120 focus:border-[#2A2A33] resize-none leading-relaxed flex-1 min-h-[96px]"
+              className="w-full p-3 text-sm border border-border-default rounded-lg bg-bg-surface-raised text-text-primary placeholder:text-input-placeholder outline-none transition-colors duration-120 focus:border-border-default resize-none leading-relaxed flex-1 min-h-[96px]"
             />
           </div>
         </div>
@@ -195,7 +195,7 @@ export default function PublicOnboardingForm({
           <div>
             <div ref={widgetRef} />
             {turnstileError && (
-              <p className="text-xs text-[#F0607A] mt-1">{turnstileError}</p>
+              <p className="text-xs text-accent-critical-critical mt-1">{turnstileError}</p>
             )}
           </div>
         )}
@@ -204,21 +204,21 @@ export default function PublicOnboardingForm({
           <button
             type="button"
             onClick={onClear}
-            className="px-3.5 py-2 bg-surface-500 hover:bg-surface-400 text-text-primary rounded-lg text-xs font-medium transition-colors duration-120 cursor-pointer border-0"
+            className="px-3.5 py-2 bg-bg-surface-raised hover:bg-border-default text-text-primary rounded-lg text-xs font-medium transition-colors duration-120 cursor-pointer border-0"
           >
             Clear
           </button>
 
           <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2">
             {!auth.currentUser && (
-              <span className="text-[11px] text-[#A1A1AA]">
+              <span className="text-[11px] text-text-secondary">
                 Sign-in required
               </span>
             )}
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold transition-colors duration-120 disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer border-0"
+              className="px-4 py-2 bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary rounded-lg text-xs font-semibold transition-colors duration-120 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg flex items-center justify-center gap-1.5 cursor-pointer border-0"
             >
               {isSubmitting ? (
                 <>

@@ -53,14 +53,14 @@ export function InvoiceEmailModal({
     >
       <div className="space-y-4">
         {data.gmailStatus?.success && (
-          <div className="p-3 bg-surface-800 border border-surface-400 rounded-lg flex items-center gap-2 text-xs text-text-primary">
+          <div className="p-3 bg-bg-surface border border-border-default rounded-lg flex items-center gap-2 text-xs text-text-primary">
             <CheckCircle2 size={16} className="text-text-secondary shrink-0" />
             <span>Email with invoice PDF attachment successfully sent via Gmail!</span>
           </div>
         )}
 
         {data.gmailStatus?.error && (
-          <div className="p-3 bg-surface-800 border border-accent/60 rounded-lg flex items-start gap-2 text-xs text-accent">
+          <div className="p-3 bg-bg-surface border border-input-border-error rounded-lg flex items-start gap-2 text-xs text-accent-critical">
             <AlertCircle size={16} className="shrink-0 mt-0.5" />
             <div className="min-w-0 flex-1">
               <span className="font-semibold block">Failed to send via Gmail:</span>
@@ -71,26 +71,26 @@ export function InvoiceEmailModal({
 
         <div className="space-y-1">
           <label className="text-xs font-semibold text-text-secondary">Subject</label>
-          <div className="p-2.5 bg-surface-800 border border-surface-400 rounded-lg text-xs font-mono text-text-primary">
+          <div className="p-2.5 bg-bg-surface border border-border-default rounded-lg text-xs font-mono text-text-primary">
             {data.subject}
           </div>
         </div>
 
         <div className="space-y-1">
           <label className="text-xs font-semibold text-text-secondary">Message Body</label>
-          <div className="p-3 bg-surface-800 border border-surface-400 rounded-lg text-xs text-text-secondary font-mono whitespace-pre-wrap max-h-56 overflow-y-auto leading-relaxed">
+          <div className="p-3 bg-bg-surface border border-border-default rounded-lg text-xs text-text-secondary font-mono whitespace-pre-wrap max-h-56 overflow-y-auto leading-relaxed">
             {data.body}
           </div>
         </div>
 
         {data.pdfFilename && (
-          <div className="p-2.5 bg-surface-800 border border-surface-400 rounded-lg flex items-center justify-between text-xs text-text-secondary">
+          <div className="p-2.5 bg-bg-surface border border-border-default rounded-lg flex items-center justify-between text-xs text-text-secondary">
             <span>Attachment: <strong className="text-text-primary font-mono">{data.pdfFilename}</strong></span>
-            <span className="text-[11px] text-text-muted font-mono">PDF Ready</span>
+            <span className="text-[11px] text-text-secondary font-mono">PDF Ready</span>
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-surface-400/70">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-default">
           <Button
             type="button"
             variant="ghost"
@@ -107,7 +107,7 @@ export function InvoiceEmailModal({
               href={data.mailtoLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-500 hover:bg-surface-400 text-text-primary rounded-lg text-xs font-semibold transition-colors border border-surface-400"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-bg-surface-raised hover:bg-border-default text-text-primary rounded-lg text-xs font-semibold transition-colors border border-border-default"
             >
               <Mail size={13} />
               <span>Mail App</span>

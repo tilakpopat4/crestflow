@@ -110,10 +110,10 @@ export default function ContactPage() {
   return (
     <div className="w-full py-8 md:py-12 px-4 md:px-6">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-2xl md:text-3xl font-bold text-[#F7F7F8] dark:text-[#F7F7F8] tracking-tight">
+        <h1 className="text-2xl md:text-3xl font-bold text-text-primary tracking-tight">
           Contact Us
         </h1>
-        <p className="text-sm text-[#A1A1AA] dark:text-[#A1A1AA] mt-1 mb-8">
+        <p className="text-sm text-text-secondary mt-1 mb-8">
           Have a question, feedback, or need support with CrestFlow? Get in touch with our team.
         </p>
 
@@ -123,7 +123,7 @@ export default function ContactPage() {
             <div>
               <label
                 htmlFor="contact-name"
-                className="block text-sm font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1.5"
+                className="block text-sm font-medium text-text-secondary mb-1.5"
               >
                 Name
               </label>
@@ -136,17 +136,17 @@ export default function ContactPage() {
                   if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
                 }}
                 placeholder="Your full name"
-                className="w-full p-3 bg-[#131318] dark:bg-[#131318] text-[#F7F7F8] dark:text-[#F7F7F8] border border-[#2A2A33] dark:border-[#2A2A33] rounded-xl focus:border-[#2A2A33] dark:focus:border-[#2A2A33] outline-none text-sm placeholder:text-[#A1A1AA] dark:placeholder:text-[#A1A1AA]"
+                className="w-full p-3 bg-bg-surface text-text-primary border border-border-default rounded-xl focus:border-border-default outline-none text-sm placeholder:text-text-secondary dark:placeholder:text-text-secondary"
               />
               {errors.name && (
-                <p className="text-xs text-[#E0002B] dark:text-[#F0607A] mt-1">{errors.name}</p>
+                <p className="text-xs text-accent-critical-critical mt-1">{errors.name}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="contact-email"
-                className="block text-sm font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1.5"
+                className="block text-sm font-medium text-text-secondary mb-1.5"
               >
                 Email
               </label>
@@ -159,17 +159,17 @@ export default function ContactPage() {
                   if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
                 }}
                 placeholder="name@example.com"
-                className="w-full p-3 bg-[#131318] dark:bg-[#131318] text-[#F7F7F8] dark:text-[#F7F7F8] border border-[#2A2A33] dark:border-[#2A2A33] rounded-xl focus:border-[#2A2A33] dark:focus:border-[#2A2A33] outline-none text-sm placeholder:text-[#A1A1AA] dark:placeholder:text-[#A1A1AA]"
+                className="w-full p-3 bg-bg-surface text-text-primary border border-border-default rounded-xl focus:border-border-default outline-none text-sm placeholder:text-text-secondary dark:placeholder:text-text-secondary"
               />
               {errors.email && (
-                <p className="text-xs text-[#E0002B] dark:text-[#F0607A] mt-1">{errors.email}</p>
+                <p className="text-xs text-accent-critical-critical mt-1">{errors.email}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="contact-subject"
-                className="block text-sm font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1.5"
+                className="block text-sm font-medium text-text-secondary mb-1.5"
               >
                 Subject
               </label>
@@ -182,17 +182,17 @@ export default function ContactPage() {
                   if (errors.subject) setErrors((prev) => ({ ...prev, subject: '' }));
                 }}
                 placeholder="How can we help?"
-                className="w-full p-3 bg-[#131318] dark:bg-[#131318] text-[#F7F7F8] dark:text-[#F7F7F8] border border-[#2A2A33] dark:border-[#2A2A33] rounded-xl focus:border-[#2A2A33] dark:focus:border-[#2A2A33] outline-none text-sm placeholder:text-[#A1A1AA] dark:placeholder:text-[#A1A1AA]"
+                className="w-full p-3 bg-bg-surface text-text-primary border border-border-default rounded-xl focus:border-border-default outline-none text-sm placeholder:text-text-secondary dark:placeholder:text-text-secondary"
               />
               {errors.subject && (
-                <p className="text-xs text-[#E0002B] dark:text-[#F0607A] mt-1">{errors.subject}</p>
+                <p className="text-xs text-accent-critical-critical mt-1">{errors.subject}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="contact-message"
-                className="block text-sm font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1.5"
+                className="block text-sm font-medium text-text-secondary mb-1.5"
               >
                 Message
               </label>
@@ -205,22 +205,22 @@ export default function ContactPage() {
                   if (errors.message) setErrors((prev) => ({ ...prev, message: '' }));
                 }}
                 placeholder="Describe your question or issue in detail..."
-                className="w-full p-3 bg-[#131318] dark:bg-[#131318] text-[#F7F7F8] dark:text-[#F7F7F8] border border-[#2A2A33] dark:border-[#2A2A33] rounded-xl focus:border-[#2A2A33] dark:focus:border-[#2A2A33] outline-none text-sm placeholder:text-[#A1A1AA] dark:placeholder:text-[#A1A1AA]"
+                className="w-full p-3 bg-bg-surface text-text-primary border border-border-default rounded-xl focus:border-border-default outline-none text-sm placeholder:text-text-secondary dark:placeholder:text-text-secondary"
               />
               {errors.message && (
-                <p className="text-xs text-[#E0002B] dark:text-[#F0607A] mt-1">{errors.message}</p>
+                <p className="text-xs text-accent-critical-critical mt-1">{errors.message}</p>
               )}
             </div>
 
             {isSubmitted && (
-              <div className="p-4 bg-[#131318] dark:bg-[#131318] border border-[#2A2A33] dark:border-[#2A2A33] rounded-lg text-sm text-[#F7F7F8] dark:text-[#F7F7F8]">
+              <div className="p-4 bg-bg-surface border border-border-default rounded-lg text-sm text-text-primary">
                 <span className="font-semibold block mb-1">Message Sent</span>
                 Thank you for contacting CrestFlow. We have sent a confirmation email to your inbox — our team will contact you within 48 hours.
               </div>
             )}
 
             {submitError && !isSubmitted && (
-              <div className="p-3 bg-[#131318] dark:bg-[#131318] border border-[#2A2A33] dark:border-[#2A2A33] rounded-lg text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">
+              <div className="p-3 bg-bg-surface border border-border-default rounded-lg text-xs text-text-secondary">
                 {submitError}
               </div>
             )}
@@ -229,7 +229,7 @@ export default function ContactPage() {
               <div>
                 <div ref={widgetRef} />
                 {errors.turnstile && (
-                  <p className="text-xs text-[#E0002B] dark:text-[#F0607A] mt-1">{errors.turnstile}</p>
+                  <p className="text-xs text-accent-critical-critical mt-1">{errors.turnstile}</p>
                 )}
               </div>
             )}
@@ -238,7 +238,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-medium px-5 py-2.5 rounded-lg text-sm transition-colors border-none cursor-pointer"
+                className="bg-btn-critical-bg hover:bg-btn-critical-bg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg text-text-primary font-medium px-5 py-2.5 rounded-lg text-sm transition-colors border-none cursor-pointer"
               >
                 {isSubmitting ? 'Sending...' : 'Send Message'}
               </button>
@@ -246,17 +246,17 @@ export default function ContactPage() {
           </form>
 
           {/* Plain Text Details */}
-          <div className="pt-6 border-t border-[#2A2A33] dark:border-[#2A2A33] space-y-4 text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">
+          <div className="pt-6 border-t border-border-default space-y-4 text-xs text-text-secondary">
             <div>
-              <span className="font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] block mb-0.5">
+              <span className="font-semibold text-text-secondary block mb-0.5">
                 Product &amp; Company
               </span>
-              <p className="text-[#F7F7F8] dark:text-[#F7F7F8] font-medium">CrestFlow</p>
-              <p className="text-[#A1A1AA] dark:text-[#A1A1AA]">Operated by Tilak Popat Films</p>
+              <p className="text-text-primary font-medium">CrestFlow</p>
+              <p className="text-text-secondary">Operated by Tilak Popat Films</p>
             </div>
 
             <div>
-              <span className="font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] block mb-0.5">
+              <span className="font-semibold text-text-secondary block mb-0.5">
                 Contact &amp; Support Email
               </span>
               <a
@@ -268,25 +268,25 @@ export default function ContactPage() {
             </div>
 
             <div>
-              <span className="font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] block mb-0.5">
+              <span className="font-semibold text-text-secondary block mb-0.5">
                 Response Time
               </span>
-              <p className="text-[#F7F7F8] dark:text-[#F7F7F8]">24-48 working hours</p>
+              <p className="text-text-primary">24-48 working hours</p>
             </div>
 
             <div>
-              <span className="font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] block mb-0.5">
+              <span className="font-semibold text-text-secondary block mb-0.5">
                 Address
               </span>
-              <p className="text-[#F7F7F8] dark:text-[#F7F7F8]">Uvarsad, Gandhinagar, Gujarat, INDIA.</p>
+              <p className="text-text-primary">Uvarsad, Gandhinagar, Gujarat, INDIA.</p>
             </div>
 
             <div>
-              <span className="font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] block mb-0.5">
+              <span className="font-semibold text-text-secondary block mb-0.5">
                 Grievance Redressal
               </span>
-              <p className="text-[#A1A1AA] dark:text-[#A1A1AA]">
-                There is no separate Grievance Officer; all inquiries and grievances are handled directly by the Founder: <strong className="text-[#F7F7F8] dark:text-[#F7F7F8]">Tilak Popat</strong>.
+              <p className="text-text-secondary">
+                There is no separate Grievance Officer; all inquiries and grievances are handled directly by the Founder: <strong className="text-text-primary">Tilak Popat</strong>.
               </p>
             </div>
           </div>

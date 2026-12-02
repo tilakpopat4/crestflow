@@ -30,7 +30,7 @@ export function SubClientItem({
     .reduce((sum, item) => sum + item.quantity * item.rate, 0);
 
   return (
-    <div className="p-3 bg-surface-800 border border-surface-400 rounded-xl flex items-center justify-between gap-3 hover:bg-surface-700 transition-colors">
+    <div className="p-3 bg-bg-surface border border-border-default rounded-xl flex items-center justify-between gap-3 hover:bg-bg-surface-raised transition-colors">
       <div className="flex items-center gap-3 min-w-0">
         {sc.logoUrl ? (
           <img
@@ -39,14 +39,14 @@ export function SubClientItem({
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="w-10 h-10 rounded-lg object-cover border border-surface-400 shrink-0 bg-surface-600"
+            className="w-10 h-10 rounded-lg object-cover border border-border-default shrink-0 bg-bg-surface-raised"
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(sc.name)}&background=282828&color=ffffff&size=128&rounded=true&bold=true`;
             }}
           />
         ) : (
-          <div className="w-10 h-10 rounded-lg bg-surface-600 border border-surface-400 text-text-primary flex items-center justify-center font-bold text-sm shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-bg-surface-raised border border-border-default text-text-primary flex items-center justify-center font-bold text-sm shrink-0">
             {sc.name.charAt(0).toUpperCase()}
           </div>
         )}
@@ -54,7 +54,7 @@ export function SubClientItem({
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-semibold text-text-primary text-sm truncate">{sc.name}</span>
             {sc.code && (
-              <span className="px-1.5 py-0.5 bg-surface-600 text-text-secondary rounded font-mono text-[11px]">
+              <span className="px-1.5 py-0.5 bg-bg-surface-raised text-text-secondary rounded font-mono text-[11px]">
                 {sc.code}
               </span>
             )}
@@ -66,7 +66,7 @@ export function SubClientItem({
               Total: {formatCurrencyAmount(totalVal, currency)}
             </span>
             {uninvoicedVal > 0 && (
-              <span className="text-text-muted font-mono tabular-nums">
+              <span className="text-text-secondary font-mono tabular-nums">
                 ({formatCurrencyAmount(uninvoicedVal, currency)} pending)
               </span>
             )}

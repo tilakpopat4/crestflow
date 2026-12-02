@@ -34,7 +34,7 @@ export const SidebarProfileFooter: React.FC<SidebarProfileFooterProps> = ({
   return (
     <div
       className={clsx(
-        "hidden md:flex border-t border-[#2A2A33] transition-all duration-200",
+        "hidden md:flex border-t border-border-default transition-all duration-150",
         isIconOnly ? "p-2 flex-col items-center gap-2" : "p-4 items-center justify-between gap-2"
       )}
     >
@@ -42,11 +42,11 @@ export const SidebarProfileFooter: React.FC<SidebarProfileFooterProps> = ({
         type="button"
         onClick={onEditProfile}
         className={clsx(
-          "flex items-center overflow-hidden rounded-lg transition-colors text-left cursor-pointer border-none outline-none focus-visible:ring-1 focus-visible:ring-[#F7F7F8] group",
+          "flex items-center overflow-hidden rounded-lg transition-colors duration-150 text-left cursor-pointer border-0 group",
           isIconOnly ? "justify-center p-1.5" : "space-x-3 flex-1 min-w-0 p-1.5",
           activeTab === 'profile'
-            ? "bg-[#1B1B22] text-[#F7F7F8]"
-            : "hover:bg-[#1B1B22] active:bg-[#2A2A33] text-[#A1A1AA]"
+            ? "bg-pill-active-bg text-pill-active-fg font-semibold"
+            : "bg-transparent hover:bg-pill-hover-bg text-pill-inactive-fg hover:text-pill-hover-fg"
         )}
         title={isIconOnly ? (profile?.name || user?.displayName || 'Profile Settings') : "Open Profile Settings"}
       >
@@ -59,7 +59,7 @@ export const SidebarProfileFooter: React.FC<SidebarProfileFooterProps> = ({
             decoding="async"
           />
         ) : (
-          <div className="w-8 h-8 rounded-full bg-[#2A2A33] text-[#F7F7F8] flex items-center justify-center text-xs font-semibold shrink-0">
+          <div className="w-8 h-8 rounded-full bg-avatar-bg text-avatar-fg flex items-center justify-center text-xs font-semibold shrink-0">
             {(profile?.name || user?.displayName)?.charAt(0) || 'U'}
           </div>
         )}
@@ -70,13 +70,13 @@ export const SidebarProfileFooter: React.FC<SidebarProfileFooterProps> = ({
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, width: 0 }}
               animate={{ opacity: 1, width: 'auto' }}
               exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, width: 0 }}
-              transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
+              transition={{ duration: 0.15 }}
               className="flex-1 min-w-0 overflow-hidden whitespace-nowrap"
             >
-              <p className="text-sm font-semibold text-[#F7F7F8] truncate group-hover:text-white transition-colors">
+              <p className={clsx("text-sm font-semibold truncate transition-colors duration-150", activeTab === 'profile' ? "text-pill-active-fg" : "text-text-primary")}>
                 {profile?.name || user?.displayName || 'User Account'}
               </p>
-              <p className="text-xs text-[#A1A1AA] truncate mt-0.5">
+              <p className={clsx("text-xs truncate mt-0.5", activeTab === 'profile' ? "text-pill-active-fg" : "text-text-secondary")}>
                 {profile?.professionalTitle || user?.email || 'View Profile'}
               </p>
             </motion.div>
@@ -89,22 +89,22 @@ export const SidebarProfileFooter: React.FC<SidebarProfileFooterProps> = ({
           <button
             type="button"
             onClick={() => promptInstall()}
-            className="text-[#A1A1AA] hover:text-white p-2 rounded-lg hover:bg-[#1B1B22] active:bg-[#2A2A33] transition-colors cursor-pointer border-none bg-transparent"
+            className="text-pill-inactive-fg hover:text-pill-hover-fg p-2 rounded-lg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
             title="Install CrestFlow App"
             aria-label="Install CrestFlow App"
           >
-            <Download size={16} />
+            <Download size={16} strokeWidth={1.5} />
           </button>
         )}
 
         {onLogout && (
           <button
             onClick={onLogout}
-            className="text-[#A1A1AA] hover:text-white p-2 rounded-lg hover:bg-[#1B1B22] active:bg-[#2A2A33] transition-colors cursor-pointer border-none bg-transparent"
+            className="text-pill-inactive-fg hover:text-pill-hover-fg p-2 rounded-lg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
             title="Sign out"
             aria-label="Sign out"
           >
-            <LogOut size={16} />
+            <LogOut size={16} strokeWidth={1.5} />
           </button>
         )}
       </div>

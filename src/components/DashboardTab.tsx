@@ -30,7 +30,7 @@ import { StatCard } from './ui/StatCard';
 import { Button } from './ui/button';
 import { useDashboardBackup } from '../hooks/useDashboardBackup';
 
-// Theme tokens reference for dashboard charts: backgroundColor: '#1B1B22', stroke="#2A2A33"
+// Theme tokens reference for dashboard charts: semantic tokens (bg-bg-surface-raised, border-border-default)
 interface DashboardTabProps {
   user: User | null;
   profile?: UserProfile | null;
@@ -177,7 +177,7 @@ export default function DashboardTab({
             <p className="text-text-secondary mt-1 text-sm">Financial overview.</p>
           </div>
           {isExploring && (
-            <span className="text-xs font-medium text-[#FFC145] bg-[#1B1B22] border border-[#2A2A33] px-2.5 py-1 rounded">
+            <span className="text-xs font-medium text-text-primary bg-bg-surface-raised border border-border-default px-2.5 py-1 rounded-full">
               Sample data
             </span>
           )}
@@ -228,33 +228,33 @@ export default function DashboardTab({
 
       {/* Metric Cards: Top Financial Pulse Hero */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
-        <StatCard label="Total Earned This Month" value={`₹${metrics.totalEarned.toLocaleString('en-IN')}`} accentColor="gold" useDisplayFont icon={<IndianRupee size={16} />} comparison={`${metrics.totalInvoicesThisMonth} this month`} />
-        <StatCard label="Total Due" value={`₹${metrics.totalDue.toLocaleString('en-IN')}`} accentColor={metrics.totalDue > 0 ? 'amber' : 'default'} useDisplayFont icon={<Clock size={16} />} comparison="Active clients" />
-        <StatCard label="Overdue Amount" value={`₹${metrics.overdueAmount.toLocaleString('en-IN')}`} accentColor={metrics.overdueAmount > 0 ? 'rose' : 'default'} useDisplayFont icon={<AlertCircle size={16} className={metrics.overdueAmount > 0 ? 'text-[#F0607A]' : 'text-[#A1A1AA]'} />} comparison={metrics.overdueAmount > 0 ? 'Past due date' : 'On time'} />
-        <StatCard label="Invoices Issued" value={metrics.totalInvoicesThisMonth} useDisplayFont icon={<TrendingUp size={16} />} comparison="This month" />
+        <StatCard label="Total Earned This Month" value={`₹${metrics.totalEarned.toLocaleString('en-IN')}`} icon={<IndianRupee size={16} strokeWidth={1.5} />} comparison={`${metrics.totalInvoicesThisMonth} this month`} />
+        <StatCard label="Total Due" value={`₹${metrics.totalDue.toLocaleString('en-IN')}`} icon={<Clock size={16} strokeWidth={1.5} />} comparison="Active clients" />
+        <StatCard label="Overdue Amount" value={`₹${metrics.overdueAmount.toLocaleString('en-IN')}`} icon={<AlertCircle size={16} strokeWidth={1.5} className="text-text-secondary" />} comparison={metrics.overdueAmount > 0 ? 'Past due date' : 'On time'} />
+        <StatCard label="Invoices Issued" value={metrics.totalInvoicesThisMonth} icon={<TrendingUp size={16} strokeWidth={1.5} />} comparison="This month" />
       </div>
 
-      <div className="bg-[#131318] border border-[#2A2A33] p-4 sm:p-6 rounded-xl flex flex-col min-w-0">
+      <div className="bg-bg-surface-raised border border-border-default p-4 sm:p-6 rounded-lg flex flex-col min-w-0">
         <RevenueComparisonChart invoices={invoices} freelanceStartDate={profile?.freelanceStartDate} workItems={workItems} onNavigateToInvoices={onNavigateToInvoices} />
       </div>
 
       <DashboardRecentInvoices recentInvoices={recentInvoices} toggleInvoiceStatus={toggleInvoiceStatus} deleteInvoice={deleteInvoice} onNavigateToInvoices={onNavigateToInvoices} />
 
-      <div className="bg-[#131318] border border-[#2A2A33] p-4 sm:p-6 rounded-xl">
+      <div className="bg-bg-surface-raised border border-border-default p-4 sm:p-6 rounded-lg">
         <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 ${activeWorkspaceTool !== 'none' ? 'mb-4' : ''}`}>
           <h3 className="text-xs sm:text-sm font-semibold text-text-primary uppercase tracking-wider">Workspace Tools</h3>
-          <div className="inline-flex p-0.5 bg-[#1B1B22] border border-[#2A2A33] rounded-lg shrink-0 self-start sm:self-auto flex-wrap">
-            <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'notes' ? 'none' : 'notes'))} className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'notes' ? 'bg-[#2A2A33] text-[#F7F7F8]' : 'text-[#A1A1AA] hover:text-[#F7F7F8]'}`}>
-              <StickyNoteIcon size={13} /> Notes
+          <div className="inline-flex gap-1 p-1 bg-bg-surface rounded-lg shrink-0 self-start sm:self-auto flex-wrap">
+            <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'notes' ? 'none' : 'notes'))} className={`px-3 py-1.5 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'notes' ? 'bg-pill-active-bg text-pill-active-fg font-semibold' : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'}`}>
+              <StickyNoteIcon size={13} strokeWidth={1.5} /> Notes
             </button>
             {isAiEnabled && (
-              <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'ai' ? 'none' : 'ai'))} className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'ai' ? 'bg-[#2A2A33] text-[#F7F7F8]' : 'text-[#A1A1AA] hover:text-[#F7F7F8]'}`}>
-                <FileText size={13} /> AI Summarizer
+              <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'ai' ? 'none' : 'ai'))} className={`px-3 py-1.5 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'ai' ? 'bg-pill-active-bg text-pill-active-fg font-semibold' : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'}`}>
+                <FileText size={13} strokeWidth={1.5} /> AI Summarizer
               </button>
             )}
             {journey && (
-              <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'milestones' ? 'none' : 'milestones'))} className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'milestones' ? 'bg-[#2A2A33] text-[#F7F7F8]' : 'text-[#A1A1AA] hover:text-[#F7F7F8]'}`}>
-                <Award size={13} /> Milestones
+              <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'milestones' ? 'none' : 'milestones'))} className={`px-3 py-1.5 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'milestones' ? 'bg-pill-active-bg text-pill-active-fg font-semibold' : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'}`}>
+                <Award size={13} strokeWidth={1.5} /> Milestones
               </button>
             )}
           </div>

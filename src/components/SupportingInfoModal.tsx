@@ -48,21 +48,21 @@ export default function SupportingInfoModal({
       aria-modal="true"
       aria-label={titleMap[route]}
       onClick={onClose}
-      className="fixed inset-0 bg-black/25 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 cursor-pointer select-none"
+      className="fixed inset-0 bg-bg-app z-50 flex items-center justify-center p-3 sm:p-4 cursor-pointer select-none"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-surface-700 text-text-primary rounded-xl shadow-2xl border border-surface-400 max-w-3xl w-full max-h-[90vh] md:max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150 cursor-default"
+        className="bg-bg-surface-raised text-text-primary rounded-xl border border-border-default max-w-3xl w-full max-h-[90vh] md:max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150 cursor-default"
       >
         {/* Header */}
-        <div className="bg-surface-700 text-text-primary px-5 py-4 flex items-center justify-between border-b border-surface-400/80 shrink-0">
+        <div className="bg-bg-surface-raised text-text-primary px-5 py-4 flex items-center justify-between border-b border-border-default shrink-0">
           <h2 className="font-semibold text-base sm:text-lg tracking-tight text-text-primary">
             {titleMap[route]}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="text-text-muted hover:text-text-primary transition-colors p-1.5 rounded-lg hover:bg-surface-600 cursor-pointer border-0 bg-transparent"
+            className="text-text-secondary hover:text-text-primary transition-colors p-1.5 rounded-lg hover:bg-bg-surface-raised cursor-pointer border-0 bg-transparent"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -70,18 +70,18 @@ export default function SupportingInfoModal({
         </div>
 
         {/* Content Body */}
-        <div className="overflow-y-auto p-4 sm:p-6 flex-1 text-[#A1A1AA] dark:text-[#A1A1AA]">
+        <div className="overflow-y-auto p-4 sm:p-6 flex-1 text-text-secondary">
           {route === 'privacy' && <PrivacyPolicyPage onNavigate={onNavigate} />}
           {route === 'terms' && <TermsOfServicePage onNavigate={onNavigate} />}
           {route === 'contact' && <ContactPage />}
         </div>
 
         {/* Footer */}
-        <div className="p-3 bg-surface-700 border-t border-surface-400/80 flex items-center justify-end shrink-0">
+        <div className="p-3 bg-bg-surface-raised border-t border-border-default flex items-center justify-end shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-surface-600 hover:bg-surface-500 text-text-primary text-xs font-semibold rounded-lg transition-colors cursor-pointer border-0"
+            className="px-4 py-2 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary text-xs font-semibold rounded-lg transition-colors cursor-pointer border-0"
           >
             Close
           </button>

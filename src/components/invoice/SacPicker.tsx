@@ -33,18 +33,18 @@ export const SacPicker: React.FC<SacPickerProps> = ({ value, onChange, disabled 
         onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))}
         placeholder="SAC (6 digits)"
         aria-label="SAC code"
-        className={`w-full h-8 px-2 rounded bg-[#1B1B22] border text-xs font-mono text-[#F7F7F8] outline-none ${
-          showInvalid ? 'border-[#F0607A]' : 'border-[#2A2A33] focus:border-[#F7F7F8]'
+        className={`w-full h-8 px-2 rounded bg-bg-surface-raised border text-xs font-mono text-text-primary outline-none ${
+          showInvalid ? 'border-input-border-error' : 'border-border-default focus:border-border-strong'
         }`}
       />
       {open && matches.length > 0 && (
-        <div className="absolute left-0 right-0 top-full mt-1 z-30 rounded-lg bg-[#1B1B22] border border-[#2A2A33] shadow-lg max-h-40 overflow-y-auto">
+        <div className="absolute left-0 right-0 top-full mt-1 z-30 rounded-lg bg-bg-surface-raised border border-border-default max-h-40 overflow-y-auto">
           {matches.map((item) => (
             <button
               key={item.code}
               type="button"
               onMouseDown={() => onChange(item.code)}
-              className="w-full text-left px-2.5 py-1.5 text-xs hover:bg-[#2A2A33] text-[#F7F7F8] cursor-pointer bg-transparent border-0"
+              className="w-full text-left px-2.5 py-1.5 text-xs hover:bg-bg-surface-raised text-text-primary cursor-pointer bg-transparent border-0"
             >
               <span className="font-mono font-semibold">{item.code}</span> — {item.description}
             </button>

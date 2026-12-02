@@ -27,15 +27,15 @@ export const DriveSuccessCard: React.FC<DriveSuccessCardProps> = ({ results, onC
   const firstLink = results[0]?.webViewLink;
 
   return (
-    <div className="bg-[#1B1B22] border border-[#2A2A33] rounded-xl p-5 space-y-4 text-left">
-      <div className="flex items-center gap-2.5 text-[#F7F7F8]">
-        <CheckCircle2 size={20} className="text-[#2DD4A0] shrink-0" />
+    <div className="bg-bg-surface-raised border border-border-default rounded-xl p-5 space-y-4 text-left">
+      <div className="flex items-center gap-2.5 text-text-primary">
+        <CheckCircle2 size={20} className="text-text-primary shrink-0" />
         <div>
           <div className="font-bold text-sm">
             {results.length === 1 ? 'Upload Successful!' : `${results.length} Files Uploaded Successfully!`}
           </div>
-          <div className="text-xs text-[#A1A1AA] flex items-center gap-1.5 mt-0.5">
-            <Folder size={12} className="text-[#A1A1AA]" />
+          <div className="text-xs text-text-secondary flex items-center gap-1.5 mt-0.5">
+            <Folder size={12} className="text-text-secondary" />
             <span>Saved to your Google Drive in <strong>"Work Logs"</strong> folder</span>
           </div>
         </div>
@@ -45,32 +45,32 @@ export const DriveSuccessCard: React.FC<DriveSuccessCardProps> = ({ results, onC
         {results.map((res, i) => (
           <div
             key={res.fileId || i}
-            className="bg-[#131318] p-2.5 rounded-lg border border-[#2A2A33] flex items-center justify-between gap-2"
+            className="bg-bg-surface p-2.5 rounded-lg border border-border-default flex items-center justify-between gap-2"
           >
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-[#F7F7F8] truncate">{res.name}</div>
-              <div className="text-[11px] font-mono text-[#A1A1AA] truncate">{res.webViewLink}</div>
+              <div className="text-xs font-semibold text-text-primary truncate">{res.name}</div>
+              <div className="text-[11px] font-mono text-text-secondary truncate">{res.webViewLink}</div>
             </div>
             <button
               type="button"
               onClick={() => handleCopyOne(res.webViewLink, i)}
-              className="px-2 py-1 bg-[#1B1B22] hover:bg-[#2A2A33] text-[#F7F7F8] rounded text-xs font-semibold shrink-0 transition-colors flex items-center gap-1 cursor-pointer border border-[#2A2A33]"
+              className="px-2 py-1 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary rounded text-xs font-semibold shrink-0 transition-colors flex items-center gap-1 cursor-pointer border border-border-default"
             >
-              {copiedIndex === i ? <Check size={12} className="text-[#2DD4A0]" /> : <Copy size={12} />}
+              {copiedIndex === i ? <Check size={12} className="text-text-primary" /> : <Copy size={12} />}
               <span>{copiedIndex === i ? 'Copied' : 'Copy'}</span>
             </button>
           </div>
         ))}
       </div>
 
-      <div className="flex items-center gap-2 pt-2 border-t border-[#2A2A33]">
+      <div className="flex items-center gap-2 pt-2 border-t border-border-default">
         {results.length > 1 && (
           <button
             type="button"
             onClick={handleCopyAll}
-            className="flex-1 py-2 bg-[#1B1B22] hover:bg-[#2A2A33] text-[#F7F7F8] rounded-lg text-xs font-semibold transition-colors border border-[#2A2A33] flex items-center justify-center gap-1.5 cursor-pointer"
+            className="flex-1 py-2 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary rounded-lg text-xs font-semibold transition-colors border border-border-default flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            {copiedAll ? <Check size={13} className="text-[#2DD4A0]" /> : <Copy size={13} />}
+            {copiedAll ? <Check size={13} className="text-text-primary" /> : <Copy size={13} />}
             <span>{copiedAll ? 'All Copied' : 'Copy All Links'}</span>
           </button>
         )}
@@ -79,7 +79,7 @@ export const DriveSuccessCard: React.FC<DriveSuccessCardProps> = ({ results, onC
             href={firstLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 py-2 bg-[#1B1B22] hover:bg-[#2A2A33] text-[#F7F7F8] rounded-lg text-xs font-semibold text-center transition-colors border border-[#2A2A33] flex items-center justify-center gap-1.5 no-underline"
+            className="flex-1 py-2 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary rounded-lg text-xs font-semibold text-center transition-colors border border-border-default flex items-center justify-center gap-1.5 no-underline"
           >
             <ExternalLink size={13} />
             <span>Open in Drive</span>
@@ -88,7 +88,7 @@ export const DriveSuccessCard: React.FC<DriveSuccessCardProps> = ({ results, onC
         <button
           type="button"
           onClick={onClose}
-          className="flex-1 py-2 bg-[#E0002B] hover:bg-[#FF2D4A] text-[#F7F7F8] rounded-lg text-xs font-semibold transition-colors border-0 cursor-pointer"
+          className="flex-1 py-2 bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary rounded-lg text-xs font-semibold transition-colors border-0 cursor-pointer"
         >
           Done
         </button>

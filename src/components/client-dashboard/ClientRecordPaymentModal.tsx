@@ -62,18 +62,18 @@ export function ClientRecordPaymentModal({
             required
             value={paymentDate}
             onChange={(val) => setPaymentDate(val)}
-            className="border border-surface-400 rounded-lg p-2.5 text-sm bg-surface-800 text-text-primary outline-none focus:border-surface-300 font-mono"
+            className="border border-border-default rounded-lg p-2.5 text-sm bg-bg-surface text-text-primary outline-none focus:border-border-default font-mono"
           />
         </div>
 
         {pendingInvoicesCount > 0 && (
-          <div className="p-3 bg-surface-800 rounded-lg border border-surface-400 flex items-start gap-2.5 text-xs text-text-secondary">
+          <div className="p-3 bg-bg-surface rounded-lg border border-border-default flex items-start gap-2.5 text-xs text-text-secondary">
             <input
               type="checkbox"
               id="markPaidCheckbox"
               checked={markPendingAsPaid}
               onChange={(e) => setMarkPendingAsPaid(e.target.checked)}
-              className="mt-0.5 rounded border-surface-400 accent-accent cursor-pointer"
+              className="mt-0.5 rounded border-border-default accent-accent cursor-pointer"
             />
             <label htmlFor="markPaidCheckbox" className="cursor-pointer font-medium leading-relaxed">
               Also mark all <span className="font-mono">{pendingInvoicesCount}</span> pending invoice(s) (
@@ -85,7 +85,7 @@ export function ClientRecordPaymentModal({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-400/60">
+        <div className="flex items-center justify-end gap-2 pt-2 border-t border-border-default">
           <Button
             type="button"
             variant="ghost"
