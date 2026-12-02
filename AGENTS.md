@@ -4,6 +4,20 @@ Always apply these standards to all code you write.
 
 For Ralph's Docker Sandboxes naming conventions (per-agent + per-project, used at startup and during cleanup), see @RALPH.md.
 
+## Graphify Codebase Lookup (Before Every Change)
+
+Before making any code change, always inspect the codebase knowledge graph (`graphify-out/graph.json`):
+
+1. **Query links first** — use `/graphify query "<topic>"`, `/graphify path "<A>" "<B>"`, or `/graphify explain "<node>"` to see callers, dependencies, communities, and blast radius before editing
+2. **Keep the graph fresh** — run `/graphify . --update` after pulling remote changes or completing significant edits
+
+## CI/CD & Project Rules Compliance
+
+All changes must follow our CI/CD pipeline (`.github/workflows/ci-cd.yml` and local `npm run cicd` server in `scripts/cicd-server.ts`) and strictly comply with `RULES/rules/` (`core-rules.md`, `project-rules.md`, `security-rules.md`, and `lessons.md`):
+
+1. **Follow `RULES/rules/`** — read and apply `core-rules.md`, `project-rules.md`, `security-rules.md`, and `lessons.md` on every task
+2. **Pass all CI/CD gates** — verify `npm run lint`, `npm test`, `npm run build`, and `npm run check:rules` pass before finishing
+
 ## Reuse Before Creating
 
 Before writing new code, analyze existing utilities, components, hooks, helpers and tests:

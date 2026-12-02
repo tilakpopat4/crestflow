@@ -27,14 +27,15 @@ describe('Unauthenticated Promo Page & Dashboard Preview Suite', () => {
     assert.ok(mockSource.includes('280 days worked'), 'Must render streak badge');
   });
 
-  test('3. SignInScreen coordinates promo mode and auth mode cleanly', () => {
+  test('3. SignInScreen coordinates promo mode (TestLandingPage) and auth mode cleanly', () => {
     const signInPath = path.join(process.cwd(), 'src/components/auth/SignInScreen.tsx');
     const signInSource = fs.readFileSync(signInPath, 'utf-8');
 
     assert.ok(signInSource.includes('authView'), 'Must track promo vs auth view');
-    assert.ok(signInSource.includes('CenteredProductHero'), 'Must render CenteredProductHero in promo mode');
+    assert.ok(signInSource.includes('TestLandingPage'), 'Must render TestLandingPage in promo mode');
     assert.ok(signInSource.includes('SignInCard'), 'Must render SignInCard in auth mode');
     assert.ok(signInSource.includes("onSupportingNavigate('pricing')"), 'Must wire Compare Plans to /pricing');
+    assert.ok(signInSource.includes('onNavigate={onSupportingNavigate}'), 'Must forward supporting routes from landing page');
     assert.ok(signInSource.includes('initialMode'), 'Must accept initialMode prop');
     assert.ok(
       signInSource.includes('if (user || auth.currentUser) return null;'),
