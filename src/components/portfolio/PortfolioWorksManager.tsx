@@ -25,9 +25,14 @@ function detectPortraitFromUrl(rawUrl: string): boolean {
   );
 }
 
-async function resolveAutoPortrait(rawUrl: string, mediaType: PortfolioWorkItem['mediaType']): Promise<boolean> {
+async function resolveAutoPortrait(
+  rawUrl: string,
+  mediaType: PortfolioWorkItem['mediaType'],
+  thumbnailUrl?: string,
+): Promise<boolean> {
   if (detectPortraitFromUrl(rawUrl)) return true;
-  if (mediaType !== 'image' || typeof Image === 'undefined') return false;
+  const probeUrl = mediaType === 'image' ? rawUrl : thumbnailUrl || '';
+  if (!probeUrl || typeof Image === 'undefined') return false;
   return new Promise((resolve) => {
     const img = new Image();
     const timer = setTimeout(() => resolve(false), 2500);
@@ -39,7 +44,7 @@ async function resolveAutoPortrait(rawUrl: string, mediaType: PortfolioWorkItem[
       clearTimeout(timer);
       resolve(false);
     };
-    img.src = rawUrl;
+    img.src = probeUrl;
   });
 }
 
@@ -141,7 +146,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
         if (meta.thumbnailUrl) thumbnailUrl = meta.thumbnailUrl;
       }
 
-      const autoPortrait = await resolveAutoPortrait(parsed.mediaUrl, parsed.mediaType);
+      const autoPortrait = await resolveAutoPortrait(parsed.mediaUrl, parsed.mediaType, thumbnailUrl);
       const existing = editingId ? works.find((w) => w.id === editingId) : undefined;
       const item: PortfolioWorkItem = {
         id: existing?.id || crypto.randomUUID(),

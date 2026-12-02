@@ -43,6 +43,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
   const reduced = useReducedMotion();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [playingWorkIds, setPlayingWorkIds] = useState<Record<string, boolean>>({});
+  const [detectedPortraits, setDetectedPortraits] = useState<Record<string, boolean>>({});
 
   const categories = useMemo(() => {
     const set = new Set<string>(['All']);
@@ -54,8 +55,10 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
     const list = selectedCategory === 'All'
       ? works
       : works.filter((w) => w.category?.trim() === selectedCategory);
-    return [...list].sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
-  }, [works, selectedCategory]);
+    return [...list]
+      .map((w) => (detectedPortraits[w.id] && !w.isPortrait ? { ...w, isPortrait: true } : w))
+      .sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
+  }, [works, selectedCategory, detectedPortraits]);
 
   const layoutBlocks = useMemo(() => packPortfolioWorks(filtered), [filtered]);
 
@@ -98,6 +101,12 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                 src={item.thumbnailUrl}
                 alt={item.title}
                 loading="lazy"
+                onLoad={(e) => {
+                  const img = e.currentTarget;
+                  if (img.naturalHeight > img.naturalWidth && !item.isPortrait) {
+                    setDetectedPortraits((prev) => (prev[item.id] ? prev : { ...prev, [item.id]: true }));
+                  }
+                }}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
               />
             ) : (
@@ -201,17 +210,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                   );
                   return (
                     <div key={`bento-${block.portrait.id}`} className="grid grid-cols-1 sm:grid-cols-5 gap-5 items-stretch">
-                      {block.portraitSide === 'left' ? (
-                        <>
-                          {tall}
-                          {stack}
-                        </>
-                      ) : (
-                        <>
-                          {stack}
-                          {tall}
-                        </>
-                      )}
+                      {block.portraitSide === 'left' ? <>{tall}{stack}</> : <>{stack}{tall}</>}
                     </div>
                   );
                 }
