@@ -6,6 +6,7 @@ import { PortfolioHero } from './PortfolioHero';
 import { PortfolioWorksSection } from './PortfolioWorksSection';
 import { PortfolioWorkLightbox } from './PortfolioWorkLightbox';
 import { PortfolioHireSection } from './PortfolioHireSection';
+import Logo, { BrandWordmark } from '../Logo';
 
 interface PublicPortfolioPageProps {
   data: PublicPortfolioResponse;
@@ -114,10 +115,12 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, 
           href={`https://crestflow.space/?ref=${encodeURIComponent(profile.username)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:underline"
+          className="inline-flex items-center gap-1.5 hover:underline"
           style={{ color: tokens.muted }}
         >
-          Made with CrestFlow
+          <span>Made with</span>
+          <Logo className="w-4 h-4" />
+          <BrandWordmark className="h-3.5" />
         </a>
       </footer>
 

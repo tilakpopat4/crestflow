@@ -1,5 +1,5 @@
 import React from 'react';
-import Logo from './Logo';
+import Logo, { BrandWordmark } from './Logo';
 import { useFooterConfig, FooterLink } from '../lib/footerConfig';
 
 interface FooterProps {
@@ -99,10 +99,9 @@ export default function Footer({
       onClick={(e) => handleLinkClick(e, { id: 'home', name: config.brandName, url: '/', route: 'dashboard' })}
       className="flex shrink-0 items-center gap-2 rounded-md no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring group"
     >
-      <Logo className="w-6 h-6 md:w-7 md:h-7 rounded-lg" />
-      <span className="text-sm md:text-[15px] font-semibold tracking-tight text-text-primary">
-        {config.brandName}
-      </span>
+      <Logo className="w-6 h-6 md:w-7 md:h-7" />
+      <BrandWordmark className="h-[17px] md:h-[19px]" />
+      <span className="sr-only">{config.brandName}</span>
     </a>
   );
 

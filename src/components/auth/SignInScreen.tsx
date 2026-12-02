@@ -6,7 +6,7 @@ import { VideoLandingHero } from './VideoLandingHero';
 import { WorkflowIllustration } from './WorkflowIllustration';
 import { CenteredProductHero } from '../promo/CenteredProductHero';
 import Footer from '../Footer';
-import Logo from '../Logo';
+import Logo, { BrandWordmark } from '../Logo';
 import { useHeroConfig } from '../../lib/heroConfig';
 import { auth } from '../../firebase';
 
@@ -69,7 +69,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
             className="flex items-center gap-2.5 cursor-pointer border-0 bg-transparent"
           >
             <Logo className="w-7 h-7" />
-            <span className="font-bold text-text-primary text-base tracking-tight">CrestFlow</span>
+            <BrandWordmark className="h-[19px]" />
           </button>
 
           <div className="flex items-center gap-2 sm:gap-3">

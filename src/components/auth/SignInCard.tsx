@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import Logo from '../Logo';
+import Logo, { BrandWordmark } from '../Logo';
 import { Eye, EyeOff } from 'lucide-react';
 import { TRIAL_PROMISE_COPY } from '../../shared/pricing';
 
@@ -81,7 +81,7 @@ export const SignInCard: React.FC<SignInCardProps> = ({
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
             <Logo className="w-6 h-6" />
-            <span className="text-sm font-bold text-text-primary tracking-tight">CrestFlow</span>
+            <BrandWordmark className="h-[17px]" />
           </div>
           {!isAdminRoute && (
             <div className="flex items-center gap-1 bg-bg-surface p-1 rounded-lg">

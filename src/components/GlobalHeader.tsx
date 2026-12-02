@@ -4,7 +4,7 @@ import { User } from 'firebase/auth';
 import { useFirestore } from '../hooks/useFirestore';
 import { Client, WorkItem, Invoice, UserProfile } from '../types';
 import { Tab } from '../App';
-import Logo from './Logo';
+import Logo, { BrandWordmark } from './Logo';
 import { calculateWorkJourney } from '../lib/anniversary';
 import { SubscriptionState } from '../hooks/useSubscription';
 import { useAccess } from '../hooks/useAccess';
@@ -73,16 +73,13 @@ export default function GlobalHeader({
       <div className="max-w-[1280px] mx-auto flex flex-wrap md:flex-nowrap items-center justify-between gap-2 md:gap-4">
         <div className="flex items-center gap-2 md:hidden shrink-0">
           <Logo className="w-7 h-7" />
-          <span className="font-bold text-text-primary tracking-tight text-sm">
-            {access.state === 'active' || access.state === 'grace' ? (
-              <span className="inline-flex items-center gap-1.5">
-                <span>CrestFlow</span>
-                <span className="px-1.5 py-0.5 text-xs font-semibold tracking-wider uppercase rounded-full bg-pill-active-bg text-pill-active-fg shrink-0">
-                  PRO
-                </span>
+          <span className="inline-flex items-start gap-1">
+            <BrandWordmark className="h-[18px]" />
+            <span className="sr-only">CrestFlow</span>
+            {(access.state === 'active' || access.state === 'grace') && (
+              <span className="px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-wider uppercase rounded-full bg-bg-surface-raised text-text-primary shrink-0 -mt-0.5">
+                PRO
               </span>
-            ) : (
-              'CrestFlow'
             )}
           </span>
         </div>

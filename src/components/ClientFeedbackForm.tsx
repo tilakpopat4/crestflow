@@ -3,7 +3,7 @@ import { db, auth, googleProvider } from '../firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signInWithPopup, User } from 'firebase/auth';
 import { AlertCircle, Loader2 } from 'lucide-react';
-import Logo from './Logo';
+import Logo, { BrandWordmark } from './Logo';
 import FeedbackSuccessCard from './feedback/FeedbackSuccessCard';
 import FeedbackAuthPrompt from './feedback/FeedbackAuthPrompt';
 import FeedbackRatingSelector from './feedback/FeedbackRatingSelector';
@@ -217,7 +217,7 @@ export default function ClientFeedbackForm() {
           <div className="flex items-center gap-3">
             <Logo className="w-9 h-9" />
             <div className="flex flex-col">
-              <h2 className="font-extrabold text-lg tracking-tight leading-none text-text-primary">CrestFlow</h2>
+              <BrandWordmark className="h-[20px]" />
               <span className="text-[9px] text-accent-critical font-bold uppercase tracking-wider mt-1">Client Feedback Portal</span>
             </div>
           </div>

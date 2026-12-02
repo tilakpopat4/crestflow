@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Tab } from '../App';
 import { User } from 'firebase/auth';
-import Logo from './Logo';
+import Logo, { BrandWordmark } from './Logo';
 import { UserProfile } from '../types';
 import { SubscriptionState } from '../hooks/useSubscription';
 import { useSidebarResize } from '../hooks/useSidebarResize';
@@ -82,8 +82,8 @@ export default function Sidebar({
             isIconOnly ? "justify-center mb-0" : "justify-between gap-2 mb-3"
           )}
         >
-          <div className="flex items-center gap-3 min-w-0">
-            <Logo className="w-8 h-8 rounded-lg shrink-0" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Logo className="w-8 h-8 shrink-0" />
             <AnimatePresence initial={false}>
               {!isIconOnly && (
                 <motion.span
@@ -92,17 +92,14 @@ export default function Sidebar({
                   animate={{ opacity: 1, width: 'auto' }}
                   exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, width: 0 }}
                   transition={{ duration: 0.15 }}
-                  className="text-xl font-bold tracking-tight text-text-primary whitespace-nowrap"
+                  className="inline-flex items-start gap-1.5 whitespace-nowrap"
                 >
-                  {isUpgradedPro ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <span>CrestFlow</span>
-                      <span className="px-2 py-0.5 text-xs font-semibold tracking-wider uppercase rounded-full bg-pill-active-bg text-pill-active-fg shrink-0">
-                        PRO
-                      </span>
+                  <BrandWordmark className="h-[22px]" />
+                  <span className="sr-only">CrestFlow</span>
+                  {isUpgradedPro && (
+                    <span className="px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-wider uppercase rounded-full bg-bg-surface-raised text-text-primary shrink-0 -mt-0.5">
+                      PRO
                     </span>
-                  ) : (
-                    'CrestFlow'
                   )}
                 </motion.span>
               )}

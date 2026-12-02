@@ -19,9 +19,9 @@ describe('Visual & Copy Fixes Verification Suite', () => {
     assert.ok(!sidebarContent.includes('<>CrestFlow<span'), 'Sidebar must not concatenate raw CrestFlowPro');
     assert.ok(!headerContent.includes('<>CrestFlow<span'), 'GlobalHeader must not concatenate raw CrestFlowPro');
 
-    // Both files render CrestFlow and a distinct PRO badge
-    assert.ok(sidebarContent.includes('<span>CrestFlow</span>') && sidebarContent.includes('PRO'));
-    assert.ok(headerContent.includes('<span>CrestFlow</span>') && headerContent.includes('PRO'));
+    // Both files render CrestFlow BrandWordmark and a distinct PRO badge
+    assert.ok(sidebarContent.includes('BrandWordmark') && sidebarContent.includes('CrestFlow') && sidebarContent.includes('PRO'));
+    assert.ok(headerContent.includes('BrandWordmark') && headerContent.includes('CrestFlow') && headerContent.includes('PRO'));
   });
 
   it('2. Dark Chart Theme: Dashboard chart components enforce dark theme tokens', () => {

@@ -7,7 +7,7 @@ import RefundPolicyPage from '../RefundPolicyPage';
 import ContactPage from '../ContactPage';
 import PricingPage from '../subscription/PricingPage';
 import Footer from '../Footer';
-import Logo from '../Logo';
+import Logo, { BrandWordmark } from '../Logo';
 
 interface PublicPageViewProps {
   currentRoute: AppRoute;
@@ -31,7 +31,7 @@ export default function PublicPageView({
             className="flex items-center gap-2 cursor-pointer border-0 bg-transparent"
           >
             <Logo className="w-7 h-7" />
-            <span className="font-bold text-text-primary text-base tracking-tight">CrestFlow</span>
+            <BrandWordmark className="h-[19px]" />
           </button>
 
           <div className="flex items-center gap-2 sm:gap-3">
