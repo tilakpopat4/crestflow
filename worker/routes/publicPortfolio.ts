@@ -217,6 +217,8 @@ export async function handleFetchPortfolioWorkMetadata(request: Request, env: En
     return jsonResponse({ error: 'Only YouTube, Vimeo, Google Drive preview, and allowlisted HTTPS image URLs are supported.' }, 400, request, env);
   }
 
+  let mediaType = parsed.mediaType;
+  let embedUrl = parsed.embedUrl;
   let thumbnailUrl = parsed.defaultThumbnailUrl;
   if (parsed.mediaType === 'vimeo' && parsed.videoId) {
     try {
@@ -226,9 +228,19 @@ export async function handleFetchPortfolioWorkMetadata(request: Request, env: En
         if (j.thumbnail_url && j.thumbnail_url.startsWith('https://')) thumbnailUrl = j.thumbnail_url;
       }
     } catch {}
+  } else if (parsed.mediaType === 'drive' && parsed.videoId) {
+    try {
+      const probe = await fetch(`https://drive.google.com/uc?export=view&id=${parsed.videoId}`, { method: 'HEAD', redirect: 'follow' });
+      const ct = probe.headers.get('content-type') || '';
+      if (probe.ok && ct.toLowerCase().startsWith('image/')) {
+        mediaType = 'image';
+        embedUrl = '';
+        thumbnailUrl = `https://drive.google.com/thumbnail?id=${parsed.videoId}&sz=w1600`;
+      }
+    } catch {}
   }
 
-  return jsonResponse({ success: true, ...parsed, thumbnailUrl }, 200, request, env);
+  return jsonResponse({ success: true, ...parsed, mediaType, embedUrl, thumbnailUrl }, 200, request, env);
 }
 
 /**

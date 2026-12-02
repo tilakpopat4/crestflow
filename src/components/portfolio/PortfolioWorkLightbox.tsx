@@ -135,7 +135,13 @@ export const PortfolioWorkLightbox: React.FC<PortfolioWorkLightboxProps> = ({
 
         <div className={`w-full bg-bg-app relative ${item.isPortrait ? 'aspect-[9/16] max-h-[72vh] mx-auto' : 'aspect-video'}`}>
           {item.mediaType === 'image' ? (
-            <img src={item.mediaUrl} alt={item.title} className="w-full h-full object-contain" />
+            <img
+              src={item.thumbnailUrl || item.mediaUrl}
+              alt={item.title}
+              draggable={false}
+              onContextMenu={(e) => e.preventDefault()}
+              className="w-full h-full object-contain select-none"
+            />
           ) : iframeLoaded && item.embedUrl ? (
             <iframe
               src={item.embedUrl}

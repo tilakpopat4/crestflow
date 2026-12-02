@@ -1,4 +1,7 @@
-import { PortfolioWorkItem } from '../../types/portfolio';
+import { PortfolioMediaType, PortfolioWorkItem } from '../../types/portfolio';
+import { ParsedPortfolioMedia } from '../../shared/portfolioEmbeds';
+
+export type MediaKindOverride = 'auto' | 'video' | 'image';
 
 /**
  * Detects portrait (9:16) aspect ratio from common vertical-video URL patterns.
@@ -22,7 +25,7 @@ export async function resolveAutoPortrait(
   thumbnailUrl?: string,
 ): Promise<boolean> {
   if (detectPortraitFromUrl(rawUrl)) return true;
-  const probeUrl = mediaType === 'image' ? rawUrl : thumbnailUrl || '';
+  const probeUrl = thumbnailUrl || (mediaType === 'image' ? rawUrl : '');
   if (!probeUrl || typeof Image === 'undefined') return false;
   return new Promise((resolve) => {
     const img = new Image();
@@ -37,4 +40,40 @@ export async function resolveAutoPortrait(
     };
     img.src = probeUrl;
   });
+}
+
+/**
+ * Resolves final mediaType, embedUrl, and thumbnailUrl from parsed URL, server metadata, and user override.
+ */
+export function resolveWorkMediaChoice(
+  parsed: ParsedPortfolioMedia,
+  mediaKind: MediaKindOverride,
+  meta?: { thumbnailUrl?: string; mediaType?: PortfolioMediaType; embedUrl?: string },
+): { mediaType: PortfolioMediaType; embedUrl: string; thumbnailUrl: string } {
+  let thumbnailUrl = meta?.thumbnailUrl || parsed.defaultThumbnailUrl;
+  if (mediaKind === 'image') {
+    if (parsed.mediaType === 'drive' && parsed.videoId) {
+      thumbnailUrl = `https://drive.google.com/thumbnail?id=${parsed.videoId}&sz=w1600`;
+    }
+    return { mediaType: 'image', embedUrl: '', thumbnailUrl };
+  }
+  if (mediaKind === 'video') {
+    return { mediaType: parsed.mediaType, embedUrl: parsed.embedUrl, thumbnailUrl };
+  }
+  const mediaType = meta?.mediaType || parsed.mediaType;
+  const embedUrl = mediaType === 'image' ? '' : (meta?.embedUrl ?? parsed.embedUrl);
+  return { mediaType, embedUrl, thumbnailUrl };
+}
+
+/**
+ * Appends autoplay=1 query parameter to an embed URL if not already present.
+ */
+export function withAutoplay(embedUrl: string): string {
+  try {
+    const parsed = new URL(embedUrl);
+    if (!parsed.searchParams.has('autoplay')) parsed.searchParams.set('autoplay', '1');
+    return parsed.toString();
+  } catch {
+    return embedUrl;
+  }
 }

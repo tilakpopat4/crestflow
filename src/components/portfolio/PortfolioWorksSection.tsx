@@ -4,6 +4,7 @@ import { Play, Star, Film } from 'lucide-react';
 import { PortfolioTestimonial, PortfolioWorkItem } from '../../types/portfolio';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
 import { packPortfolioWorks } from './portfolioLayoutPacker';
+import { withAutoplay } from './portfolioMediaHelpers';
 
 interface PortfolioWorksSectionProps {
   works: PortfolioWorkItem[];
@@ -15,18 +16,6 @@ interface PortfolioWorksSectionProps {
   accent: string;
   onAccent: string;
   onSelectWork: (index: number, triggerEl: HTMLElement) => void;
-}
-
-function withAutoplay(embedUrl: string): string {
-  try {
-    const parsed = new URL(embedUrl);
-    if (!parsed.searchParams.has('autoplay')) {
-      parsed.searchParams.set('autoplay', '1');
-    }
-    return parsed.toString();
-  } catch {
-    return embedUrl;
-  }
 }
 
 export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
@@ -67,6 +56,45 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
   const renderWorkCard = (item: PortfolioWorkItem, idx: number, extraCls: string) => {
     const isVideo = item.mediaType !== 'image';
     const isPlaying = isVideo && Boolean(item.embedUrl) && Boolean(playingWorkIds[item.id]);
+    const imgSrc = item.thumbnailUrl || (isVideo ? '' : item.mediaUrl);
+    const cardMedia = (
+      <>
+        {imgSrc ? (
+          <img
+            src={imgSrc}
+            alt={item.title}
+            loading="lazy"
+            draggable={false}
+            onLoad={(e) => {
+              const img = e.currentTarget;
+              if (img.naturalHeight > img.naturalWidth && !item.isPortrait) {
+                setDetectedPortraits((prev) => (prev[item.id] ? prev : { ...prev, [item.id]: true }));
+              }
+            }}
+            className={`${isVideo ? 'w-full h-full object-cover' : 'w-full h-auto block pointer-events-none'} transition-transform duration-500 ease-out group-hover:scale-[1.06]`}
+          />
+        ) : (
+          <div className={isVideo ? 'w-full h-full bg-bg-surface' : 'w-full aspect-video bg-bg-surface'} />
+        )}
+        {!isVideo && <div className="absolute inset-0 z-10" aria-hidden="true" />}
+        {isVideo && (
+          <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+            <span className="w-12 h-12 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110" style={{ backgroundColor: accent, color: onAccent }}>
+              <Play size={18} className="ml-0.5" />
+            </span>
+          </span>
+        )}
+        {item.featured && (
+          <span className="absolute top-3 left-3 z-20 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style={{ backgroundColor: accent, color: onAccent }}>
+            Featured
+          </span>
+        )}
+        <div className="absolute inset-x-0 bottom-0 z-20 p-4">
+          <h3 className="text-sm sm:text-base font-semibold text-text-primary line-clamp-2">{item.title}</h3>
+        </div>
+      </>
+    );
+
     return (
       <motion.div
         key={item.id}
@@ -74,7 +102,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.04, 0.2) }}
-        className={`group relative w-full rounded-xl overflow-hidden border ${extraCls}`}
+        className={`group relative w-full rounded-xl overflow-hidden border ${isVideo ? extraCls : ''}`}
         style={{ backgroundColor: tokens.raised, borderColor: tokens.border }}
       >
         {isPlaying && item.embedUrl ? (
@@ -85,62 +113,30 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
           />
-        ) : (
+        ) : isVideo ? (
           <button
             type="button"
             onClick={(e) => {
-              if (isVideo && item.embedUrl) {
+              if (item.embedUrl) {
                 setPlayingWorkIds((prev) => ({ ...prev, [item.id]: true }));
               } else {
                 onSelectWork(works.findIndex((w) => w.id === item.id), e.currentTarget);
               }
             }}
             className="relative w-full h-full cursor-pointer block text-left border-0 bg-transparent p-0"
-            aria-label={isVideo ? `Play ${item.title}` : `View ${item.title}`}
+            aria-label={`Play ${item.title}`}
           >
-            {item.thumbnailUrl ? (
-              <img
-                src={item.thumbnailUrl}
-                alt={item.title}
-                loading="lazy"
-                onLoad={(e) => {
-                  const img = e.currentTarget;
-                  if (img.naturalHeight > img.naturalWidth && !item.isPortrait) {
-                    setDetectedPortraits((prev) => (prev[item.id] ? prev : { ...prev, [item.id]: true }));
-                  }
-                }}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-              />
-            ) : (
-              <div className="w-full h-full bg-bg-surface" />
-            )}
-
-            {isVideo && (
-              <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-                <span
-                  className="w-12 h-12 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
-                  style={{ backgroundColor: accent, color: onAccent }}
-                >
-                  <Play size={18} className="ml-0.5" />
-                </span>
-              </span>
-            )}
-
-            {item.featured && (
-              <span
-                className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
-                style={{ backgroundColor: accent, color: onAccent }}
-              >
-                Featured
-              </span>
-            )}
-
-            <div className="absolute inset-x-0 bottom-0 p-4">
-              <h3 className="text-sm sm:text-base font-semibold text-text-primary line-clamp-2">
-                {item.title}
-              </h3>
-            </div>
+            {cardMedia}
           </button>
+        ) : (
+          <div
+            onContextMenu={(e) => e.preventDefault()}
+            onDragStart={(e) => e.preventDefault()}
+            className="relative w-full select-none"
+            style={{ WebkitTouchCallout: 'none', userSelect: 'none' }}
+          >
+            {cardMedia}
+          </div>
         )}
       </motion.div>
     );
@@ -211,7 +207,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                     </div>
                   );
                   return (
-                    <div key={`bento-${block.portrait.id}`} className="grid grid-cols-1 sm:grid-cols-5 gap-5 items-stretch">
+                    <div key={`bento-${block.portrait.id}`} className={`grid grid-cols-1 sm:grid-cols-5 gap-5 ${block.portrait.mediaType === 'image' ? 'items-start' : 'items-stretch'}`}>
                       {block.portraitSide === 'left' ? <>{tall}{stack}</> : <>{stack}{tall}</>}
                     </div>
                   );
@@ -219,7 +215,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
 
                 if (block.kind === 'landscape_row') {
                   return (
-                    <div key={`lrow-${bIdx}`} className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div key={`lrow-${bIdx}`} className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
                       {block.items.map((item, i) =>
                         renderWorkCard(
                           item,
@@ -232,7 +228,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                 }
 
                 return (
-                  <div key={`prow-${bIdx}`} className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                  <div key={`prow-${bIdx}`} className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-start">
                     {block.items.map((item, i) => renderWorkCard(item, bIdx * 3 + i, 'aspect-[9/16]'))}
                   </div>
                 );

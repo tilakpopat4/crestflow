@@ -15,6 +15,7 @@ import { PortfolioIdentityForm } from './PortfolioIdentityForm';
 import { PortfolioWorksManager } from './PortfolioWorksManager';
 import { PortfolioSetupWizard } from './PortfolioSetupWizard';
 import { PortfolioDetailsSummary } from './PortfolioDetailsSummary';
+import { PortfolioEditorSkeleton } from '../skeletons';
 
 interface PortfolioEditorPageProps {
   user: User;
@@ -239,9 +240,7 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
       {msg && <p className="text-xs font-medium text-text-primary">{msg}</p>}
 
       {loadingProfile ? (
-        <div className="p-8 rounded-xl bg-bg-surface border border-border-default text-center text-sm text-text-secondary">
-          Loading portfolio...
-        </div>
+        <PortfolioEditorSkeleton />
       ) : viewMode === 'wizard' ? (
         <PortfolioSetupWizard
           user={user}

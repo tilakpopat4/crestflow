@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Star, Trash2, CheckCircle2, FileDown, GripVertical } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { WorkItem } from '../../types';
-import { PortfolioWorkItem } from '../../types/portfolio';
+import { PortfolioMediaType, PortfolioWorkItem } from '../../types/portfolio';
 import { parsePortfolioMediaUrl } from '../../shared/portfolioEmbeds';
 import { sanitizePlainText } from '../../shared/portfolioValidation';
-import { resolveAutoPortrait } from './portfolioMediaHelpers';
+import { MediaKindOverride, resolveAutoPortrait, resolveWorkMediaChoice } from './portfolioMediaHelpers';
 
 interface PortfolioWorksManagerProps {
   user: User;
@@ -31,6 +31,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
   const [clientLabel, setClientLabel] = useState('');
   const [description, setDescription] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
+  const [mediaKind, setMediaKind] = useState<MediaKindOverride>('auto');
   const [featured, setFeatured] = useState(false);
   const [permissionAck, setPermissionAck] = useState(false);
   const [fromWorkLog, setFromWorkLog] = useState(false);
@@ -50,6 +51,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
     setClientLabel('');
     setDescription('');
     setMediaUrl('');
+    setMediaKind('auto');
     setFeatured(false);
     setPermissionAck(false);
     setFromWorkLog(false);
@@ -64,6 +66,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
     setClientLabel(item.clientLabel || '');
     setDescription(item.description);
     setMediaUrl(item.mediaUrl);
+    setMediaKind(item.mediaType === 'image' ? 'image' : 'auto');
     setFeatured(item.featured);
     setPermissionAck(true);
     setFromWorkLog(false);
@@ -104,18 +107,15 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
     setSaving(true);
     try {
       const token = await user.getIdToken();
-      let thumbnailUrl = parsed.defaultThumbnailUrl;
+      let meta: { thumbnailUrl?: string; mediaType?: PortfolioMediaType; embedUrl?: string } | undefined;
       const metaRes = await fetch('/api/portfolio/work-metadata', {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ mediaUrl: parsed.mediaUrl }),
       });
-      if (metaRes.ok) {
-        const meta = (await metaRes.json()) as { thumbnailUrl?: string };
-        if (meta.thumbnailUrl) thumbnailUrl = meta.thumbnailUrl;
-      }
-
-      const autoPortrait = await resolveAutoPortrait(parsed.mediaUrl, parsed.mediaType, thumbnailUrl);
+      if (metaRes.ok) meta = (await metaRes.json()) as { thumbnailUrl?: string; mediaType?: PortfolioMediaType; embedUrl?: string };
+      const resolved = resolveWorkMediaChoice(parsed, mediaKind, meta);
+      const autoPortrait = await resolveAutoPortrait(parsed.mediaUrl, resolved.mediaType, resolved.thumbnailUrl);
       const existing = editingId ? works.find((w) => w.id === editingId) : undefined;
       const item: PortfolioWorkItem = {
         id: existing?.id || crypto.randomUUID(),
@@ -125,10 +125,10 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
         year: sanitizePlainText(year, 10) || String(new Date().getFullYear()),
         clientLabel: sanitizePlainText(clientLabel, 80),
         description: sanitizePlainText(description, 240),
-        mediaType: parsed.mediaType,
+        mediaType: resolved.mediaType,
         mediaUrl: parsed.mediaUrl,
-        embedUrl: parsed.embedUrl,
-        thumbnailUrl,
+        embedUrl: resolved.embedUrl,
+        thumbnailUrl: resolved.thumbnailUrl,
         isPortrait: autoPortrait,
         featured,
         status: 'published',
@@ -209,6 +209,14 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
           <label className="inline-flex items-center gap-1.5 cursor-pointer">
             <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
             Featured (max 3)
+          </label>
+          <label className="inline-flex items-center gap-1.5">
+            <span>Format:</span>
+            <select aria-label="Media format" value={mediaKind} onChange={(e) => setMediaKind(e.target.value as MediaKindOverride)} className="px-2 py-1 rounded bg-bg-surface-raised border border-border-default text-xs text-text-primary cursor-pointer">
+              <option value="auto">Auto-detect</option>
+              <option value="video">Video</option>
+              <option value="image">Image / Poster</option>
+            </select>
           </label>
         </div>
 
