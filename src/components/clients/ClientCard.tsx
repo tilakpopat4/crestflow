@@ -63,14 +63,14 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="w-11 h-11 rounded-lg object-cover bg-bg-surface-raised border border-border-default shrink-0"
+                className="w-11 h-11 rounded-lg object-cover bg-bg-surface-raised shrink-0"
                 onError={(e) => {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(client.name)}&background=282828&color=f1f1f1&size=128&rounded=true&bold=true`;
                 }}
               />
             ) : (
-              <div className="w-11 h-11 rounded-lg bg-bg-surface-raised border border-border-default text-text-primary flex items-center justify-center font-bold text-base shrink-0">
+              <div className="w-11 h-11 rounded-lg bg-bg-surface text-text-primary flex items-center justify-center font-bold text-base shrink-0">
                 {client.name.charAt(0).toUpperCase()}
               </div>
             )}
@@ -171,7 +171,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
         </div>
 
         {/* 30-Day Cycle Dates Row */}
-        <div className="bg-bg-surface border border-bg-surface-raised p-2.5 sm:p-3 rounded-lg grid grid-cols-2 gap-2 text-xs w-full min-w-0">
+        <div className="bg-bg-surface p-[11px] sm:p-[13px] rounded-lg grid grid-cols-2 gap-2 text-xs w-full min-w-0">
           <div className="min-w-0">
             <span className="text-text-secondary block text-[10px] font-semibold uppercase tracking-wider truncate">
               Prev Payment
@@ -181,7 +181,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
             </span>
           </div>
 
-          <div className="border-l border-bg-surface-raised pl-2.5 min-w-0">
+          <div className="border-l border-border-default pl-2.5 min-w-0">
             <span className="text-text-secondary block text-[10px] font-semibold uppercase tracking-wider truncate">
               Next Due
             </span>
@@ -227,7 +227,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
           variant="secondary"
           size="sm"
           onClick={() => onSelect(client.id)}
-          className="flex-1 font-semibold justify-between h-9 px-3"
+          className="flex-1 font-semibold justify-between h-9 px-3 bg-bg-surface hover:bg-btn-secondary-hover"
         >
           <span className="truncate">{client.isClosed ? 'View History' : 'Open Dashboard'}</span>
           <ChevronRight size={14} className="shrink-0 text-text-secondary" />
@@ -240,7 +240,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
             e.stopPropagation();
             onEdit(client);
           }}
-          className="h-9 w-9 shrink-0"
+          className="h-9 w-9 shrink-0 bg-bg-surface hover:bg-btn-secondary-hover"
           title="Edit Client Profile"
         >
           <Edit2 size={13} />
@@ -254,7 +254,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
               e.stopPropagation();
               onReopenClient(client);
             }}
-            className="h-9 px-2.5 shrink-0"
+            className="h-9 px-2.5 shrink-0 bg-bg-surface hover:bg-btn-secondary-hover"
             title="Reopen Client"
           >
             <ArchiveRestore size={13} /> <span className="hidden min-[380px]:inline">Reopen</span>
@@ -269,7 +269,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
               const cInvoices = invoices.filter((inv) => inv.clientId === client.id);
               exportClientCSV(client, cWorkItems, cInvoices);
             }}
-            className="h-9 px-2.5 shrink-0"
+            className="h-9 px-2.5 shrink-0 bg-bg-surface hover:bg-btn-secondary-hover"
             title="Export to CSV"
           >
             <Download size={13} /> <span>CSV</span>

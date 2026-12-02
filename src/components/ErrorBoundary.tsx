@@ -123,7 +123,7 @@ export default class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-btn-secondary-bg hover:bg-btn-secondary-hover text-btn-secondary-fg border border-btn-secondary-border rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer"
+                className="px-[17px] py-[9px] bg-btn-secondary-bg hover:bg-btn-secondary-hover text-btn-secondary-fg border-0 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer"
               >
                 Reload App
               </button>

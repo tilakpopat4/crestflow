@@ -161,10 +161,10 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => setShowMobilePreview((v) => !v)} className="xl:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-bg-surface-raised border border-border-default cursor-pointer">
+          <button type="button" onClick={() => setShowMobilePreview((v) => !v)} className="xl:hidden inline-flex items-center gap-1.5 px-[13px] py-[9px] rounded-lg text-xs font-medium bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer">
             <Eye size={14} /> {showMobilePreview ? 'Editor' : 'Preview'}
           </button>
-          <button type="button" onClick={() => saveProfileDoc({ isPublished: !form.isPublished })} disabled={saving} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised border border-border-default cursor-pointer">
+          <button type="button" onClick={() => saveProfileDoc({ isPublished: !form.isPublished })} disabled={saving} className="inline-flex items-center gap-1.5 px-[15px] py-[9px] rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer">
             {form.isPublished ? <Globe size={14} className="text-text-primary" /> : <Lock size={14} className="text-text-primary" />}
             {form.isPublished ? 'Published (Unpublish)' : 'Unpublished (Publish)'}
           </button>

@@ -176,7 +176,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
         type="button"
         onClick={() => setOpen(!isOpen)}
         aria-expanded={isOpen}
-        className="inline-flex h-10 items-center gap-2 rounded-lg border border-btn-secondary-border bg-btn-secondary-bg px-3 text-xs sm:text-sm font-medium text-btn-secondary-fg hover:bg-btn-secondary-hover transition-colors duration-150 cursor-pointer"
+        className="inline-flex h-10 items-center gap-2 rounded-lg border-0 bg-btn-secondary-bg px-[13px] text-xs sm:text-sm font-medium text-btn-secondary-fg hover:bg-btn-secondary-hover transition-colors duration-150 cursor-pointer"
       >
         <Calendar size={14} strokeWidth={1.5} className="text-text-secondary shrink-0" />
         <span>{rangeText(applied.start, applied.end)}</span>
@@ -273,7 +273,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-btn-secondary-bg hover:bg-btn-secondary-hover text-btn-secondary-fg border border-btn-secondary-border cursor-pointer transition-colors duration-150"
+                  className="px-[13px] py-[7px] text-xs font-semibold rounded-lg bg-bg-surface hover:bg-btn-secondary-hover text-btn-secondary-fg border-0 cursor-pointer transition-colors duration-150"
                 >
                   Cancel
                 </button>
@@ -281,7 +281,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   type="button"
                   onClick={handleApply}
                   disabled={s.end === null}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border border-transparent disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg disabled:cursor-not-allowed transition-colors duration-150 cursor-pointer"
+                  className="px-[13px] py-[7px] text-xs font-semibold rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg disabled:cursor-not-allowed transition-colors duration-150 cursor-pointer"
                 >
                   Apply
                 </button>

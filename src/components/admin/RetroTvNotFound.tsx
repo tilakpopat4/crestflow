@@ -7,7 +7,7 @@ import { MonitorOff, ArrowLeft } from 'lucide-react';
 export const RetroTvNotFound: React.FC = () => {
   return (
     <div className="max-w-md w-full bg-bg-surface-raised border border-border-default rounded-xl p-8 text-center space-y-5">
-      <div className="w-14 h-14 mx-auto rounded-xl bg-bg-surface border border-border-default flex items-center justify-center text-text-primary">
+      <div className="w-14 h-14 mx-auto rounded-xl bg-bg-surface flex items-center justify-center text-text-primary">
         <MonitorOff size={28} strokeWidth={1.5} />
       </div>
 

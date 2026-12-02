@@ -39,7 +39,7 @@ export const GstTotalsPanel: React.FC<GstTotalsPanelProps> = ({
       </div>
 
       {regType === 'unregistered' && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-bg-surface-raised border border-border-default p-3 text-text-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-bg-surface-raised p-[13px] text-text-secondary">
           <span>GST is off because no GSTIN is added.</span>
           {onGoToGstSettings && (
             <button

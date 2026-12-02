@@ -50,7 +50,7 @@ export const CenteredProductHero: React.FC<CenteredProductHeroProps> = ({
           <button
             type="button"
             onClick={onComparePlans}
-            className="inline-flex min-h-[44px] h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-btn-secondary-bg hover:bg-btn-secondary-hover border border-btn-secondary-border px-5 text-sm font-medium whitespace-nowrap text-btn-secondary-fg transition-colors duration-150"
+            className="inline-flex min-h-[44px] h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-btn-secondary-bg hover:bg-btn-secondary-hover border-0 px-[21px] text-sm font-medium whitespace-nowrap text-btn-secondary-fg transition-colors duration-150"
           >
             <Layers className="w-4 h-4 shrink-0 text-text-secondary" strokeWidth={1.5} />
             <span>Compare Plans</span>

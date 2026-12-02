@@ -235,21 +235,21 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
             {saving ? 'Saving...' : editingId ? 'Update Work' : 'Add Work'}
           </button>
           {editingId && (
-            <button type="button" onClick={resetForm} className="px-3 py-2 rounded-lg text-xs bg-bg-surface-raised border border-border-default text-text-secondary cursor-pointer">
+            <button type="button" onClick={resetForm} className="px-[13px] py-[9px] rounded-lg text-xs bg-bg-surface hover:bg-btn-secondary-hover border-0 text-text-secondary hover:text-text-primary cursor-pointer">
               Cancel
             </button>
           )}
         </div>
       </form>
 
-      <div className="space-y-2">
+      <div className="divide-y divide-border-default">
         {works.map((w, i) => (
-          <div key={w.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-bg-app border border-border-default">
+          <div key={w.id} className="flex items-center justify-between gap-3 py-3 px-2 bg-bg-app">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-text-primary truncate">{w.title}</span>
                 {w.featured && <Star size={12} className="text-text-primary shrink-0" />}
-                <span className={`px-1.5 py-0.5 rounded text-[10px] ${w.status === 'published' ? 'bg-badge-paid-bg text-text-primary' : 'bg-bg-surface-raised text-text-secondary'}`}>
+                <span className={`px-1.5 py-0.5 rounded text-[10px] ${w.status === 'published' ? 'bg-badge-paid-bg text-badge-paid-fg' : 'bg-bg-surface-raised text-text-secondary'}`}>
                   {w.status}
                 </span>
               </div>
@@ -258,7 +258,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
             <div className="flex items-center gap-1 shrink-0">
               <button type="button" onClick={() => moveItem(i, -1)} disabled={i === 0} aria-label="Move up" className="p-1.5 rounded bg-bg-surface-raised text-text-secondary disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg border-0 cursor-pointer"><ArrowUp size={13} /></button>
               <button type="button" onClick={() => moveItem(i, 1)} disabled={i === works.length - 1} aria-label="Move down" className="p-1.5 rounded bg-bg-surface-raised text-text-secondary disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg border-0 cursor-pointer"><ArrowDown size={13} /></button>
-              <button type="button" onClick={() => handleEdit(w)} className="px-2.5 py-1 rounded text-xs bg-bg-surface-raised text-text-primary border border-border-default cursor-pointer">Edit</button>
+              <button type="button" onClick={() => handleEdit(w)} className="px-[11px] py-[5px] rounded text-xs bg-bg-surface-raised hover:bg-btn-secondary-hover text-text-primary border-0 cursor-pointer">Edit</button>
               <button type="button" onClick={() => onDeleteWork(w.id)} aria-label="Delete work" className="p-1.5 rounded bg-bg-surface-raised text-accent-critical-critical border-0 cursor-pointer"><Trash2 size={13} /></button>
             </div>
           </div>

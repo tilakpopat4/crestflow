@@ -15,6 +15,7 @@
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:pills": "node scripts/check-pill-borders.mjs",
     "check:pills:runtime": "node scripts/audit-pills.mjs --phase=after",
+    "check:borders": "node scripts/audit-pills.mjs --phase=after",
     "deploy": "npm run build && npx wrangler deploy",
     "android:sync": "npm run build && npx cap sync android"
   },

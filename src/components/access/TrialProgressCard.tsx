@@ -120,7 +120,7 @@ export function TrialProgressCard({
                   benefit: 'Lock in CrestFlow Pro from ₹58/month with Yearly billing.',
                 })
           }
-          className="px-3.5 py-2 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-xs font-semibold text-text-primary shrink-0 cursor-pointer"
+          className="px-[15px] py-[9px] rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 text-xs font-semibold text-text-primary shrink-0 cursor-pointer transition-colors"
         >
           View plans
         </button>

@@ -51,7 +51,7 @@ export function ClientRatesInfoTab({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div
           onClick={onOpenRatesModal}
-          className="p-4 bg-bg-surface hover:bg-bg-surface-raised rounded-xl space-y-1.5 cursor-pointer transition-colors border border-border-default group"
+          className="p-[17px] bg-bg-surface hover:bg-btn-secondary-hover rounded-xl space-y-1.5 cursor-pointer transition-colors group"
           title="Click to modify billing basis"
         >
           <div className="flex justify-between items-center">
@@ -72,7 +72,7 @@ export function ClientRatesInfoTab({
 
         <div
           onClick={onOpenRatesModal}
-          className="p-4 bg-bg-surface hover:bg-bg-surface-raised rounded-xl space-y-1.5 cursor-pointer transition-colors border border-border-default group"
+          className="p-[17px] bg-bg-surface hover:bg-btn-secondary-hover rounded-xl space-y-1.5 cursor-pointer transition-colors group"
           title="Click to modify default reel rate"
         >
           <div className="flex justify-between items-center">
@@ -89,7 +89,7 @@ export function ClientRatesInfoTab({
 
         <div
           onClick={onOpenRatesModal}
-          className="p-4 bg-bg-surface hover:bg-bg-surface-raised rounded-xl space-y-1.5 cursor-pointer transition-colors border border-border-default group"
+          className="p-[17px] bg-bg-surface hover:bg-btn-secondary-hover rounded-xl space-y-1.5 cursor-pointer transition-colors group"
           title="Click to modify on-site shoot rate"
         >
           <div className="flex justify-between items-center">
@@ -108,7 +108,7 @@ export function ClientRatesInfoTab({
 
         <div
           onClick={onOpenRatesModal}
-          className="p-4 bg-bg-surface hover:bg-bg-surface-raised rounded-xl space-y-1.5 cursor-pointer transition-colors border border-border-default group"
+          className="p-[17px] bg-bg-surface hover:bg-btn-secondary-hover rounded-xl space-y-1.5 cursor-pointer transition-colors group"
           title="Click to modify website making rate"
         >
           <div className="flex justify-between items-center">

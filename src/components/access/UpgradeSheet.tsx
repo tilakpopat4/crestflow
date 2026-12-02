@@ -181,7 +181,7 @@ export function UpgradeSheet() {
                   <button
                     type="button"
                     onClick={handleRefreshStatus}
-                    className="w-full py-2 px-3 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-xs font-semibold text-text-primary inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-[9px] px-[13px] rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 text-xs font-semibold text-text-primary inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <RefreshCw size={13} />
                     <span>Refresh status</span>

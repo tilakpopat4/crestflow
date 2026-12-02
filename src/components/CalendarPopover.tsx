@@ -276,7 +276,7 @@ export const CalendarPopover: React.FC<CalendarPopoverProps> = ({
             <button
               type="button"
               onClick={handleManualSubmit}
-              className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-btn-secondary-bg hover:bg-btn-secondary-hover text-btn-secondary-fg border border-btn-secondary-border shrink-0 cursor-pointer transition-colors duration-150"
+              className="px-[13px] py-[7px] text-xs font-semibold rounded-lg bg-bg-surface hover:bg-btn-secondary-hover text-btn-secondary-fg border-0 shrink-0 cursor-pointer transition-colors duration-150"
             >
               Apply
             </button>

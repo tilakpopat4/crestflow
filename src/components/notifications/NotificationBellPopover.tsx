@@ -259,7 +259,7 @@ export default function NotificationBellPopover({
                         href={generateWhatsAppReminder(client, statusInfo)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-btn-secondary-bg hover:bg-btn-secondary-hover border border-btn-secondary-border text-btn-secondary-fg rounded-lg text-xs font-medium no-underline transition-colors duration-150"
+                        className="inline-flex items-center gap-1 px-[11px] py-[5px] bg-bg-surface hover:bg-btn-secondary-hover border-0 text-btn-secondary-fg rounded-lg text-xs font-medium no-underline transition-colors duration-150"
                         title="Send WhatsApp Reminder"
                       >
                         <Send size={12} strokeWidth={1.5} /> WhatsApp
@@ -267,7 +267,7 @@ export default function NotificationBellPopover({
                       {isEmailEnabled && (
                         <a
                           href={emailData.mailtoLink}
-                          className="p-1.5 bg-btn-secondary-bg hover:bg-btn-secondary-hover border border-btn-secondary-border text-btn-secondary-fg rounded-lg text-xs no-underline transition-colors duration-150"
+                          className="p-[7px] bg-bg-surface hover:bg-btn-secondary-hover border-0 text-btn-secondary-fg rounded-lg text-xs no-underline transition-colors duration-150"
                           title="Draft Email Reminder"
                         >
                           <Mail size={12} strokeWidth={1.5} />
@@ -276,7 +276,7 @@ export default function NotificationBellPopover({
                       <button
                         type="button"
                         onClick={() => handleCopyEmail(cycleKey, emailData.subject, emailData.body)}
-                        className="p-1.5 bg-btn-secondary-bg hover:bg-btn-secondary-hover border border-btn-secondary-border text-btn-secondary-fg rounded-lg text-xs transition-colors duration-150 cursor-pointer"
+                        className="p-[7px] bg-bg-surface hover:bg-btn-secondary-hover border-0 text-btn-secondary-fg rounded-lg text-xs transition-colors duration-150 cursor-pointer"
                         title="Copy Email Template"
                       >
                         {copiedKey === cycleKey ? <Check size={12} strokeWidth={1.5} /> : <Copy size={12} strokeWidth={1.5} />}

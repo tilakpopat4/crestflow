@@ -246,7 +246,7 @@ export function InvoiceFormCard({
             <button
               type="button"
               onClick={onOpenUpiSettings}
-              className="px-3 py-1.5 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-text-primary text-xs font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+              className="px-[13px] py-[7px] rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 text-text-primary text-xs font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
             >
               <span>Add UPI ID in Settings</span>
               <ArrowUpRight size={13} />

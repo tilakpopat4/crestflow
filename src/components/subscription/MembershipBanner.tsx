@@ -182,7 +182,7 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
           <button
             type="button"
             onClick={handleExportJson}
-            className="px-3 py-1.5 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-xs font-medium text-text-primary inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-[13px] py-[7px] rounded-lg bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 text-xs font-medium text-text-primary inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Download size={13} />
             <span>Export JSON</span>
@@ -190,7 +190,7 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
           <button
             type="button"
             onClick={handleExportCsvAll}
-            className="px-3 py-1.5 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-xs font-medium text-text-primary inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-[13px] py-[7px] rounded-lg bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 text-xs font-medium text-text-primary inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Download size={13} />
             <span>Export CSV</span>

@@ -277,7 +277,7 @@ export default function AdminCampaignPlannerModal({
                 </button>
 
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={onClose} className="px-4 py-2 border border-border-default bg-bg-surface rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised cursor-pointer">
+                  <button type="button" onClick={onClose} className="px-[17px] py-[9px] border-0 bg-bg-surface rounded-lg text-text-secondary hover:text-text-primary hover:bg-btn-secondary-hover cursor-pointer">
                     Cancel
                   </button>
                   <button

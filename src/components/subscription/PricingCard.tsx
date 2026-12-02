@@ -48,12 +48,12 @@ export const PricingCard: React.FC<PricingCardProps> = ({
         <div className="flex items-start justify-between gap-2 min-h-[1.5rem]">
           <span className="text-sm font-semibold text-text-primary">{plan.name}</span>
           {isBestValue ? (
-            <span className="px-2 py-0.5 rounded bg-bg-surface border border-border-default text-[10px] font-semibold uppercase tracking-wider text-text-primary shrink-0">
+            <span className="px-[9px] py-[3px] rounded bg-bg-app text-[10px] font-semibold uppercase tracking-wider text-text-primary shrink-0">
               Best value
             </span>
           ) : (
             plan.savingsBadge && (
-              <span className="px-2 py-0.5 rounded bg-bg-surface-raised border border-border-default text-[10px] font-semibold text-text-primary shrink-0">
+              <span className="px-[9px] py-[3px] rounded bg-bg-surface-raised text-[10px] font-semibold text-text-primary shrink-0">
                 {plan.savingsBadge}
               </span>
             )
@@ -102,10 +102,12 @@ export const PricingCard: React.FC<PricingCardProps> = ({
           type="button"
           disabled={isDisabled}
           onClick={() => onSelect(plan)}
-          className={`w-full py-2.5 px-4 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg ${
+          className={`w-full py-[11px] px-[17px] rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 border-0 transition-colors duration-150 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg ${
             isBestValue || isTrial
-              ? 'bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-text-primary'
-              : 'bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-text-primary'
+              ? 'bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg'
+              : isSelected
+              ? 'bg-bg-surface hover:bg-btn-secondary-hover text-text-primary'
+              : 'bg-bg-surface-raised hover:bg-btn-secondary-hover text-text-primary'
           }`}
         >
           {loading && <Loader2 size={13} className="animate-spin" />}

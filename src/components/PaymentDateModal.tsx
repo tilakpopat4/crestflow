@@ -65,7 +65,7 @@ export default function PaymentDateModal({
           </div>
           <button 
             onClick={onClose}
-            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default transition-colors cursor-pointer"
+            className="text-pill-inactive-fg hover:text-pill-hover-fg p-[7px] rounded-lg bg-transparent hover:bg-bg-surface border-0 transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -93,13 +93,13 @@ export default function PaymentDateModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 px-4 py-2.5 text-sm font-semibold text-text-secondary hover:text-text-primary bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default rounded-xl transition-colors cursor-pointer"
+                className="flex-1 px-[17px] py-[11px] text-sm font-semibold text-text-secondary hover:text-text-primary bg-bg-surface hover:bg-btn-secondary-hover border-0 rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="flex-1 px-4 py-2.5 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary border border-border-default rounded-xl text-sm font-semibold transition-colors cursor-pointer"
+                className="flex-1 px-[17px] py-[11px] bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 rounded-xl text-sm font-semibold transition-colors cursor-pointer"
               >
                 {isAlreadyPaid ? 'Update Date' : 'Confirm Paid'}
               </button>
@@ -108,7 +108,7 @@ export default function PaymentDateModal({
               <button
                 type="button"
                 onClick={onUnmark}
-                className="w-full px-4 py-2 text-sm font-semibold text-text-secondary hover:bg-bg-surface rounded-xl transition-colors border border-border-default cursor-pointer"
+                className="w-full px-[17px] py-[9px] text-sm font-semibold text-text-secondary hover:text-text-primary bg-bg-surface hover:bg-btn-secondary-hover rounded-xl transition-colors border-0 cursor-pointer"
               >
                 Mark as Pending (Unpaid)
               </button>

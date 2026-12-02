@@ -107,7 +107,7 @@ export function InvoiceEmailModal({
               href={data.mailtoLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-bg-surface-raised hover:bg-border-default text-text-primary rounded-lg text-xs font-semibold transition-colors border border-border-default"
+              className="inline-flex items-center gap-1.5 px-[13px] py-[7px] bg-bg-surface hover:bg-btn-secondary-hover text-text-primary rounded-lg text-xs font-semibold transition-colors border-0"
             >
               <Mail size={13} />
               <span>Mail App</span>

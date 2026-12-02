@@ -41,7 +41,7 @@ export default function AnniversaryModal({
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 text-pill-inactive-fg hover:text-pill-hover-fg bg-btn-secondary-bg hover:bg-btn-secondary-hover border border-btn-secondary-border p-1.5 rounded-lg transition-colors duration-150 cursor-pointer"
+            className="absolute top-4 right-4 text-pill-inactive-fg hover:text-pill-hover-fg bg-transparent hover:bg-bg-surface-raised border-0 p-[7px] rounded-lg transition-colors duration-150 cursor-pointer"
             title="Close"
           >
             <X size={16} strokeWidth={1.5} />

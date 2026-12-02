@@ -92,10 +92,12 @@ async function tryLogin(page, baseUrl) {
   }
 }
 
-async function collectPillsAndViolations(page, routePath, viewportName) {
-  const candidates = await page.evaluate(() => {
-    const results = [];
+async function collectBorderViolations(page, routePath, viewportName) {
+  const result = await page.evaluate(() => {
+    const violations = [];
+    const pendingDecision = [];
     const all = Array.from(document.querySelectorAll('*'));
+    let checkedCount = 0;
 
     const isVisible = (el) => {
       const style = window.getComputedStyle(el);
@@ -117,51 +119,51 @@ async function collectPillsAndViolations(page, routePath, viewportName) {
       return cls ? `${tag}.${cls}` : tag;
     };
 
-    const isPillElement = (el) => {
+    const isFormControl = (el) => {
       const tag = el.tagName.toLowerCase();
-      if (['html', 'body', 'main', 'section', 'header', 'footer', 'aside', 'form', 'table', 'thead', 'tbody', 'tr', 'td', 'th', 'input', 'select', 'textarea', 'svg', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon'].includes(tag)) {
-        return false;
-      }
-
-      const rect = el.getBoundingClientRect();
-      // Ignore tiny 4-10px status dots and full-width progress bar tracks
-      if (rect.width <= 12 && rect.height <= 12) return false;
-      if (rect.height <= 10 && rect.width > 80) return false;
-
-      const style = window.getComputedStyle(el);
       const cls = typeof el.className === 'string' ? el.className : '';
-      if (cls.includes('animate-spin')) return false;
-
-      const br = parseFloat(style.borderTopLeftRadius) || 0;
-      const isRoundedPill = cls.includes('rounded-full') || br >= 9999 || (rect.height > 0 && rect.height <= 64 && br >= rect.height / 2 && rect.width <= 420);
-
-      const role = el.getAttribute('role') || '';
-      const inPillContainer = Boolean(
-        el.closest('[role="tablist"], [role="radiogroup"], [aria-label*="pagination" i]')
+      return (
+        ['input', 'textarea', 'select'].includes(tag) ||
+        el.getAttribute('role') === 'combobox' ||
+        (cls.includes('bg-input-bg') && cls.includes('border-input-border'))
       );
-      const hasInteractivePillAttr =
-        role === 'tab' ||
-        role === 'switch' ||
-        (role === 'radio' && inPillContainer) ||
-        el.hasAttribute('aria-pressed') ||
-        el.hasAttribute('aria-selected') ||
-        el.hasAttribute('aria-current') ||
-        el.hasAttribute('data-state');
-
-      const hasBadgeClass = /\b(badge|pill|chip|status-badge|admin-toggle-switch)\b/i.test(cls);
-
-      // Rectangular action buttons are NOT pills unless they are in a tablist/pill group or rounded-full
-      if (tag === 'button' && !isRoundedPill && !inPillContainer && !hasInteractivePillAttr && !hasBadgeClass) {
-        return false;
-      }
-
-      return isRoundedPill || inPillContainer || hasInteractivePillAttr || hasBadgeClass;
     };
 
-    const checkStyles = (el, stateName) => {
+    const isOuterCardOrModal = (el) => {
+      const tag = el.tagName.toLowerCase();
+      if (['button', 'a', 'span'].includes(tag)) return false;
+      if (el.getAttribute('role') === 'dialog') return true;
+      const cls = typeof el.className === 'string' ? el.className : '';
+      const rect = el.getBoundingClientRect();
+      const hasCardRadius = /\brounded-(?:lg|xl|2xl|t-xl)\b/.test(cls);
+      const isLargeContainer = rect.width >= 200 && rect.height >= 44;
+      const hasInnerStructure = el.querySelector('h1,h2,h3,h4,table,form,p,span') !== null;
+      return hasCardRadius && isLargeContainer && hasInnerStructure && !el.closest('button, a');
+    };
+
+    const isListOrTableDivider = (el, style) => {
+      const tag = el.tagName.toLowerCase();
+      if (tag === 'hr') return true;
+      const cls = typeof el.className === 'string' ? el.className : '';
+      if (tag === 'span' && cls.includes('h-0.5') && cls.includes('border-t')) return true;
+      const topW = parseFloat(style.borderTopWidth) || 0;
+      const rightW = parseFloat(style.borderRightWidth) || 0;
+      const bottomW = parseFloat(style.borderBottomWidth) || 0;
+      const leftW = parseFloat(style.borderLeftWidth) || 0;
+      const hasOnlyTopOrBottom = (topW > 0 || bottomW > 0) && rightW === 0 && leftW === 0;
+      const hasOnlySideDivider = (leftW > 0 || rightW > 0) && topW === 0 && bottomW === 0;
+      if (!hasOnlyTopOrBottom && !hasOnlySideDivider) return false;
+      if (['tr', 'thead', 'tbody', 'li', 'aside', 'header', 'footer', 'nav'].includes(tag)) return true;
+      const parent = el.parentElement;
+      if (parent && parent.children.length > 1) return true;
+      return false;
+    };
+
+    const inspectElement = (el, stateName) => {
       const style = window.getComputedStyle(el);
-      const issues = [];
       const sides = ['Top', 'Right', 'Bottom', 'Left'];
+      const issues = [];
+
       for (const s of sides) {
         const bw = parseFloat(style[`border${s}Width`]) || 0;
         const bs = style[`border${s}Style`];
@@ -170,7 +172,6 @@ async function collectPillsAndViolations(page, routePath, viewportName) {
         }
       }
 
-      // Allow :focus-visible outline ONLY during keyboard Tab focus check
       if (stateName !== 'keyboard-focus') {
         const ow = parseFloat(style.outlineWidth) || 0;
         const os = style.outlineStyle;
@@ -198,46 +199,63 @@ async function collectPillsAndViolations(page, routePath, viewportName) {
         }
       }
 
-      return issues;
+      return { style, issues };
     };
 
-    all.forEach((el, idx) => {
-      if (!isVisible(el) || !isPillElement(el)) return;
-      const selector = makeSelector(el);
-      const label = (el.textContent || el.getAttribute('aria-label') || el.getAttribute('alt') || '').replace(/\s+/g, ' ').trim().slice(0, 50) || '(no label)';
-      const issues = checkStyles(el, 'default');
-      results.push({
-        idx,
-        selector,
-        label,
-        isInteractive: ['BUTTON', 'A'].includes(el.tagName) || el.getAttribute('role') === 'tab' || el.getAttribute('role') === 'switch',
-        issues,
-      });
-    });
+    for (const el of all) {
+      const tag = el.tagName.toLowerCase();
+      if (['html', 'body', 'svg', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'kbd'].includes(tag)) continue;
+      if (!isVisible(el)) continue;
+      checkedCount++;
 
-    return results;
+      const { style, issues } = inspectElement(el, 'default');
+      if (issues.length === 0) continue;
+
+      if (isFormControl(el)) {
+        pendingDecision.push({
+          category: 'input',
+          selector: makeSelector(el),
+          label: (el.getAttribute('placeholder') || el.getAttribute('aria-label') || tag).slice(0, 40),
+        });
+        continue;
+      }
+
+      if (isListOrTableDivider(el, style)) continue;
+
+      if (isOuterCardOrModal(el)) {
+        pendingDecision.push({
+          category: el.getAttribute('role') === 'dialog' ? 'modal' : 'card',
+          selector: makeSelector(el),
+          label: (el.querySelector('h1,h2,h3,h4')?.textContent || '(container)').replace(/\s+/g, ' ').trim().slice(0, 40),
+        });
+        continue;
+      }
+
+      const selector = makeSelector(el);
+      const label = (el.textContent || el.getAttribute('aria-label') || el.getAttribute('alt') || '').replace(/\s+/g, ' ').trim().slice(0, 45) || '(no label)';
+      for (const iss of issues) {
+        violations.push({
+          state: 'default',
+          selector,
+          label,
+          property: iss.prop,
+          value: iss.val,
+        });
+      }
+    }
+
+    return { checkedCount, violations, pendingDecision };
   });
 
-  const violations = [];
-  for (const item of candidates) {
-    for (const iss of item.issues) {
-      violations.push({
-        route: routePath,
-        viewport: viewportName,
-        state: 'default',
-        selector: item.selector,
-        label: item.label,
-        property: iss.prop,
-        value: iss.val,
-      });
-    }
-  }
+  const violations = result.violations.map((v) => ({
+    route: routePath,
+    viewport: viewportName,
+    ...v,
+  }));
 
-  // Hover & safe click checks on interactive pills
-  const interactiveLocators = page.locator(
-    '[role="tab"], [role="switch"], [aria-pressed], [aria-selected], [aria-current], button.rounded-full, a.rounded-full'
-  );
-  const count = Math.min(await interactiveLocators.count(), 25);
+  // Hover checks on interactive buttons/pills/tabs
+  const interactiveLocators = page.locator('button, a, [role="tab"], [role="switch"]');
+  const count = Math.min(await interactiveLocators.count(), 30);
   for (let i = 0; i < count; i++) {
     const loc = interactiveLocators.nth(i);
     if (!(await loc.isVisible().catch(() => false))) continue;
@@ -245,7 +263,7 @@ async function collectPillsAndViolations(page, routePath, viewportName) {
     if (UNSAFE_CLICK_RE.test(text)) continue;
 
     try {
-      await loc.hover({ timeout: 1000 });
+      await loc.hover({ timeout: 800 });
       const hoverIssues = await loc.evaluate((el) => {
         const st = window.getComputedStyle(el);
         const out = [];
@@ -264,18 +282,22 @@ async function collectPillsAndViolations(page, routePath, viewportName) {
           route: routePath,
           viewport: viewportName,
           state: 'hover',
-          selector: text || 'interactive-pill',
-          label: text.slice(0, 50) || '(no label)',
+          selector: text || 'interactive-el',
+          label: text.slice(0, 45) || '(no label)',
           property: iss.prop,
           value: iss.val,
         });
       }
     } catch {
-      // ignore detached elements
+      // ignore
     }
   }
 
-  return { pillCount: candidates.length, violations };
+  return {
+    checkedCount: result.checkedCount,
+    violations,
+    pendingDecision: result.pendingDecision.map((p) => ({ route: routePath, viewport: viewportName, ...p })),
+  };
 }
 
 async function run() {
@@ -300,7 +322,8 @@ async function run() {
     const notCoveredRoutes = authenticated ? [] : [...AUTH_ROUTES];
 
     const allViolations = [];
-    let totalPillsChecked = 0;
+    const allPending = [];
+    let totalChecked = 0;
 
     for (const viewport of [
       { name: '1280px', width: 1280, height: 800 },
@@ -309,10 +332,11 @@ async function run() {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       for (const routePath of routesToAudit) {
         await page.goto(`${baseUrl}${routePath}`, { waitUntil: 'domcontentloaded' }).catch(() => {});
-        await page.waitForTimeout(1200);
-        const { pillCount, violations } = await collectPillsAndViolations(page, routePath, viewport.name);
-        totalPillsChecked += pillCount;
+        await page.waitForTimeout(1000);
+        const { checkedCount, violations, pendingDecision } = await collectBorderViolations(page, routePath, viewport.name);
+        totalChecked += checkedCount;
         allViolations.push(...violations);
+        allPending.push(...pendingDecision);
 
         if (viewport.name === '1280px') {
           if (routePath === '/') {
@@ -323,12 +347,10 @@ async function run() {
             await page.screenshot({ path: path.join(SCREENS_DIR, `clients-${PHASE}.png`), fullPage: false });
           } else if (routePath === '/invoices') {
             await page.screenshot({ path: path.join(SCREENS_DIR, `invoices-${PHASE}.png`), fullPage: false });
+          } else if (routePath === '/onboarding') {
+            await page.screenshot({ path: path.join(SCREENS_DIR, `onboarding-${PHASE}.png`), fullPage: false });
           } else if (routePath === '/dashboard') {
             await page.screenshot({ path: path.join(SCREENS_DIR, `dashboard-${PHASE}.png`), fullPage: false });
-            const aside = page.locator('aside').first();
-            if ((await aside.count()) > 0 && (await aside.isVisible().catch(() => false))) {
-              await aside.screenshot({ path: path.join(SCREENS_DIR, `sidebar-${PHASE}.png`) });
-            }
           }
         }
       }
@@ -339,29 +361,32 @@ async function run() {
       authenticated,
       routesAudited: routesToAudit,
       notCoveredRoutes,
-      totalPillsChecked,
+      totalChecked,
       violationCount: allViolations.length,
       violations: allViolations,
+      pendingDecisionCount: allPending.length,
+      pendingDecision: allPending,
     };
 
     const outJson = path.join(OUT_DIR, `pill-audit-${PHASE}.json`);
     fs.writeFileSync(outJson, JSON.stringify(report, null, 2), 'utf8');
 
-    console.log(`\n=== PILL RUNTIME AUDIT (${PHASE.toUpperCase()}) ===`);
-    console.log(`Authenticated: ${authenticated ? 'YES' : 'NO (CRESTFLOW_TEST_EMAIL / CRESTFLOW_TEST_PASSWORD not set)'}`);
+    console.log(`\n=== STRICT BORDER RUNTIME AUDIT (${PHASE.toUpperCase()}) ===`);
+    console.log(`Authenticated: ${authenticated ? 'YES' : 'NO (CRESTFLOW_TEST_EMAIL / CRESTFLOW_TEST_PASSWORD not set or login gated)'}`);
     console.log(`Routes audited: ${routesToAudit.join(', ')}`);
     if (notCoveredRoutes.length > 0) {
       console.log(`Routes NOT covered (behind login): ${notCoveredRoutes.join(', ')}`);
     }
-    console.log(`Total pill instances checked: ${totalPillsChecked}`);
+    console.log(`Total elements checked: ${totalChecked}`);
     console.log(`Violations found: ${allViolations.length}`);
+    console.log(`Pending decision (outer cards/modals/inputs): ${allPending.length}`);
     if (allViolations.length > 0) {
       console.table(
-        allViolations.slice(0, 60).map((v) => ({
+        allViolations.slice(0, 80).map((v) => ({
           route: v.route,
           vp: v.viewport,
           state: v.state,
-          selector: v.selector.slice(0, 38),
+          selector: v.selector.slice(0, 36),
           label: v.label.slice(0, 24),
           property: v.property,
           value: v.value.slice(0, 28),

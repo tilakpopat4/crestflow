@@ -137,7 +137,7 @@ export const SignInCard: React.FC<SignInCardProps> = ({
           type="button"
           onClick={onLogin}
           disabled={isSigningIn || isSubmitting}
-          className="w-full min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-2.5 bg-btn-secondary-bg hover:bg-btn-secondary-hover border border-btn-secondary-border disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg text-btn-secondary-fg py-2.5 px-4 rounded-lg font-medium text-sm transition-colors duration-150 cursor-pointer"
+          className="w-full min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-2.5 bg-bg-surface hover:bg-btn-secondary-hover border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg text-btn-secondary-fg py-[11px] px-[17px] rounded-lg font-medium text-sm transition-colors duration-150 cursor-pointer"
         >
           {isSigningIn ? (
             <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent" />

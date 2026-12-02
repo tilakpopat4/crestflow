@@ -80,7 +80,7 @@ export const DashboardPreviewMock: React.FC = () => {
               <div className="flex-1 max-w-xs sm:max-w-sm bg-input-bg border border-input-border rounded-lg px-2.5 py-1 flex items-center gap-2 text-text-secondary text-xs">
                 <Search className="size-3 shrink-0 text-text-secondary" strokeWidth={1.5} />
                 <span className="truncate">Search clients, invoices...</span>
-                <span className="ml-auto text-[10px] text-text-secondary bg-bg-surface-raised border border-border-default px-1 rounded">⌘K</span>
+                <span className="ml-auto text-[10px] text-text-secondary bg-bg-surface-raised px-[5px] py-[1px] rounded">⌘K</span>
               </div>
 
               <div className="flex items-center gap-2 text-text-secondary text-xs shrink-0">
@@ -103,7 +103,7 @@ export const DashboardPreviewMock: React.FC = () => {
 
               {/* 4 Stat Cards */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-                <div className="bg-bg-surface-raised border border-border-default rounded-lg p-3">
+                <div className="bg-bg-surface-raised rounded-lg p-3">
                   <div className="flex items-center justify-between text-[10px] text-text-secondary font-medium">
                     <span>TOTAL EARNED THIS MONTH</span>
                     <IndianRupee className="size-3 text-text-primary" strokeWidth={1.5} />
@@ -111,7 +111,7 @@ export const DashboardPreviewMock: React.FC = () => {
                   <p className="mt-1 text-sm sm:text-base font-bold text-text-primary tabular-figures tracking-tight">₹10,000</p>
                 </div>
 
-                <div className="bg-bg-surface-raised border border-border-default rounded-lg p-3">
+                <div className="bg-bg-surface-raised rounded-lg p-3">
                   <div className="flex items-center justify-between text-[10px] text-text-secondary font-medium">
                     <span>TOTAL DUE</span>
                     <Clock className="size-3 text-text-secondary" strokeWidth={1.5} />
@@ -119,7 +119,7 @@ export const DashboardPreviewMock: React.FC = () => {
                   <p className="mt-1 text-sm sm:text-base font-bold text-text-primary tabular-figures tracking-tight">₹0</p>
                 </div>
 
-                <div className="hidden sm:block bg-bg-surface-raised border border-border-default rounded-lg p-3">
+                <div className="hidden sm:block bg-bg-surface-raised rounded-lg p-3">
                   <div className="flex items-center justify-between text-[10px] text-text-secondary font-medium">
                     <span>OVERDUE AMOUNT</span>
                     <AlertCircle className="size-3 text-text-secondary" strokeWidth={1.5} />
@@ -127,7 +127,7 @@ export const DashboardPreviewMock: React.FC = () => {
                   <p className="mt-1 text-sm sm:text-base font-bold text-text-primary tabular-figures tracking-tight">₹0</p>
                 </div>
 
-                <div className="hidden sm:block bg-bg-surface-raised border border-border-default rounded-lg p-3">
+                <div className="hidden sm:block bg-bg-surface-raised rounded-lg p-3">
                   <div className="flex items-center justify-between text-[10px] text-text-secondary font-medium">
                     <span>INVOICES ISSUED</span>
                     <TrendingUp className="size-3 text-text-secondary" strokeWidth={1.5} />
@@ -137,7 +137,7 @@ export const DashboardPreviewMock: React.FC = () => {
               </div>
 
               {/* Net Revenue Comparison Chart (Monochrome + 1 Red Peak Point) */}
-              <div className="flex-1 bg-bg-surface-raised border border-border-default rounded-lg p-3 sm:p-4 flex flex-col justify-between min-h-[140px]">
+              <div className="flex-1 bg-bg-surface-raised rounded-lg p-3 sm:p-4 flex flex-col justify-between min-h-[140px]">
                 <div className="flex items-start justify-between gap-2 pb-1">
                   <div>
                     <span className="text-[10px] font-semibold text-text-secondary uppercase tracking-wider block">

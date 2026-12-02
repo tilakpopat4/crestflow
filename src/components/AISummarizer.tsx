@@ -118,7 +118,7 @@ export default function AISummarizer({ clients, workItems, profile }: AISummariz
             <div className="absolute -top-3 -right-3">
               <button
                 onClick={handleCopy}
-                className="p-2 bg-btn-secondary-bg hover:bg-btn-secondary-hover border border-btn-secondary-border rounded-lg text-btn-secondary-fg transition-colors duration-150 cursor-pointer"
+                className="p-[9px] bg-bg-surface hover:bg-btn-secondary-hover border-0 rounded-lg text-pill-inactive-fg hover:text-pill-hover-fg transition-colors duration-150 cursor-pointer"
                 title="Copy to clipboard"
               >
                 {copied ? <span className="text-xs font-semibold text-text-primary px-1">Copied!</span> : <Copy size={16} strokeWidth={1.5} />}

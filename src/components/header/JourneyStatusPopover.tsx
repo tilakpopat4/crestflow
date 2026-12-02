@@ -44,7 +44,7 @@ export default function JourneyStatusPopover({
             <div className="absolute right-0 top-full mt-2 w-72 md:w-80 max-w-[calc(100vw-1.5rem)] bg-bg-surface-raised text-text-primary rounded-lg border border-border-default p-4 z-50">
               <div className="flex items-center justify-between pb-3 border-b border-border-default">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-bg-surface border border-border-default text-text-primary flex items-center justify-center">
+                  <div className="w-7 h-7 rounded-lg bg-bg-surface text-text-primary flex items-center justify-center">
                     <Award size={15} strokeWidth={1.5} />
                   </div>
                   <div>
@@ -67,7 +67,7 @@ export default function JourneyStatusPopover({
               </div>
 
               <div className="py-3 space-y-2.5">
-                <div className="bg-bg-surface rounded-lg p-3 border border-border-default flex items-center justify-between">
+                <div className="bg-bg-surface rounded-lg p-[13px] flex items-center justify-between">
                   <div>
                     <span className="text-xs uppercase font-bold tracking-wider text-text-secondary block">
                       Total Worked
@@ -85,7 +85,7 @@ export default function JourneyStatusPopover({
                 </div>
 
                 {journey.currentAnniversary && (
-                  <div className="bg-bg-surface border border-border-default rounded-lg p-3">
+                  <div className="bg-bg-surface rounded-lg p-[13px]">
                     <div className="flex items-center gap-2 mb-1">
                       <Award size={14} strokeWidth={1.5} className="text-text-primary shrink-0" />
                       <span className="text-xs font-bold text-text-primary">{journey.currentAnniversary.title}</span>
@@ -100,7 +100,7 @@ export default function JourneyStatusPopover({
                           onClose();
                           onOpenAnniversaryModal();
                         }}
-                        className="w-full py-1.5 bg-btn-secondary-bg hover:bg-btn-secondary-hover text-btn-secondary-fg border border-btn-secondary-border rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer"
+                        className="w-full py-[7px] bg-bg-app hover:bg-btn-secondary-hover text-btn-secondary-fg border-0 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer"
                       >
                         View Celebration Card
                       </button>
@@ -109,7 +109,7 @@ export default function JourneyStatusPopover({
                 )}
 
                 {journey.nextMilestone && (
-                  <div className="bg-bg-surface rounded-lg p-3 border border-border-default flex items-center justify-between text-xs">
+                  <div className="bg-bg-surface rounded-lg p-[13px] flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                       <Calendar size={14} strokeWidth={1.5} className="text-text-secondary shrink-0" />
                       <div className="text-xs text-text-primary">
@@ -129,7 +129,7 @@ export default function JourneyStatusPopover({
         <button
           type="button"
           onClick={onEditProfile}
-          className="py-1.5 px-2.5 md:px-3 md:py-2 rounded-lg text-xs font-medium text-btn-secondary-fg bg-btn-secondary-bg hover:bg-btn-secondary-hover border border-btn-secondary-border transition-colors duration-150 flex items-center gap-1.5 cursor-pointer"
+          className="py-[7px] px-[11px] md:px-[13px] md:py-[9px] rounded-lg text-xs font-medium text-btn-secondary-fg bg-btn-secondary-bg hover:bg-btn-secondary-hover border-0 transition-colors duration-150 flex items-center gap-1.5 cursor-pointer"
           title="Set your freelancing start date to track worked days"
         >
           <Calendar size={14} strokeWidth={1.5} className="text-text-secondary" />

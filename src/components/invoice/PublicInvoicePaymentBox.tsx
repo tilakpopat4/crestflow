@@ -98,14 +98,14 @@ export function PublicInvoicePaymentBox({
           <div className="flex-1 space-y-3 text-center sm:text-left">
             <div className="text-xs font-semibold text-text-primary">Pay directly via UPI</div>
             <div className="flex items-center justify-center sm:justify-start gap-2">
-              <code className="text-xs text-text-primary bg-bg-surface border border-border-default px-2.5 py-1 rounded">
+              <code className="text-xs text-text-primary bg-bg-surface px-[11px] py-[5px] rounded">
                 {payeeUpiId}
               </code>
               <button
                 type="button"
                 onClick={handleCopyUpi}
                 aria-label="Copy UPI ID"
-                className="p-1.5 rounded bg-bg-surface border border-border-default text-text-secondary hover:text-text-primary cursor-pointer"
+                className="p-[7px] rounded bg-bg-surface hover:bg-btn-secondary-hover border-0 text-text-secondary hover:text-text-primary cursor-pointer transition-colors"
               >
                 {copiedUpi ? <Check size={13} className="text-text-primary" /> : <Copy size={13} />}
               </button>
@@ -124,7 +124,7 @@ export function PublicInvoicePaymentBox({
               <button
                 type="button"
                 onClick={() => setClaimOpen(true)}
-                className="px-3.5 py-2 rounded-lg bg-bg-surface hover:bg-bg-surface-raised border border-border-default text-xs font-semibold text-text-primary cursor-pointer"
+                className="px-[15px] py-[9px] rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 text-xs font-semibold text-text-primary cursor-pointer transition-colors"
               >
                 I&apos;ve paid
               </button>
@@ -171,7 +171,7 @@ export function PublicInvoicePaymentBox({
             <button
               type="button"
               onClick={() => setClaimOpen(false)}
-              className="px-3 py-1.5 rounded-lg bg-bg-surface border border-border-default text-xs text-text-secondary cursor-pointer"
+              className="px-[13px] py-[7px] rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 text-xs text-text-secondary hover:text-text-primary cursor-pointer transition-colors"
             >
               Cancel
             </button>
