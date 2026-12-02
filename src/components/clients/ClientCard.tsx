@@ -46,10 +46,10 @@ export const ClientCard: React.FC<ClientCardProps> = ({
 
   return (
     <div
-      className={`rounded-xl border border-surface-400 p-4 sm:p-5 shadow-2xs transition-all flex flex-col justify-between space-y-4 overflow-hidden w-full min-w-0 ${
+      className={`rounded-xl border border-border-default p-4 sm:p-5 transition-all flex flex-col justify-between space-y-4 overflow-hidden w-full min-w-0 ${
         client.isClosed
-          ? 'bg-surface-800/60 opacity-80 hover:opacity-100'
-          : 'bg-surface-700 hover:border-surface-400/90'
+          ? 'bg-bg-surface'
+          : 'bg-bg-surface-raised hover:border-border-default'
       }`}
     >
       <div className="space-y-3.5 min-w-0 w-full">
@@ -63,14 +63,14 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="w-11 h-11 rounded-lg object-cover bg-surface-600 border border-surface-400 shrink-0 shadow-2xs"
+                className="w-11 h-11 rounded-lg object-cover bg-bg-surface-raised shrink-0"
                 onError={(e) => {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(client.name)}&background=282828&color=f1f1f1&size=128&rounded=true&bold=true`;
                 }}
               />
             ) : (
-              <div className="w-11 h-11 rounded-lg bg-surface-600 border border-surface-400 text-text-primary flex items-center justify-center font-bold text-base shrink-0 shadow-2xs">
+              <div className="w-11 h-11 rounded-lg bg-bg-surface text-text-primary flex items-center justify-center font-bold text-base shrink-0">
                 {client.name.charAt(0).toUpperCase()}
               </div>
             )}
@@ -81,7 +81,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
               >
                 {client.name}
               </h3>
-              <p className="text-[11px] text-text-muted font-mono truncate">ID: {client.id.split('-')[0]}</p>
+              <p className="text-[11px] text-text-secondary font-mono truncate">ID: {client.id.split('-')[0]}</p>
             </div>
           </div>
 
@@ -142,7 +142,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                 e.stopPropagation();
                 onDeleteClient(client.id, client.name);
               }}
-              className="hover:text-accent"
+              className="hover:text-accent-critical"
               title="Delete Client"
             >
               <Trash2 size={13} />
@@ -160,7 +160,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
           )}
           {client.subClients && client.subClients.length > 0 && (
             <span className="text-xs text-text-secondary font-normal inline-flex items-center gap-1">
-              <Users size={12} className="shrink-0 text-text-muted" /> {client.subClients.length} Subs
+              <Users size={12} className="shrink-0 text-text-secondary" /> {client.subClients.length} Subs
             </span>
           )}
           {client.paymentBasis === 'monthly_retainer' && (
@@ -171,9 +171,9 @@ export const ClientCard: React.FC<ClientCardProps> = ({
         </div>
 
         {/* 30-Day Cycle Dates Row */}
-        <div className="bg-surface-800 border border-surface-500 p-2.5 sm:p-3 rounded-lg grid grid-cols-2 gap-2 text-xs w-full min-w-0">
+        <div className="bg-bg-surface p-[11px] sm:p-[13px] rounded-lg grid grid-cols-2 gap-2 text-xs w-full min-w-0">
           <div className="min-w-0">
-            <span className="text-text-muted block text-[10px] font-semibold uppercase tracking-wider truncate">
+            <span className="text-text-secondary block text-[10px] font-semibold uppercase tracking-wider truncate">
               Prev Payment
             </span>
             <span className="font-semibold font-mono tabular-nums text-text-primary text-xs sm:text-sm truncate block mt-0.5">
@@ -181,8 +181,8 @@ export const ClientCard: React.FC<ClientCardProps> = ({
             </span>
           </div>
 
-          <div className="border-l border-surface-500 pl-2.5 min-w-0">
-            <span className="text-text-muted block text-[10px] font-semibold uppercase tracking-wider truncate">
+          <div className="border-l border-border-default pl-2.5 min-w-0">
+            <span className="text-text-secondary block text-[10px] font-semibold uppercase tracking-wider truncate">
               Next Due
             </span>
             <span className="font-semibold font-mono tabular-nums text-text-primary text-xs sm:text-sm truncate block mt-0.5">
@@ -194,7 +194,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
         {/* Financials & Rates */}
         <div className="flex items-center justify-between text-xs pt-0.5 gap-2 w-full min-w-0">
           <div className="min-w-0">
-            <span className="text-text-muted block text-[11px] truncate">
+            <span className="text-text-secondary block text-[11px] truncate">
               {client.paymentBasis === 'monthly_retainer' ? 'Retainer' : 'Default Rate'}
             </span>
             <span className="font-semibold font-mono tabular-nums text-text-primary text-xs sm:text-sm truncate block mt-0.5">
@@ -209,10 +209,10 @@ export const ClientCard: React.FC<ClientCardProps> = ({
           </div>
 
           <div className="text-right min-w-0">
-            <span className="text-text-muted block text-[11px] truncate">Pending</span>
+            <span className="text-text-secondary block text-[11px] truncate">Pending</span>
             <span
               className={`font-semibold font-mono tabular-nums text-xs sm:text-sm truncate block mt-0.5 ${
-                (financials.totalPendingAmount ?? 0) > 0 ? 'text-accent' : 'text-text-secondary'
+                (financials.totalPendingAmount ?? 0) > 0 ? 'text-accent-critical' : 'text-text-secondary'
               }`}
             >
               {formatCurrencyAmount(financials.totalPendingAmount ?? 0, client.currency)}
@@ -227,7 +227,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
           variant="secondary"
           size="sm"
           onClick={() => onSelect(client.id)}
-          className="flex-1 font-semibold justify-between h-9 px-3"
+          className="flex-1 font-semibold justify-between h-9 px-3 bg-bg-surface hover:bg-btn-secondary-hover"
         >
           <span className="truncate">{client.isClosed ? 'View History' : 'Open Dashboard'}</span>
           <ChevronRight size={14} className="shrink-0 text-text-secondary" />
@@ -240,7 +240,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
             e.stopPropagation();
             onEdit(client);
           }}
-          className="h-9 w-9 shrink-0"
+          className="h-9 w-9 shrink-0 bg-bg-surface hover:bg-btn-secondary-hover"
           title="Edit Client Profile"
         >
           <Edit2 size={13} />
@@ -254,7 +254,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
               e.stopPropagation();
               onReopenClient(client);
             }}
-            className="h-9 px-2.5 shrink-0"
+            className="h-9 px-2.5 shrink-0 bg-bg-surface hover:bg-btn-secondary-hover"
             title="Reopen Client"
           >
             <ArchiveRestore size={13} /> <span className="hidden min-[380px]:inline">Reopen</span>
@@ -269,7 +269,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
               const cInvoices = invoices.filter((inv) => inv.clientId === client.id);
               exportClientCSV(client, cWorkItems, cInvoices);
             }}
-            className="h-9 px-2.5 shrink-0"
+            className="h-9 px-2.5 shrink-0 bg-bg-surface hover:bg-btn-secondary-hover"
             title="Export to CSV"
           >
             <Download size={13} /> <span>CSV</span>

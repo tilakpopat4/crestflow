@@ -149,18 +149,18 @@ export default function GettingStartedCard({
   const progressPercent = Math.round((stepsCompleted / 5) * 100);
 
   return (
-    <div className="bg-[#1B1B22] rounded-xl p-4 sm:p-5 shadow-xs space-y-4 text-white">
+    <div className="bg-bg-surface-raised border border-border-default rounded-lg p-4 sm:p-5 space-y-4 text-text-primary">
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+            <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-text-primary">
               Getting Started
             </h3>
-            <span className="text-xs text-[#A1A1AA] font-medium">
+            <span className="text-xs text-text-secondary font-medium">
               ({stepsCompleted} of 5 completed)
             </span>
           </div>
-          <p className="text-xs text-[#A1A1AA] mt-1">
+          <p className="text-xs text-text-secondary mt-1">
             Log work, get paid by UPI without chasing.
           </p>
         </div>
@@ -168,18 +168,18 @@ export default function GettingStartedCard({
         <button
           type="button"
           onClick={handleDismiss}
-          className="p-1.5 text-[#A1A1AA] hover:text-white rounded-lg transition-colors cursor-pointer shrink-0"
+          className="p-1.5 text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg rounded-lg transition-colors duration-150 cursor-pointer shrink-0 border-0 bg-transparent"
           title="Dismiss onboarding guide"
           aria-label="Dismiss onboarding guide"
         >
-          <X size={16} />
+          <X size={16} strokeWidth={1.5} />
         </button>
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full bg-[#131318] h-1.5 rounded-full overflow-hidden">
+      <div className="w-full bg-bg-inset h-1.5 rounded-full overflow-hidden">
         <div
-          className="h-full bg-[#131318] transition-all duration-300"
+          className="h-full bg-text-primary transition-all duration-150"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
@@ -191,32 +191,32 @@ export default function GettingStartedCard({
           return (
             <div
               key={step.number}
-              className={`p-3.5 rounded-xl flex flex-col justify-between space-y-2.5 transition-colors ${
+              className={`p-3.5 rounded-lg border border-border-default flex flex-col justify-between space-y-2.5 transition-colors duration-150 ${
                 step.isDone
-                  ? 'bg-[#131318] text-[#A1A1AA] opacity-90'
-                  : 'bg-[#131318] text-white'
+                  ? 'bg-bg-surface text-text-secondary'
+                  : 'bg-bg-surface text-text-primary'
               }`}
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
                     Step {step.number}
                   </span>
                   {step.isDone ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#F7F7F8]">
-                      <Check size={12} strokeWidth={2.5} /> Done
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-text-primary">
+                      <Check size={12} strokeWidth={2} /> Done
                     </span>
                   ) : (
-                    <Circle size={13} className="text-[#A1A1AA]" />
+                    <Circle size={13} strokeWidth={1.5} className="text-text-secondary" />
                   )}
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <StepIcon size={14} className={step.isDone ? 'text-[#A1A1AA]' : 'text-white'} />
+                  <StepIcon size={14} strokeWidth={1.5} className={step.isDone ? 'text-text-secondary' : 'text-text-primary'} />
                   <h4 className="text-xs font-bold truncate">{step.title}</h4>
                 </div>
 
-                <p className="text-[11px] text-[#A1A1AA] leading-relaxed line-clamp-3">
+                <p className="text-xs text-text-secondary leading-relaxed line-clamp-3">
                   {step.description}
                 </p>
               </div>
@@ -226,10 +226,10 @@ export default function GettingStartedCard({
                   type="button"
                   onClick={step.onClick}
                   disabled={step.isDone}
-                  className={`w-full py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-colors ${
+                  className={`w-full py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-colors duration-150 border ${
                     step.isDone
-                      ? 'bg-[#1B1B22] text-[#A1A1AA] cursor-default'
-                      : 'bg-[#2A2A33] hover:bg-[#2A2A33] text-white cursor-pointer'
+                      ? 'bg-btn-disabled-bg text-btn-disabled-fg border-border-default cursor-not-allowed'
+                      : 'bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-transparent cursor-pointer'
                   }`}
                 >
                   {step.isDone ? 'Completed' : step.actionLabel}

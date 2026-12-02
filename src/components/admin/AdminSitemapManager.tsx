@@ -66,17 +66,17 @@ export const AdminSitemapManager: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-[#131318] dark:bg-[#131318] border border-[#2A2A33] dark:border-[#2A2A33] rounded-xl p-5 sm:p-6 shadow-2xs space-y-2">
+      <div className="bg-bg-surface border border-border-default rounded-xl p-5 sm:p-6 space-y-2">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-lg bg-surface-600 border border-surface-400 text-text-primary">
+            <span className="p-2 rounded-lg bg-bg-surface-raised border border-border-default text-text-primary">
               <Compass size={20} />
             </span>
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-[#F7F7F8] dark:text-[#F7F7F8]">
+              <h2 className="text-lg font-bold tracking-tight text-text-primary">
                 Portal Sitemap &amp; Connected Pages
               </h2>
-              <p className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA] mt-0.5">
+              <p className="text-xs text-text-secondary mt-0.5">
                 Live registry of every route, public portal, client intake channel, and workspace tab.
               </p>
             </div>
@@ -86,9 +86,9 @@ export const AdminSitemapManager: React.FC = () => {
             href="/sitemap.xml"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#131318] dark:bg-[#1B1B22] hover:bg-[#1B1B22] dark:hover:bg-[#1B1B22] text-xs font-semibold text-[#A1A1AA] dark:text-[#F7F7F8] transition-colors self-start sm:self-auto cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bg-surface hover:bg-bg-surface-raised text-xs font-semibold text-text-secondary transition-colors self-start sm:self-auto cursor-pointer"
           >
-            <FileCode size={14} className="text-[#FF2D4A] dark:text-[#FF2D4A]" />
+            <FileCode size={14} className="text-accent-critical-critical" />
             <span>View XML Sitemap</span>
             <ExternalLink size={12} />
           </a>
@@ -97,26 +97,26 @@ export const AdminSitemapManager: React.FC = () => {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 space-y-1 shadow-2xs border border-[#2A2A33] dark:border-[#2A2A33]">
-          <div className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">
+        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1 border border-border-default">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
             Connected Pages
           </div>
           <div className="text-2xl font-bold">{counts.all}</div>
         </div>
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 space-y-1 shadow-2xs border border-[#2A2A33] dark:border-[#2A2A33]">
-          <div className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">
+        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1 border border-border-default">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
             Public &amp; Legal
           </div>
-          <div className="text-2xl font-bold text-[#F7F7F8] dark:text-[#F7F7F8]">{counts.public}</div>
+          <div className="text-2xl font-bold text-text-primary">{counts.public}</div>
         </div>
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 space-y-1 shadow-2xs border border-[#2A2A33] dark:border-[#2A2A33]">
-          <div className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">
+        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1 border border-border-default">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
             Public Portals &amp; Intake
           </div>
-          <div className="text-2xl font-bold text-[#FF2D4A] dark:text-[#FF2D4A]">{counts.client}</div>
+          <div className="text-2xl font-bold text-accent-critical-critical">{counts.client}</div>
         </div>
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 space-y-1 shadow-2xs border border-[#2A2A33] dark:border-[#2A2A33]">
-          <div className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">
+        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1 border border-border-default">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
             Workspace Tabs
           </div>
           <div className="text-2xl font-bold">{counts.workspace}</div>
@@ -126,17 +126,17 @@ export const AdminSitemapManager: React.FC = () => {
       {/* Search & Category Filter */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A1A1AA]" size={16} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" size={16} />
           <input
             type="text"
             placeholder="Search pages by name, path, or access level..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-[#131318] dark:bg-[#131318] border border-[#2A2A33] dark:border-[#2A2A33] rounded-xl pl-10 pr-4 py-2 text-sm outline-none focus:border-indigo-600 transition-colors"
+            className="w-full bg-bg-surface border border-border-default rounded-xl pl-10 pr-4 py-2 text-sm outline-none focus:border-border-default transition-colors"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 bg-[#131318] dark:bg-[#1B1B22]/80 p-1 rounded-xl self-start sm:self-auto overflow-x-auto max-w-full">
+        <div className="flex items-center gap-1.5 bg-bg-surface p-1 rounded-xl self-start sm:self-auto overflow-x-auto max-w-full">
           {[
             { id: 'all', label: `All (${counts.all})` },
             { id: 'public', label: `Public (${counts.public})` },
@@ -151,8 +151,8 @@ export const AdminSitemapManager: React.FC = () => {
                 onClick={() => setSelectedCategory(cat.id as any)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border-0 whitespace-nowrap ${
                   isActive
-                    ? 'bg-[#1B1B22] text-white'
-                    : 'text-[#A1A1AA] dark:text-[#A1A1AA] hover:text-[#F7F7F8] hover:bg-[#1B1B22] dark:hover:bg-[#1B1B22]'
+                    ? 'bg-bg-surface-raised text-text-primary'
+                    : 'text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised'
                 }`}
               >
                 {cat.label}
@@ -163,51 +163,51 @@ export const AdminSitemapManager: React.FC = () => {
       </div>
 
       {/* Pages Table / Card Grid */}
-      <div className="bg-[#131318] dark:bg-[#131318] border border-[#2A2A33] dark:border-[#2A2A33] rounded-xl overflow-hidden shadow-2xs">
-        <div className="divide-y divide-[#2A2A33] dark:divide-[#2A2A33]">
+      <div className="bg-bg-surface border border-border-default rounded-xl overflow-hidden">
+        <div className="divide-y divide-border-default">
           {filteredPages.map((page) => {
             const isCopied = copiedId === page.id;
             const fullUrl = `${origin}${page.samplePath}`;
             return (
               <div
                 key={page.id}
-                className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#131318]/60 dark:hover:bg-[#1B1B22] transition-colors"
+                className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-bg-surface transition-colors"
               >
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-sm text-[#F7F7F8] dark:text-[#F7F7F8]">
+                    <span className="font-semibold text-sm text-text-primary">
                       {page.name}
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide uppercase ${
                         page.category === 'public'
-                          ? 'bg-[#131318] dark:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#A1A1AA]'
+                          ? 'bg-bg-surface text-text-secondary'
                           : page.category === 'client'
-                          ? 'bg-[#131318] dark:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#A1A1AA]'
+                          ? 'bg-bg-surface text-text-secondary'
                           : page.category === 'workspace'
-                          ? 'bg-[#131318] dark:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#A1A1AA]'
-                          : 'bg-[#131318] text-white dark:bg-[#1B1B22]'
+                          ? 'bg-bg-surface text-text-secondary'
+                          : 'bg-bg-surface text-text-primary'
                       }`}
                     >
                       {page.accessLevel}
                     </span>
                     {page.inXmlSitemap && (
-                      <span className="text-[10px] text-[#A1A1AA] font-mono">
+                      <span className="text-[10px] text-text-secondary font-mono">
                         (sitemap.xml)
                       </span>
                     )}
                   </div>
 
-                  <p className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA] leading-relaxed">
+                  <p className="text-xs text-text-secondary leading-relaxed">
                     {page.description}
                   </p>
 
-                  <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA] dark:text-[#A1A1AA]">
-                    <span className="font-semibold text-[#FF2D4A] dark:text-[#FF2D4A]">
+                  <div className="flex items-center gap-2 text-xs font-mono text-text-secondary">
+                    <span className="font-semibold text-accent-critical-critical">
                       {page.path}
                     </span>
-                    <span className="text-[#A1A1AA]">→</span>
-                    <span className="text-[#A1A1AA] truncate">{fullUrl}</span>
+                    <span className="text-text-secondary">→</span>
+                    <span className="text-text-secondary truncate">{fullUrl}</span>
                   </div>
                 </div>
 
@@ -215,10 +215,10 @@ export const AdminSitemapManager: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => copyUrl(page.samplePath, page.id)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#131318] hover:bg-[#1B1B22] dark:bg-[#1B1B22] dark:hover:bg-[#1B1B22] text-xs font-semibold text-[#A1A1AA] dark:text-[#F7F7F8] transition-colors cursor-pointer border-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bg-surface hover:bg-bg-surface-raised text-xs font-semibold text-text-secondary transition-colors cursor-pointer border-0"
                     title="Copy full URL"
                   >
-                    {isCopied ? <Check size={13} className="text-[#FF2D4A]" /> : <Copy size={13} />}
+                    {isCopied ? <Check size={13} className="text-accent-critical-critical" /> : <Copy size={13} />}
                     <span>{isCopied ? 'Copied' : 'Copy'}</span>
                   </button>
 
@@ -226,7 +226,7 @@ export const AdminSitemapManager: React.FC = () => {
                     href={page.samplePath}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary text-xs font-semibold transition-colors cursor-pointer"
                     title="Open page in new tab"
                   >
                     <span>Open</span>

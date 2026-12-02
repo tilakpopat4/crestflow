@@ -7,7 +7,7 @@ import RefundPolicyPage from '../RefundPolicyPage';
 import ContactPage from '../ContactPage';
 import PricingPage from '../subscription/PricingPage';
 import Footer from '../Footer';
-import Logo from '../Logo';
+import Logo, { BrandWordmark } from '../Logo';
 
 interface PublicPageViewProps {
   currentRoute: AppRoute;
@@ -21,27 +21,27 @@ export default function PublicPageView({
   onNavigate,
 }: PublicPageViewProps) {
   return (
-    <div className="min-h-screen bg-[#0B0B0E] text-[#F7F7F8] flex flex-col justify-between">
+    <div className="min-h-screen bg-bg-app text-text-primary flex flex-col justify-between">
       {/* Public Top Header */}
-      <header className="border-b border-[#2A2A33] bg-[#131318] px-4 sm:px-8 py-3 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <header className="border-b border-border-default bg-bg-surface px-4 sm:px-8 py-3 sticky top-0 z-40">
+        <div className="max-w-[1280px] mx-auto flex items-center justify-between">
           <button
             type="button"
             onClick={() => onNavigate('dashboard')}
-            className="flex items-center gap-2 cursor-pointer border-none bg-transparent"
+            className="flex items-center gap-2 cursor-pointer border-0 bg-transparent"
           >
             <Logo className="w-7 h-7" />
-            <span className="font-bold text-[#F7F7F8] text-base tracking-tight">CrestFlow</span>
+            <BrandWordmark className="h-[19px]" />
           </button>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => onNavigate('pricing')}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors cursor-pointer border-none ${
+              className={`text-xs px-3 py-1.5 rounded-full transition-colors duration-150 cursor-pointer border-0 ${
                 currentRoute === 'pricing'
-                  ? 'bg-[#1B1B22] text-[#F7F7F8]'
-                  : 'text-[#A1A1AA] hover:text-[#F7F7F8] bg-transparent'
+                  ? 'bg-pill-active-bg text-pill-active-fg font-semibold'
+                  : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'
               }`}
             >
               Pricing
@@ -49,7 +49,7 @@ export default function PublicPageView({
             <button
               type="button"
               onClick={() => onNavigate('dashboard')}
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg cf-btn-primary transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 transition-colors duration-150 cursor-pointer"
             >
               {user ? 'Open Workspace' : 'Sign In'}
             </button>

@@ -19,9 +19,9 @@ describe('Visual & Copy Fixes Verification Suite', () => {
     assert.ok(!sidebarContent.includes('<>CrestFlow<span'), 'Sidebar must not concatenate raw CrestFlowPro');
     assert.ok(!headerContent.includes('<>CrestFlow<span'), 'GlobalHeader must not concatenate raw CrestFlowPro');
 
-    // Both files render CrestFlow and a distinct PRO badge
-    assert.ok(sidebarContent.includes('<span>CrestFlow</span>') && sidebarContent.includes('PRO'));
-    assert.ok(headerContent.includes('<span>CrestFlow</span>') && headerContent.includes('PRO'));
+    // Both files render CrestFlow BrandWordmark and a distinct PRO badge
+    assert.ok(sidebarContent.includes('BrandWordmark') && sidebarContent.includes('CrestFlow') && sidebarContent.includes('PRO'));
+    assert.ok(headerContent.includes('BrandWordmark') && headerContent.includes('CrestFlow') && headerContent.includes('PRO'));
   });
 
   it('2. Dark Chart Theme: Dashboard chart components enforce dark theme tokens', () => {
@@ -31,12 +31,9 @@ describe('Visual & Copy Fixes Verification Suite', () => {
     const dashboardContent = fs.readFileSync(dashboardTabPath, 'utf-8');
     const revChartContent = fs.readFileSync(revChartPath, 'utf-8');
 
-    // Card background #1B1B22/#282828 and dark tooltip styles
-    assert.ok(dashboardContent.includes("backgroundColor: '#1B1B22'") || dashboardContent.includes("backgroundColor: '#282828'"));
-    assert.ok(dashboardContent.includes('stroke="#2A2A33"') || dashboardContent.includes('stroke="#444444"'));
-
-    // RevenueComparisonChart uses dark raised card and line border
-    assert.ok(revChartContent.includes("stroke-[#1B1B22]") || revChartContent.includes("stroke-[#282828]"));
+    // Semantic dark tokens on dashboard and chart
+    assert.ok(dashboardContent.includes('bg-bg-surface-raised') && dashboardContent.includes('border-border-default'));
+    assert.ok(revChartContent.includes('stroke-border-default') && revChartContent.includes('stroke-bg-surface-raised'));
   });
 
   it('3. Social Links: Filters empty URLs and correctly supports Instagram', () => {

@@ -1,7 +1,30 @@
+import DOMPurify from 'dompurify';
 import { Invoice, Client, UserProfile, InvoiceDeliverable } from '../types';
 import { generateUpiQrCodeDataUrl, isValidUpiId } from './upiQr';
 import { preprocessElementStylesForPdf, replaceUnsupportedColorsWithRgb } from './pdfColorEngine';
 import { formatInvoiceNumber } from './invoiceUtils';
+import { renderGstDocumentHtml } from './gstPdfTemplate';
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeAssetHref(rawUrl: unknown): string | null {
+  if (typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
 
 export function renderDocumentHtml(params: {
   invoice: Invoice;
@@ -14,6 +37,14 @@ export function renderDocumentHtml(params: {
   hideFinance?: boolean;
   deliverables?: InvoiceDeliverable[];
 }): string {
+  if (!params.hideFinance && (params.invoice.gstSnapshot || params.invoice.documentType)) {
+    return renderGstDocumentHtml({
+      invoice: params.invoice,
+      client: params.client,
+      profile: params.profile,
+      qrDataUrl: params.qrDataUrl,
+    });
+  }
   const invoiceNo = formatInvoiceNumber(params.invoice);
 
   const issueDateStr = new Date(params.invoice.date).toLocaleDateString('en-GB', {
@@ -104,13 +135,13 @@ export function renderDocumentHtml(params: {
           <!-- Left: Business / Freelancer Name & Contact -->
           <div style="max-width: 58%;">
             <div style="font-family: Georgia, 'Playfair Display', serif; font-size: 21px; font-weight: 700; color: #1e293b; letter-spacing: -0.2px; line-height: 1.25;">
-              ${senderName}
+              ${escapeHtml(senderName)}
             </div>
             <div style="font-size: 12px; color: #64748b; margin-top: 4px; font-weight: 400;">
-              ${senderTitle}
+              ${escapeHtml(senderTitle)}
             </div>
             <div style="font-size: 11.5px; color: #64748b; margin-top: 3px;">
-              ${senderEmail} | ${senderPhone}
+              ${escapeHtml(senderEmail)} | ${escapeHtml(senderPhone)}
             </div>
           </div>
 
@@ -120,13 +151,13 @@ export function renderDocumentHtml(params: {
               ${isWorkSummary ? 'WORK SUMMARY' : 'INVOICE'}
             </div>
             <div style="font-size: 11.5px; color: #1e293b; margin-top: 8px; font-weight: 600;">
-              Invoice No: <span style="font-weight: 700;">${invoiceNo}</span>
+              Invoice No: <span style="font-weight: 700;">${escapeHtml(invoiceNo)}</span>
             </div>
             <div style="font-size: 11.5px; color: #475569; margin-top: 3px;">
-              Date: <span style="color: #0f172a; font-weight: 500;">${issueDateStr}</span>
+              Date: <span style="color: #0f172a; font-weight: 500;">${escapeHtml(issueDateStr)}</span>
             </div>
             <div style="font-size: 11.5px; color: #475569; margin-top: 3px;">
-              Status: <span style="font-weight: 700; color: #1e293b; text-transform: uppercase;">${params.invoice.status ? params.invoice.status.toUpperCase() : 'PENDING'}</span>
+              Status: <span style="font-weight: 700; color: #1e293b; text-transform: uppercase;">${escapeHtml(params.invoice.status ? params.invoice.status.toUpperCase() : 'PENDING')}</span>
             </div>
           </div>
         </div>
@@ -142,11 +173,11 @@ export function renderDocumentHtml(params: {
               B I L L &nbsp; T O
             </div>
             <div style="font-size: 14.5px; font-weight: 700; color: #0f172a; margin-bottom: 2px;">
-              ${clientName}
+              ${escapeHtml(clientName)}
             </div>
-            ${clientSubOrProject ? `<div style="font-size: 12px; color: #64748b; margin-bottom: 2px;">${clientSubOrProject}</div>` : ''}
+            ${clientSubOrProject ? `<div style="font-size: 12px; color: #64748b; margin-bottom: 2px;">${escapeHtml(clientSubOrProject)}</div>` : ''}
             <div style="font-size: 11px; color: #64748b;">
-              ${clientContact}
+              ${escapeHtml(clientContact)}
             </div>
           </div>
 
@@ -156,10 +187,10 @@ export function renderDocumentHtml(params: {
               D E T A I L S
             </div>
             <div style="font-size: 12px; color: #475569; margin-bottom: 3px;">
-              Invoice type: <span style="font-weight: 500; color: #0f172a;">${invoiceTypeLabel}</span>
+              Invoice type: <span style="font-weight: 500; color: #0f172a;">${escapeHtml(invoiceTypeLabel)}</span>
             </div>
             <div style="font-size: 12px; color: #475569;">
-              Last payment: <span style="font-weight: 500; color: #0f172a;">${lastPaymentStr}</span>
+              Last payment: <span style="font-weight: 500; color: #0f172a;">${escapeHtml(lastPaymentStr)}</span>
             </div>
           </div>
         </div>
@@ -167,8 +198,8 @@ export function renderDocumentHtml(params: {
     ` : `
       <div style="border-bottom: 1px solid #cbd5e1; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box;">
         <div>
-          <span style="font-size: 13px; font-weight: 700; color: #0f172a;">${senderName}</span>
-          <span style="font-size: 11px; color: #64748b; margin-left: 10px; font-weight: 600;">${invoiceNo} (Continued)</span>
+          <span style="font-size: 13px; font-weight: 700; color: #0f172a;">${escapeHtml(senderName)}</span>
+          <span style="font-size: 11px; color: #64748b; margin-left: 10px; font-weight: 600;">${escapeHtml(invoiceNo)} (Continued)</span>
         </div>
         <div style="font-size: 10.5px; font-weight: 600; color: #64748b;">
           Page ${pageIdx + 1} of ${totalPages}
@@ -195,19 +226,21 @@ export function renderDocumentHtml(params: {
         const itemDateStr = item.date ? new Date(item.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : issueDateStr;
         const subOrProject = item.subClientName || clientSubOrProject;
         const subtitle = subOrProject ? `${subOrProject} · ${itemDateStr}` : itemDateStr;
-        const videoLink = item.videoUrl
-          ? `<a href="${item.videoUrl}" target="_blank" rel="noopener noreferrer" style="color: #4f46e5; text-decoration: underline; margin-left: 6px; font-size: ${subtitleFontSize};">View Asset &nearr;</a>`
+        const safeVideoUrl = safeAssetHref(item.videoUrl);
+        const videoLink = safeVideoUrl
+          ? `<a href="${escapeHtml(safeVideoUrl)}" target="_blank" rel="noopener noreferrer" style="color: #4f46e5; text-decoration: underline; margin-left: 6px; font-size: ${subtitleFontSize};">View Asset &nearr;</a>`
           : '';
+        const itemQty = Number(item.quantity) || 1;
         return `
           <tr style="border-bottom: 1px solid #f1f5f9;">
             <td style="padding: ${rowPaddingY}px 8px; font-size: ${numberFontSize}; color: #64748b; vertical-align: middle; width: 34px;">${itemIdx + 1}</td>
             <td style="padding: ${rowPaddingY}px 10px; vertical-align: middle;">
-              <div style="font-size: ${titleFontSize}; font-weight: 700; color: #0f172a; line-height: ${titleLineHeight};">${item.title || 'Creative Deliverable'}</div>
+              <div style="font-size: ${titleFontSize}; font-weight: 700; color: #0f172a; line-height: ${titleLineHeight};">${escapeHtml(item.title || 'Creative Deliverable')}</div>
               <div style="font-size: ${subtitleFontSize}; color: #64748b; margin-top: ${subtitleMarginTop};">
-                ${subtitle} ${videoLink}
+                ${escapeHtml(subtitle)} ${videoLink}
               </div>
             </td>
-            <td style="padding: ${rowPaddingY}px 8px; font-size: ${cellFontSize}; color: #334155; text-align: center; vertical-align: middle; width: 50px;">${item.quantity || 1}</td>
+            <td style="padding: ${rowPaddingY}px 8px; font-size: ${cellFontSize}; color: #334155; text-align: center; vertical-align: middle; width: 50px;">${itemQty}</td>
           </tr>
         `;
       }).join('');
@@ -217,8 +250,9 @@ export function renderDocumentHtml(params: {
         const itemDateStr = item.date ? new Date(item.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : issueDateStr;
         const subOrProject = item.subClientName || clientSubOrProject;
         const subtitle = subOrProject ? `${subOrProject} · ${itemDateStr}` : itemDateStr;
-        const videoLink = item.videoUrl
-          ? `<a href="${item.videoUrl}" target="_blank" rel="noopener noreferrer" style="color: #4f46e5; text-decoration: underline; margin-left: 6px; font-size: ${subtitleFontSize};">View Asset &nearr;</a>`
+        const safeVideoUrl = safeAssetHref(item.videoUrl);
+        const videoLink = safeVideoUrl
+          ? `<a href="${escapeHtml(safeVideoUrl)}" target="_blank" rel="noopener noreferrer" style="color: #4f46e5; text-decoration: underline; margin-left: 6px; font-size: ${subtitleFontSize};">View Asset &nearr;</a>`
           : '';
         const itemRate = Number(item.rate) || 0;
         const itemQty = Number(item.quantity) || 1;
@@ -239,9 +273,9 @@ export function renderDocumentHtml(params: {
           <tr style="border-bottom: 1px solid #f1f5f9;">
             <td style="padding: ${rowPaddingY}px 8px; font-size: ${numberFontSize}; color: #64748b; vertical-align: middle; width: 34px;">${itemIdx + 1}</td>
             <td style="padding: ${rowPaddingY}px 10px; vertical-align: middle;">
-              <div style="font-size: ${titleFontSize}; font-weight: 700; color: #0f172a; line-height: ${titleLineHeight};">${item.title || 'Creative Service / Deliverable'}</div>
+              <div style="font-size: ${titleFontSize}; font-weight: 700; color: #0f172a; line-height: ${titleLineHeight};">${escapeHtml(item.title || 'Creative Service / Deliverable')}</div>
               <div style="font-size: ${subtitleFontSize}; color: #64748b; margin-top: ${subtitleMarginTop};">
-                ${subtitle} ${videoLink}
+                ${escapeHtml(subtitle)} ${videoLink}
               </div>
             </td>
             <td style="padding: ${rowPaddingY}px 8px; font-size: ${cellFontSize}; color: #334155; text-align: center; vertical-align: middle; width: 50px;">${itemQty}</td>
@@ -312,7 +346,7 @@ export function renderDocumentHtml(params: {
                 ${discount > 0 ? `
                 <tr>
                   <td style="padding: 3px 0; color: #475569;">
-                    Discount ${params.invoice.discountDescription ? `[${params.invoice.discountDescription}]` : ''}
+                    Discount ${params.invoice.discountDescription ? `[${escapeHtml(params.invoice.discountDescription)}]` : ''}
                   </td>
                   <td style="padding: 3px 0; text-align: right; color: #0f172a; font-weight: 500; font-variant-numeric: tabular-nums;">
                     – ₹ ${discount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -322,7 +356,7 @@ export function renderDocumentHtml(params: {
                 ${extraCost > 0 ? `
                 <tr>
                   <td style="padding: 3px 0; color: #475569;">
-                    Extra cost ${params.invoice.extraCostDescription ? `[${params.invoice.extraCostDescription}]` : ''}
+                    Extra cost ${params.invoice.extraCostDescription ? `[${escapeHtml(params.invoice.extraCostDescription)}]` : ''}
                   </td>
                   <td style="padding: 3px 0; text-align: right; color: #0f172a; font-weight: 500; font-variant-numeric: tabular-nums;">
                     ₹ ${extraCost.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -357,10 +391,10 @@ export function renderDocumentHtml(params: {
                     P A Y &nbsp; V I A &nbsp; U P I
                   </div>
                   <div style="font-size: 12px; color: #334155; line-height: 1.6;">
-                    <div>Payee: <span style="font-weight: 700; color: #0f172a;">${senderName}</span></div>
-                    <div>UPI ID: <span style="font-weight: 700; color: #0f172a;">${upiId}</span></div>
+                    <div>Payee: <span style="font-weight: 700; color: #0f172a;">${escapeHtml(senderName)}</span></div>
+                    <div>UPI ID: <span style="font-weight: 700; color: #0f172a;">${escapeHtml(upiId)}</span></div>
                     <div>Amount: <span style="font-weight: 700; color: #0f172a;">₹ ${grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-                    <div>Payment note: <span style="font-weight: 600; color: #0f172a;">${invoiceNo}</span></div>
+                    <div>Payment note: <span style="font-weight: 600; color: #0f172a;">${escapeHtml(invoiceNo)}</span></div>
                   </div>
 
                   <div style="margin-top: 10px; font-size: 10.5px; color: #64748b; line-height: 1.4;">
@@ -387,7 +421,7 @@ export function renderDocumentHtml(params: {
                     P A Y M E N T &nbsp; D E T A I L S
                   </div>
                   <div style="font-size: 12px; color: #334155; line-height: 1.6;">
-                    <div>Payee: <span style="font-weight: 700; color: #0f172a;">${senderName}</span></div>
+                    <div>Payee: <span style="font-weight: 700; color: #0f172a;">${escapeHtml(senderName)}</span></div>
                     <div>Amount due: <span style="font-weight: 700; color: #0f172a;">₹ ${grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
                   </div>
                 </div>
@@ -467,7 +501,7 @@ export function printDocumentHtml(htmlContent: string, documentTitle: string = '
     <!DOCTYPE html>
     <html>
       <head>
-        <title>${documentTitle}</title>
+        <title>${escapeHtml(documentTitle)}</title>
         <meta charset="utf-8" />
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -617,9 +651,12 @@ export async function generateOffscreenPdfBlob(params: {
     }
   }
 
-  container.innerHTML = renderDocumentHtml({
+  const rawHtml = renderDocumentHtml({
     ...params,
     qrDataUrl
+  });
+  container.innerHTML = DOMPurify.sanitize(rawHtml, {
+    ADD_ATTR: ['style', 'target', 'rel'],
   });
 
   document.body.appendChild(container);

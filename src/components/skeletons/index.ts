@@ -7,4 +7,5 @@ export { ReviewsSkeleton } from './ReviewsSkeleton';
 export { ProfileSkeleton } from './ProfileSkeleton';
 export { BillingSkeleton } from './BillingSkeleton';
 export { PublicProfileSkeleton } from './PublicProfileSkeleton';
+export { PortfolioEditorSkeleton } from './PortfolioEditorSkeleton';
 export { WorkspaceShellSkeleton } from './WorkspaceShellSkeleton';

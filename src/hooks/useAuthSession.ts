@@ -3,6 +3,8 @@ import {
   User,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -21,6 +23,11 @@ export function useAuthSession() {
   });
 
   useEffect(() => {
+    getRedirectResult(auth).catch((err) => {
+      if (err?.code && err.code !== 'auth/popup-closed-by-user') {
+        console.warn('Redirect sign-in result error:', err);
+      }
+    });
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
@@ -89,7 +96,17 @@ export function useAuthSession() {
         });
       }
     } catch (err: any) {
-      if (err?.code !== 'auth/popup-closed-by-user') {
+      if (
+        err?.code === 'auth/popup-blocked' ||
+        err?.code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr: any) {
+          alert(`Sign in error: ${redirectErr?.message || err.message}`);
+        }
+      } else if (err?.code !== 'auth/popup-closed-by-user') {
         alert(`Sign in error: ${err.message}`);
       }
     } finally {
@@ -130,6 +147,8 @@ export function useAuthSession() {
         msg = 'Password should be at least 6 characters.';
       } else if (err.code === 'auth/invalid-email') {
         msg = 'Please enter a valid email address.';
+      } else if (err.code === 'auth/operation-not-allowed') {
+        msg = 'Email/Password accounts are currently disabled in Firebase Console. Please sign in using "Continue with Google" or enable Email/Password in Firebase Console.';
       }
       return { success: false, error: msg };
     } finally {
@@ -149,6 +168,8 @@ export function useAuthSession() {
         msg = 'Invalid email or password. Please verify your credentials.';
       } else if (err.code === 'auth/too-many-requests') {
         msg = 'Too many failed login attempts. Please try again later or reset password.';
+      } else if (err.code === 'auth/operation-not-allowed') {
+        msg = 'Email/Password sign-in is not enabled in Firebase Console. Please sign in with Google or enable Email/Password provider in Firebase Console.';
       }
       return { success: false, error: msg };
     } finally {

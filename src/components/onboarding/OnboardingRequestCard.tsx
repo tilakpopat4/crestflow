@@ -34,7 +34,7 @@ export const OnboardingRequestCard: React.FC<OnboardingRequestCardProps> = ({
       case 'accepted':
         return <span className="text-xs font-medium text-text-primary">Accepted</span>;
       case 'declined':
-        return <span className="text-xs font-medium text-text-muted">Declined</span>;
+        return <span className="text-xs font-medium text-text-secondary">Declined</span>;
       case 'pending':
       default:
         return <span className="text-xs font-medium text-text-secondary">Pending</span>;
@@ -42,7 +42,7 @@ export const OnboardingRequestCard: React.FC<OnboardingRequestCardProps> = ({
   };
 
   return (
-    <Card className="p-4 sm:p-5 flex flex-col justify-between gap-4 bg-surface-700 border-surface-400">
+    <Card className="p-4 sm:p-5 flex flex-col justify-between gap-4 bg-bg-surface-raised border-border-default">
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -56,7 +56,7 @@ export const OnboardingRequestCard: React.FC<OnboardingRequestCardProps> = ({
 
           <div className="flex flex-col items-end gap-1 shrink-0">
             {renderStatus()}
-            <span className="text-xs text-text-muted flex items-center gap-1 font-mono tabular-nums">
+            <span className="text-xs text-text-secondary flex items-center gap-1 font-mono tabular-nums">
               <Clock size={12} />
               {formattedDate}
             </span>
@@ -72,17 +72,17 @@ export const OnboardingRequestCard: React.FC<OnboardingRequestCardProps> = ({
           </div>
         )}
 
-        <div className="bg-surface-800 border border-surface-400 rounded-lg p-3 text-xs text-text-secondary leading-relaxed whitespace-pre-line">
+        <div className="bg-bg-surface border border-border-default rounded-lg p-3 text-xs text-text-secondary leading-relaxed whitespace-pre-line">
           {request.projectDetails}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-text-muted">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-text-secondary">
           {request.contactPhone && (
             <a
               href={`tel:${request.contactPhone}`}
               className="inline-flex items-center gap-1.5 hover:text-text-primary transition-colors"
             >
-              <Phone size={13} className="text-text-muted" />
+              <Phone size={13} className="text-text-secondary" />
               <span className="font-mono tabular-nums">{request.contactPhone}</span>
             </a>
           )}
@@ -92,7 +92,7 @@ export const OnboardingRequestCard: React.FC<OnboardingRequestCardProps> = ({
               href={`mailto:${request.contactEmail}`}
               className="inline-flex items-center gap-1.5 hover:text-text-primary transition-colors"
             >
-              <Mail size={13} className="text-text-muted" />
+              <Mail size={13} className="text-text-secondary" />
               <span>{request.contactEmail}</span>
             </a>
           )}
@@ -111,7 +111,7 @@ export const OnboardingRequestCard: React.FC<OnboardingRequestCardProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-2 pt-3 border-t border-surface-400/80">
+      <div className="flex items-center justify-end gap-2 pt-3 border-t border-border-default">
         {request.status === 'pending' && (
           <>
             <Button
@@ -149,7 +149,7 @@ export const OnboardingRequestCard: React.FC<OnboardingRequestCardProps> = ({
           <button
             type="button"
             onClick={() => onRestore(request)}
-            className="text-xs font-medium text-text-muted hover:text-text-primary cursor-pointer border-0 bg-transparent"
+            className="text-xs font-medium text-text-secondary hover:text-text-primary cursor-pointer border-0 bg-transparent"
           >
             Restore
           </button>

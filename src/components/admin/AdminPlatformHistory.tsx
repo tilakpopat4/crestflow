@@ -56,66 +56,66 @@ export default function AdminPlatformHistory({
     <div className="space-y-6">
       {/* Top Aggregation Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#131318] border border-[#2A2A33] rounded-xl p-4 sm:p-5 space-y-1 shadow-xs">
-          <div className="text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">
+        <div className="bg-bg-surface border border-border-default rounded-xl p-4 sm:p-5 space-y-1">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
             Total Invoices Created
           </div>
-          <div className="text-2xl sm:text-3xl font-bold text-white">
+          <div className="text-2xl sm:text-3xl font-bold text-text-primary">
             {stats.totalInvoices}
           </div>
         </div>
 
-        <div className="bg-[#131318] border border-[#2A2A33] rounded-xl p-4 sm:p-5 space-y-1 shadow-xs">
-          <div className="text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">
+        <div className="bg-bg-surface border border-border-default rounded-xl p-4 sm:p-5 space-y-1">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
             Total Billed Volume
           </div>
-          <div className="text-2xl sm:text-3xl font-bold text-white">
+          <div className="text-2xl sm:text-3xl font-bold text-text-primary">
             ₹{stats.totalBilledVolume.toLocaleString()}
           </div>
         </div>
 
-        <div className="bg-[#131318] border border-[#2A2A33] rounded-xl p-4 sm:p-5 space-y-1 shadow-xs">
-          <div className="text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">
+        <div className="bg-bg-surface border border-border-default rounded-xl p-4 sm:p-5 space-y-1">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
             Total Clients Added
           </div>
-          <div className="text-2xl sm:text-3xl font-bold text-white">
+          <div className="text-2xl sm:text-3xl font-bold text-text-primary">
             {stats.totalClients}
           </div>
         </div>
 
-        <div className="bg-[#131318] border border-[#2A2A33] rounded-xl p-4 sm:p-5 space-y-1 shadow-xs">
-          <div className="text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">
+        <div className="bg-bg-surface border border-border-default rounded-xl p-4 sm:p-5 space-y-1">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
             Work Items Logged
           </div>
-          <div className="text-2xl sm:text-3xl font-bold text-white">
+          <div className="text-2xl sm:text-3xl font-bold text-text-primary">
             {stats.totalWorkItems}
           </div>
         </div>
       </div>
 
       {/* Invoices Audit Table */}
-      <div className="bg-[#131318] border border-[#2A2A33] rounded-xl overflow-hidden shadow-xs">
-        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2A2A33]">
+      <div className="bg-bg-surface border border-border-default rounded-xl overflow-hidden">
+        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-default">
           <div>
-            <h2 className="text-lg font-bold text-white">
+            <h2 className="text-lg font-bold text-text-primary">
               Platform Activity & Invoices Log
             </h2>
-            <p className="text-xs text-[#A1A1AA] mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               Complete historical record of all invoices generated across the application.
             </p>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
             {/* Filter Pills */}
-            <div className="flex bg-[#0B0B0E] p-1 rounded-lg text-xs font-medium border border-[#2A2A33]">
+            <div className="flex bg-bg-app p-[5px] rounded-lg text-xs font-medium gap-0.5">
               {(['all', 'paid', 'invoiced', 'overdue'] as const).map((st) => (
                 <button
                   key={st}
                   onClick={() => setStatusFilter(st)}
                   className={`px-3 py-1.5 rounded-md capitalize transition-colors duration-120 border-0 cursor-pointer text-xs ${
                     statusFilter === st
-                      ? 'bg-[#1B1B22] text-white font-semibold shadow-xs'
-                      : 'text-[#A1A1AA] hover:text-white'
+                      ? 'bg-bg-surface-raised text-text-primary font-semibold'
+                      : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
                   }`}
                 >
                   {st}
@@ -125,19 +125,19 @@ export default function AdminPlatformHistory({
 
             {/* Search Input */}
             <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-[#A1A1AA] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-text-secondary absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search invoice, client, UID..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#0B0B0E] border border-[#2A2A33] rounded-lg pl-9 pr-3.5 py-1.5 text-xs text-white placeholder:text-[#A1A1AA] outline-none focus:border-[#FF2D4A] transition-colors duration-120"
+                className="w-full bg-bg-app border border-border-default rounded-lg pl-9 pr-3.5 py-1.5 text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-input-border-error transition-colors duration-120"
               />
             </div>
 
             <button
               onClick={onRefresh}
-              className="p-1.5 text-[#A1A1AA] hover:text-white rounded-lg hover:bg-[#1B1B22] border-0 cursor-pointer"
+              className="p-1.5 text-text-secondary hover:text-text-primary rounded-lg hover:bg-bg-surface-raised border-0 cursor-pointer"
               title="Refresh activity feed"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -147,13 +147,13 @@ export default function AdminPlatformHistory({
 
         <div className="overflow-x-auto">
           {loading ? (
-            <div className="p-12 text-center text-[#A1A1AA] text-xs">Loading platform history...</div>
+            <div className="p-12 text-center text-text-secondary text-xs">Loading platform history...</div>
           ) : filteredInvoices.length === 0 ? (
-            <div className="p-12 text-center text-[#A1A1AA] text-xs">No invoices matching criteria.</div>
+            <div className="p-12 text-center text-text-secondary text-xs">No invoices matching criteria.</div>
           ) : (
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-[#0B0B0E] text-[#A1A1AA] uppercase tracking-wider font-semibold border-b border-[#2A2A33]">
+                <tr className="bg-bg-app text-text-secondary uppercase tracking-wider font-semibold border-b border-border-default">
                   <th className="p-4">Invoice #</th>
                   <th className="p-4">Freelancer</th>
                   <th className="p-4">Client</th>
@@ -162,51 +162,51 @@ export default function AdminPlatformHistory({
                   <th className="p-4 text-right">Created Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2A2A33]">
+              <tbody className="divide-y divide-border-default">
                 {filteredInvoices.map((inv: any) => (
                   <tr
                     key={inv.id}
-                    className="hover:bg-[#1B1B22]/50 transition-colors duration-120"
+                    className="hover:bg-bg-surface-raised transition-colors duration-120"
                   >
-                    <td className="p-4 font-mono font-bold text-[#A1A1AA]">
+                    <td className="p-4 font-mono font-bold text-text-secondary">
                       {inv.invoiceNumber || inv.id.slice(0, 8)}
                     </td>
                     <td className="p-4">
-                      <div className="font-semibold text-white">
+                      <div className="font-semibold text-text-primary">
                         {inv.freelancerName}
                       </div>
-                      <div className="text-[11px] text-[#A1A1AA] font-mono">{inv.freelancerEmail}</div>
+                      <div className="text-[11px] text-text-secondary font-mono">{inv.freelancerEmail}</div>
                     </td>
                     <td className="p-4">
-                      <div className="font-semibold text-white">
+                      <div className="font-semibold text-text-primary">
                         {inv.clientName || 'Unnamed Client'}
                       </div>
                       {inv.clientEmail && (
-                        <div className="text-[11px] text-[#A1A1AA]">{inv.clientEmail}</div>
+                        <div className="text-[11px] text-text-secondary">{inv.clientEmail}</div>
                       )}
                     </td>
-                    <td className="p-4 font-bold text-white text-sm">
+                    <td className="p-4 font-bold text-text-primary text-sm">
                       {inv.currency || '₹'} {Number(inv.totalAmount || 0).toLocaleString()}
                     </td>
                     <td className="p-4">
                       {inv.status === 'paid' ? (
-                        <span className="inline-flex items-center gap-1.5 font-medium text-[#FF2D4A]">
-                          <span className="w-2 h-2 rounded-full bg-[#E0002B]" />
+                        <span className="inline-flex items-center gap-1.5 font-medium text-accent-critical-critical">
+                          <span className="w-2 h-2 rounded-full bg-btn-critical-bg" />
                           Paid
                         </span>
                       ) : inv.status === 'overdue' ? (
-                        <span className="inline-flex items-center gap-1.5 font-medium text-[#F0607A]">
-                          <span className="w-2 h-2 rounded-full bg-[#E0002B]" />
+                        <span className="inline-flex items-center gap-1.5 font-medium text-accent-critical-critical">
+                          <span className="w-2 h-2 rounded-full bg-btn-critical-bg" />
                           Overdue
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 font-medium text-[#A1A1AA]">
-                          <span className="w-2 h-2 rounded-full bg-[#2A2A33]" />
+                        <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
+                          <span className="w-2 h-2 rounded-full bg-bg-surface-raised" />
                           {inv.status || 'Draft'}
                         </span>
                       )}
                     </td>
-                    <td className="p-4 text-right text-[#A1A1AA] font-medium">
+                    <td className="p-4 text-right text-text-secondary font-medium">
                       {inv.createdAt ? new Date(inv.createdAt).toLocaleDateString() : '—'}
                     </td>
                   </tr>

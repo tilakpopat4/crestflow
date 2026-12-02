@@ -1,0 +1,86 @@
+/* CrestFlow Enterprise Design Tokens — Single Source of Truth (Dark Only) */
+:root {
+  color-scheme: dark;
+
+  /* 1. The 8 Approved Palette Primitives */
+  --c-black-900: #0F0F0F;
+  --c-black-800: #121212;
+  --c-gray-800:  #212121;
+  --c-gray-600:  #616161;
+  --c-gray-400:  #AAAAAA;
+  --c-gray-200:  #E3E3E3;
+  --c-gray-100:  #F1F1F1;
+  --c-red:       #E1002D;
+
+  /* 2. Semantic Surface, Border, Text & Focus Tokens */
+  --bg-app:            var(--c-black-900);
+  --bg-surface:        var(--c-black-800);
+  --bg-surface-raised: var(--c-gray-800);
+  --bg-inset:          var(--c-black-800);
+
+  --border-default:    var(--c-gray-600);
+  --border-strong:     var(--c-gray-100);
+
+  --text-primary:      var(--c-gray-100);
+  --text-secondary:    var(--c-gray-400);
+  --text-on-accent:    var(--c-gray-100);
+  --text-on-light:     var(--c-black-900);
+
+  --accent-critical:   var(--c-red);
+  --focus-ring:        var(--c-gray-100);
+
+  /* 3. Component State Tokens */
+  --btn-primary-bg:          var(--c-gray-100);
+  --btn-primary-fg:          var(--c-black-900);
+  --btn-primary-hover-bg:    var(--c-gray-200);
+
+  --btn-secondary-bg:        var(--c-gray-800);
+  --btn-secondary-fg:        var(--c-gray-100);
+  --btn-secondary-border:    var(--c-gray-600);
+  --btn-secondary-hover-bg:  var(--c-gray-600);
+
+  --btn-disabled-bg:         var(--c-gray-800);
+  --btn-disabled-fg:         var(--c-gray-400);
+
+  --btn-critical-bg:         var(--c-red);
+  --btn-critical-fg:         var(--c-gray-100);
+
+  --pill-inactive-fg:        var(--c-gray-400);
+  --pill-hover-bg:           var(--c-gray-800);
+  --pill-hover-fg:           var(--c-gray-100);
+  --pill-active-bg:          var(--c-gray-100);
+  --pill-active-fg:          var(--c-black-900);
+
+  --input-bg:                var(--c-black-800);
+  --input-fg:                var(--c-gray-100);
+  --input-placeholder:       var(--c-gray-400);
+  --input-border:            var(--c-gray-600);
+  --input-border-focus:      var(--c-gray-100);
+  --input-border-error:      var(--c-red);
+
+  --badge-paid-bg:           var(--c-gray-100);
+  --badge-paid-fg:           var(--c-black-900);
+  --badge-pending-bg:        var(--c-gray-800);
+  --badge-pending-fg:        var(--c-gray-100);
+  --badge-pending-border:    var(--c-gray-600);
+  --badge-draft-bg:          var(--c-gray-600);
+  --badge-draft-fg:          var(--c-gray-100);
+  --badge-overdue-bg:        var(--c-red);
+  --badge-overdue-fg:        var(--c-gray-100);
+
+  --table-header-bg:         var(--c-black-800);
+  --table-header-fg:         var(--c-gray-400);
+  --table-row-hover:         var(--c-gray-800);
+  --table-divider:           var(--c-gray-600);
+
+  --skeleton-a:              var(--c-gray-800);
+  --skeleton-b:              var(--c-gray-600);
+
+  --overlay-bg:              var(--c-black-900);
+  --tooltip-bg:              var(--c-gray-100);
+  --tooltip-fg:              var(--c-black-900);
+  --avatar-bg:               var(--c-gray-600);
+  --avatar-fg:               var(--c-gray-100);
+  --scrollbar-track:         var(--c-black-800);
+  --scrollbar-thumb:         var(--c-gray-600);
+}

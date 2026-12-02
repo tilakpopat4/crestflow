@@ -11,7 +11,7 @@ export const WorkflowIllustration: React.FC<{ className?: string }> = ({ classNa
       <img
         src="/workflow-diagram.svg"
         alt="Idea to Invoice Workflow Diagram"
-        className="w-full h-auto select-none pointer-events-none drop-shadow-sm"
+        className="w-full h-auto select-none pointer-events-none"
         loading="eager"
         decoding="async"
       />

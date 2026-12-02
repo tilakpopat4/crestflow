@@ -3,24 +3,24 @@ import { AUTOMATED_TRIGGERS } from './emailTriggersData';
 
 export default function AdminAutomatedTriggersTable() {
   return (
-    <div className="bg-[#131318] dark:bg-[#131318] rounded-xl overflow-hidden shadow-2xs">
-      <div className="p-4 sm:p-5 border-b border-[#2A2A33] dark:border-[#2A2A33] flex items-center justify-between">
+    <div className="bg-bg-surface rounded-xl overflow-hidden">
+      <div className="p-4 sm:p-5 border-b border-border-default flex items-center justify-between">
         <div>
-          <h3 className="font-semibold text-sm text-[#F7F7F8] dark:text-[#F7F7F8]">
+          <h3 className="font-semibold text-sm text-text-primary">
             Automated Notification Directory
           </h3>
-          <p className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA] mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             Live lifecycle events triggered automatically across the platform
           </p>
         </div>
-        <span className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA] font-medium">
+        <span className="text-xs text-text-secondary font-medium">
           {AUTOMATED_TRIGGERS.length} Operational
         </span>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="bg-[#131318] dark:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#A1A1AA] border-b border-[#2A2A33] dark:border-[#2A2A33]">
+          <thead className="bg-bg-surface text-text-secondary border-b border-border-default">
             <tr>
               <th className="py-2.5 px-4 font-semibold uppercase tracking-wider text-[11px]">Occasion</th>
               <th className="py-2.5 px-4 font-semibold uppercase tracking-wider text-[11px]">Trigger Condition</th>
@@ -29,22 +29,22 @@ export default function AdminAutomatedTriggersTable() {
               <th className="py-2.5 px-4 font-semibold uppercase tracking-wider text-[11px]">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#2A2A33] dark:divide-[#2A2A33] text-[#A1A1AA] dark:text-[#A1A1AA]">
+          <tbody className="divide-y divide-border-default text-text-secondary">
             {AUTOMATED_TRIGGERS.map((t) => (
-              <tr key={t.id} className="hover:bg-[#131318]/50 dark:hover:bg-[#1B1B22] transition-colors">
-                <td className="py-3 px-4 font-semibold text-[#F7F7F8] dark:text-[#F7F7F8] whitespace-nowrap">
+              <tr key={t.id} className="hover:bg-bg-surface transition-colors">
+                <td className="py-3 px-4 font-semibold text-text-primary whitespace-nowrap">
                   {t.name}
                 </td>
-                <td className="py-3 px-4 text-[#A1A1AA] dark:text-[#A1A1AA] min-w-[200px]">
+                <td className="py-3 px-4 text-text-secondary min-w-[200px]">
                   {t.triggerEvent}
                 </td>
-                <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-[#A1A1AA] dark:text-[#A1A1AA]">
+                <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-text-secondary">
                   {t.recipient}
                 </td>
-                <td className="py-3 px-4 text-[#A1A1AA] dark:text-[#A1A1AA] max-w-xs truncate" title={t.subject}>
+                <td className="py-3 px-4 text-text-secondary max-w-xs truncate" title={t.subject}>
                   {t.subject}
                 </td>
-                <td className="py-3 px-4 whitespace-nowrap text-[#FF2D4A] dark:text-[#FF2D4A] font-medium">
+                <td className="py-3 px-4 whitespace-nowrap text-accent-critical-critical font-medium">
                   &bull; {t.status}
                 </td>
               </tr>

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Standard Design System Card container.
- * Uses surface-700 (#131318) with crisp 1px surface-400 (#2A2A33) border.
+ * Uses raised surface (#212121) with crisp 1px border (#616161), zero shadows.
  */
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
@@ -13,7 +13,7 @@ export function Card({ className, children, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        "bg-surface-700 border border-surface-400 rounded-xl p-4 sm:p-5 shadow-2xs transition-colors",
+        "bg-bg-surface-raised border border-border-default rounded-lg p-4 sm:p-5 transition-colors duration-150",
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ export function Card({ className, children, ...props }: CardProps) {
 export function CardHeader({ className, children, ...props }: CardProps) {
   return (
     <div
-      className={cn("flex items-center justify-between gap-3 pb-3 border-b border-surface-400/60 mb-4", className)}
+      className={cn("flex items-center justify-between gap-3 pb-3 border-b border-border-default mb-4", className)}
       {...props}
     >
       {children}

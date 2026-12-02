@@ -12,7 +12,7 @@ export default function AccessStatusBadgeButton({ onOpenSubscriptionModal }: Acc
   const access = useAccess();
 
   if (access.state === 'loading') {
-    return <div className="h-7 w-24 rounded-lg bg-[#1B1B22] animate-pulse shrink-0" aria-hidden="true" />;
+    return <div className="h-7 w-24 rounded-lg cf-skeleton shrink-0" aria-hidden="true" />;
   }
 
   const label =
@@ -39,25 +39,7 @@ export default function AccessStatusBadgeButton({ onOpenSubscriptionModal }: Acc
       ? `Payment grace period: ${access.daysLeft} ${access.daysLeft === 1 ? 'day' : 'days'} left`
       : 'Plan expired. Reactivate to resume editing.';
 
-  const dotCls =
-    access.state === 'active'
-      ? 'bg-[#2DD4A0]'
-      : access.state === 'trialing'
-      ? 'bg-[#FFC145]'
-      : access.state === 'grace'
-      ? 'bg-[#FFB020]'
-      : access.state === 'expired' || access.state === 'suspended'
-      ? 'bg-[#F0607A]'
-      : 'bg-[#A1A1AA]';
-
-  const textCls =
-    access.state === 'expired' || access.state === 'suspended'
-      ? 'text-[#F0607A]'
-      : access.state === 'grace'
-      ? 'text-[#FFB020]'
-      : access.state === 'trialing'
-      ? 'text-[#FFC145]'
-      : 'text-[#F7F7F8]';
+  const isCritical = access.state === 'expired' || access.state === 'suspended';
 
   return (
     <button
@@ -72,11 +54,14 @@ export default function AccessStatusBadgeButton({ onOpenSubscriptionModal }: Acc
           });
         }
       }}
-      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-colors hover:bg-[#1B1B22] cursor-pointer border border-[#2A2A33] bg-[#1B1B22]/60 shrink-0"
+      className={
+        isCritical
+          ? 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[15px] font-bold bg-badge-overdue-bg text-badge-overdue-fg cursor-pointer border-0 shrink-0'
+          : 'flex items-center gap-1.5 px-[11px] py-[7px] rounded-full text-xs font-medium transition-colors duration-150 bg-bg-surface-raised hover:bg-btn-secondary-hover text-text-primary cursor-pointer border-0 shrink-0'
+      }
       title={title}
     >
-      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotCls}`} />
-      <span className={`font-medium text-xs whitespace-nowrap tabular-figures ${textCls}`}>{label}</span>
+      <span className="whitespace-nowrap tabular-figures">{label}</span>
     </button>
   );
 }

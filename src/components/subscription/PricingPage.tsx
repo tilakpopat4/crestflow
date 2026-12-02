@@ -149,27 +149,27 @@ export default function PricingPage({
   };
 
   return (
-    <div className="w-full bg-[#0B0B0E] text-[#F7F7F8] py-10 md:py-16 px-4 sm:px-6 lg:px-8">
+    <div className="w-full bg-bg-app text-text-primary py-10 md:py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-12">
         {/* Header */}
         <div className="max-w-2xl mx-auto text-center space-y-3">
-          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-[#FFC145]">
+          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-text-primary">
             CrestFlow Pro Pricing
           </span>
-          <h1 className="font-hero-condensed text-4xl sm:text-5xl text-[#F7F7F8] tracking-wide uppercase">
+          <h1 className="font-hero-condensed text-4xl sm:text-5xl text-text-primary tracking-wide uppercase">
             {pricingConfig.pricingTitle}
           </h1>
-          <p className="text-sm text-[#A1A1AA] leading-relaxed">
+          <p className="text-sm text-text-secondary leading-relaxed">
             {TRIAL_PROMISE_COPY} Direct UPI invoicing with zero commission on client payments.
           </p>
         </div>
 
         {/* Activating Plan State (zero wall / flicker while verifying checkout) */}
         {access.activatingPlan && (
-          <div className="max-w-lg mx-auto rounded-xl bg-[#131318] border border-[#FFC145]/40 p-5 text-center space-y-3">
-            <Loader2 size={24} className="animate-spin text-[#FFC145] mx-auto" />
-            <div className="text-sm font-semibold text-[#F7F7F8]">Activating your plan...</div>
-            <p className="text-xs text-[#A1A1AA]">
+          <div className="max-w-lg mx-auto rounded-xl bg-bg-surface border border-border-default p-5 text-center space-y-3">
+            <Loader2 size={24} className="animate-spin text-text-primary mx-auto" />
+            <div className="text-sm font-semibold text-text-primary">Activating your plan...</div>
+            <p className="text-xs text-text-secondary">
               Confirming payment signature and syncing your workspace access.
             </p>
             {activatingTimedOut && (
@@ -182,7 +182,7 @@ export default function PricingPage({
                     onNavigateToDashboard?.();
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1B1B22] border border-[#2A2A33] text-xs font-semibold text-[#F7F7F8] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-[15px] py-[9px] rounded-lg bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 text-xs font-semibold text-text-primary cursor-pointer transition-colors"
               >
                 <RefreshCw size={13} />
                 <span>Refresh status</span>
@@ -192,7 +192,7 @@ export default function PricingPage({
         )}
 
         {error && (
-          <div className="max-w-xl mx-auto rounded-xl bg-[#1B1B22] border border-[#F0607A]/50 p-3.5 flex items-start gap-2.5 text-xs text-[#F0607A]">
+          <div className="max-w-xl mx-auto rounded-xl bg-bg-surface-raised border border-input-border-error p-3.5 flex items-start gap-2.5 text-xs text-accent-critical-critical">
             <AlertCircle size={15} className="shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -225,16 +225,16 @@ export default function PricingPage({
         </div>
 
         {/* Honest Refund & Cancellation Guarantee Matching /refund */}
-        <div className="max-w-3xl mx-auto rounded-xl bg-[#131318] border border-[#2A2A33] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#A1A1AA]">
+        <div className="max-w-3xl mx-auto rounded-xl bg-bg-surface border border-border-default p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-text-secondary">
           <div className="flex items-start gap-2.5">
-            <ShieldCheck size={16} className="text-[#2DD4A0] shrink-0 mt-0.5" />
+            <ShieldCheck size={16} className="text-text-primary shrink-0 mt-0.5" />
             <span>
               Cancel auto-renewal anytime and keep Pro access until the end of your current paid period. Refunds on initial charges are reviewed within 7 calendar days under our Refund Policy.
             </span>
           </div>
           <a
             href="/refund"
-            className="text-[#F7F7F8] font-semibold whitespace-nowrap hover:underline shrink-0"
+            className="text-text-primary font-semibold whitespace-nowrap hover:underline shrink-0"
           >
             Read Refund Policy
           </a>
@@ -242,17 +242,17 @@ export default function PricingPage({
 
         {/* FAQ */}
         <div className="max-w-4xl mx-auto space-y-5">
-          <h2 className="text-lg font-semibold text-[#F7F7F8] text-center">
+          <h2 className="text-lg font-semibold text-text-primary text-center">
             Frequently Asked Questions
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {PRICING_FAQS.map((item) => (
               <div
                 key={item.q}
-                className="rounded-xl bg-[#131318] border border-[#2A2A33] p-4 space-y-1.5"
+                className="rounded-xl bg-bg-surface border border-border-default p-4 space-y-1.5"
               >
-                <h3 className="text-xs font-semibold text-[#F7F7F8]">{item.q}</h3>
-                <p className="text-xs text-[#A1A1AA] leading-relaxed">{item.a}</p>
+                <h3 className="text-xs font-semibold text-text-primary">{item.q}</h3>
+                <p className="text-xs text-text-secondary leading-relaxed">{item.a}</p>
               </div>
             ))}
           </div>

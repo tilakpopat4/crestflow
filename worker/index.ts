@@ -31,10 +31,12 @@ import { handleAdminSendCampaign } from './routes/adminCampaignRoutes';
 import { handleGetGmailConfig, handleSaveGmailConfig, handleClearAdminEmailHistory } from './routes/adminGmailRoutes';
 import { handleSeoRoutes } from './routes/seo';
 import { processDueEmailJobs } from './emailDispatcher';
-import { handleStaticAsset } from './staticHandler';
+import { handleStaticAsset, applySecurityHeaders } from './staticHandler';
+import { AccountStatusUnavailableError, BlockedAccountError, enforceNotBlocked } from './auth';
 import { handleCreateClient, handleCreateInvoice } from './routes/limits';
 import { handleAdminSettings, handleGetPricingConfig, handleGetHeroConfig, handleGetFooterConfig } from './routes/adminSettings';
 import { handleGetPublicProfile } from './routes/publicProfile';
+import { handlePortfolioRoutes } from './routes/publicPortfolio';
 import { handleDeleteAccount } from './routes/account';
 import { handleDriveRoutes } from './routes/drive';
 import {
@@ -48,16 +50,11 @@ import {
   handleAuthorizeAiAction,
   handleAuthorizeInvoiceSend,
 } from './routes/entitlementActions';
-import {
-  handleLandingMediaUpload,
-  handleGetLandingVideo,
-  handleGetLandingPoster,
-  handleDeleteLandingMedia,
-} from './routes/landingMedia';
+import { handleLandingMediaUpload, handleGetLandingVideo, handleGetLandingPoster, handleDeleteLandingMedia } from './routes/landingMedia';
+import { handleSaveGstProfile, handleIssueGstInvoice, handleCancelGstInvoice } from './routes/gst';
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
+async function handleRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
 
     if (request.method === 'OPTIONS') {
       return new Response(null, {
@@ -81,30 +78,13 @@ export default {
     const seoResponse = handleSeoRoutes(url, baseUrl);
     if (seoResponse) return seoResponse;
 
-    // Firebase Auth handler proxy (prevents 404 on /__/auth/*)
-    if (url.pathname.startsWith('/__/auth/')) {
-      const targetUrl = new URL(request.url);
-      targetUrl.hostname = 'crestflow-14f4b.firebaseapp.com';
-      targetUrl.port = '';
-      targetUrl.protocol = 'https:';
-
-      const newHeaders = new Headers(request.headers);
-      newHeaders.set('host', 'crestflow-14f4b.firebaseapp.com');
-      newHeaders.set('x-forwarded-host', url.host);
-
-      return fetch(targetUrl.toString(), {
-        method: request.method,
-        headers: newHeaders,
-        body: request.body,
-        redirect: 'follow',
-      });
-    }
-
     if (!url.pathname.startsWith('/api/')) {
       return await handleStaticAsset(request, env);
     }
 
     try {
+      await enforceNotBlocked(request, env);
+
       // Billing, Trial & Entitlement Endpoints
       if (url.pathname === '/api/create-subscription' && request.method === 'POST') {
         return await handleCreateSubscription(request, env);
@@ -131,6 +111,17 @@ export default {
         return await handleRazorpayWebhook(request, env);
       }
 
+      // GST Profile, Transactional Numbering & Cancellation Endpoints
+      if (url.pathname === '/api/gst/profile' && request.method === 'POST') {
+        return await handleSaveGstProfile(request, env);
+      }
+      if ((url.pathname === '/api/gst/issue-invoice' || url.pathname === '/api/gst/issue-note') && request.method === 'POST') {
+        return await handleIssueGstInvoice(request, env);
+      }
+      if (url.pathname === '/api/gst/cancel-invoice' && request.method === 'POST') {
+        return await handleCancelGstInvoice(request, env);
+      }
+
       // Public Token-Scoped Invoice & Public Profile Endpoints
       if (url.pathname === '/api/invoices/share' && request.method === 'POST') {
         return await handleCreateInvoiceShare(request, env);
@@ -147,6 +138,9 @@ export default {
       if (url.pathname === '/api/public-profile' && request.method === 'GET') {
         return await handleGetPublicProfile(request, env);
       }
+
+      const portfolioRes = await handlePortfolioRoutes(request, env, url);
+      if (portfolioRes) return portfolioRes;
 
       // Server-Enforced Entitlement Gates for Portal, AI Summarizer, Invoice Send
       if (url.pathname === '/api/portal/publish' && request.method === 'POST') {
@@ -272,9 +266,20 @@ export default {
 
       return jsonResponse({ error: 'Endpoint not found' }, 404, request, env);
     } catch (err: any) {
+      if (err instanceof BlockedAccountError) {
+        return jsonResponse({ error: 'Account blocked' }, 403, request, env);
+      }
+      if (err instanceof AccountStatusUnavailableError) {
+        return jsonResponse({ error: 'Account verification unavailable' }, 503, request, env);
+      }
       console.error('[Worker API Error]', err?.message || err);
       return jsonResponse({ error: 'Internal Server Error' }, 500, request, env);
     }
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    return applySecurityHeaders(await handleRequest(request, env));
   },
 
   async scheduled(controller: any, env: Env, ctx: any): Promise<void> {
@@ -282,10 +287,7 @@ export default {
       await handleCronReconciliation(env);
       await processDueEmailJobs(env, 10);
     };
-    if (ctx && typeof ctx.waitUntil === 'function') {
-      ctx.waitUntil(runCron());
-    } else {
-      await runCron();
-    }
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(runCron());
+    else await runCron();
   },
 };

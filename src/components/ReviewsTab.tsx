@@ -109,16 +109,16 @@ export default function ReviewsTab({ user, profile }: ReviewsTabProps) {
           </p>
         </div>
         {isExploring && (
-          <span className="text-xs font-medium text-[#FFC145] bg-[#1B1B22] border border-[#2A2A33] px-2.5 py-1 rounded self-start">
+          <span className="text-xs font-medium text-text-primary bg-bg-surface-raised px-[11px] py-[5px] rounded-full self-start">
             Sample data
           </span>
         )}
       </div>
 
       {access.isExpired && totalReviews > 0 && (
-        <div className="rounded-xl bg-[#131318] border border-[#FFB020]/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <span className="text-[#F7F7F8]">
-            <strong className="text-[#FFB020]">{totalReviews} waiting</strong>, reactivate to respond or manage testimonials.
+        <div className="rounded-xl bg-bg-surface border border-border-default p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <span className="text-text-primary">
+            <strong className="text-text-primary">{totalReviews} waiting</strong>, reactivate to respond or manage testimonials.
           </span>
           <button
             type="button"
@@ -128,7 +128,7 @@ export default function ReviewsTab({ user, profile }: ReviewsTabProps) {
                 benefit: 'Reactivate your plan to feature and respond to new client reviews.',
               })
             }
-            className="px-3 py-1.5 rounded-lg cf-btn-primary text-xs font-semibold cursor-pointer shrink-0"
+            className="px-3 py-1.5 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer shrink-0"
           >
             Reactivate to respond
           </button>

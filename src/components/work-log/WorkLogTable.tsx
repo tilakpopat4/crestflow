@@ -40,7 +40,7 @@ export function WorkLogTable({
   onOpenEmbed,
 }: WorkLogTableProps) {
   return (
-    <div className="bg-surface-700 border-0 rounded-xl overflow-hidden">
+    <div className="bg-bg-surface-raised border-0 rounded-xl overflow-hidden">
       <WorkLogMobileCards
         sortedWork={sortedWork}
         clients={clients}
@@ -58,7 +58,7 @@ export function WorkLogTable({
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[700px] text-xs">
           <thead>
-            <tr className="bg-surface-800 text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
+            <tr className="bg-bg-surface text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
               <th className="py-3 pl-4 pr-2 w-10">
                 <Checkbox
                   checked={allVisibleSelected}
@@ -76,7 +76,7 @@ export function WorkLogTable({
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-400/50">
+          <tbody className="divide-y divide-border-default">
             {sortedWork.map((work) => {
               const client = clients.find((c) => c.id === work.clientId);
               const videoUrl = extractVideoUrl(work);
@@ -86,8 +86,8 @@ export function WorkLogTable({
                 <tr
                   key={work.id}
                   className={clsx(
-                    'hover:bg-surface-600/40 transition-colors',
-                    isSelected && 'bg-surface-600/60'
+                    'hover:bg-bg-surface-raised transition-colors',
+                    isSelected && 'bg-bg-surface-raised'
                   )}
                 >
                   <td className="py-3 pl-4 pr-2">
@@ -106,7 +106,7 @@ export function WorkLogTable({
                   <td className="py-3 px-3 font-medium text-text-primary">
                     <div className="font-semibold">{client?.name || 'Unknown'}</div>
                     {work.subClientName && (
-                      <div className="text-[11px] text-text-muted font-normal mt-0.5">
+                      <div className="text-[11px] text-text-secondary font-normal mt-0.5">
                         {work.subClientName}
                       </div>
                     )}
@@ -115,7 +115,7 @@ export function WorkLogTable({
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                       <span className="font-medium text-text-primary">{work.description}</span>
                       {work.quantity > 1 && (
-                        <span className="text-text-muted font-mono tabular-nums">×{work.quantity}</span>
+                        <span className="text-text-secondary font-mono tabular-nums">×{work.quantity}</span>
                       )}
                       {videoUrl && (
                         <button
@@ -131,7 +131,7 @@ export function WorkLogTable({
                   </td>
                   <td className="py-3 px-3 text-right font-semibold text-text-primary whitespace-nowrap font-mono tabular-nums">
                     {client?.paymentBasis === 'monthly_retainer' ? (
-                      <span className="text-xs font-normal text-text-muted">Retainer</span>
+                      <span className="text-xs font-normal text-text-secondary">Retainer</span>
                     ) : (
                       formatCurrencyAmount(work.quantity * work.rate, client?.currency)
                     )}
@@ -146,7 +146,7 @@ export function WorkLogTable({
                           href={videoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 text-text-muted hover:text-text-primary hover:bg-surface-600 rounded transition-colors"
+                          className="p-1.5 text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised rounded transition-colors"
                           title="Open link"
                         >
                           <ExternalLink size={13} />

@@ -39,10 +39,10 @@ export function WorkLogToolbar({
       <div className="flex items-center gap-2.5 flex-wrap">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold text-text-primary tracking-tight">Work Log</h2>
-          <p className="text-text-muted mt-1 text-sm">Client deliverables.</p>
+          <p className="text-text-secondary mt-1 text-sm">Client deliverables.</p>
         </div>
         {isExploring && (
-          <span className="text-xs font-medium text-[#FFC145] bg-[#1B1B22] border border-[#2A2A33] px-2.5 py-1 rounded">
+          <span className="text-xs font-medium text-text-primary bg-bg-surface-raised px-[11px] py-[5px] rounded-full">
             Sample data
           </span>
         )}
@@ -50,19 +50,19 @@ export function WorkLogToolbar({
 
       <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
         <div className="relative flex-1 min-w-[160px] w-full sm:w-auto">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search..."
-            className="w-full bg-surface-800 text-sm pl-9 pr-7 py-2 rounded-lg border border-surface-400 text-text-primary placeholder:text-text-muted outline-none focus:border-surface-300"
+            className="w-full bg-bg-surface text-sm pl-9 pr-7 py-2 rounded-lg border border-border-default text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary cursor-pointer bg-transparent border-0 p-0"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer bg-transparent border-0 p-0"
             >
               <X size={13} />
             </button>

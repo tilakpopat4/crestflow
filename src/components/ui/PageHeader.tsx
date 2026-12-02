@@ -37,7 +37,7 @@ export function PageHeader({
           {title}
         </h1>
         {description && (
-          <p className="text-xs sm:text-sm text-text-secondary max-w-2xl leading-relaxed">
+          <p className="text-sm text-text-secondary max-w-2xl leading-relaxed">
             {description}
           </p>
         )}

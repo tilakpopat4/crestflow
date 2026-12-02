@@ -12,6 +12,26 @@ export interface SubClient {
   createdAt?: number;
 }
 
+import type {
+  GstRegistrationType,
+  GstDocumentType,
+  InvoiceLifecycleStatus,
+  GstAddress,
+  GstAuditEntry,
+  GstPartySnapshot,
+  GstTotalsPaise,
+} from './types/gst';
+
+export type {
+  GstRegistrationType,
+  GstDocumentType,
+  InvoiceLifecycleStatus,
+  GstAddress,
+  GstAuditEntry,
+  GstPartySnapshot,
+  GstTotalsPaise,
+};
+
 export interface Client {
   id: string;
   name: string;
@@ -37,6 +57,12 @@ export interface Client {
   createdAt: number;
   updatedAt?: number;
   subClients?: SubClient[]; // List of sub-clients belonging to this client
+  gstin?: string;
+  legalName?: string;
+  billingAddress?: GstAddress;
+  stateCode?: string;
+  stateName?: string;
+  clientType?: 'business' | 'individual';
 }
 
 export type ClientPaymentBasis = 'per_reel' | 'monthly_retainer';
@@ -50,6 +76,15 @@ export interface Reel {
   subClientName?: string;
   videoUrl?: string;
   workItemId?: string;
+  sacCode?: string;
+  unit?: string;
+  discountPaise?: number;
+  gstRate?: number;
+  taxablePaise?: number;
+  cgstPaise?: number;
+  sgstPaise?: number;
+  igstPaise?: number;
+  totalPaise?: number;
 }
 
 export interface DeliverableComment {
@@ -117,60 +152,40 @@ export interface Invoice {
     note?: string;
     reference?: string;
   };
+  documentType?: GstDocumentType;
+  lifecycleStatus?: InvoiceLifecycleStatus;
+  financialYear?: string;
+  sequenceNumber?: number;
+  supplyDate?: number;
+  dueDate?: number;
+  placeOfSupplyStateCode?: string;
+  placeOfSupplyStateName?: string;
+  reverseCharge?: boolean;
+  pricesIncludeGst?: boolean;
+  taxMode?: 'intra_cgst_sgst' | 'inter_igst' | 'export_lut' | 'none';
+  isExportUnderLut?: boolean;
+  lutNumber?: string;
+  irn?: string;
+  ackNumber?: string;
+  ackDate?: string;
+  eWayBillNumber?: string;
+  originalInvoiceId?: string;
+  originalInvoiceNumber?: string;
+  adjustmentReason?: string;
+  cancellationReason?: string;
+  cancelledAt?: number;
+  issuedAt?: number;
+  gstTotalsPaise?: GstTotalsPaise;
+  gstSnapshot?: {
+    supplier: GstPartySnapshot;
+    client: GstPartySnapshot;
+    lines: Reel[];
+    gstRegistrationType: GstRegistrationType;
+  };
 }
 
-export type SubscriptionStatus = 'free' | 'inactive' | 'active' | 'pending' | 'expired' | 'cancelled' | 'halted';
-export type SubscriptionPlan = 'free' | 'pro' | 'monthly' | 'quarterly' | 'yearly' | 'lifetime' | string;
-
-export interface SubscriptionPlanItem {
-  id: string;
-  planCode: string;
-  name: string;
-  price: number;
-  currency: string;
-  durationDays: number;
-  periodLabel: string;
-  description?: string;
-  badge?: string;
-  features: string[];
-  isActive: boolean;
-  sortOrder?: number;
-  createdAt?: number | string;
-}
-
-export interface UserSubscription {
-  status: SubscriptionStatus;
-  plan: SubscriptionPlan;
-  currentPeriodStart?: number;
-  currentPeriodEnd?: number;
-  lastPaymentId?: string;
-  lastPaymentAmount?: number;
-  updatedAt?: number;
-}
-
-export interface SubscriptionWhitelistItem {
-  id: string;
-  email: string;
-  reason?: string;
-  createdAt: number;
-  updatedAt?: number;
-}
-export interface SubscriptionPayment {
-  id: string;
-  userId: string;
-  orderId: string;
-  paymentId?: string;
-  plan: SubscriptionPlan;
-  amount: number;
-  currency: string;
-  status: 'INITIATED' | 'PENDING_VERIFICATION' | 'ACTIVE' | 'QUEUED' | 'PROCESSING' | 'SUCCESS' | 'FAILED' | 'REJECTED' | 'EXPIRED' | 'CANCELLED';
-  utr?: string;
-  method?: string;
-  payerEmail?: string;
-  adminNotes?: string;
-  createdAt: number;
-  updatedAt?: number;
-}
+import type { SubscriptionStatus, SubscriptionPlan } from './types/billing';
+export * from './types/billing';
 export interface SampleWorkItem {
   id: string;
   title: string;
@@ -220,8 +235,24 @@ export interface UserProfilePrivate {
   bankName?: string;
   geminiApiKey?: string;
   updatedAt?: number;
+  gstRegistrationType?: GstRegistrationType;
+  gstin?: string;
+  legalName?: string;
+  tradeName?: string;
+  registeredAddress?: GstAddress;
+  stateCode?: string;
+  stateName?: string;
+  pan?: string;
+  turnoverOver5CrConfirmed?: boolean;
+  lutNumber?: string;
+  lutFinancialYear?: string;
+  showGstinOnPublicProfile?: boolean;
+  defaultGstRate?: number;
+  invoicePrefix?: string;
+  gstLogoUrl?: string;
+  gstSignatureUrl?: string;
+  gstAuditTrail?: GstAuditEntry[];
 }
-
 export interface StickyNote {
   id: string;
   clientId: string; // client ID, or 'general' / '' for general notes
@@ -231,16 +262,15 @@ export interface StickyNote {
   updatedAt?: number;
   userId?: string;
 }
-
 export interface ClientReview {
   id: string;
   clientId?: string;
   clientName: string;
   rating: number; // 1 to 5 stars
   feedbackText: string;
-  projectName?: string; // Optional project title
-  userId: string; // Freelancer's user ID (owner)
-  reviewerUid?: string; // Signed-in client's UID for 1-review-per-account guarantee
+  projectName?: string;
+  userId: string;
+  reviewerUid?: string;
   reviewerEmail?: string;
   isApproved?: boolean;
   isPublic?: boolean;
@@ -249,9 +279,9 @@ export interface ClientReview {
 }
 export interface ServiceRequest {
   id: string;
-  userId: string; // Freelancer's UID (userId so useFirestore can filter it)
-  clientName: string; // Company / Client Name
-  contactName: string; // Person Name
+  userId: string;
+  clientName: string;
+  contactName: string;
   contactPhone: string;
   contactEmail: string;
   projectDetails: string;
@@ -259,10 +289,9 @@ export interface ServiceRequest {
   proposedRate?: number;
   status: 'pending' | 'accepted' | 'declined';
   createdAt: number;
-  submittedByUid?: string; // Authenticated user UID who submitted request
+  submittedByUid?: string;
   submittedByEmail?: string;
   updatedAt?: number;
 }
-
 export type { SubscriptionState } from './hooks/useSubscription';
 

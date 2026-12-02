@@ -18,9 +18,9 @@ export const ClientLeadsSection: React.FC<ClientLeadsSectionProps> = ({
   if (pendingRequests.length === 0) return null;
 
   return (
-    <div className="bg-surface-700 border border-surface-400 rounded-xl p-4 sm:p-5 shadow-2xs space-y-4">
+    <div className="bg-bg-surface-raised border border-border-default rounded-xl p-4 sm:p-5 space-y-4">
       <div className="flex items-center gap-2.5 text-text-primary font-semibold text-sm">
-        <div className="w-7 h-7 rounded-lg bg-surface-600 border border-surface-400 flex items-center justify-center text-text-secondary">
+        <div className="w-7 h-7 rounded-lg bg-bg-surface-raised border border-border-default flex items-center justify-center text-text-secondary">
           <Briefcase size={15} />
         </div>
         <span>Incoming Client Onboardings & Inquiries ({pendingRequests.length})</span>
@@ -30,7 +30,7 @@ export const ClientLeadsSection: React.FC<ClientLeadsSectionProps> = ({
         {pendingRequests.map((req) => (
           <div
             key={req.id}
-            className="bg-surface-800 border border-surface-500 p-4 rounded-xl shadow-2xs flex flex-col justify-between gap-3"
+            className="bg-bg-surface border border-bg-surface-raised p-4 rounded-xl flex flex-col justify-between gap-3"
           >
             <div className="space-y-2">
               <div className="flex items-start justify-between gap-2">
@@ -45,11 +45,11 @@ export const ClientLeadsSection: React.FC<ClientLeadsSectionProps> = ({
                 ) : null}
               </div>
 
-              <p className="text-xs text-text-secondary leading-relaxed bg-surface-700 border border-surface-500 p-2.5 rounded-lg">
+              <p className="text-xs text-text-secondary leading-relaxed bg-bg-surface-raised border border-bg-surface-raised p-2.5 rounded-lg">
                 {req.projectDetails}
               </p>
 
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-text-muted">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-text-secondary">
                 <span className="flex items-center gap-1 font-mono">
                   <Phone size={12} /> {req.contactPhone}
                 </span>
@@ -69,7 +69,7 @@ export const ClientLeadsSection: React.FC<ClientLeadsSectionProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-500">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-bg-surface-raised">
               <Button
                 variant="ghost"
                 size="sm"

@@ -57,10 +57,10 @@ export function ClientWorkFormModal({
     >
       <form onSubmit={onSave} className="space-y-4">
         {client.subClients && client.subClients.length > 0 && (
-          <div className="bg-surface-800 p-3 rounded-lg border border-surface-400">
+          <div className="bg-bg-surface p-3 rounded-lg border border-border-default">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <label className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                <Users size={13} className="text-text-muted" /> Issued Sub-Client (Optional)
+                <Users size={13} className="text-text-secondary" /> Issued Sub-Client (Optional)
               </label>
               <button
                 type="button"
@@ -73,7 +73,7 @@ export function ClientWorkFormModal({
             <select
               value={workFormData.subClientId}
               onChange={(e) => setWorkFormData({ ...workFormData, subClientId: e.target.value })}
-              className="mt-2 w-full bg-surface-900 border border-surface-400 rounded-lg px-3 py-2 text-xs font-medium text-text-primary outline-none focus:border-surface-300"
+              className="mt-2 w-full bg-bg-app border border-border-default rounded-lg px-3 py-2 text-xs font-medium text-text-primary outline-none focus:border-border-default"
             >
               <option value="">-- Direct Parent Client ({client.name}) --</option>
               {client.subClients.map((sc) => (
@@ -93,7 +93,7 @@ export function ClientWorkFormModal({
             placeholder="e.g. Wedding Highlight Reel Edit"
             value={workFormData.description}
             onChange={(e) => setWorkFormData({ ...workFormData, description: e.target.value })}
-            className="w-full bg-surface-800 border border-surface-400 rounded-lg px-3 py-2 text-sm text-text-primary placeholder:text-text-muted outline-none focus:border-surface-300"
+            className="w-full bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default"
           />
         </div>
 
@@ -113,7 +113,7 @@ export function ClientWorkFormModal({
             placeholder="https://drive.google.com/... or Instagram Reel URL"
             value={workFormData.videoUrl}
             onChange={(e) => setWorkFormData({ ...workFormData, videoUrl: e.target.value })}
-            className="w-full bg-surface-800 border border-surface-400 rounded-lg px-3 py-2 text-xs font-mono text-text-primary placeholder:text-text-muted outline-none focus:border-surface-300"
+            className="w-full bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-xs font-mono text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default"
           />
         </div>
 
@@ -126,14 +126,14 @@ export function ClientWorkFormModal({
               min="1"
               value={workFormData.quantity}
               onChange={(e) => setWorkFormData({ ...workFormData, quantity: e.target.value })}
-              className="w-full bg-surface-800 border border-surface-400 rounded-lg px-3 py-2 text-sm font-mono text-text-primary outline-none focus:border-surface-300"
+              className="w-full bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm font-mono text-text-primary outline-none focus:border-border-default"
             />
           </div>
 
           {client.paymentBasis === 'monthly_retainer' ? (
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-text-secondary">Billing Basis</label>
-              <div className="px-3 py-2 bg-surface-800 border border-surface-400 rounded-lg text-xs font-medium text-text-secondary flex items-center h-[38px]">
+              <div className="px-3 py-2 bg-bg-surface border border-border-default rounded-lg text-xs font-medium text-text-secondary flex items-center h-[38px]">
                 <span>Monthly Retainer</span>
               </div>
             </div>
@@ -148,7 +148,7 @@ export function ClientWorkFormModal({
                 min="0"
                 value={workFormData.rate}
                 onChange={(e) => setWorkFormData({ ...workFormData, rate: e.target.value })}
-                className="w-full bg-surface-800 border border-surface-400 rounded-lg px-3 py-2 text-sm font-mono text-text-primary outline-none focus:border-surface-300"
+                className="w-full bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm font-mono text-text-primary outline-none focus:border-border-default"
               />
             </div>
           )}
@@ -160,11 +160,11 @@ export function ClientWorkFormModal({
             required
             value={workFormData.date}
             onChange={(val) => setWorkFormData({ ...workFormData, date: val })}
-            className="bg-surface-800 border border-surface-400 rounded-lg px-3 py-2 text-sm font-mono text-text-primary outline-none focus:border-surface-300"
+            className="bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm font-mono text-text-primary outline-none focus:border-border-default"
           />
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-surface-400/60">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border-default">
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>
             Cancel
           </Button>

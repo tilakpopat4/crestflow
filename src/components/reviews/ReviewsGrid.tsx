@@ -31,12 +31,12 @@ export const ReviewsGrid: React.FC<ReviewsGridProps> = ({
           {reviews.map((review) => (
             <Card
               key={review.id}
-              className="p-5 flex flex-col justify-between bg-surface-700 border-0 shadow-none relative group"
+              className="p-5 flex flex-col justify-between bg-bg-surface-raised border-0 relative group"
             >
               <button
                 type="button"
                 onClick={() => setReviewToDelete(review.id)}
-                className="absolute right-3.5 top-3.5 text-text-muted hover:text-accent p-1.5 rounded-md transition-colors opacity-80 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 cursor-pointer border-0 bg-transparent"
+                className="absolute right-3.5 top-3.5 text-text-secondary hover:text-accent-critical p-1.5 rounded-md transition-colors md: md: cursor-pointer border-0 bg-transparent"
                 title="Delete review"
               >
                 <Trash2 className="w-4 h-4" />
@@ -50,13 +50,13 @@ export const ReviewsGrid: React.FC<ReviewsGridProps> = ({
                         key={star}
                         className={`w-4 h-4 ${
                           star <= review.rating
-                            ? 'text-[#FFB020] fill-amber-400'
-                            : 'text-surface-400 fill-none'
+                            ? 'text-text-primary fill-text-primary'
+                            : 'text-border-default fill-none'
                         }`}
                       />
                     ))}
                   </div>
-                  <span className="text-xs text-text-muted font-mono tabular-nums">
+                  <span className="text-xs text-text-secondary font-mono tabular-nums">
                     {new Date(review.createdAt).toLocaleDateString('en-IN', {
                       day: '2-digit',
                       month: 'short',
@@ -70,18 +70,18 @@ export const ReviewsGrid: React.FC<ReviewsGridProps> = ({
                     &ldquo;{review.feedbackText}&rdquo;
                   </p>
                   {review.projectName && (
-                    <p className="text-xs text-text-muted">
+                    <p className="text-xs text-text-secondary">
                       {review.projectName}
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="pt-3.5 border-t border-surface-500/60 mt-4 flex items-center justify-between">
+              <div className="pt-3.5 border-t border-bg-surface-raised mt-4 flex items-center justify-between">
                 <span className="text-sm font-semibold text-text-primary">
                   {review.clientName}
                 </span>
-                <div className="w-7 h-7 rounded-full bg-surface-600 flex items-center justify-center text-xs font-bold text-text-primary border-0">
+                <div className="w-7 h-7 rounded-full bg-bg-surface-raised flex items-center justify-center text-xs font-bold text-text-primary border-0">
                   {review.clientName.charAt(0).toUpperCase()}
                 </div>
               </div>
@@ -103,11 +103,11 @@ export const ReviewsGrid: React.FC<ReviewsGridProps> = ({
       {reviewToDelete && (
         <div
           onClick={() => setReviewToDelete(null)}
-          className="fixed inset-0 bg-black/25 backdrop-blur-sm z-50 flex items-center justify-center p-4 cursor-pointer select-none"
+          className="fixed inset-0 bg-bg-app z-50 flex items-center justify-center p-4 cursor-pointer select-none"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-surface-700 border-0 rounded-xl max-w-sm w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150 cursor-default"
+            className="bg-bg-surface-raised border-0 rounded-xl max-w-sm w-full p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150 cursor-default"
           >
             <div className="space-y-1.5">
               <h3 className="text-base font-semibold text-text-primary">Delete review?</h3>

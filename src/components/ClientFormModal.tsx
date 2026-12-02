@@ -4,6 +4,8 @@ import { useReducedMotion } from 'motion/react';
 import { getCurrencySymbol } from '../lib/currencyUtils';
 import { RatesCurrencySelector } from './RatesCurrencySelector';
 import { RatesBasisSelector } from './RatesBasisSelector';
+import { ClientGstFields } from './clients/ClientGstFields';
+import { GstAddress } from '../types';
 
 export interface ClientFormData {
   name: string;
@@ -21,6 +23,11 @@ export interface ClientFormData {
   websiteMakingRate: string;
   lastPaymentDate: string;
   emailRemindersEnabled: boolean;
+  clientType?: 'business' | 'individual';
+  gstin?: string;
+  legalName?: string;
+  stateCode?: string;
+  billingAddress?: GstAddress;
 }
 
 interface ClientFormModalProps {
@@ -33,7 +40,7 @@ interface ClientFormModalProps {
 }
 
 const inputCls =
-  'w-full border border-surface-400 rounded-lg px-3.5 py-2 text-xs bg-surface-800 text-text-primary placeholder:text-text-muted outline-none transition-colors focus:border-surface-300';
+  'w-full border border-border-default rounded-lg px-3.5 py-2 text-xs bg-bg-surface text-text-primary placeholder:text-text-secondary outline-none transition-colors focus:border-border-default';
 
 export const ClientFormModal: React.FC<ClientFormModalProps> = ({
   isOpen,
@@ -55,20 +62,20 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/25 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto cursor-pointer select-none"
+      className="fixed inset-0 z-50 bg-bg-app flex items-center justify-center p-3 sm:p-4 overflow-y-auto cursor-pointer select-none"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-surface-700 rounded-xl border border-surface-400 text-text-primary shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-5 animate-in fade-in zoom-in-95 cursor-default max-h-[92vh] overflow-y-auto"
+        className="bg-bg-surface-raised rounded-xl border border-border-default text-text-primary max-w-2xl w-full p-5 sm:p-6 space-y-5 animate-in fade-in zoom-in-95 cursor-default max-h-[92vh] overflow-y-auto"
       >
-        <div className="flex justify-between items-center border-b border-surface-400/80 pb-3">
+        <div className="flex justify-between items-center border-b border-border-default pb-3">
           <h3 className="text-base sm:text-lg font-bold text-text-primary">
             {isEditing ? 'Edit Client Profile' : 'Add New Client Profile'}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="text-text-muted hover:text-text-primary p-1 rounded-lg cursor-pointer border-0 bg-transparent transition-colors"
+            className="text-text-secondary hover:text-text-primary p-1 rounded-lg cursor-pointer border-0 bg-transparent transition-colors"
           >
             <X size={20} />
           </button>
@@ -76,42 +83,42 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
 
         <form onSubmit={onSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA]">Client Name *</label>
+            <label className="block text-xs font-semibold text-text-secondary">Client Name *</label>
             <input required type="text" value={formData.name} onChange={(e) => update('name', e.target.value)} className={inputCls} placeholder="e.g. Acme Media Studio" />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA]">Phone Number *</label>
+            <label className="block text-xs font-semibold text-text-secondary">Phone Number *</label>
             <input required type="tel" value={formData.phone} onChange={(e) => update('phone', e.target.value)} className={inputCls} placeholder="+91 98765 43210" />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA]">Email Address (Optional)</label>
+            <label className="block text-xs font-semibold text-text-secondary">Email Address (Optional)</label>
             <input type="email" value={formData.email} onChange={(e) => update('email', e.target.value)} className={inputCls} placeholder="client@example.com" />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA]">Logo URL (Optional)</label>
+            <label className="block text-xs font-semibold text-text-secondary">Logo URL (Optional)</label>
             <input type="url" value={formData.logoUrl} onChange={(e) => update('logoUrl', e.target.value)} className={inputCls} placeholder="https://example.com/logo.png" />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA]">Instagram (Optional)</label>
+            <label className="block text-xs font-semibold text-text-secondary">Instagram (Optional)</label>
             <input type="text" value={formData.instagram} onChange={(e) => update('instagram', e.target.value)} className={inputCls} placeholder="@username or link" />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA]">Acquisition Source</label>
+            <label className="block text-xs font-semibold text-text-secondary">Acquisition Source</label>
             <input type="text" value={formData.clientFrom} onChange={(e) => update('clientFrom', e.target.value)} className={inputCls} placeholder="e.g. LinkedIn, Referral" />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA]">Work Experience (Optional)</label>
+            <label className="block text-xs font-semibold text-text-secondary">Work Experience (Optional)</label>
             <input type="text" value={formData.workExperience} onChange={(e) => update('workExperience', e.target.value)} className={inputCls} placeholder="e.g. 6 months, 20+ videos" />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA]">Last Payment Received Date *</label>
+            <label className="block text-xs font-semibold text-text-secondary">Last Payment Received Date *</label>
             <input required type="date" value={formData.lastPaymentDate} onChange={(e) => update('lastPaymentDate', e.target.value)} className={inputCls} />
           </div>
 
@@ -122,7 +129,7 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
               onChange={(curr) => update('currency', curr)}
               shouldReduceMotion={shouldReduceMotion}
             />
-            <p className="text-[11px] text-[#A1A1AA] dark:text-[#A1A1AA]">
+            <p className="text-[11px] text-text-secondary">
               Selected currency applies to invoices, work items, and rate calculations for this client.
             </p>
           </div>
@@ -137,12 +144,12 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
           </div>
 
           {formData.paymentBasis === 'monthly_retainer' ? (
-            <div className="space-y-1.5 md:col-span-2 p-3.5 bg-[#131318] dark:bg-[#131318]/60 rounded-xl">
-              <label className="block text-xs font-semibold text-[#F7F7F8] dark:text-[#F7F7F8]">
+            <div className="space-y-1.5 md:col-span-2 p-3.5 bg-bg-surface rounded-xl">
+              <label className="block text-xs font-semibold text-text-primary">
                 Fixed Monthly Retainer ({currencySymbol}) *
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#A1A1AA]">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-secondary">
                   {currencySymbol}
                 </span>
                 <input
@@ -157,11 +164,11 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
                       defaultRate: e.target.value,
                     }))
                   }
-                  className="w-full border border-surface-400 rounded-lg pl-8 pr-3.5 py-2 text-xs bg-surface-800 text-text-primary outline-none focus:border-surface-300 font-mono tabular-nums"
+                  className="w-full border border-border-default rounded-lg pl-8 pr-3.5 py-2 text-xs bg-bg-surface text-text-primary outline-none focus:border-border-default font-mono tabular-nums"
                   placeholder="25000"
                 />
               </div>
-              <p className="text-[11px] text-text-muted mt-1">
+              <p className="text-[11px] text-text-secondary mt-1">
                 Invoices for this client will automatically bill this exact fixed amount each month.
               </p>
             </div>
@@ -171,7 +178,7 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
                 Default Rate per Reel ({currencySymbol}) *
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-muted">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary">
                   {currencySymbol}
                 </span>
                 <input
@@ -192,7 +199,7 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
               On Site Shoot Rate ({currencySymbol})
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-muted">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary">
                 {currencySymbol}
               </span>
               <input
@@ -211,7 +218,7 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
               Website Making Rate ({currencySymbol})
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-muted">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary">
                 {currencySymbol}
               </span>
               <input
@@ -225,9 +232,9 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
             </div>
           </div>
 
-          <div className="md:col-span-2 p-3 bg-surface-800 border border-surface-400 rounded-lg flex items-center justify-between">
+          <div className="md:col-span-2 p-3 bg-bg-surface border border-border-default rounded-lg flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Mail size={18} className="text-accent shrink-0" />
+              <Mail size={18} className="text-accent-critical shrink-0" />
               <div>
                 <label
                   htmlFor="emailRemindersModalToggle"
@@ -235,7 +242,7 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
                 >
                   Enable Overdue Payment Email Reminders
                 </label>
-                <p className="text-[11px] text-text-muted">
+                <p className="text-[11px] text-text-secondary">
                   Automatically draft email reminders and alerts when payment is due.
                 </p>
               </div>
@@ -249,17 +256,30 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
             />
           </div>
 
-          <div className="md:col-span-2 flex justify-end gap-2.5 pt-3 border-t border-surface-400/80">
+          <ClientGstFields
+            clientType={formData.clientType || 'business'}
+            setClientType={(v) => update('clientType', v)}
+            gstin={formData.gstin || ''}
+            setGstin={(v) => update('gstin', v)}
+            legalName={formData.legalName || ''}
+            setLegalName={(v) => update('legalName', v)}
+            stateCode={formData.stateCode || ''}
+            setStateCode={(v) => update('stateCode', v)}
+            billingAddress={formData.billingAddress || { line1: '', city: '', pincode: '' }}
+            setBillingAddress={(v) => update('billingAddress', v)}
+          />
+
+          <div className="md:col-span-2 flex justify-end gap-2.5 pt-3 border-t border-border-default">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-600 text-xs font-semibold transition-colors cursor-pointer border-0 bg-transparent"
+              className="px-4 py-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised text-xs font-semibold transition-colors cursor-pointer border-0 bg-transparent"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="bg-accent hover:bg-accent-hover text-white px-5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer border-0 shadow-xs"
+              className="bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary px-5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer border-0"
             >
               {isEditing ? 'Save Changes' : 'Save Client Profile'}
             </button>

@@ -57,59 +57,59 @@ export default function AISummarizer({ clients, workItems, profile }: AISummariz
   if (!isAiEnabled) return null;
 
   return (
-    <div className="bg-[#131318] border border-[#2A2A33] rounded-xl overflow-hidden flex flex-col mt-6">
-      <div className="p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#1B1B22] border-b border-[#2A2A33]">
+    <div className="bg-bg-surface border border-border-default rounded-lg overflow-hidden flex flex-col mt-6">
+      <div className="p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-bg-surface-raised border-b border-border-default">
         <div>
-          <h3 className="text-base font-semibold text-[#F7F7F8] flex items-center gap-2">
-            <FileText className="text-[#A1A1AA]" size={18} />
+          <h3 className="text-base font-semibold text-text-primary flex items-center gap-2">
+            <FileText className="text-text-secondary" size={18} strokeWidth={1.5} />
             AI Work Summarizer
           </h3>
-          <p className="text-xs text-[#A1A1AA] mt-1">
+          <p className="text-xs text-text-secondary mt-1">
             Generate a concise summary of your work experience and achievements up to a specific date.
           </p>
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-40">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Calendar size={14} className="text-[#A1A1AA]" />
+              <Calendar size={14} strokeWidth={1.5} className="text-text-secondary" />
             </div>
             <input
               type="date"
               value={targetDate}
               onChange={(e) => setTargetDate(e.target.value)}
               max={new Date().toISOString().split('T')[0]}
-              className="pl-9 w-full rounded-lg border border-[#2A2A33] text-xs bg-[#131318] text-[#F7F7F8] py-2 outline-none"
+              className="pl-9 w-full h-10 rounded-lg border border-input-border text-xs bg-input-bg text-input-fg focus:border-input-border-focus"
             />
           </div>
           <button
             type="button"
             onClick={handleGenerate}
             disabled={isGenerating}
-            className="flex items-center gap-2 cf-btn-primary disabled:opacity-60 text-white px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer"
+            className="flex items-center gap-2 bg-btn-primary-bg hover:bg-btn-primary-hover disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg text-btn-primary-fg px-4 h-10 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer border-0"
           >
-            {isGenerating ? <Loader2 size={14} className="animate-spin" /> : !access.canWrite ? <Lock size={14} /> : <FileText size={14} />}
+            {isGenerating ? <Loader2 size={14} strokeWidth={1.5} className="animate-spin" /> : !access.canWrite ? <Lock size={14} strokeWidth={1.5} /> : <FileText size={14} strokeWidth={1.5} />}
             {isGenerating ? 'Generating...' : 'Generate'}
           </button>
         </div>
       </div>
 
-      <div className="p-5 bg-[#131318]">
+      <div className="p-5 bg-bg-surface">
         {error && (
-          <div className="p-3 bg-[#1B1B22] border border-[#F0607A]/40 text-[#F0607A] rounded-lg text-xs mb-4">
+          <div className="p-3 bg-bg-inset border border-input-border-error text-accent-critical-critical font-bold rounded-lg text-sm mb-4">
             {error}
           </div>
         )}
 
         {!summary && !isGenerating && !error && (
-          <div className="text-center py-6 text-[#A1A1AA] text-xs">
+          <div className="text-center py-6 text-text-secondary text-xs">
             Select a date and click &quot;Generate&quot; to create your AI summary.
           </div>
         )}
 
         {isGenerating && (
           <div className="py-6 flex flex-col items-center justify-center gap-2 select-none">
-            <div className="w-5 h-5 rounded-full border-2 border-accent border-t-transparent animate-spin" />
-            <span className="text-xs text-[#A1A1AA]">Generating summary...</span>
+            <div className="w-5 h-5 rounded-full border-2 border-text-primary border-t-transparent animate-spin" />
+            <span className="text-xs text-text-secondary">Generating summary...</span>
           </div>
         )}
 
@@ -118,13 +118,13 @@ export default function AISummarizer({ clients, workItems, profile }: AISummariz
             <div className="absolute -top-3 -right-3">
               <button
                 onClick={handleCopy}
-                className="p-2 bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] rounded-lg shadow-sm text-[#A1A1AA] hover:text-white transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 cursor-pointer"
+                className="p-[9px] bg-bg-surface hover:bg-btn-secondary-hover border-0 rounded-lg text-pill-inactive-fg hover:text-pill-hover-fg transition-colors duration-150 cursor-pointer"
                 title="Copy to clipboard"
               >
-                {copied ? <span className="text-xs font-semibold text-text-primary px-1">Copied!</span> : <Copy size={16} />}
+                {copied ? <span className="text-xs font-semibold text-text-primary px-1">Copied!</span> : <Copy size={16} strokeWidth={1.5} />}
               </button>
             </div>
-            <p className="text-[#F7F7F8] text-sm sm:text-base leading-relaxed bg-[#131318] p-5 rounded-xl border border-[#2A2A33]">
+            <p className="text-text-primary text-sm sm:text-base leading-relaxed bg-bg-surface-raised p-5 rounded-lg border border-border-default">
               {summary}
             </p>
           </div>

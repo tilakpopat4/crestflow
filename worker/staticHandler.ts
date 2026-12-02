@@ -5,6 +5,22 @@ import {
   injectPersonalizedOnboardingMeta,
 } from './onboardingMeta';
 
+const CSP_REPORT_ONLY_DEFAULT = false;
+
+export function applySecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Frame-Options', 'DENY');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export function isKnownAppRoute(pathname: string): boolean {
   const clean = pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const known = new Set([
@@ -18,6 +34,7 @@ export function isKnownAppRoute(pathname: string): boolean {
     '/reviews',
     '/onboarding',
     '/client-onboarding',
+    '/portfolio',
     '/profile',
     '/settings',
     '/pricing',
@@ -44,8 +61,7 @@ export function isKnownAppRoute(pathname: string): boolean {
   ]);
 
   if (known.has(clean)) return true;
-  if (/^\/[a-z0-9_-]+\/(?:onboarding|publicprofile|public-profile)$/.test(clean)) return true;
-  if (/^\/(?:onboarding|client-onboarding|publicprofile|public-profile)\/[a-z0-9_-]+$/.test(clean)) return true;
+  if (/^\/portfolio\/[a-z0-9_-]{12,64}$/.test(clean)) return true;
   if (/^\/invoice\/[a-z0-9_-]+$/i.test(clean)) return true;
   return false;
 }
@@ -98,17 +114,19 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
     const csp = [
       "default-src 'self'",
       "base-uri 'self'",
+      "frame-ancestors 'none'",
       "font-src 'self' https://fonts.gstatic.com data:",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "script-src 'self' 'unsafe-inline' https://apis.google.com https://checkout.razorpay.com",
-      "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com",
-      "connect-src 'self' https://*.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.razorpay.com https://lumberjack.razorpay.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
-      "img-src 'self' data: blob: https:",
+      "script-src 'self' 'unsafe-inline' https://apis.google.com https://checkout.razorpay.com https://challenges.cloudflare.com",
+      "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://*.firebaseapp.com https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
+      "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://api.razorpay.com https://lumberjack.razorpay.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
+      "img-src 'self' data: blob: https://*.googleusercontent.com https://firebasestorage.googleapis.com https://i.ytimg.com https://i.vimeocdn.com https://vumbnail.com https://drive.google.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
       "media-src 'self' https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh blob: data:",
       "object-src 'none'",
       "form-action 'self'",
     ].join('; ');
-    headers.set('Content-Security-Policy', csp);
+    const useReportOnly = CSP_REPORT_ONLY_DEFAULT || env.CSP_REPORT_ONLY === 'true' || env.CSP_REPORT_ONLY === '1';
+    headers.set(useReportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', csp);
 
     const isKnown = isKnownAppRoute(url.pathname);
     if (!isKnown) {
@@ -133,19 +151,24 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
       } catch {}
     }
 
-    const onboardingHandle = extractOnboardingHandle(url.pathname);
-    if (onboardingHandle) {
+    const portfolioId = extractOnboardingHandle(url.pathname);
+    if (portfolioId) {
       try {
         const rawHtml = await response.text();
-        const profile = await fetchFreelancerPublicMeta(onboardingHandle, env);
-        if (profile) {
-          const personalizedHtml = injectPersonalizedOnboardingMeta(rawHtml, profile, url.toString());
+        const profile = await fetchFreelancerPublicMeta(portfolioId, env);
+        if (profile && profile.isPublished) {
+          if (!profile.searchIndexable) {
+            headers.set('X-Robots-Tag', 'noindex, nofollow');
+          }
+          const personalizedHtml = injectPersonalizedOnboardingMeta(rawHtml, profile, `${url.origin}/portfolio/${portfolioId}`);
           headers.set('Content-Type', 'text/html; charset=utf-8');
           return new Response(personalizedHtml, { status: 200, statusText: 'OK', headers });
         }
-        return new Response(rawHtml, { status: 200, statusText: 'OK', headers });
+        headers.set('X-Robots-Tag', 'noindex, nofollow');
+        headers.set('Content-Type', 'text/html; charset=utf-8');
+        return new Response(rawHtml, { status: 404, statusText: 'Not Found', headers });
       } catch (err) {
-        console.warn('[handleStaticAsset] Onboarding meta injection failed:', err);
+        console.warn('[handleStaticAsset] Portfolio meta injection failed:', err);
       }
     }
 

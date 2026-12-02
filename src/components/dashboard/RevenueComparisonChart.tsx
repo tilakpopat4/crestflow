@@ -137,7 +137,7 @@ export default function RevenueComparisonChart({
           {/* Y-Axis Labels */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-full mr-2 flex flex-col justify-between text-right text-[11px] whitespace-nowrap text-[#A1A1AA] dark:text-[#A1A1AA] tabular-nums"
+            className="pointer-events-none absolute inset-y-0 right-full mr-2 flex flex-col justify-between text-right text-xs whitespace-nowrap text-text-secondary tabular-figures"
           >
             <span className="-mt-2">{formatCompact(MAX)}</span>
             <span>{formatCompact(MAX * 0.75)}</span>
@@ -156,19 +156,16 @@ export default function RevenueComparisonChart({
             <path
               d="M0 0H600M0 50H600M0 100H600M0 150H600"
               fill="none"
-              strokeDasharray="3 4"
+              strokeWidth="1"
               vectorEffect="non-scaling-stroke"
-              className="stroke-surface-500"
+              className="stroke-border-default"
             />
             <path
               d="M0 200H600"
               fill="none"
+              strokeWidth="1"
               vectorEffect="non-scaling-stroke"
-              className="stroke-surface-400"
-            />
-            <path
-              d={`${line('now')} L${x(months.length - 1)} 200 L${x(0)} 200 Z`}
-              className="fill-text-primary/10 group-data-off-now/plot:hidden"
+              className="stroke-border-default"
             />
             <path
               d={line('prev')}
@@ -189,7 +186,7 @@ export default function RevenueComparisonChart({
             />
           </svg>
 
-          {/* End-of-line marker */}
+          {/* End-of-line highlighted point */}
           <svg
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 size-full overflow-visible group-data-off-now/plot:hidden"
@@ -197,9 +194,9 @@ export default function RevenueComparisonChart({
             <circle
               cx={left(months.length - 1)}
               cy={yAt(last.now)}
-              r="4.5"
+              r="5"
               strokeWidth="2"
-              className="fill-text-primary stroke-[#1B1B22]"
+              className="fill-accent-critical stroke-bg-surface-raised"
             />
             <text
               x={left(months.length - 1)}
@@ -207,7 +204,7 @@ export default function RevenueComparisonChart({
               dx="-10"
               dy="-10"
               textAnchor="end"
-              className="fill-text-primary text-xs font-semibold font-mono tabular-nums group-has-[[data-active]]/plot:opacity-0"
+              className="fill-text-primary text-xs font-semibold tabular-figures group-has-[[data-active]]/plot:hidden"
             >
               {formatCompact(last.now)}
             </text>
@@ -245,7 +242,7 @@ export default function RevenueComparisonChart({
         {/* X-Axis Month Abbreviations dynamically distributed */}
         <div
           aria-hidden="true"
-          className="mt-2.5 flex text-[11px] font-medium text-text-muted font-mono tabular-nums"
+          className="mt-2.5 flex text-xs font-medium text-text-secondary tabular-figures"
         >
           {months.map((p, i) => (
             <span
@@ -261,8 +258,8 @@ export default function RevenueComparisonChart({
       </div>
 
       {/* Footer & Toggle Table Button */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-surface-500 pt-3">
-        <p className="text-xs text-text-muted">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border-default pt-3">
+        <p className="text-xs text-text-secondary">
           Net of refunds · {new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}
         </p>
 
@@ -270,9 +267,9 @@ export default function RevenueComparisonChart({
           type="button"
           aria-expanded={tableOpen}
           onClick={() => setTableOpen(!tableOpen)}
-          className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-600 border-0 cursor-pointer transition-colors duration-150"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg border-0 bg-transparent cursor-pointer transition-colors duration-150"
         >
-          <svg className="size-3.5 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <svg className="size-3.5 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M3 9h18" />
             <path d="M9 3v18" />
             <rect x="3" y="3" width="18" height="18" rx="2" />

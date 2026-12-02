@@ -102,15 +102,15 @@ export default function AdminEmailManager({ users = [] }: AdminEmailManagerProps
   return (
     <div className="space-y-6">
       {/* Promotional Campaign & Bulk Mail Action Banner */}
-      <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs border border-[#2A2A33] dark:border-[#2A2A33]">
+      <div className="bg-bg-surface rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-border-default">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-[#FF2D4A] dark:text-[#FF2D4A]" />
-            <h2 className="text-sm sm:text-base font-bold text-[#F7F7F8] dark:text-[#F7F7F8]">
+            <Mail className="w-4 h-4 text-accent-critical-critical" />
+            <h2 className="text-sm sm:text-base font-bold text-text-primary">
               Promotional Campaigns & Bulk Mail
             </h2>
           </div>
-          <p className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA] max-w-2xl">
+          <p className="text-xs text-text-secondary max-w-2xl">
             Design announcements, target user cohorts or custom email lists, and broadcast directly through support.crestflow@gmail.com.
           </p>
         </div>
@@ -118,7 +118,7 @@ export default function AdminEmailManager({ users = [] }: AdminEmailManagerProps
           <button
             type="button"
             onClick={() => setIsConfigOpen((v) => !v)}
-            className="px-3.5 py-2 bg-[#131318] hover:bg-[#1B1B22] dark:bg-[#1B1B22] dark:hover:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#F7F7F8] rounded-lg text-xs font-semibold cursor-pointer transition-colors duration-120 border-0 flex items-center gap-1.5 shrink-0"
+            className="px-3.5 py-2 bg-bg-surface hover:bg-bg-surface-raised text-text-secondary rounded-lg text-xs font-semibold cursor-pointer transition-colors duration-120 border-0 flex items-center gap-1.5 shrink-0"
           >
             <Settings className="w-3.5 h-3.5" />
             <span>Gmail API Settings</span>
@@ -126,7 +126,7 @@ export default function AdminEmailManager({ users = [] }: AdminEmailManagerProps
           <button
             type="button"
             onClick={() => setIsCampaignModalOpen(true)}
-            className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors duration-120 border-0 flex items-center justify-center gap-1.5 shrink-0"
+            className="px-4 py-2 bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary rounded-lg text-xs font-semibold cursor-pointer transition-colors duration-120 border-0 flex items-center justify-center gap-1.5 shrink-0"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Plan & Send Bulk Mail</span>
@@ -136,30 +136,30 @@ export default function AdminEmailManager({ users = [] }: AdminEmailManagerProps
 
       {/* Gmail Config Modal / Drawer */}
       {isConfigOpen && (
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-5 border border-[#2A2A33] dark:border-[#2A2A33] shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-[#2A2A33] dark:border-[#2A2A33] pb-3">
+        <div className="bg-bg-surface rounded-xl p-5 border border-border-default space-y-4">
+          <div className="flex items-center justify-between border-b border-border-default pb-3">
             <div>
-              <h3 className="text-sm font-semibold text-[#F7F7F8] dark:text-white">Direct Gmail REST API Configuration</h3>
-              <p className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">Connect support.crestflow@gmail.com via Google Cloud OAuth2</p>
+              <h3 className="text-sm font-semibold text-text-primary">Direct Gmail REST API Configuration</h3>
+              <p className="text-xs text-text-secondary">Connect support.crestflow@gmail.com via Google Cloud OAuth2</p>
             </div>
-            <button type="button" onClick={() => setIsConfigOpen(false)} className="text-xs text-[#A1A1AA] hover:text-white bg-transparent border-none cursor-pointer">Close</button>
+            <button type="button" onClick={() => setIsConfigOpen(false)} className="text-xs text-text-secondary hover:text-text-primary bg-transparent border-none cursor-pointer">Close</button>
           </div>
           <form onSubmit={handleSaveConfig} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-medium text-[#A1A1AA] mb-1">Google Client ID</label>
-              <input type="text" value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="...apps.googleusercontent.com" className="w-full text-xs p-2 bg-[#131318] dark:bg-[#1B1B22] border border-[#2A2A33] dark:border-[#2A2A33] rounded text-[#F7F7F8] dark:text-white outline-none" />
+              <label className="block text-[11px] font-medium text-text-secondary mb-1">Google Client ID</label>
+              <input type="text" value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="...apps.googleusercontent.com" className="w-full text-xs p-2 bg-bg-surface border border-border-default rounded text-text-primary outline-none" />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-[#A1A1AA] mb-1">Google Client Secret</label>
-              <input type="password" value={clientSecret} onChange={(e) => setClientSecret(e.target.value)} placeholder="GOCSPX-..." className="w-full text-xs p-2 bg-[#131318] dark:bg-[#1B1B22] border border-[#2A2A33] dark:border-[#2A2A33] rounded text-[#F7F7F8] dark:text-white outline-none" />
+              <label className="block text-[11px] font-medium text-text-secondary mb-1">Google Client Secret</label>
+              <input type="password" value={clientSecret} onChange={(e) => setClientSecret(e.target.value)} placeholder="GOCSPX-..." className="w-full text-xs p-2 bg-bg-surface border border-border-default rounded text-text-primary outline-none" />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-[#A1A1AA] mb-1">Refresh Token (Offline Scope)</label>
-              <input type="password" value={refreshToken} onChange={(e) => setRefreshToken(e.target.value)} placeholder="1//04..." className="w-full text-xs p-2 bg-[#131318] dark:bg-[#1B1B22] border border-[#2A2A33] dark:border-[#2A2A33] rounded text-[#F7F7F8] dark:text-white outline-none" />
+              <label className="block text-[11px] font-medium text-text-secondary mb-1">Refresh Token (Offline Scope)</label>
+              <input type="password" value={refreshToken} onChange={(e) => setRefreshToken(e.target.value)} placeholder="1//04..." className="w-full text-xs p-2 bg-bg-surface border border-border-default rounded text-text-primary outline-none" />
             </div>
             <div className="sm:col-span-3 flex items-center justify-between pt-2">
-              <span className="text-xs text-[#A1A1AA]">{configFeedback}</span>
-              <button type="submit" disabled={configSaving} className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded text-xs font-semibold border-none cursor-pointer">{configSaving ? 'Saving...' : 'Save Gmail Connection'}</button>
+              <span className="text-xs text-text-secondary">{configFeedback}</span>
+              <button type="submit" disabled={configSaving} className="px-4 py-2 bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary rounded text-xs font-semibold border-none cursor-pointer">{configSaving ? 'Saving...' : 'Save Gmail Connection'}</button>
             </div>
           </form>
         </div>
@@ -167,85 +167,85 @@ export default function AdminEmailManager({ users = [] }: AdminEmailManagerProps
 
       {/* Top Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 space-y-1.5 shadow-2xs">
-          <div className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">Primary Sender</div>
-          <div className="text-sm sm:text-base font-bold text-[#F7F7F8] dark:text-[#F7F7F8] font-mono truncate">support.crestflow@gmail.com</div>
-          <div className="text-xs text-[#FF2D4A] dark:text-[#FF2D4A] font-medium flex items-center gap-1">
+        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Primary Sender</div>
+          <div className="text-sm sm:text-base font-bold text-text-primary font-mono truncate">support.crestflow@gmail.com</div>
+          <div className="text-xs text-accent-critical-critical font-medium flex items-center gap-1">
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>{isGmailConnected ? 'Google API Active' : 'Gmail Direct Ready'}</span>
           </div>
         </div>
 
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 space-y-1.5 shadow-2xs">
-          <div className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">Delivery Provider</div>
-          <div className="text-xl sm:text-2xl font-bold text-[#F7F7F8] dark:text-[#F7F7F8]">Direct GMail</div>
-          <div className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">Google Cloud Mail REST API</div>
+        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Delivery Provider</div>
+          <div className="text-xl sm:text-2xl font-bold text-text-primary">Direct GMail</div>
+          <div className="text-xs text-text-secondary">Google Cloud Mail REST API</div>
         </div>
 
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 space-y-1.5 shadow-2xs">
-          <div className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">Engine Protocol</div>
-          <div className="text-xl sm:text-2xl font-bold text-[#F7F7F8] dark:text-[#F7F7F8]">OAuth2 MIME</div>
-          <div className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">500 Emails / Day Free</div>
+        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Engine Protocol</div>
+          <div className="text-xl sm:text-2xl font-bold text-text-primary">OAuth2 MIME</div>
+          <div className="text-xs text-text-secondary">500 Emails / Day Free</div>
         </div>
 
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 space-y-1.5 shadow-2xs">
-          <div className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">Automated Triggers</div>
-          <div className="text-xl sm:text-2xl font-bold text-[#FF2D4A] dark:text-[#FF2D4A]">{AUTOMATED_TRIGGERS.length} Active</div>
-          <div className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">Zero Emojis &bull; Native Google Dispatch</div>
+        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Automated Triggers</div>
+          <div className="text-xl sm:text-2xl font-bold text-accent-critical-critical">{AUTOMATED_TRIGGERS.length} Active</div>
+          <div className="text-xs text-text-secondary">Zero Emojis &bull; Native Google Dispatch</div>
         </div>
       </div>
 
       {/* Provider Details & Test Sender Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-[#131318] dark:bg-[#131318] rounded-xl p-5 sm:p-6 space-y-4 shadow-2xs">
-          <div className="flex items-center justify-between border-b border-[#2A2A33] dark:border-[#2A2A33] pb-3">
+        <div className="lg:col-span-2 bg-bg-surface rounded-xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-border-default pb-3">
             <div className="flex items-center gap-2">
-              <Server className="w-4 h-4 text-[#A1A1AA] dark:text-[#A1A1AA]" />
-              <h3 className="font-semibold text-sm text-[#F7F7F8] dark:text-[#F7F7F8]">Connected Mail Infrastructure</h3>
+              <Server className="w-4 h-4 text-text-secondary" />
+              <h3 className="font-semibold text-sm text-text-primary">Connected Mail Infrastructure</h3>
             </div>
-            <span className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA] font-medium font-mono">support.crestflow@gmail.com</span>
+            <span className="text-xs text-text-secondary font-medium font-mono">support.crestflow@gmail.com</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div className="p-3 bg-[#131318] dark:bg-[#1B1B22] rounded-lg space-y-1">
-              <span className="text-[#A1A1AA] dark:text-[#A1A1AA] block font-medium">Mail Sender</span>
-              <span className="font-mono text-[#F7F7F8] dark:text-[#F7F7F8] font-semibold">support.crestflow@gmail.com</span>
+            <div className="p-3 bg-bg-surface rounded-lg space-y-1">
+              <span className="text-text-secondary block font-medium">Mail Sender</span>
+              <span className="font-mono text-text-primary font-semibold">support.crestflow@gmail.com</span>
             </div>
-            <div className="p-3 bg-[#131318] dark:bg-[#1B1B22] rounded-lg space-y-1">
-              <span className="text-[#A1A1AA] dark:text-[#A1A1AA] block font-medium">Google API Scope</span>
-              <span className="font-mono text-[#F7F7F8] dark:text-[#F7F7F8] font-semibold">gmail.send</span>
+            <div className="p-3 bg-bg-surface rounded-lg space-y-1">
+              <span className="text-text-secondary block font-medium">Google API Scope</span>
+              <span className="font-mono text-text-primary font-semibold">gmail.send</span>
             </div>
-            <div className="p-3 bg-[#131318] dark:bg-[#1B1B22] rounded-lg space-y-1">
-              <span className="text-[#A1A1AA] dark:text-[#A1A1AA] block font-medium">Delivery Endpoint</span>
-              <span className="font-mono text-[#F7F7F8] dark:text-[#F7F7F8] font-semibold">gmail.googleapis.com</span>
+            <div className="p-3 bg-bg-surface rounded-lg space-y-1">
+              <span className="text-text-secondary block font-medium">Delivery Endpoint</span>
+              <span className="font-mono text-text-primary font-semibold">gmail.googleapis.com</span>
             </div>
-            <div className="p-3 bg-[#131318] dark:bg-[#1B1B22] rounded-lg space-y-1">
-              <span className="text-[#A1A1AA] dark:text-[#A1A1AA] block font-medium">Sent Box Sync</span>
-              <span className="font-mono text-[#F7F7F8] dark:text-[#F7F7F8] font-semibold">Automatic in Gmail App</span>
+            <div className="p-3 bg-bg-surface rounded-lg space-y-1">
+              <span className="text-text-secondary block font-medium">Sent Box Sync</span>
+              <span className="font-mono text-text-primary font-semibold">Automatic in Gmail App</span>
             </div>
           </div>
-          <p className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA] leading-relaxed pt-1">
+          <p className="text-xs text-text-secondary leading-relaxed pt-1">
             Emails dispatched from CrestFlow originate directly from <strong>support.crestflow@gmail.com</strong> through Google's authenticated infrastructure.
           </p>
         </div>
 
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-5 sm:p-6 space-y-4 shadow-2xs">
-          <div className="flex items-center gap-2 border-b border-[#2A2A33] dark:border-[#2A2A33] pb-3">
-            <Mail className="w-4 h-4 text-[#A1A1AA] dark:text-[#A1A1AA]" />
-            <h3 className="font-semibold text-sm text-[#F7F7F8] dark:text-[#F7F7F8]">Send Test Dispatch</h3>
+        <div className="bg-bg-surface rounded-xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2 border-b border-border-default pb-3">
+            <Mail className="w-4 h-4 text-text-secondary" />
+            <h3 className="font-semibold text-sm text-text-primary">Send Test Dispatch</h3>
           </div>
           <form onSubmit={handleSendTest} className="space-y-3">
             <div>
-              <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">Recipient Email</label>
-              <input type="email" placeholder="support.crestflow@gmail.com" value={testEmail} onChange={(e) => setTestEmail(e.target.value)} className="w-full text-xs p-2.5 bg-[#131318] dark:bg-[#1B1B22] border border-[#2A2A33] dark:border-[#2A2A33] rounded-lg text-[#F7F7F8] dark:text-[#F7F7F8] outline-none focus:border-surface-400" />
+              <label className="block text-xs font-medium text-text-secondary mb-1">Recipient Email</label>
+              <input type="email" placeholder="support.crestflow@gmail.com" value={testEmail} onChange={(e) => setTestEmail(e.target.value)} className="w-full text-xs p-2.5 bg-bg-surface border border-border-default rounded-lg text-text-primary outline-none focus:border-border-default" />
             </div>
-            <button type="submit" disabled={isSendingTest} className="w-full py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors duration-120 border-0 flex items-center justify-center gap-1.5">
+            <button type="submit" disabled={isSendingTest} className="w-full py-2 bg-btn-critical-bg hover:bg-btn-critical-bg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg text-text-primary rounded-lg text-xs font-semibold cursor-pointer transition-colors duration-120 border-0 flex items-center justify-center gap-1.5">
               {isSendingTest ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
               <span>{isSendingTest ? 'Sending...' : 'Dispatch Live Test'}</span>
             </button>
           </form>
           {testResult && (
-            <div className={`p-3 rounded-lg text-xs ${testResult.success ? 'bg-[#131318] dark:bg-[#1B1B22] text-[#F7F7F8] dark:text-[#F7F7F8] border border-[#2A2A33] dark:border-[#2A2A33]' : 'bg-[#1B1B22] dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-[#E0002B] dark:border-red-900'}`}>
+            <div className={`p-3 rounded-lg text-xs ${testResult.success ? 'bg-bg-surface text-text-primary border border-border-default' : 'bg-bg-surface-raised text-accent-critical border border-input-border-error'}`}>
               {testResult.message}
             </div>
           )}

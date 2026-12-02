@@ -41,12 +41,12 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             onChange={onChange}
             disabled={disabled}
             title={title}
-            className={`col-start-1 row-start-1 size-4 cursor-pointer appearance-none rounded-sm border border-[#A1A1AA] bg-[#0B0B0E] checked:border-[#A1A1AA] checked:bg-[#2A2A33] indeterminate:border-[#A1A1AA] indeterminate:bg-[#2A2A33] hover:border-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF2D4A] disabled:cursor-not-allowed disabled:opacity-40 transition-colors duration-120 ${className}`}
+            className={`col-start-1 row-start-1 size-4 cursor-pointer appearance-none rounded border border-input-border bg-input-bg checked:border-border-strong checked:bg-text-primary indeterminate:border-border-strong indeterminate:bg-text-primary hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:bg-btn-disabled-bg disabled:border-border-default transition-colors duration-150 ${className}`}
             {...props}
           />
           <svg
-            className={`pointer-events-none col-start-1 row-start-1 size-3.5 self-center justify-self-center stroke-white transition-opacity duration-120 ${
-              isMarkVisible ? 'opacity-100' : 'opacity-0 group-has-checked/box:opacity-100 group-has-indeterminate/box:opacity-100'
+            className={`pointer-events-none col-start-1 row-start-1 size-3.5 self-center justify-self-center stroke-text-on-light ${
+              isMarkVisible ? 'block' : 'hidden group-has-checked/box:block group-has-indeterminate/box:block'
             }`}
             viewBox="0 0 14 14"
             fill="none"

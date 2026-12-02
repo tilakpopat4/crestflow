@@ -1,10 +1,10 @@
 import React from 'react';
-import { LayoutDashboard, Users, FileText, ClipboardList, MessageSquare, UserPlus, ChevronLeft } from 'lucide-react';
+import { LayoutDashboard, Users, FileText, ClipboardList, MessageSquare, UserPlus, ChevronLeft, Globe } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Tab } from '../App';
 import { User } from 'firebase/auth';
-import Logo from './Logo';
+import Logo, { BrandWordmark } from './Logo';
 import { UserProfile } from '../types';
 import { SubscriptionState } from '../hooks/useSubscription';
 import { useSidebarResize } from '../hooks/useSidebarResize';
@@ -55,34 +55,35 @@ export default function Sidebar({
     { id: 'work', label: 'Work Log', icon: ClipboardList },
     { id: 'invoice', label: 'Invoices', icon: FileText },
     { id: 'reviews', label: 'Reviews', icon: MessageSquare },
-    { id: 'onboarding', label: 'Onboarding', icon: UserPlus },
+    { id: 'onboarding', label: 'Requests', icon: UserPlus },
+    { id: 'portfolio', label: 'Portfolio', icon: Globe },
   ] as const;
 
   return (
     <nav
       style={{ '--sidebar-width': `${width}px` } as React.CSSProperties}
       className={clsx(
-        "fixed md:relative bottom-0 left-0 w-full bg-[#131318] text-[#F7F7F8] flex md:flex-col md:h-full z-20 border-r border-[#2A2A33] border-t md:border-t-0 pb-[max(env(safe-area-inset-bottom),4px)] md:pb-0",
-        isResizing ? "transition-none" : "transition-all duration-200 ease-in-out",
+        "fixed md:relative bottom-0 left-0 w-full bg-bg-surface text-text-primary flex md:flex-col md:h-full z-20 md:border-r border-border-default border-t md:border-t-0 pb-[max(env(safe-area-inset-bottom),4px)] md:pb-0",
+        isResizing ? "transition-none" : "transition-all duration-150 ease-out",
         isCollapsed
-          ? "md:w-0 md:-translate-x-full md:opacity-0 md:pointer-events-none md:border-r-0 overflow-hidden"
-          : "md:w-[var(--sidebar-width,16rem)] md:translate-x-0 md:opacity-100 md:flex-shrink-0"
+          ? "md:w-0 md:-translate-x-full md:pointer-events-none md:border-r-0 overflow-hidden"
+          : "md:w-[var(--sidebar-width,240px)] md:translate-x-0 md:flex-shrink-0"
       )}
     >
       <div
         className={clsx(
-          "hidden md:block border-b border-[#2A2A33] mb-2 transition-all duration-200",
+          "hidden md:block border-b border-border-default mb-2 transition-all duration-150",
           isIconOnly ? "p-3" : "p-6"
         )}
       >
         <div
           className={clsx(
-            "flex items-center transition-all duration-200",
+            "flex items-center transition-all duration-150",
             isIconOnly ? "justify-center mb-0" : "justify-between gap-2 mb-3"
           )}
         >
-          <div className="flex items-center gap-3 min-w-0">
-            <Logo className="w-8 h-8 rounded-xl shadow-xs shrink-0" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Logo className="w-8 h-8 shrink-0" />
             <AnimatePresence initial={false}>
               {!isIconOnly && (
                 <motion.span
@@ -90,18 +91,15 @@ export default function Sidebar({
                   initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, width: 0 }}
                   animate={{ opacity: 1, width: 'auto' }}
                   exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, width: 0 }}
-                  transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
-                  className="text-xl font-bold tracking-tight text-white whitespace-nowrap"
+                  transition={{ duration: 0.15 }}
+                  className="inline-flex items-start gap-1.5 whitespace-nowrap"
                 >
-                  {isUpgradedPro ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <span>CrestFlow</span>
-                      <span className="px-1.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded bg-[#1B1B22] border border-[#FFC145]/40 text-[#FFC145] shrink-0">
-                        PRO
-                      </span>
+                  <BrandWordmark className="h-[22px]" />
+                  <span className="sr-only">CrestFlow</span>
+                  {isUpgradedPro && (
+                    <span className="px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-wider uppercase rounded-full bg-bg-surface-raised text-text-primary shrink-0 -mt-0.5">
+                      PRO
                     </span>
-                  ) : (
-                    'CrestFlow'
                   )}
                 </motion.span>
               )}
@@ -111,11 +109,11 @@ export default function Sidebar({
             <button
               type="button"
               onClick={onCollapse}
-              className="p-1 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-[#1B1B22] active:bg-[#2A2A33] transition-colors cursor-pointer border-none bg-transparent shrink-0"
+              className="p-1.5 rounded-lg text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent shrink-0"
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={16} strokeWidth={1.5} />
             </button>
           )}
         </div>
@@ -126,8 +124,8 @@ export default function Sidebar({
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              transition={{ duration: 0.18, ease: [0.25, 1, 0.5, 1] }}
-              className="text-xs text-[#A1A1AA] overflow-hidden whitespace-nowrap"
+              transition={{ duration: 0.15 }}
+              className="text-xs text-text-secondary overflow-hidden whitespace-nowrap"
             >
               Freelancing Client Manager
             </motion.p>
@@ -145,63 +143,45 @@ export default function Sidebar({
           const Icon = item.icon;
           const isActive = activeTab === item.id;
           return (
-            <motion.button
+            <button
               key={item.id}
+              type="button"
               onClick={() => setActiveTab(item.id)}
-              whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
               title={isIconOnly ? item.label : undefined}
               className={clsx(
-                "group relative flex items-center justify-center px-1 min-[380px]:px-2 md:px-3 py-2 md:py-2.5 rounded-lg text-xs md:text-sm font-medium flex-1 md:flex-initial md:w-full md:max-w-none flex-shrink md:flex-shrink-0 min-w-0 min-h-[44px] md:min-h-0 border-0 outline-none select-none cursor-pointer",
+                "group relative flex items-center justify-center px-2 md:px-3 py-2 md:py-2.5 rounded-lg text-xs md:text-sm flex-1 md:flex-initial md:w-full md:max-w-none flex-shrink md:flex-shrink-0 min-w-0 min-h-[44px] md:min-h-[40px] border-0 select-none cursor-pointer transition-colors duration-150",
                 isIconOnly ? "md:justify-center" : "md:justify-start md:space-x-3",
                 isActive
-                  ? "text-white"
-                  : "text-[#A1A1AA] hover:text-white hover:bg-[#1B1B22]/50 active:bg-[#2A2A33] transition-colors duration-120"
+                  ? "bg-pill-active-bg text-pill-active-fg font-semibold"
+                  : "bg-transparent text-pill-inactive-fg font-medium hover:text-pill-hover-fg hover:bg-pill-hover-bg"
               )}
             >
-              {isActive && (
-                <motion.div
-                  layoutId="active-sidebar-nav-pill"
-                  className="absolute inset-0 rounded-lg bg-[#1B1B22] border-0"
-                  transition={
-                    shouldReduceMotion
-                      ? { duration: 0 }
-                      : { type: 'spring', stiffness: 500, damping: 38 }
-                  }
-                  aria-hidden="true"
-                />
-              )}
               <span
                 className={clsx(
-                  "relative z-10 flex items-center justify-center w-full transition-all duration-120",
+                  "relative z-10 flex items-center justify-center w-full",
                   isIconOnly ? "md:justify-center" : "md:justify-start md:space-x-3"
                 )}
               >
                 <Icon
                   size={20}
+                  strokeWidth={1.5}
                   className={clsx(
-                    isActive ? "text-white" : "text-[#A1A1AA] group-hover:text-white",
-                    "shrink-0 transition-colors md:w-[18px] md:h-[18px]"
+                    isActive ? "text-pill-active-fg" : "text-pill-inactive-fg group-hover:text-pill-hover-fg",
+                    "shrink-0 md:w-[18px] md:h-[18px]"
                   )}
                 />
-                <AnimatePresence initial={false}>
-                  {!isIconOnly && (
-                    <motion.span
-                      key="nav-label"
-                      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, width: 0 }}
-                      animate={{ opacity: 1, width: 'auto' }}
-                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, width: 0 }}
-                      transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
-                      className={clsx(
-                        "hidden md:inline-block truncate leading-tight overflow-hidden whitespace-nowrap",
-                        isActive ? "font-semibold text-white" : "text-[#A1A1AA] group-hover:text-white"
-                      )}
-                    >
-                      {item.label}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
+                {!isIconOnly && (
+                  <span
+                    className={clsx(
+                      "hidden md:inline-block truncate leading-tight overflow-hidden whitespace-nowrap",
+                      isActive ? "font-semibold text-pill-active-fg" : "text-pill-inactive-fg group-hover:text-pill-hover-fg"
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                )}
               </span>
-            </motion.button>
+            </button>
           );
         })}
       </div>

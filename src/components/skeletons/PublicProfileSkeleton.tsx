@@ -3,47 +3,84 @@ import { Skeleton } from './Skeleton';
 
 export const PublicProfileSkeleton: React.FC = () => {
   return (
-    <div className="min-h-screen bg-[#0B0B0E] text-[#F7F7F8] p-4 sm:p-8" aria-label="Loading profile">
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* Hero Card */}
-        <div className="p-8 rounded-xl border border-[#2A2A33] bg-[#131318] text-center sm:text-left flex flex-col sm:flex-row items-center gap-6">
-          <Skeleton className="h-24 w-24" rounded="full" />
-          <div className="space-y-2 flex-1">
-            <Skeleton className="h-7 w-48 mx-auto sm:mx-0" />
-            <Skeleton className="h-4 w-36 mx-auto sm:mx-0" />
-            <Skeleton className="h-3.5 w-64 mx-auto sm:mx-0" />
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-2">
-              <Skeleton className="h-5 w-20" rounded="sm" />
-              <Skeleton className="h-5 w-24" rounded="sm" />
-              <Skeleton className="h-5 w-28" rounded="sm" />
-            </div>
+    <div className="min-h-screen bg-bg-app text-text-primary" aria-label="Loading profile" aria-busy="true">
+      {/* Editorial Hero Skeleton */}
+      <section className="min-h-[100svh] flex flex-col justify-between px-4 sm:px-8 py-8 sm:py-12">
+        <div className="max-w-5xl w-full mx-auto flex-1 flex flex-col justify-center py-6 space-y-6">
+          <div className="space-y-3">
+            <Skeleton className="h-6 w-40" rounded="full" />
+            <Skeleton className="h-14 sm:h-20 w-64 sm:w-96" rounded="lg" />
+            <Skeleton className="h-5 sm:h-6 w-44" />
           </div>
-          <Skeleton className="h-10 w-32" rounded="md" />
-        </div>
 
-        {/* Portfolio & Details */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-6 rounded-xl border border-[#2A2A33] bg-[#131318] space-y-4">
-            <Skeleton className="h-5 w-32" />
-            <div className="space-y-2.5">
-              <Skeleton className="h-3.5 w-full" />
-              <Skeleton className="h-3.5 w-5/6" />
-              <Skeleton className="h-3.5 w-4/6" />
+          <Skeleton className="h-6 sm:h-7 w-full max-w-xl" />
+          <div className="space-y-2 max-w-2xl">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-4/5" />
+          </div>
+
+          <div className="flex flex-wrap gap-4">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Skeleton className="h-8 w-36" rounded="lg" />
+            <Skeleton className="h-8 w-44" rounded="lg" />
+            <Skeleton className="h-8 w-32" rounded="lg" />
+          </div>
+
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Skeleton className="h-11 w-36" rounded="lg" />
+            <Skeleton className="h-11 w-32" rounded="lg" />
+          </div>
+        </div>
+      </section>
+
+      {/* Selected Work Bento Skeleton */}
+      <section className="py-14 sm:py-20 px-4 sm:px-8 border-t border-border-default">
+        <div className="max-w-5xl mx-auto space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-2">
+              <Skeleton className="h-8 w-44" />
+              <Skeleton className="h-4 w-64" />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Skeleton className="h-7 w-24" rounded="full" />
+              <Skeleton className="h-7 w-28" rounded="full" />
+              <Skeleton className="h-7 w-24" rounded="full" />
             </div>
           </div>
-          <div className="p-6 rounded-xl border border-[#2A2A33] bg-[#131318] space-y-4">
-            <Skeleton className="h-5 w-28" />
-            <div className="space-y-3">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center justify-between py-2 border-b border-[#2A2A33] last:border-0">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-4 w-16" />
-                </div>
-              ))}
+
+          <div className="grid grid-cols-1 sm:grid-cols-5 gap-5 items-stretch">
+            <div className="sm:col-span-3 flex flex-col gap-5">
+              <Skeleton className="w-full aspect-video rounded-xl" rounded="none" />
+              <Skeleton className="w-full aspect-video rounded-xl" rounded="none" />
+            </div>
+            <div className="sm:col-span-2 flex">
+              <Skeleton className="w-full aspect-[9/16] sm:aspect-auto sm:h-full rounded-xl" rounded="none" />
             </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* Inquiry Form Skeleton */}
+      <section className="py-16 px-4 sm:px-8 border-t border-border-default">
+        <div className="max-w-2xl mx-auto rounded-2xl border border-border-default bg-bg-surface p-6 sm:p-8 space-y-6">
+          <div className="space-y-2">
+            <Skeleton className="h-7 w-48" />
+            <Skeleton className="h-4 w-56" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Skeleton className="h-11 w-full" rounded="lg" />
+            <Skeleton className="h-11 w-full" rounded="lg" />
+            <Skeleton className="h-11 w-full" rounded="lg" />
+            <Skeleton className="h-11 w-full" rounded="lg" />
+          </div>
+          <Skeleton className="h-24 w-full" rounded="lg" />
+          <Skeleton className="h-11 w-full" rounded="lg" />
+        </div>
+      </section>
     </div>
   );
 };

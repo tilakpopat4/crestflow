@@ -59,7 +59,7 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
 
         <div
           onClick={() => !disabled && !isProcessing && fileInputRef.current?.click()}
-          className="relative size-16 rounded-full cursor-pointer overflow-hidden border-0 bg-[#131318] dark:bg-[#1B1B22] flex items-center justify-center transition-opacity hover:opacity-90"
+          className="relative size-16 rounded-full cursor-pointer overflow-hidden border-0 bg-bg-surface flex items-center justify-center transition-opacity"
           title="Click to upload profile photo directly from device"
           role="button"
           tabIndex={0}
@@ -71,7 +71,7 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
           }}
         >
           {isProcessing ? (
-            <Loader2 size={20} className="animate-spin text-[#A1A1AA] dark:text-[#A1A1AA]" />
+            <Loader2 size={20} className="animate-spin text-text-secondary" />
           ) : currentPhotoUrl ? (
             <img
               src={currentPhotoUrl}
@@ -81,14 +81,14 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
               decoding="async"
             />
           ) : (
-            <span className="text-xl font-bold text-[#A1A1AA] dark:text-[#F7F7F8] select-none">
+            <span className="text-xl font-bold text-text-secondary select-none">
               {fallbackInitial}
             </span>
           )}
 
           {/* Hover overlay hint */}
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-            <Camera size={18} className="text-white" />
+          <div className="absolute inset-0 bg-bg-app flex items-center justify-center transition-opacity">
+            <Camera size={18} className="text-text-primary" />
           </div>
         </div>
       </div>
@@ -99,7 +99,7 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={disabled || isProcessing}
-            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#131318] dark:bg-[#1B1B22] hover:bg-[#1B1B22] dark:hover:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#F7F7F8] transition-colors border-0 cursor-pointer disabled:opacity-50"
+            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-bg-surface hover:bg-bg-surface-raised text-text-secondary transition-colors border-0 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
           >
             {isProcessing ? 'Processing...' : 'Upload Photo'}
           </button>
@@ -109,7 +109,7 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
               type="button"
               onClick={onPhotoRemoved}
               disabled={disabled || isProcessing}
-              className="p-1.5 text-[#A1A1AA] hover:text-[#F0607A] rounded-lg transition-colors border-0 cursor-pointer"
+              className="p-1.5 text-text-secondary hover:text-accent-critical-critical rounded-lg transition-colors border-0 cursor-pointer"
               title="Remove uploaded photo"
             >
               <Trash2 size={14} />
@@ -117,12 +117,12 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
           )}
         </div>
 
-        <p className="text-[11px] text-[#A1A1AA] dark:text-[#A1A1AA]">
+        <p className="text-[11px] text-text-secondary">
           PNG, JPG, or WEBP.
         </p>
 
         {uploadError && (
-          <p className="text-xs text-[#F0607A] font-medium">{uploadError}</p>
+          <p className="text-xs text-accent-critical-critical font-medium">{uploadError}</p>
         )}
       </div>
     </div>

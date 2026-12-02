@@ -11,6 +11,7 @@ import InvoiceMetrics from './invoice/InvoiceMetrics';
 import InvoiceFormCard from './invoice/InvoiceFormCard';
 import InvoiceTable from './invoice/InvoiceTable';
 import InvoiceEmailModal from './invoice/InvoiceEmailModal';
+import { GstReportsPage } from './gst/GstReportsPage';
 import { formatInvoiceNumber } from '../lib/invoiceUtils';
 import { SubscriptionState } from '../hooks/useSubscription';
 
@@ -136,12 +137,12 @@ export default function InvoiceTab({
         <div className="flex items-center gap-2.5 flex-wrap">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold text-text-primary tracking-tight">Invoices</h2>
-            <p className="text-text-muted mt-1 text-sm">
+            <p className="text-text-secondary mt-1 text-sm">
               Create invoices and track payments.
             </p>
           </div>
           {isExploring && (
-            <span className="text-xs font-medium text-[#FFC145] bg-[#1B1B22] border border-[#2A2A33] px-2.5 py-1 rounded">
+            <span className="text-xs font-medium text-text-primary bg-bg-surface-raised px-[11px] py-[5px] rounded-full">
               Sample data
             </span>
           )}
@@ -214,13 +215,13 @@ export default function InvoiceTab({
 
       {/* Empty State when zero invoices exist */}
       {displayedInvoices.length === 0 ? (
-        <div className="text-center py-14 px-4 bg-surface-700 border-0 rounded-xl space-y-4 max-w-xl mx-auto my-4">
-          <div className="w-12 h-12 rounded-xl bg-surface-600 text-text-secondary flex items-center justify-center mx-auto">
+        <div className="text-center py-14 px-4 bg-bg-surface-raised border-0 rounded-xl space-y-4 max-w-xl mx-auto my-4">
+          <div className="w-12 h-12 rounded-xl bg-bg-surface-raised text-text-secondary flex items-center justify-center mx-auto">
             <FileText size={22} />
           </div>
           <div className="space-y-1">
             <h3 className="text-base font-semibold text-text-primary">No invoices yet</h3>
-            <p className="text-xs text-text-muted leading-relaxed max-w-sm mx-auto">
+            <p className="text-xs text-text-secondary leading-relaxed max-w-sm mx-auto">
               Select a client above to generate your first invoice.
             </p>
           </div>
@@ -285,11 +286,10 @@ export default function InvoiceTab({
         />
       )}
 
+      <GstReportsPage invoices={invoices} />
+
       {paymentModalState.isOpen && (
-        <PaymentDateModal
-          isOpen={paymentModalState.isOpen} onClose={() => setPaymentModalState({ invoiceId: null, isOpen: false })}
-          invoiceId={paymentModalState.invoiceId || ''} onConfirmPayment={handleConfirmPaymentDate}
-        />
+        <PaymentDateModal isOpen={paymentModalState.isOpen} onClose={() => setPaymentModalState({ invoiceId: null, isOpen: false })} invoiceId={paymentModalState.invoiceId || ''} onConfirmPayment={handleConfirmPaymentDate} />
       )}
       {emailModalData && (
         <InvoiceEmailModal data={emailModalData} onClose={() => setEmailModalData(null)} onSendGmail={handleSendGmailManual} isSendingGmail={isSendingGmail} />

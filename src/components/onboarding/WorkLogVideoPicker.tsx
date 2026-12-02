@@ -41,7 +41,7 @@ export const WorkLogVideoPicker: React.FC<WorkLogVideoPickerProps> = ({
   };
 
   return (
-    <div className="p-3.5 bg-surface-800 border border-surface-400 rounded-lg space-y-2">
+    <div className="p-3.5 bg-bg-surface border border-border-default rounded-lg space-y-2">
       <p className="text-xs font-semibold text-text-primary">
         Completed Work Items with Drive Links
       </p>
@@ -51,13 +51,13 @@ export const WorkLogVideoPicker: React.FC<WorkLogVideoPickerProps> = ({
           return (
             <div
               key={w.id}
-              className="flex items-center justify-between gap-2 p-2 rounded bg-surface-700 border border-surface-400 text-xs"
+              className="flex items-center justify-between gap-2 p-2 rounded bg-bg-surface-raised border border-border-default text-xs"
             >
               <div className="truncate min-w-0">
                 <span className="font-semibold text-text-primary truncate block">
                   {w.description}
                 </span>
-                <span className="text-[10px] text-text-muted block truncate font-mono">
+                <span className="text-[10px] text-text-secondary block truncate font-mono">
                   {w.videoUrl}
                 </span>
               </div>

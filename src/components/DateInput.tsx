@@ -180,7 +180,7 @@ export const DateInput: React.FC<DateInputProps> = ({
         placeholder={placeholder}
         maxLength={10}
         autoComplete="off"
-        className={`w-full pr-10 font-mono tracking-wide ${className}`}
+        className={`w-full pr-10 tabular-figures tracking-wide ${className}`}
       />
 
       {/* Calendar picker trigger button */}
@@ -193,9 +193,9 @@ export const DateInput: React.FC<DateInputProps> = ({
           tabIndex={-1}
           title="Open calendar picker"
           aria-expanded={isCalendarOpen}
-          className="text-[#A1A1AA] hover:text-[#FF2D4A] dark:hover:text-[#FF2D4A] transition-colors p-1 rounded hover:bg-[#131318] dark:hover:bg-[#1B1B22] cursor-pointer"
+          className="text-pill-inactive-fg hover:text-pill-hover-fg transition-colors duration-150 p-1 rounded hover:bg-pill-hover-bg cursor-pointer border-0 bg-transparent"
         >
-          <Calendar size={16} />
+          <Calendar size={16} strokeWidth={1.5} />
         </button>
       </div>
 

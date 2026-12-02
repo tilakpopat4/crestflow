@@ -39,22 +39,22 @@ export const ProfilePreferencesCard: React.FC<ProfilePreferencesCardProps> = ({
   return (
     <section id="section-ai" className="grid grid-cols-1 gap-x-8 gap-y-4 pt-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
       <div>
-        <h2 className="text-base font-semibold text-[#F7F7F8] dark:text-[#F7F7F8]">
+        <h2 className="text-base font-semibold text-text-primary">
           AI &amp; automation
         </h2>
-        <p className="mt-1 text-xs text-[#A1A1AA] dark:text-[#A1A1AA] leading-relaxed">
+        <p className="mt-1 text-xs text-text-secondary leading-relaxed">
           Configure Gemini API keys to generate one-click deliverable work summaries and smart invoice notes.
         </p>
       </div>
 
-      <div className="rounded-xl bg-[#131318] dark:bg-[#131318] shadow-xs ring-1 ring-[#2A2A33] overflow-hidden">
+      <div className="rounded-xl bg-bg-surface ring-1 ring-[#616161] overflow-hidden">
         <div className="p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <label htmlFor="gemini-api-key-input" className="block text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA]">
+            <label htmlFor="gemini-api-key-input" className="block text-xs font-semibold text-text-secondary">
               Gemini AI API Key (Optional)
             </label>
             {geminiApiKey && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-[#A1A1AA] dark:text-[#A1A1AA] font-medium">
+              <span className="inline-flex items-center gap-1 text-[11px] text-text-secondary font-medium">
                 <CheckCircle2 size={12} className="text-text-primary" />
                 <span>Key configured</span>
               </span>
@@ -70,14 +70,14 @@ export const ProfilePreferencesCard: React.FC<ProfilePreferencesCardProps> = ({
               onChange={(e) => setGeminiApiKey(e.target.value)}
               autoComplete="off"
               spellCheck={false}
-              className="w-full pl-3.5 pr-20 py-2.5 text-xs sm:text-sm font-mono rounded-lg border border-[#2A2A33] dark:border-[#2A2A33] bg-[#131318] dark:bg-[#1B1B22] text-[#F7F7F8] dark:text-[#F7F7F8] outline-none focus:border-[#2A2A33] dark:focus:border-[#2A2A33] transition-colors min-h-[40px]"
+              className="w-full pl-3.5 pr-20 py-2.5 text-xs sm:text-sm font-mono rounded-lg border border-border-default bg-bg-surface text-text-primary outline-none focus:border-border-default transition-colors min-h-[40px]"
             />
             <div className="absolute right-2 flex items-center gap-1">
               {geminiApiKey && (
                 <button
                   type="button"
                   onClick={() => setGeminiApiKey('')}
-                  className="p-1.5 text-[#A1A1AA] hover:text-[#A1A1AA] dark:hover:text-[#F7F7F8] rounded-md transition-colors"
+                  className="p-1.5 text-text-secondary hover:text-text-secondary rounded-md transition-colors"
                   title="Clear API Key"
                 >
                   <X size={14} />
@@ -86,7 +86,7 @@ export const ProfilePreferencesCard: React.FC<ProfilePreferencesCardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowKey(!showKey)}
-                className="p-1.5 text-[#A1A1AA] hover:text-[#A1A1AA] dark:hover:text-[#F7F7F8] rounded-md transition-colors"
+                className="p-1.5 text-text-secondary hover:text-text-secondary rounded-md transition-colors"
                 title={showKey ? 'Hide Key' : 'Reveal Key'}
               >
                 {showKey ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -94,7 +94,7 @@ export const ProfilePreferencesCard: React.FC<ProfilePreferencesCardProps> = ({
             </div>
           </div>
 
-          <p className="text-[11px] text-[#A1A1AA] dark:text-[#A1A1AA] leading-relaxed">
+          <p className="text-[11px] text-text-secondary leading-relaxed">
             Your key is encrypted in your personal Firestore document and used exclusively for your own client summaries. You can obtain a free API key at{' '}
             <a
               href="https://aistudio.google.com/app/apikey"
@@ -110,16 +110,16 @@ export const ProfilePreferencesCard: React.FC<ProfilePreferencesCardProps> = ({
 
         {/* Section Action Bar */}
         {onSave && (
-          <div className="flex min-h-14 flex-wrap items-center justify-end gap-x-3 gap-y-2 border-t border-[#2A2A33] dark:border-[#2A2A33] px-5 py-3 sm:px-6">
-            <p className="mr-auto flex items-center gap-1.5 text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">
+          <div className="flex min-h-14 flex-wrap items-center justify-end gap-x-3 gap-y-2 border-t border-border-default px-5 py-3 sm:px-6">
+            <p className="mr-auto flex items-center gap-1.5 text-xs text-text-secondary">
               {isSaved ? (
                 <span className="inline-flex items-center gap-1 text-text-primary font-medium">
                   <Check size={13} />
                   <span>Saved just now</span>
                 </span>
               ) : isDirty ? (
-                <span className="inline-flex items-center gap-1.5 text-[#A1A1AA] dark:text-[#A1A1AA] font-medium">
-                  <span className="size-1.5 rounded-full bg-accent" />
+                <span className="inline-flex items-center gap-1.5 text-text-secondary font-medium">
+                  <span className="size-1.5 rounded-full bg-btn-critical-bg" />
                   <span>You have unsaved changes</span>
                 </span>
               ) : (
@@ -132,7 +132,7 @@ export const ProfilePreferencesCard: React.FC<ProfilePreferencesCardProps> = ({
                 type="button"
                 disabled={isSaving}
                 onClick={onDiscard}
-                className="inline-flex h-9 items-center justify-center rounded-lg bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] px-3.5 text-xs font-semibold text-[#A1A1AA] hover:text-white cursor-pointer transition-colors duration-120"
+                className="inline-flex h-9 items-center justify-center rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default px-3.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer transition-colors duration-120"
               >
                 Discard
               </button>
@@ -142,7 +142,7 @@ export const ProfilePreferencesCard: React.FC<ProfilePreferencesCardProps> = ({
               type="button"
               disabled={isSaving || !isDirty}
               onClick={onSave}
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-50 text-white px-4 text-xs font-semibold cursor-pointer border-0 transition-colors duration-120"
+              className="inline-flex h-9 items-center justify-center rounded-lg bg-btn-critical-bg hover:bg-btn-critical-bg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg text-text-primary px-4 text-xs font-semibold cursor-pointer border-0 transition-colors duration-120"
             >
               {isSaving ? 'Saving...' : 'Save changes'}
             </button>

@@ -144,16 +144,16 @@ export default function ClientOnboardingTab({
           </p>
         </div>
         {isExploring && (
-          <span className="text-xs font-medium text-[#FFC145] bg-[#1B1B22] border border-[#2A2A33] px-2.5 py-1 rounded">
+          <span className="text-xs font-medium text-text-primary bg-bg-surface-raised px-[11px] py-[5px] rounded-full">
             Sample data
           </span>
         )}
       </div>
 
       {access.isExpired && counts.pending > 0 && (
-        <div className="rounded-xl bg-[#131318] border border-[#FFB020]/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <span className="text-[#F7F7F8]">
-            <strong className="text-[#FFB020]">{counts.pending} waiting</strong>, reactivate to respond.
+        <div className="rounded-xl bg-bg-surface border border-border-default p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <span className="text-text-primary">
+            <strong className="text-text-primary">{counts.pending} waiting</strong>, reactivate to respond.
           </span>
           <button
             type="button"
@@ -163,7 +163,7 @@ export default function ClientOnboardingTab({
                 benefit: 'Reactivate to accept incoming onboarding briefs and convert them to clients.',
               })
             }
-            className="px-3 py-1.5 rounded-lg cf-btn-primary text-xs font-semibold cursor-pointer shrink-0"
+            className="px-3 py-1.5 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer shrink-0"
           >
             Reactivate to respond
           </button>
@@ -198,17 +198,17 @@ export default function ClientOnboardingTab({
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" size={15} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={15} />
           <input
             type="text"
             placeholder="Search leads..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-surface-800 border border-surface-400 rounded-lg pl-9 pr-4 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-surface-300 transition-colors"
+            className="w-full bg-bg-surface border border-border-default rounded-lg pl-9 pr-4 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default transition-colors"
           />
         </div>
 
-        <div className="flex items-center gap-1 bg-surface-800 border border-surface-400 p-1 rounded-lg self-start sm:self-auto overflow-x-auto max-w-full">
+        <div className="flex items-center gap-1 bg-bg-surface p-[5px] rounded-lg self-start sm:self-auto overflow-x-auto max-w-full">
           {(['pending', 'accepted', 'declined', 'all'] as FilterStatus[]).map((tab) => {
             const isActive = statusFilter === tab;
             return (
@@ -218,13 +218,13 @@ export default function ClientOnboardingTab({
                 onClick={() => setStatusFilter(tab)}
                 className={`relative px-3 py-1.5 rounded-md text-xs font-semibold capitalize transition-colors duration-120 cursor-pointer border-0 ${
                   isActive
-                    ? 'bg-surface-600 text-text-primary shadow-xs'
-                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-700/60'
+                    ? 'bg-bg-surface-raised text-text-primary'
+                    : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
                 }`}
               >
                 <span>
                   {tab}{' '}
-                  <span className="font-mono tabular-nums text-[11px] opacity-80">
+                  <span className="font-mono tabular-nums text-[11px]">
                     ({counts[tab]})
                   </span>
                 </span>
@@ -235,7 +235,7 @@ export default function ClientOnboardingTab({
       </div>
 
       {loading ? (
-        <div className="p-12 text-center text-xs text-text-muted font-mono">
+        <div className="p-12 text-center text-xs text-text-secondary font-mono">
           Loading...
         </div>
       ) : (

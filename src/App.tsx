@@ -42,13 +42,13 @@ const UserOnboardingModal: React.ComponentType<any> = lazyWithRetry(
 );
 
 const ViewLoadingFallback = () => (
-  <div className="flex-1 flex flex-col items-center justify-center p-12 min-h-[360px] bg-[#0B0B0E] select-none">
-    <div className="w-8 h-8 rounded-full border-2 border-[#2A2A33] border-t-[#E0002B] animate-spin mb-3" />
-    <span className="text-xs font-medium text-[#A1A1AA] tracking-wide">Loading workspace...</span>
+  <div className="flex-1 flex flex-col items-center justify-center p-12 min-h-[360px] bg-bg-app select-none">
+    <div className="w-8 h-8 rounded-full border-2 border-border-default border-t-text-primary animate-spin mb-3" />
+    <span className="text-xs font-medium text-text-secondary tracking-wide">Loading workspace...</span>
   </div>
 );
 
-export type Tab = 'dashboard' | 'clients' | 'work' | 'invoice' | 'reviews' | 'onboarding' | 'admin' | 'profile';
+export type Tab = 'dashboard' | 'clients' | 'work' | 'invoice' | 'reviews' | 'onboarding' | 'portfolio' | 'admin' | 'profile';
 
 interface AppWorkspaceProps {
   user: User | null;
@@ -166,7 +166,7 @@ function AppWorkspace({
 
   if (currentRoute === 'admin') {
     return (
-      <div className="h-screen w-full bg-[#0B0B0E] text-[#F7F7F8] overflow-y-auto flex flex-col">
+      <div className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto flex flex-col">
         <div className="flex-1">
           <Suspense fallback={<ViewLoadingFallback />}>
             <AdminTab user={user} onNavigateBack={() => navigate('dashboard')} />
@@ -185,7 +185,7 @@ function AppWorkspace({
   // Starting a trial enters onboarding wizard directly
   if (access.state === 'trialing' && !isSupportingRoute && (access.justStartedTrial || !hasCompletedProfile)) {
     return (
-      <div className="h-screen w-full bg-[#0B0B0E] text-[#F7F7F8] overflow-y-auto flex flex-col justify-between">
+      <div className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto flex flex-col justify-between">
         <ErrorBoundary fallbackTitle="Workspace Setup">
           <Suspense fallback={<ViewLoadingFallback />}>
             <UserOnboardingModal
@@ -217,7 +217,7 @@ function AppWorkspace({
   const sidebarTab = currentRoute === 'invoices' ? 'invoice' : currentRoute;
 
   return (
-    <div className="flex flex-col md:flex-row h-[100dvh] max-h-[100dvh] w-full bg-[#0B0B0E] text-[#F7F7F8] overflow-hidden font-sans relative">
+    <div className="flex flex-col md:flex-row h-[100dvh] max-h-[100dvh] w-full bg-bg-app text-text-primary overflow-hidden font-sans relative">
       <SidebarSwipeReveal isCollapsed={isSidebarCollapsed} onExpand={expandSidebar} />
 
       <Sidebar
@@ -236,7 +236,7 @@ function AppWorkspace({
         onCollapse={collapseSidebar}
       />
 
-      <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative pb-16 md:pb-0 bg-[#0B0B0E]">
+      <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative pb-16 md:pb-0 bg-bg-app">
         <GlobalHeader
           user={user}
           activeTab={isSupportingRoute ? ('' as any) : sidebarTab}

@@ -147,10 +147,7 @@ export function useUserProfile(user: User | null) {
       ...rawProfile,
       photoURL: rawProfile.photoURL || user?.photoURL || undefined,
       email: rawProfile.email || user?.email || undefined,
-      ...(privateSettings?.geminiApiKey ? { geminiApiKey: privateSettings.geminiApiKey } : {}),
-      ...(privateSettings?.accountNumber ? { accountNumber: privateSettings.accountNumber } : {}),
-      ...(privateSettings?.ifscCode ? { ifscCode: privateSettings.ifscCode } : {}),
-      ...(privateSettings?.bankName ? { bankName: privateSettings.bankName } : {}),
+      ...(privateSettings || {}),
     };
   }, [rawProfile, user?.photoURL, user?.email, privateSettings]);
 
@@ -283,6 +280,7 @@ export function useUserProfile(user: User | null) {
 
   return {
     profile,
+    privateSettings,
     profilesLoading,
     handleSaveProfile,
   };

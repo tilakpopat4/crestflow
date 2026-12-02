@@ -148,7 +148,7 @@ export function SubClientsModal({
     >
       <div className="space-y-5 max-h-[75vh] overflow-y-auto pr-1">
         {/* Form to Add / Edit Sub-Client */}
-        <form onSubmit={handleSubmit} className="bg-surface-800 p-4 rounded-xl border border-surface-400 space-y-3">
+        <form onSubmit={handleSubmit} className="bg-bg-surface p-4 rounded-xl border border-border-default space-y-3">
           <h4 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
             {editingSubClientId ? 'Edit Sub-Client' : '+ Create New Sub-Client'}
           </h4>
@@ -162,7 +162,7 @@ export function SubClientsModal({
                 placeholder="e.g. Branch Alpha, Brand X"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full bg-surface-900 border border-surface-400 rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-surface-300"
+                className="w-full bg-bg-app border border-border-default rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default"
               />
             </div>
 
@@ -173,7 +173,7 @@ export function SubClientsModal({
                 placeholder="e.g. BR-01, NYC"
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
-                className="w-full bg-surface-900 border border-surface-400 rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-surface-300 font-mono"
+                className="w-full bg-bg-app border border-border-default rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default font-mono"
               />
             </div>
 
@@ -184,7 +184,7 @@ export function SubClientsModal({
                 placeholder="e.g. +91 98765 43210"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="w-full bg-surface-900 border border-surface-400 rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-surface-300 font-mono"
+                className="w-full bg-bg-app border border-border-default rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default font-mono"
               />
             </div>
 
@@ -195,7 +195,7 @@ export function SubClientsModal({
                 placeholder="subclient@example.com"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="w-full bg-surface-900 border border-surface-400 rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-surface-300"
+                className="w-full bg-bg-app border border-border-default rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default"
               />
             </div>
 
@@ -206,7 +206,7 @@ export function SubClientsModal({
                 placeholder="https://example.com/logo.png"
                 value={form.logoUrl}
                 onChange={(e) => setForm({ ...form, logoUrl: e.target.value })}
-                className="w-full bg-surface-900 border border-surface-400 rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-surface-300"
+                className="w-full bg-bg-app border border-border-default rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default"
               />
             </div>
 
@@ -217,7 +217,7 @@ export function SubClientsModal({
                 placeholder="@username or link"
                 value={form.instagram}
                 onChange={(e) => setForm({ ...form, instagram: e.target.value })}
-                className="w-full bg-surface-900 border border-surface-400 rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-surface-300"
+                className="w-full bg-bg-app border border-border-default rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default"
               />
             </div>
 
@@ -227,12 +227,12 @@ export function SubClientsModal({
                 placeholder="Details about past projects, notes, etc."
                 value={form.workExperience}
                 onChange={(e) => setForm({ ...form, workExperience: e.target.value })}
-                className="w-full bg-surface-900 border border-surface-400 rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-surface-300 resize-none h-14"
+                className="w-full bg-bg-app border border-border-default rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default resize-none h-14"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-1 border-t border-surface-400/40">
+          <div className="flex items-center justify-end gap-2 pt-1 border-t border-border-default">
             {editingSubClientId && (
               <Button
                 type="button"
@@ -266,7 +266,7 @@ export function SubClientsModal({
           </h4>
 
           {(!client.subClients || client.subClients.length === 0) ? (
-            <div className="p-6 text-center bg-surface-800 rounded-xl border border-surface-400 text-xs text-text-muted">
+            <div className="p-6 text-center bg-bg-surface rounded-xl border border-border-default text-xs text-text-secondary">
               No sub-clients added yet for {client.name}. Add sub-clients above to issue work logs specifically for them.
             </div>
           ) : (
@@ -285,7 +285,7 @@ export function SubClientsModal({
           )}
         </div>
 
-        <div className="flex justify-end pt-3 border-t border-surface-400/60">
+        <div className="flex justify-end pt-3 border-t border-border-default">
           <Button variant="secondary" size="sm" onClick={handleClose}>
             Done
           </Button>

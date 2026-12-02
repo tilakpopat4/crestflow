@@ -31,7 +31,7 @@ export function WorkLogFormCard({
   const isMonthly = selectedClient?.paymentBasis === 'monthly_retainer';
 
   return (
-    <div className="bg-surface-700 border-0 p-5 sm:p-6 rounded-xl space-y-4">
+    <div className="bg-bg-surface-raised border-0 p-5 sm:p-6 rounded-xl space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-base font-semibold text-text-primary">
           {editingWorkId ? 'Edit Entry' : 'Log Work'}
@@ -39,7 +39,7 @@ export function WorkLogFormCard({
         <button
           type="button"
           onClick={onCancel}
-          className="text-text-muted hover:text-text-primary cursor-pointer bg-transparent border-0 p-1"
+          className="text-text-secondary hover:text-text-primary cursor-pointer bg-transparent border-0 p-1"
         >
           <X size={16} />
         </button>
@@ -51,7 +51,7 @@ export function WorkLogFormCard({
             <label className="block text-xs font-semibold text-text-secondary mb-1">Client</label>
             <select
               required
-              className="w-full p-2.5 bg-surface-800 text-text-primary border border-surface-400 rounded-lg outline-none focus:border-surface-300 text-xs font-medium"
+              className="w-full p-2.5 bg-bg-surface text-text-primary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-medium"
               value={formData.clientId}
               onChange={(e) => {
                 const clientId = e.target.value;
@@ -76,12 +76,12 @@ export function WorkLogFormCard({
             </select>
 
             {selectedClient?.subClients && selectedClient.subClients.length > 0 && (
-              <div className="mt-2.5 bg-surface-800 p-2.5 rounded-lg border-0">
+              <div className="mt-2.5 bg-bg-surface p-2.5 rounded-lg border-0">
                 <label className="block text-[11px] font-semibold text-text-secondary mb-1 flex items-center gap-1">
-                  <Users size={12} className="text-text-muted" /> Sub-Client
+                  <Users size={12} className="text-text-secondary" /> Sub-Client
                 </label>
                 <select
-                  className="w-full p-2 border border-surface-400 rounded-md text-xs bg-surface-900 font-medium text-text-primary outline-none focus:border-surface-300"
+                  className="w-full p-2 border border-border-default rounded-md text-xs bg-bg-app font-medium text-text-primary outline-none focus:border-border-default"
                   value={formData.subClientId}
                   onChange={(e) => setFormData({ ...formData, subClientId: e.target.value })}
                 >
@@ -100,7 +100,7 @@ export function WorkLogFormCard({
             <label className="block text-xs font-semibold text-text-secondary mb-1">Date</label>
             <DateInput
               required
-              className="p-2.5 bg-surface-800 text-text-primary border border-surface-400 rounded-lg outline-none focus:border-surface-300 text-xs font-mono"
+              className="p-2.5 bg-bg-surface text-text-primary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-mono"
               value={formData.date}
               onChange={(val) => setFormData({ ...formData, date: val })}
             />
@@ -114,7 +114,7 @@ export function WorkLogFormCard({
           <input
             type="text"
             required
-            className="w-full p-2.5 bg-surface-800 text-text-primary placeholder:text-text-muted border border-surface-400 rounded-lg outline-none focus:border-surface-300 text-xs"
+            className="w-full p-2.5 bg-bg-surface text-text-primary placeholder:text-text-secondary border border-border-default rounded-lg outline-none focus:border-border-default text-xs"
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             placeholder="Deliverable name"
@@ -134,7 +134,7 @@ export function WorkLogFormCard({
           </div>
           <input
             type="text"
-            className="w-full p-2.5 bg-surface-800 text-text-primary placeholder:text-text-muted border border-surface-400 rounded-lg outline-none focus:border-surface-300 text-xs font-mono"
+            className="w-full p-2.5 bg-bg-surface text-text-primary placeholder:text-text-secondary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-mono"
             value={formData.videoUrl}
             onChange={(e) => setFormData({ ...formData, videoUrl: e.target.value })}
             placeholder="Drive, YouTube, or Instagram URL"
@@ -148,7 +148,7 @@ export function WorkLogFormCard({
               type="number"
               min="1"
               required
-              className="w-full p-2.5 bg-surface-800 text-text-primary border border-surface-400 rounded-lg outline-none focus:border-surface-300 text-xs font-mono"
+              className="w-full p-2.5 bg-bg-surface text-text-primary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-mono"
               value={formData.quantity}
               onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
             />
@@ -156,7 +156,7 @@ export function WorkLogFormCard({
 
           {isMonthly ? (
             <div className="flex items-end">
-              <div className="w-full p-2.5 bg-surface-800 border-0 rounded-lg text-xs text-text-secondary flex items-center h-[38px]">
+              <div className="w-full p-2.5 bg-bg-surface border-0 rounded-lg text-xs text-text-secondary flex items-center h-[38px]">
                 <span>Included in retainer</span>
               </div>
             </div>
@@ -166,7 +166,7 @@ export function WorkLogFormCard({
               <input
                 type="number"
                 required
-                className="w-full p-2.5 bg-surface-800 text-text-primary border border-surface-400 rounded-lg outline-none focus:border-surface-300 text-xs font-mono"
+                className="w-full p-2.5 bg-bg-surface text-text-primary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-mono"
                 value={formData.rate}
                 onChange={(e) => setFormData({ ...formData, rate: e.target.value })}
               />

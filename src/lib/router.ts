@@ -9,6 +9,7 @@ export type AppRoute =
   | 'invoices'
   | 'reviews'
   | 'onboarding'
+  | 'portfolio'
   | 'profile'
   | 'pricing'
   | 'billing'
@@ -33,6 +34,7 @@ export const ROUTE_PATHS: Record<AppRoute, string> = {
   invoices: '/invoices',
   reviews: '/reviews',
   onboarding: '/onboarding',
+  portfolio: '/portfolio',
   profile: '/profile',
   pricing: '/pricing',
   billing: '/billing',
@@ -60,31 +62,15 @@ export function resolveRoute(pathname: string, search: string = ''): RouteMatch 
   if (searchParams.get('feedback') === 'true') {
     return { route: 'dashboard', path: cleanPath, params, isSpecialMode: 'feedback' };
   }
-  if (searchParams.get('freelancerId')) {
-    const fid = searchParams.get('freelancerId')!;
-    return { route: 'dashboard', path: cleanPath, params: { ...params, freelancerId: fid, username: fid }, isSpecialMode: 'freelancer_profile' };
-  }
 
-  // 1. Professional Onboarding URL: /:username/onboarding (and /:username/publicprofile alias)
-  const userOnboardingMatch = rawPath.match(/^\/([a-zA-Z0-9_-]+)\/(?:onboarding|publicprofile|public-profile)\/?$/i);
-  if (userOnboardingMatch) {
-    const targetUsername = userOnboardingMatch[1];
+  // Canonical Public Portfolio URL with unguessable ID: /portfolio/:portfolioId
+  const portfolioPublicMatch = rawPath.match(/^\/portfolio\/([a-zA-Z0-9_-]{12,64})\/?$/i);
+  if (portfolioPublicMatch) {
+    const portfolioId = portfolioPublicMatch[1];
     return {
-      route: 'dashboard',
-      path: `/${targetUsername}/onboarding`,
-      params: { ...params, freelancerId: targetUsername, username: targetUsername, mode: 'onboarding' },
-      isSpecialMode: 'freelancer_profile',
-    };
-  }
-
-  // 2. Legacy Onboarding & Public Profile route: /onboarding/:id or /publicprofile/:id
-  const legacyOnboardingMatch = rawPath.match(/^\/(?:onboarding|client-onboarding|publicprofile|public-profile)\/([a-zA-Z0-9_-]+)\/?$/i);
-  if (legacyOnboardingMatch) {
-    const targetFreelancerId = legacyOnboardingMatch[1];
-    return {
-      route: 'dashboard',
-      path: `/onboarding/${targetFreelancerId}`,
-      params: { ...params, freelancerId: targetFreelancerId, username: targetFreelancerId, mode: 'onboarding' },
+      route: 'portfolio',
+      path: `/portfolio/${portfolioId}`,
+      params: { ...params, freelancerId: portfolioId, portfolioId },
       isSpecialMode: 'freelancer_profile',
     };
   }
@@ -126,6 +112,9 @@ export function resolveRoute(pathname: string, search: string = ''): RouteMatch 
     case '/onboarding':
     case '/client-onboarding':
       return { route: 'onboarding', path: '/onboarding', params };
+
+    case '/portfolio':
+      return { route: 'portfolio', path: '/portfolio', params };
 
     case '/profile':
     case '/settings':

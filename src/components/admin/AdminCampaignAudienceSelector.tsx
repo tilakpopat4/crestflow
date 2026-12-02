@@ -33,13 +33,13 @@ export default function AdminCampaignAudienceSelector({
   ];
 
   return (
-    <div className="p-3.5 bg-[#0B0B0E] rounded-lg space-y-2.5 border border-[#2A2A33]">
+    <div className="p-3.5 bg-bg-app rounded-lg space-y-2.5 border border-border-default">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 font-semibold text-[#F7F7F8]">
-          <Users className="w-3.5 h-3.5 text-[#A1A1AA]" />
+        <div className="flex items-center gap-1.5 font-semibold text-text-primary">
+          <Users className="w-3.5 h-3.5 text-text-secondary" />
           <span>Target Audience Cohort</span>
         </div>
-        <span className="text-[11px] font-mono text-[#FF2D4A] font-semibold">
+        <span className="text-[11px] font-mono text-accent-critical-critical font-semibold">
           {targetedCount} Recipient{targetedCount === 1 ? '' : 's'}
         </span>
       </div>
@@ -52,15 +52,15 @@ export default function AdminCampaignAudienceSelector({
             onClick={() => setAudienceType(aud.id)}
             className={`p-2.5 rounded-lg border text-left cursor-pointer transition-colors duration-120 ${
               audienceType === aud.id
-                ? 'bg-[#1B1B22] text-white border-[#2A2A33] shadow-xs'
-                : 'bg-[#131318] border-[#2A2A33] text-[#A1A1AA] hover:text-white hover:bg-[#1B1B22]'
+                ? 'bg-bg-surface-raised text-text-primary border-border-default'
+                : 'bg-bg-surface border-border-default text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised'
             }`}
           >
-            <div className={`font-semibold text-xs ${audienceType === aud.id ? 'text-white' : 'text-[#A1A1AA]'}`}>
+            <div className={`font-semibold text-xs ${audienceType === aud.id ? 'text-text-primary' : 'text-text-secondary'}`}>
               {aud.label}
             </div>
             {aud.count !== null && (
-              <div className="text-[10px] text-[#A1A1AA] mt-0.5">{aud.count} accounts</div>
+              <div className="text-[10px] text-text-secondary mt-0.5">{aud.count} accounts</div>
             )}
           </button>
         ))}
@@ -72,7 +72,7 @@ export default function AdminCampaignAudienceSelector({
           placeholder="Enter email addresses separated by commas or lines..."
           value={customEmails}
           onChange={(e) => setCustomEmails(e.target.value)}
-          className="w-full p-2.5 bg-[#131318] border border-[#2A2A33] rounded-lg text-white placeholder:text-[#A1A1AA] outline-none focus:border-[#FF2D4A] font-mono text-[11px]"
+          className="w-full p-2.5 bg-bg-surface border border-border-default rounded-lg text-text-primary placeholder:text-text-secondary outline-none focus:border-input-border-error font-mono text-[11px]"
         />
       )}
     </div>

@@ -17,8 +17,8 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
   onNavigateToInvoices,
 }) => {
   return (
-    <div className="bg-surface-700 border-0 rounded-xl overflow-hidden flex flex-col">
-      <div className="p-4 sm:p-5 flex justify-between items-center bg-surface-700">
+    <div className="bg-bg-surface-raised border border-border-default rounded-lg overflow-hidden flex flex-col">
+      <div className="p-4 sm:p-5 flex justify-between items-center bg-bg-surface-raised border-b border-border-default">
         <h3 className="text-xs sm:text-sm font-semibold text-text-primary uppercase tracking-wider">
           Recent Invoices
         </h3>
@@ -36,16 +36,16 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
 
       <div className="overflow-x-auto w-full">
         <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-surface-800 text-[10px] sm:text-xs uppercase tracking-wider text-text-secondary font-semibold">
-              <th className="px-3 sm:px-6 py-2.5 sm:py-3 whitespace-nowrap">Date</th>
-              <th className="px-3 sm:px-6 py-2.5 sm:py-3">Client</th>
-              <th className="px-3 sm:px-6 py-2.5 sm:py-3 text-right whitespace-nowrap">Amount</th>
-              <th className="px-2 sm:px-6 py-2.5 sm:py-3 text-center whitespace-nowrap">Status</th>
-              <th className="px-3 sm:px-6 py-2.5 sm:py-3 text-right whitespace-nowrap">Actions</th>
+          <thead className="sticky top-0 bg-table-header-bg border-b border-table-divider">
+            <tr className="text-xs uppercase tracking-wider text-table-header-fg font-semibold">
+              <th className="px-4 py-3 whitespace-nowrap">Date</th>
+              <th className="px-4 py-3">Client</th>
+              <th className="px-4 py-3 text-right whitespace-nowrap">Amount</th>
+              <th className="px-4 py-3 text-center whitespace-nowrap">Status</th>
+              <th className="px-4 py-3 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-500">
+          <tbody className="divide-y divide-table-divider">
             {recentInvoices.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-4 sm:px-6 py-10 text-center text-text-secondary">
@@ -67,25 +67,25 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
               recentInvoices.slice(0, 8).map((inv) => (
                 <tr
                   key={inv.id}
-                  className="hover:bg-surface-600/50 transition-colors duration-120"
+                  className="h-12 hover:bg-table-row-hover transition-colors duration-150"
                 >
-                  <td className="px-3 sm:px-6 py-3 whitespace-nowrap text-xs font-mono tabular-nums text-text-secondary">
+                  <td className="px-4 py-3 whitespace-nowrap text-xs tabular-figures text-text-secondary">
                     {new Date(inv.date).toLocaleDateString('en-IN', {
                       day: '2-digit',
                       month: 'short',
                       year: 'numeric',
                     })}
                   </td>
-                  <td className="px-3 sm:px-6 py-3 text-xs sm:text-sm font-medium text-text-primary">
+                  <td className="px-4 py-3 text-xs sm:text-sm font-medium text-text-primary">
                     <div className="truncate max-w-[120px] sm:max-w-none">{inv.clientName}</div>
                     {inv.discountAmount ? (
-                      <div className="text-[10px] text-text-muted font-normal mt-0.5 truncate">
+                      <div className="text-xs text-text-secondary font-normal mt-0.5 truncate">
                         -₹{inv.discountAmount.toLocaleString('en-IN')}
                         {inv.discountDescription ? ` (${inv.discountDescription})` : ''}
                       </div>
                     ) : null}
                   </td>
-                  <td className="px-3 sm:px-6 py-3 text-right text-xs sm:text-sm font-semibold font-mono tabular-nums text-text-primary whitespace-nowrap">
+                  <td className="px-4 py-3 text-right text-xs sm:text-sm font-semibold tabular-figures text-text-primary whitespace-nowrap">
                     ₹{inv.totalAmount.toLocaleString('en-IN')}
                   </td>
                   <td className="px-2 sm:px-6 py-3 text-center whitespace-nowrap">
@@ -108,7 +108,7 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
                       variant="destructive"
                       size="sm"
                       onClick={() => deleteInvoice(inv.id)}
-                      className="text-xs h-7 px-2 text-text-secondary hover:text-accent border-0"
+                      className="text-xs h-7 px-2 text-text-secondary hover:text-accent-critical border-0"
                     >
                       Delete
                     </Button>

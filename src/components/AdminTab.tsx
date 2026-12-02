@@ -101,22 +101,22 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
   ];
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 text-[#F7F7F8] dark:text-[#F7F7F8] w-full min-w-0">
+    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 text-text-primary w-full min-w-0">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#2A2A33] dark:border-[#2A2A33] pb-5">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border-default pb-5">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Admin Command Center</h1>
-          <div className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA] flex items-center gap-1.5 mt-1 flex-wrap">
+          <div className="text-xs text-text-secondary flex items-center gap-1.5 mt-1 flex-wrap">
             <span>Signed in as:</span>
-            <span className="font-semibold text-[#A1A1AA] dark:text-[#F7F7F8] font-mono">{currentUser?.email}</span>
-            {isSuperAdmin && <span className="text-white font-medium">(Super Admin)</span>}
+            <span className="font-semibold text-text-secondary font-mono">{currentUser?.email}</span>
+            {isSuperAdmin && <span className="text-text-primary font-medium">(Super Admin)</span>}
           </div>
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
           {onNavigateBack && (
             <button
               onClick={onNavigateBack}
-              className="px-3.5 py-2 bg-[#131318] hover:bg-[#1B1B22] dark:bg-[#1B1B22] dark:hover:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#F7F7F8] rounded-lg text-sm font-medium transition-colors duration-120 cursor-pointer border-0 inline-flex items-center gap-1.5"
+              className="px-3.5 py-2 bg-bg-surface hover:bg-bg-surface-raised text-text-secondary rounded-lg text-sm font-medium transition-colors duration-120 cursor-pointer border-0 inline-flex items-center gap-1.5"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Exit to App</span>
@@ -124,17 +124,17 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
           )}
           <button
             onClick={handleRefreshAll}
-            className="p-2 text-[#A1A1AA] hover:text-[#F7F7F8] dark:text-[#A1A1AA] dark:hover:text-[#F7F7F8] rounded-lg hover:bg-[#131318] dark:hover:bg-[#1B1B22] transition-colors duration-120 border-0 cursor-pointer"
+            className="p-2 text-text-secondary hover:text-text-primary rounded-lg hover:bg-bg-surface transition-colors duration-120 border-0 cursor-pointer"
             title="Refresh platform data"
           >
             <RefreshCw className={`w-4 h-4 ${loadingUnified ? 'animate-spin' : ''}`} />
           </button>
           <button
             onClick={handleSignOut}
-            className="bg-accent hover:bg-accent-hover text-white px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-120 cursor-pointer border-0 inline-flex items-center gap-1.5"
+            className="bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-120 cursor-pointer border-0 inline-flex items-center gap-1.5"
             title="Sign out of admin account"
           >
-            <LogOut className="w-4 h-4 text-white" />
+            <LogOut className="w-4 h-4 text-text-primary" />
             <span>Sign Out</span>
           </button>
         </div>
@@ -143,20 +143,20 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
       {/* Platform Feature Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Subscription Feature Toggle */}
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-2xs border border-[#2A2A33] dark:border-[#2A2A33]">
+        <div className="bg-bg-surface rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4 border border-border-default">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
               <span className={`w-2.5 h-2.5 rounded-full ${isSubscriptionEnabled ? 'admin-indicator-active' : 'admin-indicator-inactive'}`} />
-              <h2 className="text-base font-bold text-[#F7F7F8]">Subscriptions: {isSubscriptionEnabled ? 'ACTIVE (ON)' : 'DISABLED (OFF)'}</h2>
+              <h2 className="text-base font-bold text-text-primary">Subscriptions: {isSubscriptionEnabled ? 'ACTIVE (ON)' : 'DISABLED (OFF)'}</h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
+            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
               {isSubscriptionEnabled
                 ? 'Subscriptions are active across the platform. Non-whitelisted freelancers are prompted for membership.'
                 : 'Subscriptions are turned OFF. All membership banners, upgrade buttons, and paywalls are removed.'}
             </p>
           </div>
-          <div className="flex items-center justify-between pt-2 border-t border-[#2A2A33] dark:border-[#2A2A33]">
-            <span className="text-xs sm:text-sm font-medium text-[#F7F7F8]">
+          <div className="flex items-center justify-between pt-2 border-t border-border-default">
+            <span className="text-xs sm:text-sm font-medium text-text-primary">
               {isSubscriptionEnabled ? 'Subscriptions ON' : 'Subscriptions OFF'}
             </span>
             <button
@@ -166,7 +166,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
               aria-label="Toggle Platform Subscription System"
               onClick={() => handleToggleSubscription(!isSubscriptionEnabled)}
               disabled={togglingSubscription}
-              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 focus:outline-none cursor-pointer border-0 ${
+              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 cursor-pointer border-0 ${
                 isSubscriptionEnabled ? 'admin-toggle-active' : 'admin-toggle-inactive'
               }`}
             >
@@ -178,20 +178,20 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
         </div>
 
         {/* AI Work Summarizer Feature Toggle */}
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-2xs border border-[#2A2A33] dark:border-[#2A2A33]">
+        <div className="bg-bg-surface rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4 border border-border-default">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
               <span className={`w-2.5 h-2.5 rounded-full ${isAiEnabled ? 'admin-indicator-active' : 'admin-indicator-inactive'}`} />
-              <h2 className="text-base font-bold text-[#F7F7F8]">AI Summarizer: {isAiEnabled ? 'ACTIVE (ON)' : 'HIDDEN (OFF)'}</h2>
+              <h2 className="text-base font-bold text-text-primary">AI Summarizer: {isAiEnabled ? 'ACTIVE (ON)' : 'HIDDEN (OFF)'}</h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
+            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
               {isAiEnabled
                 ? 'AI Summarizer is visible to users. Freelancers can use Gemini AI on their dashboard and configure AI keys.'
                 : 'AI Summarizer is turned OFF. All AI summarizer tools, cards, and settings are hidden from users.'}
             </p>
           </div>
-          <div className="flex items-center justify-between pt-2 border-t border-[#2A2A33] dark:border-[#2A2A33]">
-            <span className="text-xs sm:text-sm font-medium text-[#F7F7F8]">
+          <div className="flex items-center justify-between pt-2 border-t border-border-default">
+            <span className="text-xs sm:text-sm font-medium text-text-primary">
               {isAiEnabled ? 'AI Summarizer ON' : 'AI Summarizer OFF'}
             </span>
             <button
@@ -201,7 +201,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
               aria-label="Toggle AI Work Summarizer"
               onClick={() => handleToggleAi(!isAiEnabled)}
               disabled={togglingAi}
-              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 focus:outline-none cursor-pointer border-0 ${
+              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 cursor-pointer border-0 ${
                 isAiEnabled ? 'admin-toggle-active' : 'admin-toggle-inactive'
               }`}
             >
@@ -215,20 +215,20 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 space-y-1.5 shadow-2xs border border-[#2A2A33] dark:border-[#2A2A33]">
-          <div className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">Total Freelancers</div>
+        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Total Freelancers</div>
           <div className="text-2xl sm:text-3xl font-bold">{unifiedStats.totalUsers}</div>
         </div>
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 space-y-1.5 shadow-2xs border border-[#2A2A33] dark:border-[#2A2A33]">
-          <div className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">Active Subscriptions</div>
-          <div className="text-2xl sm:text-3xl font-bold text-white">{unifiedStats.activeSubscribers}</div>
+        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Active Subscriptions</div>
+          <div className="text-2xl sm:text-3xl font-bold text-text-primary">{unifiedStats.activeSubscribers}</div>
         </div>
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 space-y-1.5 shadow-2xs border border-[#2A2A33] dark:border-[#2A2A33]">
-          <div className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">VIP Whitelist</div>
+        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">VIP Whitelist</div>
           <div className="text-2xl sm:text-3xl font-bold">{whitelistCount}</div>
         </div>
-        <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-4 sm:p-5 space-y-1.5 shadow-2xs border border-[#2A2A33] dark:border-[#2A2A33]">
-          <div className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">Admin Accounts</div>
+        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Admin Accounts</div>
           <div className="text-2xl sm:text-3xl font-bold">{adminEmails.length}</div>
         </div>
       </div>
@@ -245,14 +245,14 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
               whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
               className={`relative px-4 py-2 rounded-lg font-medium transition-colors duration-150 inline-flex items-center gap-2 cursor-pointer border-0 select-none ${
                 isActive
-                  ? 'text-white'
-                  : 'text-[#A1A1AA] dark:text-[#A1A1AA] hover:text-[#F7F7F8] dark:hover:text-[#F7F7F8] hover:bg-[#131318] dark:hover:bg-[#1B1B22]'
+                  ? 'text-text-primary'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-bg-surface'
               }`}
             >
               {isActive && (
                 <motion.div
                   layoutId="adminActiveTabIndicator"
-                  className="absolute inset-0 bg-[#131318] rounded-lg shadow-xs -z-0"
+                  className="absolute inset-0 bg-bg-surface rounded-lg -z-0"
                   transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 38 }}
                 />
               )}

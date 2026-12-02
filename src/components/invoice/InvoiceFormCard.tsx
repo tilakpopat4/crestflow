@@ -83,20 +83,20 @@ export function InvoiceFormCard({
   const selectedClient = clients.find((c) => c.id === selectedClientId);
 
   return (
-    <div className="bg-surface-700 border-0 p-5 sm:p-6 rounded-xl space-y-5 text-text-primary">
+    <div className="bg-bg-surface-raised border-0 p-5 sm:p-6 rounded-xl space-y-5 text-text-primary">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h3 className="text-base font-semibold text-text-primary tracking-tight">
           {editingInvoiceId ? 'Edit Invoice' : 'New Invoice'}
         </h3>
 
-        <div className="flex items-center gap-1 bg-surface-800 p-1 rounded-lg border-0 w-fit">
+        <div className="flex items-center gap-1 bg-bg-surface p-1 rounded-lg border-0 w-fit">
           <button
             type="button"
             onClick={() => setInvoiceBillingMode('per_reel')}
             className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer border-0 ${
               invoiceBillingMode === 'per_reel'
-                ? 'bg-surface-500 text-text-primary'
-                : 'bg-transparent text-text-muted hover:text-text-primary'
+                ? 'bg-bg-surface-raised text-text-primary'
+                : 'bg-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             Deliverables
@@ -106,8 +106,8 @@ export function InvoiceFormCard({
             onClick={() => setInvoiceBillingMode('monthly_retainer')}
             className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer border-0 ${
               invoiceBillingMode === 'monthly_retainer'
-                ? 'bg-surface-500 text-text-primary'
-                : 'bg-transparent text-text-muted hover:text-text-primary'
+                ? 'bg-bg-surface-raised text-text-primary'
+                : 'bg-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             Retainer
@@ -121,7 +121,7 @@ export function InvoiceFormCard({
           <select
             value={selectedClientId}
             onChange={(e) => onClientChange(e.target.value)}
-            className="w-full p-2.5 bg-surface-800 text-text-primary border border-surface-400 rounded-lg outline-none focus:border-surface-300 text-xs font-medium"
+            className="w-full p-2.5 bg-bg-surface text-text-primary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-medium"
           >
             <option value="">Select client</option>
             {clients
@@ -139,7 +139,7 @@ export function InvoiceFormCard({
           <DateInput
             value={dateFrom}
             onChange={(val) => setDateFrom(val)}
-            className="p-2.5 bg-surface-800 text-text-primary border border-surface-400 rounded-lg outline-none focus:border-surface-300 text-xs font-mono"
+            className="p-2.5 bg-bg-surface text-text-primary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-mono"
           />
         </div>
 
@@ -148,14 +148,14 @@ export function InvoiceFormCard({
           <DateInput
             value={dateTo}
             onChange={(val) => setDateTo(val)}
-            className="p-2.5 bg-surface-800 text-text-primary border border-surface-400 rounded-lg outline-none focus:border-surface-300 text-xs font-mono"
+            className="p-2.5 bg-bg-surface text-text-primary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-mono"
           />
         </div>
       </div>
 
       {invoiceBillingMode === 'monthly_retainer' ? (
         <div className="space-y-3.5">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 bg-surface-800 p-3.5 rounded-lg border-0">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 bg-bg-surface p-3.5 rounded-lg border-0">
             <div className="sm:col-span-2">
               <label className="block text-xs font-medium text-text-secondary mb-1">
                 Description
@@ -165,7 +165,7 @@ export function InvoiceFormCard({
                 value={monthlyServiceDescription}
                 onChange={(e) => setMonthlyServiceDescription(e.target.value)}
                 placeholder="Monthly retainer"
-                className="w-full p-2 bg-surface-900 border border-surface-400 rounded-md text-xs text-text-primary outline-none focus:border-surface-300"
+                className="w-full p-2 bg-bg-app border border-border-default rounded-md text-xs text-text-primary outline-none focus:border-border-default"
               />
             </div>
             <div>
@@ -177,7 +177,7 @@ export function InvoiceFormCard({
                 value={monthlyRetainerInput}
                 onChange={(e) => setMonthlyRetainerInput(e.target.value)}
                 placeholder="25000"
-                className="w-full p-2 bg-surface-900 border border-surface-400 rounded-md text-xs text-text-primary font-mono outline-none focus:border-surface-300"
+                className="w-full p-2 bg-bg-app border border-border-default rounded-md text-xs text-text-primary font-mono outline-none focus:border-border-default"
               />
             </div>
           </div>
@@ -207,7 +207,7 @@ export function InvoiceFormCard({
             value={discountAmount}
             onChange={(e) => setDiscountAmount(e.target.value)}
             placeholder="0"
-            className="w-full p-2 bg-surface-800 border border-surface-400 rounded text-xs text-text-primary font-mono outline-none focus:border-surface-300"
+            className="w-full p-2 bg-bg-surface border border-border-default rounded text-xs text-text-primary font-mono outline-none focus:border-border-default"
           />
         </div>
         <div>
@@ -218,7 +218,7 @@ export function InvoiceFormCard({
             value={extraCostAmount}
             onChange={(e) => setExtraCostAmount(e.target.value)}
             placeholder="0"
-            className="w-full p-2 bg-surface-800 border border-surface-400 rounded text-xs text-text-primary font-mono outline-none focus:border-surface-300"
+            className="w-full p-2 bg-bg-surface border border-border-default rounded text-xs text-text-primary font-mono outline-none focus:border-border-default"
           />
         </div>
         <div>
@@ -228,7 +228,7 @@ export function InvoiceFormCard({
             value={customUpiId}
             onChange={(e) => setCustomUpiId(e.target.value)}
             placeholder="username@bank"
-            className="w-full p-2 bg-surface-800 border border-surface-400 rounded text-xs text-text-primary font-mono outline-none focus:border-surface-300"
+            className="w-full p-2 bg-bg-surface border border-border-default rounded text-xs text-text-primary font-mono outline-none focus:border-border-default"
           />
         </div>
       </div>
@@ -236,9 +236,9 @@ export function InvoiceFormCard({
       {upiError && (
         <div
           role="alert"
-          className="rounded-lg bg-[#131318] border border-[#F0607A]/50 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+          className="rounded-lg bg-bg-surface border border-input-border-error p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
         >
-          <div className="flex items-start gap-2 text-[#F0607A]">
+          <div className="flex items-start gap-2 text-accent-critical-critical">
             <AlertCircle size={15} className="shrink-0 mt-0.5" />
             <span>{upiError}</span>
           </div>
@@ -246,7 +246,7 @@ export function InvoiceFormCard({
             <button
               type="button"
               onClick={onOpenUpiSettings}
-              className="px-3 py-1.5 rounded-lg bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] text-[#F7F7F8] text-xs font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+              className="px-[13px] py-[7px] rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 text-text-primary text-xs font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
             >
               <span>Add UPI ID in Settings</span>
               <ArrowUpRight size={13} />
@@ -258,11 +258,11 @@ export function InvoiceFormCard({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
         <div className="flex items-center gap-3">
           <div className="text-xs text-text-secondary font-medium">Total</div>
-          <div className="text-xl sm:text-2xl font-bold text-[#FFC145] tabular-figures">
+          <div className="text-xl sm:text-2xl font-bold text-text-primary tabular-figures">
             {formatCurrencyAmount(grandTotal, selectedClient?.currency)}
           </div>
           {discount > 0 && (
-            <span className="text-xs text-text-muted tabular-figures">
+            <span className="text-xs text-text-secondary tabular-figures">
               (-{formatCurrencyAmount(discount, selectedClient?.currency)})
             </span>
           )}

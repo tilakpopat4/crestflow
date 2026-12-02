@@ -1,0 +1,296 @@
+import React, { useState } from 'react';
+import { ArrowDown, ArrowUp, Plus, Star, Trash2, CheckCircle2, FileDown, GripVertical } from 'lucide-react';
+import { User } from 'firebase/auth';
+import { WorkItem } from '../../types';
+import { PortfolioMediaType, PortfolioWorkItem } from '../../types/portfolio';
+import { parsePortfolioMediaUrl } from '../../shared/portfolioEmbeds';
+import { sanitizePlainText } from '../../shared/portfolioValidation';
+import { MediaKindOverride, probeDriveIsImage, resolveAutoPortrait, resolveWorkMediaChoice } from './portfolioMediaHelpers';
+
+interface PortfolioWorksManagerProps {
+  user: User;
+  works: PortfolioWorkItem[];
+  workLogItems: WorkItem[];
+  onSaveWork: (item: PortfolioWorkItem) => Promise<void>;
+  onDeleteWork: (workId: string) => Promise<void>;
+  onReorderWorks: (next: PortfolioWorkItem[]) => Promise<void>;
+}
+
+export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
+  user,
+  works,
+  workLogItems,
+  onSaveWork,
+  onDeleteWork,
+  onReorderWorks,
+}) => {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('Video Editing');
+  const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [clientLabel, setClientLabel] = useState('');
+  const [description, setDescription] = useState('');
+  const [mediaUrl, setMediaUrl] = useState('');
+  const [mediaKind, setMediaKind] = useState<MediaKindOverride>('auto');
+  const [featured, setFeatured] = useState(false);
+  const [permissionAck, setPermissionAck] = useState(false);
+  const [fromWorkLog, setFromWorkLog] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [showWorkLogPicker, setShowWorkLogPicker] = useState(false);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+
+  const featuredCount = works.filter((w) => w.featured && w.id !== editingId).length;
+  const workLogWithLinks = workLogItems.filter((w) => Boolean(w.videoUrl?.trim()));
+
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle('');
+    setCategory('Video Editing');
+    setYear(String(new Date().getFullYear()));
+    setClientLabel('');
+    setDescription('');
+    setMediaUrl('');
+    setMediaKind('auto');
+    setFeatured(false);
+    setPermissionAck(false);
+    setFromWorkLog(false);
+    setError('');
+  };
+
+  const handleEdit = (item: PortfolioWorkItem) => {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setCategory(item.category);
+    setYear(item.year);
+    setClientLabel(item.clientLabel || '');
+    setDescription(item.description);
+    setMediaUrl(item.mediaUrl);
+    setMediaKind(item.mediaType === 'image' ? 'image' : 'auto');
+    setFeatured(item.featured);
+    setPermissionAck(true);
+    setFromWorkLog(false);
+    setError('');
+  };
+
+  const handlePreFillFromWorkLog = (w: WorkItem) => {
+    setEditingId(null);
+    setTitle(sanitizePlainText(w.description || 'Project Sample', 140));
+    setCategory('Work Sample');
+    setYear(w.date ? String(new Date(w.date).getFullYear()) : String(new Date().getFullYear()));
+    setClientLabel('');
+    setDescription(sanitizePlainText(w.description || '', 240));
+    setMediaUrl(w.videoUrl || '');
+    setFeatured(false);
+    setPermissionAck(false);
+    setFromWorkLog(true);
+    setShowWorkLogPicker(false);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (fromWorkLog && !permissionAck) {
+      setError('Please confirm you have permission to publish this work.');
+      return;
+    }
+    const parsed = parsePortfolioMediaUrl(mediaUrl);
+    if (!parsed) {
+      setError('Enter a valid YouTube, Vimeo, Google Drive preview, or allowlisted HTTPS image URL.');
+      return;
+    }
+    if (featured && featuredCount >= 3) {
+      setError('You can feature at most 3 works.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const token = await user.getIdToken();
+      let meta: { thumbnailUrl?: string; mediaType?: PortfolioMediaType; embedUrl?: string } | undefined;
+      const metaRes = await fetch('/api/portfolio/work-metadata', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mediaUrl: parsed.mediaUrl }),
+      });
+      if (metaRes.ok) meta = (await metaRes.json()) as { thumbnailUrl?: string; mediaType?: PortfolioMediaType; embedUrl?: string };
+      let resolved = resolveWorkMediaChoice(parsed, mediaKind, meta);
+      if (mediaKind === 'auto' && resolved.mediaType === 'drive' && (await probeDriveIsImage(parsed.mediaUrl))) {
+        resolved = resolveWorkMediaChoice(parsed, 'image', meta);
+      }
+      const autoPortrait = await resolveAutoPortrait(parsed.mediaUrl, resolved.mediaType, resolved.thumbnailUrl);
+      const existing = editingId ? works.find((w) => w.id === editingId) : undefined;
+      const item: PortfolioWorkItem = {
+        id: existing?.id || crypto.randomUUID(),
+        userId: user.uid,
+        title: sanitizePlainText(title, 140),
+        category: sanitizePlainText(category, 60) || 'Project',
+        year: sanitizePlainText(year, 10) || String(new Date().getFullYear()),
+        clientLabel: sanitizePlainText(clientLabel, 80),
+        description: sanitizePlainText(description, 240),
+        mediaType: resolved.mediaType,
+        mediaUrl: parsed.mediaUrl,
+        embedUrl: resolved.embedUrl,
+        thumbnailUrl: resolved.thumbnailUrl,
+        isPortrait: autoPortrait,
+        featured,
+        status: 'published',
+        order: existing ? existing.order : works.length,
+        createdAt: existing?.createdAt || Date.now(),
+        updatedAt: Date.now(),
+      };
+      await onSaveWork(item);
+      resetForm();
+    } catch (err: any) {
+      setError(err?.message || 'Failed to save work item.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const moveToIndex = async (fromIdx: number, toIdx: number) => {
+    if (fromIdx === toIdx || toIdx < 0 || toIdx >= works.length) return;
+    const next = [...works];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    await onReorderWorks(next.map((w, i) => ({ ...w, order: i })));
+  };
+
+  const moveItem = (idx: number, dir: -1 | 1) => moveToIndex(idx, idx + dir);
+
+  const inputCls = 'w-full px-3 py-2 bg-bg-surface-raised border border-border-default rounded-lg text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-[#E1002D]';
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-base font-semibold text-text-primary">Sample Works ({works.length})</h3>
+        <button
+          type="button"
+          onClick={() => setShowWorkLogPicker((v) => !v)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 text-text-primary cursor-pointer"
+        >
+          <FileDown size={14} /> Add from Work Log
+        </button>
+      </div>
+
+      {showWorkLogPicker && (
+        <div className="p-3 rounded-xl bg-bg-app border border-border-default space-y-2 max-h-56 overflow-y-auto">
+          <p className="text-xs text-text-primary">
+            Pick a Work Log entry to pre-fill this sample. Only publish work you have permission to show.
+          </p>
+          {workLogWithLinks.length === 0 ? (
+            <p className="text-xs text-text-secondary py-2">
+              No Work Log entries with media links found yet. Add a link in Work Log or paste any URL below.
+            </p>
+          ) : (
+            workLogWithLinks.slice(0, 15).map((w) => (
+              <button
+                key={w.id}
+                type="button"
+                onClick={() => handlePreFillFromWorkLog(w)}
+                className="w-full text-left px-3 py-2 rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 flex items-center justify-between text-xs cursor-pointer"
+              >
+                <span className="truncate font-medium text-text-primary">{w.description}</span>
+                <span className="text-text-secondary shrink-0 ml-2">{new Date(w.date).getFullYear()}</span>
+              </button>
+            ))
+          )}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="p-4 rounded-xl bg-bg-app border border-border-default space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" required placeholder="Project title *" value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} />
+          <input type="text" placeholder="Category (e.g. Reels, Motion)" value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} />
+          <input type="text" placeholder="Year (e.g. 2026)" value={year} onChange={(e) => setYear(e.target.value)} className={inputCls} />
+          <input type="text" placeholder="Client label (or Confidential client)" value={clientLabel} onChange={(e) => setClientLabel(e.target.value)} className={inputCls} />
+        </div>
+        <input type="url" required placeholder="YouTube, Vimeo, Google Drive preview, or HTTPS image URL *" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className={inputCls} />
+        <input type="text" maxLength={240} placeholder="One-line description" value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls} />
+
+        <div className="flex flex-wrap items-center gap-4 text-xs text-text-secondary">
+          <label className="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
+            Featured (max 3)
+          </label>
+          <label className="inline-flex items-center gap-1.5">
+            <span>Format:</span>
+            <select aria-label="Media format" value={mediaKind} onChange={(e) => setMediaKind(e.target.value as MediaKindOverride)} className="px-2 py-1 rounded bg-bg-surface-raised border border-border-default text-xs text-text-primary cursor-pointer">
+              <option value="auto">Auto-detect</option>
+              <option value="video">Video</option>
+              <option value="image">Image / Poster</option>
+            </select>
+          </label>
+        </div>
+
+        {fromWorkLog && (
+          <label className="flex items-start gap-2 p-2.5 rounded-lg bg-bg-surface-raised border border-border-default text-xs text-text-primary cursor-pointer">
+            <input type="checkbox" checked={permissionAck} onChange={(e) => setPermissionAck(e.target.checked)} className="mt-0.5" />
+            <span>Only publish work you have permission to show. I confirm I have rights to display this sample.</span>
+          </label>
+        )}
+
+        {error && <p className="text-xs text-accent-critical-critical">{error}</p>}
+
+        <div className="flex items-center gap-2">
+          <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary border-0 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg">
+            {editingId ? <CheckCircle2 size={14} /> : <Plus size={14} />}
+            {saving ? 'Saving...' : editingId ? 'Update Work' : 'Add Work'}
+          </button>
+          {editingId && (
+            <button type="button" onClick={resetForm} className="px-[13px] py-[9px] rounded-lg text-xs bg-bg-surface hover:bg-btn-secondary-hover border-0 text-text-secondary hover:text-text-primary cursor-pointer">
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
+
+      <div className="divide-y divide-border-default">
+        {works.map((w, i) => (
+          <div
+            key={w.id}
+            draggable
+            onDragStart={() => setDragIdx(i)}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={() => {
+              if (dragIdx !== null && dragIdx !== i) void moveToIndex(dragIdx, i);
+              setDragIdx(null);
+            }}
+            onDragEnd={() => setDragIdx(null)}
+            className="flex items-center justify-between gap-3 py-3 px-2 bg-bg-app"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-text-secondary cursor-grab shrink-0" title="Drag to reorder" aria-hidden="true">
+                <GripVertical size={14} />
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-text-primary truncate">{w.title}</span>
+                  {w.featured && <Star size={12} className="text-text-primary shrink-0" />}
+                </div>
+                <p className="text-xs text-text-secondary truncate">{w.category} • {w.mediaType}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <select
+                aria-label={`Position for ${w.title}`}
+                value={i}
+                onChange={(e) => void moveToIndex(i, Number(e.target.value))}
+                className="px-1.5 py-1 rounded bg-bg-surface-raised border border-border-default text-xs text-text-primary font-mono tabular-figures cursor-pointer"
+                title="Move to position"
+              >
+                {works.map((_, pos) => (
+                  <option key={pos} value={pos}>#{pos + 1}</option>
+                ))}
+              </select>
+              <button type="button" onClick={() => void moveItem(i, -1)} disabled={i === 0} aria-label="Move up" className="p-1.5 rounded bg-bg-surface-raised text-text-secondary disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg border-0 cursor-pointer"><ArrowUp size={13} /></button>
+              <button type="button" onClick={() => void moveItem(i, 1)} disabled={i === works.length - 1} aria-label="Move down" className="p-1.5 rounded bg-bg-surface-raised text-text-secondary disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg border-0 cursor-pointer"><ArrowDown size={13} /></button>
+              <button type="button" onClick={() => handleEdit(w)} className="px-[11px] py-[5px] rounded text-xs bg-bg-surface-raised hover:bg-btn-secondary-hover text-text-primary border-0 cursor-pointer">Edit</button>
+              <button type="button" onClick={() => onDeleteWork(w.id)} aria-label="Delete work" className="p-1.5 rounded bg-bg-surface-raised text-accent-critical-critical border-0 cursor-pointer"><Trash2 size={13} /></button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};

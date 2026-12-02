@@ -32,8 +32,8 @@ export const FeedbackRatingSelector: React.FC<FeedbackRatingSelectorProps> = ({
   };
 
   return (
-    <div className="bg-[#131318] dark:bg-[#1B1B22] border border-[#2A2A33] dark:border-[#2A2A33]/60 rounded-xl p-5 text-center space-y-3">
-      <label className="block text-xs font-bold text-[#A1A1AA] dark:text-[#A1A1AA] uppercase tracking-wider">
+    <div className="bg-bg-surface border border-border-default rounded-xl p-5 text-center space-y-3">
+      <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider">
         Rate Your Experience *
       </label>
       <div className="flex justify-center gap-2">
@@ -52,8 +52,8 @@ export const FeedbackRatingSelector: React.FC<FeedbackRatingSelectorProps> = ({
               <Star
                 className={`w-9 h-9 transition-colors ${
                   isLit
-                    ? 'text-[#FFB020] fill-amber-400'
-                    : 'text-[#A1A1AA] dark:text-[#A1A1AA] fill-none hover:text-[#FFB020]'
+                    ? 'text-text-primary fill-text-primary'
+                    : 'text-text-secondary fill-none hover:text-text-primary'
                 }`}
               />
             </button>
@@ -61,7 +61,7 @@ export const FeedbackRatingSelector: React.FC<FeedbackRatingSelectorProps> = ({
         })}
       </div>
       {rating > 0 && (
-        <span className="text-xs font-semibold text-[#FF2D4A] dark:text-[#FF2D4A] block">
+        <span className="text-xs font-semibold text-accent-critical-critical block">
           {getLabel()}
         </span>
       )}

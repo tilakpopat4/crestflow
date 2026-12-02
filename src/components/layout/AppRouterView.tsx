@@ -14,6 +14,7 @@ const InvoiceTab = lazyWithRetry(() => import('../InvoiceTab'));
 const WorkLogTab: React.ComponentType<any> = lazyWithRetry(() => import('../WorkLogTab'), m => ({ default: m.WorkLogTab }));
 const ReviewsTab = lazyWithRetry(() => import('../ReviewsTab'));
 const ClientOnboardingTab = lazyWithRetry(() => import('../ClientOnboardingTab'));
+const PortfolioEditorPage = lazyWithRetry(() => import('../portfolio/PortfolioEditorPage'));
 const AdminTab = lazyWithRetry(() => import('../AdminTab'));
 const ProfilePage = lazyWithRetry(() => import('../ProfilePage'));
 const PricingPage = lazyWithRetry(() => import('../subscription/PricingPage'));
@@ -151,6 +152,10 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                     onNavigateToProfile={() => onNavigate('profile')}
                     onSaveProfile={onSaveProfile}
                   />
+                )}
+
+                {currentRoute === 'portfolio' && (
+                  <PortfolioEditorPage user={user} profile={profile} />
                 )}
 
                 {currentRoute === 'profile' && (

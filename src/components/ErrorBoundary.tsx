@@ -71,25 +71,25 @@ export default class ErrorBoundary extends Component<Props, State> {
 
       if (isChunkError) {
         return (
-          <div className="min-h-[320px] flex items-center justify-center p-6 text-[#F7F7F8] dark:text-[#F7F7F8]">
-            <div className="max-w-md w-full bg-[#131318] dark:bg-[#131318] border border-[#2A2A33] dark:border-[#2A2A33] rounded-xl p-6 shadow-sm text-center space-y-4">
-              <div className="w-10 h-10 bg-surface-600 border border-surface-400 text-text-primary rounded-xl flex items-center justify-center mx-auto">
-                <RefreshCw size={20} className="animate-spin" />
+          <div className="min-h-[320px] flex items-center justify-center p-6 text-text-primary">
+            <div className="max-w-md w-full bg-bg-surface-raised border border-border-default rounded-xl p-6 text-center space-y-4">
+              <div className="w-10 h-10 bg-bg-surface border border-border-default text-text-primary rounded-lg flex items-center justify-center mx-auto">
+                <RefreshCw size={20} strokeWidth={1.5} className="animate-spin" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-[#F7F7F8] dark:text-[#F7F7F8]">
+                <h3 className="text-base font-bold text-text-primary">
                   Updating to latest version
                 </h3>
-                <p className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">
+                <p className="text-xs text-text-secondary">
                   A newer version of CrestFlow is available. Reloading workspace...
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B1B22] hover:bg-[#2A2A33] text-white rounded-lg text-xs font-semibold transition-colors duration-120 cursor-pointer border-0"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer border-0"
               >
-                <RefreshCw size={13} />
+                <RefreshCw size={13} strokeWidth={1.5} />
                 Refresh Now
               </button>
             </div>
@@ -98,16 +98,16 @@ export default class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-[320px] flex items-center justify-center p-6 text-[#F7F7F8] dark:text-[#F7F7F8]">
-          <div className="max-w-md w-full bg-[#131318] dark:bg-[#0B0B0E] border border-[#2A2A33] dark:border-[#2A2A33] rounded-xl p-6 shadow-sm text-center space-y-4">
-            <div className="w-11 h-11 bg-[#131318] dark:bg-[#1B1B22] text-[#E0002B] dark:text-[#F0607A] rounded-lg flex items-center justify-center mx-auto">
-              <AlertTriangle size={20} />
+        <div className="min-h-[320px] flex items-center justify-center p-6 text-text-primary">
+          <div className="max-w-md w-full bg-bg-surface-raised border border-border-default rounded-xl p-6 text-center space-y-4">
+            <div className="w-11 h-11 bg-bg-surface border border-border-default text-accent-critical-critical rounded-lg flex items-center justify-center mx-auto">
+              <AlertTriangle size={20} strokeWidth={1.5} />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-[#F7F7F8] dark:text-[#F7F7F8]">
+              <h3 className="text-base font-bold text-text-primary">
                 {this.props.fallbackTitle || 'Something went wrong'}
               </h3>
-              <p className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA] leading-relaxed">
+              <p className="text-xs text-text-secondary leading-relaxed">
                 We ran into a temporary display issue. Your workspace data is safe and unaffected.
               </p>
             </div>
@@ -115,15 +115,15 @@ export default class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReset}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B1B22] hover:bg-[#2A2A33] text-white rounded-lg text-xs font-medium transition-colors duration-120 cursor-pointer border-none"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer border-0"
               >
-                <RefreshCw size={13} />
+                <RefreshCw size={13} strokeWidth={1.5} />
                 Try Again
               </button>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-[#131318] hover:bg-[#1B1B22] dark:bg-[#1B1B22] dark:hover:bg-[#2A2A33] text-[#A1A1AA] dark:text-[#F7F7F8] rounded-lg text-xs font-medium transition-colors duration-120 cursor-pointer border-none"
+                className="px-[17px] py-[9px] bg-btn-secondary-bg hover:bg-btn-secondary-hover text-btn-secondary-fg border-0 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer"
               >
                 Reload App
               </button>

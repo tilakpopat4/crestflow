@@ -6,7 +6,7 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Base minimal skeleton loader block aligned with Section 9 raised obsidian palette (#1B1B22).
+ * Base minimal skeleton loader block using step animation (no shimmer gradients).
  */
 export const Skeleton: React.FC<SkeletonProps> = ({
   className = '',
@@ -27,7 +27,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   return (
     <div
       aria-hidden="true"
-      className={`bg-[#1B1B22] animate-pulse pointer-events-none select-none ${roundedCls} ${className}`}
+      className={`cf-skeleton pointer-events-none select-none ${roundedCls} ${className}`}
       {...props}
     />
   );

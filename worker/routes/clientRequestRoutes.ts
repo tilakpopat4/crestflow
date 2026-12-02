@@ -12,36 +12,72 @@ import { dispatchEmailJob } from '../emailDispatcher';
 import { SupportedEventType } from '../emailTemplates';
 import { jsonResponse } from './subscription';
 import { EMAIL_REGEX } from './emailSchedule';
+import { checkRateLimit, verifyContactTurnstile } from './notifications';
+
+const FREELANCER_ID_REGEX = /^[A-Za-z0-9_-]{1,128}$/;
 
 /**
  * POST /api/notify/new-client-request
- * Public onboarding intake notification triggered when a client submits the onboarding form.
+ * Public onboarding intake notification with Turnstile verification, KV rate limits, and strict validation.
  */
 export async function handleNotifyNewClientRequest(request: Request, env: Env): Promise<Response> {
+  const clientIp = request.headers.get('cf-connecting-ip') || 'unknown_ip';
+  const ipRate = await checkRateLimit(`client_req_ip_${clientIp}`, 5, 60000, env);
+  if (ipRate === 'unavailable') return jsonResponse({ error: 'Service temporarily unavailable.' }, 503);
+  if (ipRate === 'limited') return jsonResponse({ error: 'Too many requests. Please try again shortly.' }, 429);
+
+  const contentLen = Number(request.headers.get('content-length') || 0);
+  if (contentLen > 16384) return jsonResponse({ error: 'Payload too large' }, 413);
+
   let body: any;
   try {
-    body = await request.json();
+    const rawText = await request.text();
+    if (rawText.length > 16384) return jsonResponse({ error: 'Payload too large' }, 413);
+    body = JSON.parse(rawText);
   } catch {
     return jsonResponse({ error: 'Invalid JSON payload' }, 400);
   }
 
+  const turnstileStatus = await verifyContactTurnstile(
+    env.TURNSTILE_SECRET_KEY,
+    typeof body?.turnstileToken === 'string' ? body.turnstileToken.trim() : '',
+    clientIp
+  );
+  if (turnstileStatus === 'missing') return jsonResponse({ error: 'Verification token is required.' }, 400);
+  if (turnstileStatus === 'invalid') return jsonResponse({ error: 'Human verification failed.' }, 403);
+
   const { freelancerId, clientName, contactName, contactEmail, contactPhone, instagram, proposedRate, projectDetails, requestId } = body || {};
 
-  if (!freelancerId || typeof freelancerId !== 'string') {
-    return jsonResponse({ error: 'Missing freelancerId' }, 400);
+  if (!freelancerId || typeof freelancerId !== 'string' || !FREELANCER_ID_REGEX.test(freelancerId.trim())) {
+    return jsonResponse({ error: 'Invalid freelancerId' }, 400);
   }
-  if (!clientName || typeof clientName !== 'string' || clientName.trim().length === 0) {
-    return jsonResponse({ error: 'Client name is required' }, 400);
+  const safeFreelancerId = freelancerId.trim();
+
+  const targetRate = await checkRateLimit(`client_req_target_${safeFreelancerId}`, 20, 3600000, env);
+  if (targetRate === 'unavailable') return jsonResponse({ error: 'Service temporarily unavailable.' }, 503);
+  if (targetRate === 'limited') return jsonResponse({ error: 'Too many requests for this freelancer.' }, 429);
+
+  if (!clientName || typeof clientName !== 'string' || clientName.trim().length === 0 || clientName.trim().length > 100) {
+    return jsonResponse({ error: 'Client name is required (max 100 chars)' }, 400);
   }
-  if (!contactEmail || !EMAIL_REGEX.test(contactEmail.trim())) {
+  if (!contactName || typeof contactName !== 'string' || contactName.trim().length > 100) {
+    return jsonResponse({ error: 'Valid contact name is required (max 100 chars)' }, 400);
+  }
+  if (!contactEmail || typeof contactEmail !== 'string' || contactEmail.trim().length > 254 || !EMAIL_REGEX.test(contactEmail.trim())) {
     return jsonResponse({ error: 'Valid contact email is required' }, 400);
   }
-  if (!contactPhone || typeof contactPhone !== 'string') {
-    return jsonResponse({ error: 'Contact phone is required' }, 400);
+  if (!contactPhone || typeof contactPhone !== 'string' || contactPhone.trim().length > 30) {
+    return jsonResponse({ error: 'Contact phone is required (max 30 chars)' }, 400);
+  }
+  if (instagram !== undefined && (typeof instagram !== 'string' || instagram.length > 500)) {
+    return jsonResponse({ error: 'Invalid instagram field' }, 400);
+  }
+  if (projectDetails !== undefined && (typeof projectDetails !== 'string' || projectDetails.length > 2000)) {
+    return jsonResponse({ error: 'Project details exceed 2000 characters' }, 400);
   }
 
   const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
-  const ent = await getEntitlementFromFirestore(creds, freelancerId).catch(() => null);
+  const ent = await getEntitlementFromFirestore(creds, safeFreelancerId).catch(() => null);
   const effective = resolveEffectiveStatus(ent);
   if (effective === 'suspended') {
     return jsonResponse(
@@ -65,7 +101,7 @@ export async function handleNotifyNewClientRequest(request: Request, env: Env): 
 
   const token = await getGoogleAccessToken(creds);
 
-  const profUrl = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents/profiles/${freelancerId}`;
+  const profUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(creds.project_id)}/databases/(default)/documents/profiles/${encodeURIComponent(safeFreelancerId)}`;
   const profRes = await fetch(profUrl, { headers: { Authorization: `Bearer ${token}` } });
 
   if (!profRes.ok) {

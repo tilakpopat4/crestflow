@@ -9,12 +9,12 @@ interface ProfileHeaderProps {
 
 export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ isSaving, isSaved, onSave }) => {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#2A2A33] dark:border-[#2A2A33]">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border-default">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#F7F7F8] dark:text-white tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold text-text-primary tracking-tight">
           Profile &amp; Settings
         </h1>
-        <p className="text-sm text-[#A1A1AA] dark:text-[#A1A1AA] mt-1">
+        <p className="text-sm text-text-secondary mt-1">
           Manage your creator branding, UPI invoice details, and workspace preferences.
         </p>
       </div>
@@ -30,7 +30,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ isSaving, isSaved,
           type="button"
           onClick={onSave}
           disabled={isSaving}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-accent hover:bg-accent-hover transition-colors disabled:opacity-50 cursor-pointer shadow-xs border-none"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-text-primary bg-btn-critical-bg hover:bg-btn-critical-bg transition-colors disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg cursor-pointer border-none"
         >
           <Save size={14} />
           <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>

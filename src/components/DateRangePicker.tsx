@@ -176,11 +176,11 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
         type="button"
         onClick={() => setOpen(!isOpen)}
         aria-expanded={isOpen}
-        className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#2A2A33] bg-[#1B1B22] px-3 text-xs sm:text-sm font-medium text-[#F7F7F8] hover:bg-[#2A2A33] transition-colors cursor-pointer shadow-2xs"
+        className="inline-flex h-10 items-center gap-2 rounded-lg border-0 bg-btn-secondary-bg px-[13px] text-xs sm:text-sm font-medium text-btn-secondary-fg hover:bg-btn-secondary-hover transition-colors duration-150 cursor-pointer"
       >
-        <Calendar size={14} className="text-[#A1A1AA] shrink-0" />
+        <Calendar size={14} strokeWidth={1.5} className="text-text-secondary shrink-0" />
         <span>{rangeText(applied.start, applied.end)}</span>
-        <span className="text-xs text-[#A1A1AA]">▾</span>
+        <span className="text-xs text-text-secondary">▾</span>
       </button>
 
       {/* Popover / Mobile Scrim */}
@@ -188,14 +188,14 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
         <>
           <div
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-40 bg-black/25 backdrop-blur-sm sm:hidden select-none"
+            className="fixed inset-0 z-40 bg-bg-app sm:hidden select-none"
           />
 
           <div
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
-            className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-[#131318] dark:bg-[#131318] shadow-2xl ring-1 ring-[#0B0B0E]/10 max-h-[90dvh] overflow-y-auto sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:right-0 sm:mt-1.5 sm:w-116 lg:w-176 sm:rounded-xl sm:shadow-lg sm:data-[side=top]:top-auto sm:data-[side=top]:bottom-full sm:data-[side=top]:mt-0 sm:data-[side=top]:mb-1.5 transition-all duration-120"
+            className="fixed inset-x-0 bottom-0 z-50 rounded-t-xl bg-bg-surface-raised border border-border-default max-h-[90dvh] overflow-y-auto sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:right-0 sm:mt-1.5 sm:w-116 lg:w-176 sm:rounded-xl sm:data-[side=top]:top-auto sm:data-[side=top]:bottom-full sm:data-[side=top]:mt-0 sm:data-[side=top]:mb-1.5 transition-colors duration-150"
           >
             <div className="pt-3 sm:flex sm:pt-0">
               <DateRangePresets activePreset={activePreset} onSelectPreset={choosePreset} />
@@ -207,7 +207,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                     type="button"
                     onClick={() => setView(nextMonth(view, -1))}
                     aria-label="Previous month"
-                    className="size-8 inline-flex items-center justify-center rounded-lg text-[#A1A1AA] hover:bg-[#131318] dark:text-[#A1A1AA] dark:hover:bg-[#1B1B22]"
+                    className="size-8 inline-flex items-center justify-center rounded-lg text-pill-inactive-fg hover:bg-pill-hover-bg hover:text-pill-hover-fg border-0 bg-transparent cursor-pointer"
                   >
                     ‹
                   </button>
@@ -216,7 +216,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                     onClick={() => setView(nextMonth(view, 1))}
                     aria-label="Next month"
                     disabled={!allowFuture && monthIndex(view) >= monthIndex(monthOf(TODAY))}
-                    className="size-8 inline-flex items-center justify-center rounded-lg text-[#A1A1AA] hover:bg-[#131318] dark:text-[#A1A1AA] dark:hover:bg-[#1B1B22] disabled:opacity-40"
+                    className="size-8 inline-flex items-center justify-center rounded-lg text-pill-inactive-fg hover:bg-pill-hover-bg hover:text-pill-hover-fg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg disabled:cursor-not-allowed border-0 bg-transparent cursor-pointer"
                   >
                     ›
                   </button>
@@ -265,15 +265,15 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
             </div>
 
             {/* Footer with summary and Apply */}
-            <div className="border-t border-[#2A2A33] dark:border-[#2A2A33] p-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA]">
+            <div className="border-t border-border-default p-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-medium text-text-secondary">
                 {s.end === null ? 'Pick end date' : plural(s.end - s.start + 1, 'day', 'days')}
               </span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-surface-600 hover:bg-surface-500 text-text-primary border-0 cursor-pointer transition-colors"
+                  className="px-[13px] py-[7px] text-xs font-semibold rounded-lg bg-bg-surface hover:bg-btn-secondary-hover text-btn-secondary-fg border-0 cursor-pointer transition-colors duration-150"
                 >
                   Cancel
                 </button>
@@ -281,7 +281,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   type="button"
                   onClick={handleApply}
                   disabled={s.end === null}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-surface-500 hover:bg-surface-400 text-text-primary border border-surface-400 disabled:opacity-40 transition-colors cursor-pointer shadow-2xs"
+                  className="px-[13px] py-[7px] text-xs font-semibold rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg disabled:cursor-not-allowed transition-colors duration-150 cursor-pointer"
                 >
                   Apply
                 </button>

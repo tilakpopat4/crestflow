@@ -46,21 +46,21 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
   };
 
   const inputClass =
-    'w-full text-xs p-2.5 rounded-lg border border-[#2A2A33] dark:border-[#2A2A33] bg-[#131318] dark:bg-[#0B0B0E] text-[#F7F7F8] dark:text-[#F7F7F8] outline-none focus:border-indigo-600';
+    'w-full text-xs p-2.5 rounded-lg border border-border-default bg-bg-surface text-text-primary outline-none focus:border-border-default';
 
   return (
-    <div className="bg-[#131318] dark:bg-[#131318] rounded-xl p-5 border border-[#2A2A33] dark:border-[#2A2A33] space-y-5 shadow-2xs">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#2A2A33] dark:border-[#2A2A33]">
+    <div className="bg-bg-surface rounded-xl p-5 border border-border-default space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border-default">
         <div>
-          <h3 className="text-sm font-bold text-[#F7F7F8] dark:text-[#F7F7F8]">
+          <h3 className="text-sm font-bold text-text-primary">
             Editing: {plan.name}
           </h3>
-          <p className="text-[11px] text-[#A1A1AA] dark:text-[#A1A1AA] mt-0.5">
+          <p className="text-[11px] text-text-secondary mt-0.5">
             Plan ID: <span className="font-mono">{plan.id}</span> &middot; Code: <span className="font-mono">{plan.planCode}</span>
           </p>
         </div>
         {isTrial && (
-          <span className="text-[11px] text-[#A1A1AA] dark:text-[#A1A1AA] inline-flex items-center gap-1.5">
+          <span className="text-[11px] text-text-secondary inline-flex items-center gap-1.5">
             <Info className="w-3.5 h-3.5 shrink-0" />
             <span>Trial price is locked at ₹0 per platform policy</span>
           </span>
@@ -70,7 +70,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
       {/* Row 1: Identity & Badges */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">Plan Title</label>
+          <label className="block text-xs font-medium text-text-secondary mb-1">Plan Title</label>
           <input
             type="text"
             value={plan.name}
@@ -80,7 +80,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">Tab Label (Wall)</label>
+          <label className="block text-xs font-medium text-text-secondary mb-1">Tab Label (Wall)</label>
           <input
             type="text"
             value={plan.tabLabel ?? plan.name.replace('Pro ', '')}
@@ -90,7 +90,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">Badge Label (Optional)</label>
+          <label className="block text-xs font-medium text-text-secondary mb-1">Badge Label (Optional)</label>
           <input
             type="text"
             value={plan.savingsBadge || ''}
@@ -104,18 +104,18 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
       {/* Row 2: Pricing & Billing Interval */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div>
-          <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">Price (₹ INR)</label>
+          <label className="block text-xs font-medium text-text-secondary mb-1">Price (₹ INR)</label>
           <input
             type="number"
             min={0}
             disabled={isTrial}
             value={isTrial ? 0 : plan.price}
             onChange={(e) => updateField('price', Math.max(0, Number(e.target.value) || 0))}
-            className={`${inputClass} ${isTrial ? 'opacity-60 cursor-not-allowed' : ''}`}
+            className={`${inputClass} ${isTrial ? ' cursor-not-allowed' : ''}`}
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">Period Suffix</label>
+          <label className="block text-xs font-medium text-text-secondary mb-1">Period Suffix</label>
           <input
             type="text"
             value={plan.periodLabel}
@@ -125,18 +125,18 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">Monthly Equivalent (₹)</label>
+          <label className="block text-xs font-medium text-text-secondary mb-1">Monthly Equivalent (₹)</label>
           <input
             type="number"
             min={0}
             disabled={isTrial}
             value={isTrial ? 0 : plan.monthlyEquivalent}
             onChange={(e) => updateField('monthlyEquivalent', Math.max(0, Number(e.target.value) || 0))}
-            className={`${inputClass} ${isTrial ? 'opacity-60 cursor-not-allowed' : ''}`}
+            className={`${inputClass} ${isTrial ? ' cursor-not-allowed' : ''}`}
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">Billing Interval Text</label>
+          <label className="block text-xs font-medium text-text-secondary mb-1">Billing Interval Text</label>
           <input
             type="text"
             value={plan.interval}
@@ -150,7 +150,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
       {/* Row 3: Description & CTA Button */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">Plan Description</label>
+          <label className="block text-xs font-medium text-text-secondary mb-1">Plan Description</label>
           <input
             type="text"
             value={plan.description}
@@ -160,7 +160,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">Button Label (Optional Override)</label>
+          <label className="block text-xs font-medium text-text-secondary mb-1">Button Label (Optional Override)</label>
           <input
             type="text"
             value={plan.ctaLabel || ''}
@@ -174,7 +174,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
       {/* Row 4: Disclosure / Info Box & Additional Extra Info */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">
+          <label className="block text-xs font-medium text-text-secondary mb-1">
             Billing / Disclosure Info Box
           </label>
           <textarea
@@ -186,7 +186,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">
+          <label className="block text-xs font-medium text-text-secondary mb-1">
             Additional Custom Info / Note (Optional)
           </label>
           <textarea
@@ -200,12 +200,12 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
       </div>
 
       {/* Row 5: Features List Editor */}
-      <div className="space-y-3 pt-2 border-t border-[#2A2A33] dark:border-[#2A2A33]">
+      <div className="space-y-3 pt-2 border-t border-border-default">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-bold text-[#A1A1AA] uppercase tracking-wider">
+          <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">
             Included Features ({plan.features.length})
           </label>
-          <span className="text-[11px] text-[#A1A1AA]">Shown on Subscription Wall, Pricing Page &amp; Upgrade Modal</span>
+          <span className="text-[11px] text-text-secondary">Shown on Subscription Wall, Pricing Page &amp; Upgrade Modal</span>
         </div>
 
         <div className="space-y-2">
@@ -222,7 +222,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
                 onClick={() => handleMoveFeature(idx, -1)}
                 disabled={idx === 0}
                 title="Move up"
-                className="p-2 text-[#A1A1AA] hover:text-[#A1A1AA] dark:hover:text-[#F7F7F8] hover:bg-[#131318] dark:hover:bg-[#1B1B22] rounded-lg border-0 cursor-pointer disabled:opacity-30 transition-colors duration-120"
+                className="p-2 text-text-secondary hover:text-text-secondary hover:bg-bg-surface rounded-lg border-0 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg transition-colors duration-120"
               >
                 <ArrowUp className="w-3.5 h-3.5" />
               </button>
@@ -231,7 +231,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
                 onClick={() => handleMoveFeature(idx, 1)}
                 disabled={idx === plan.features.length - 1}
                 title="Move down"
-                className="p-2 text-[#A1A1AA] hover:text-[#A1A1AA] dark:hover:text-[#F7F7F8] hover:bg-[#131318] dark:hover:bg-[#1B1B22] rounded-lg border-0 cursor-pointer disabled:opacity-30 transition-colors duration-120"
+                className="p-2 text-text-secondary hover:text-text-secondary hover:bg-bg-surface rounded-lg border-0 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg transition-colors duration-120"
               >
                 <ArrowDown className="w-3.5 h-3.5" />
               </button>
@@ -240,7 +240,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
                 onClick={() => handleDeleteFeature(idx)}
                 disabled={plan.features.length <= 1}
                 title="Remove feature"
-                className="p-2 text-[#A1A1AA] hover:text-[#E0002B] dark:hover:text-[#F0607A] hover:bg-[#131318] dark:hover:bg-[#1B1B22] rounded-lg border-0 cursor-pointer disabled:opacity-30 transition-colors duration-120"
+                className="p-2 text-text-secondary hover:text-accent-critical-critical hover:bg-bg-surface rounded-lg border-0 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg transition-colors duration-120"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -267,7 +267,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
             type="button"
             onClick={handleAddFeature}
             disabled={!newFeature.trim()}
-            className="px-3.5 py-2.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-50 rounded-lg border-0 cursor-pointer inline-flex items-center gap-1.5 transition-colors duration-120 shrink-0"
+            className="px-3.5 py-2.5 text-xs font-semibold text-text-primary bg-btn-critical-bg hover:bg-btn-critical-bg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg rounded-lg border-0 cursor-pointer inline-flex items-center gap-1.5 transition-colors duration-120 shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Feature</span>

@@ -17,7 +17,7 @@ export interface TabsProps<T extends string = string> {
 
 /**
  * Standard Design System Segmented Tabs.
- * Restrained surface-600 container with surface-500 active state and 120ms transition.
+ * Restrained bg-surface-raised container with bg-surface-raised active state and 120ms transition.
  */
 export function Tabs<T extends string = string>({
   tabs,
@@ -28,7 +28,7 @@ export function Tabs<T extends string = string>({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-1 p-1 bg-surface-600 border border-surface-400 rounded-lg select-none",
+        "inline-flex items-center gap-1 p-1 bg-bg-surface rounded-lg select-none",
         className
       )}
       role="tablist"
@@ -43,10 +43,10 @@ export function Tabs<T extends string = string>({
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
             className={cn(
-              "px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer border-0",
+              "px-3 py-1.5 rounded-full text-xs inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer border-0",
               isActive
-                ? "bg-surface-500 text-text-primary shadow-xs border border-surface-400/80"
-                : "text-text-secondary hover:text-text-primary hover:bg-surface-500/50"
+                ? "bg-pill-active-bg text-pill-active-fg font-semibold"
+                : "bg-transparent text-pill-inactive-fg font-medium hover:text-pill-hover-fg hover:bg-pill-hover-bg"
             )}
           >
             {tab.icon && <span className="shrink-0">{tab.icon}</span>}
@@ -54,10 +54,10 @@ export function Tabs<T extends string = string>({
             {tab.count !== undefined && (
               <span
                 className={cn(
-                  "text-[10px] px-1.5 py-0.2 rounded-full font-mono tabular-nums",
+                  "text-xs px-1.5 rounded-full tabular-figures",
                   isActive
-                    ? "bg-surface-600 text-text-primary"
-                    : "bg-surface-700 text-text-secondary"
+                    ? "bg-bg-surface-raised text-text-primary"
+                    : "bg-bg-surface-raised text-text-secondary"
                 )}
               >
                 {tab.count}

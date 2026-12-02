@@ -88,11 +88,11 @@ export default function NotificationBellPopover({
       if (client.isClosed) return;
 
       const statusInfo = getPaymentStatusInfo(client, invoices, workItems);
-      const isDueOrOverdue = statusInfo.code === 'DUE_TODAY' || 
-                            statusInfo.code === 'OVERDUE' || 
-                            statusInfo.code === 'OVERDUE_2_DAYS' || 
-                            statusInfo.daysRemaining <= 0 || 
-                            statusInfo.isNotificationRequired;
+      const isDueOrOverdue = statusInfo.code === 'DUE_TODAY' ||
+        statusInfo.code === 'OVERDUE' ||
+        statusInfo.code === 'OVERDUE_2_DAYS' ||
+        statusInfo.daysRemaining <= 0 ||
+        statusInfo.isNotificationRequired;
 
       if (!isDueOrOverdue) return;
 
@@ -161,51 +161,50 @@ export default function NotificationBellPopover({
       <button
         type="button"
         onClick={handleToggle}
-        className={`p-1.5 sm:p-2 rounded-lg transition-colors cursor-pointer relative border-none ${
-          isOpen
-            ? 'bg-[#1B1B22] text-white'
-            : 'bg-transparent text-[#A1A1AA] hover:text-white hover:bg-[#1B1B22] active:bg-[#2A2A33]'
-        }`}
+        className={`p-2 rounded-lg transition-colors duration-150 cursor-pointer relative border-0 ${isOpen
+          ? 'bg-pill-active-bg text-pill-active-fg'
+          : 'bg-transparent text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg'
+          }`}
         title="Payment Notifications"
         aria-label="Payment Notifications"
       >
-        <Bell size={18} strokeWidth={2} />
+        <Bell size={18} strokeWidth={1.5} />
         {hasUnread && (
-          <span 
-            className="w-1.5 h-1.5 rounded-full bg-[#E0002B] absolute top-1.5 right-1.5 ring-2 ring-[#0B0B0E]" 
+          <span
+            className="w-2 h-2 rounded-full bg-btn-critical-bg-critical absolute top-1.5 right-1.5"
             aria-label="Unread notifications"
           />
         )}
       </button>
 
       {isOpen && (
-        <div 
+        <div
           style={{ top: typeof window !== 'undefined' && window.innerWidth < 640 ? `${mobileTop}px` : undefined }}
-          className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 sm:top-full mt-0 sm:mt-2 w-auto sm:w-96 max-w-sm sm:max-w-none mx-auto sm:mx-0 bg-[#131318] border border-[#2A2A33] rounded-xl shadow-2xl p-4 z-50 text-white animate-in fade-in duration-100"
+          className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 sm:top-full mt-0 sm:mt-2 w-auto sm:w-96 max-w-sm sm:max-w-none mx-auto sm:mx-0 bg-bg-surface-raised border border-border-default rounded-lg p-4 z-50 text-text-primary"
         >
-          <div className="flex items-center justify-between pb-3 border-b border-[#2A2A33]">
+          <div className="flex items-center justify-between pb-3 border-b border-border-default">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-sm text-white">Notifications</span>
+              <span className="font-semibold text-sm text-text-primary">Notifications</span>
               {activeNotifications.length > 0 && (
-                <span className="text-xs text-[#A1A1AA]">({activeNotifications.length})</span>
+                <span className="text-xs text-text-secondary">({activeNotifications.length})</span>
               )}
             </div>
             {activeNotifications.length > 0 && (
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="text-xs text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
+                className="text-xs text-text-secondary hover:text-text-primary transition-colors duration-150 cursor-pointer border-0 bg-transparent"
               >
                 Clear all
               </button>
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-[#2A2A33]">
+          <div className="max-h-80 overflow-y-auto divide-y divide-border-default">
             {activeNotifications.length === 0 ? (
-              <div className="py-6 text-center text-[#A1A1AA]">
-                <p className="text-xs font-medium text-[#A1A1AA]">No new notifications</p>
-                <p className="text-[11px] text-[#A1A1AA] mt-1">Payment reminders will appear here once payment is due.</p>
+              <div className="py-6 text-center text-text-secondary">
+                <p className="text-xs font-medium text-text-secondary">No new notifications</p>
+                <p className="text-xs text-text-secondary mt-1">Payment reminders will appear here once payment is due.</p>
               </div>
             ) : (
               activeNotifications.map(({ client, cycleKey, statusInfo, financials }) => {
@@ -224,20 +223,22 @@ export default function NotificationBellPopover({
                               setIsOpen(false);
                               if (onNavigateToClients) onNavigateToClients();
                             }}
-                            className="font-semibold text-xs text-white hover:underline text-left truncate cursor-pointer"
+                            className="font-semibold text-xs text-text-primary hover:underline text-left truncate cursor-pointer border-0 bg-transparent p-0"
                             title="View in Clients directory"
                           >
                             {client.name}
                           </button>
-                          <span className={`text-[11px] font-medium ${isOverdue || statusInfo.code === 'DUE_TODAY' ? 'text-[#E0002B]' : 'text-[#A1A1AA]'}`}>
-                            • {statusInfo.label}
+                          <span className={isOverdue || statusInfo.code === 'DUE_TODAY'
+                            ? 'px-2 py-0.5 rounded-full bg-badge-overdue-bg text-badge-overdue-fg text-[15px] font-bold'
+                            : 'text-xs font-medium text-text-secondary'}>
+                            {statusInfo.label}
                           </span>
                         </div>
 
-                        <div className="text-[11px] text-[#A1A1AA] flex items-center gap-2 mt-0.5">
-                          <span>Due: <strong className="text-[#F7F7F8]">{new Date(statusInfo.nextDueDate).toLocaleDateString('en-IN')}</strong></span>
+                        <div className="text-xs text-text-secondary flex items-center gap-2 mt-0.5 tabular-figures">
+                          <span>Due: <strong className="text-text-primary">{new Date(statusInfo.nextDueDate).toLocaleDateString('en-IN')}</strong></span>
                           {financials.totalPendingAmount > 0 && (
-                            <span>Pending: <strong className="text-[#E0002B]">₹{financials.totalPendingAmount.toLocaleString('en-IN')}</strong></span>
+                            <span>Pending: <strong className="text-text-primary">₹{financials.totalPendingAmount.toLocaleString('en-IN')}</strong></span>
                           )}
                         </div>
                       </div>
@@ -245,11 +246,11 @@ export default function NotificationBellPopover({
                       <button
                         type="button"
                         onClick={() => handleDismiss(cycleKey)}
-                        className="p-1 text-[#A1A1AA] hover:text-white rounded-md transition-colors cursor-pointer shrink-0"
+                        className="p-1 text-pill-inactive-fg hover:text-pill-hover-fg rounded-md transition-colors duration-150 cursor-pointer shrink-0 border-0 bg-transparent"
                         title="Dismiss notification"
                         aria-label="Dismiss notification"
                       >
-                        <X size={14} />
+                        <X size={14} strokeWidth={1.5} />
                       </button>
                     </div>
 
@@ -258,27 +259,27 @@ export default function NotificationBellPopover({
                         href={generateWhatsAppReminder(client, statusInfo)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2 py-1 bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] text-white rounded-md text-[11px] font-medium transition-colors"
+                        className="inline-flex items-center gap-1 px-[11px] py-[5px] bg-bg-surface hover:bg-btn-secondary-hover border-0 text-btn-secondary-fg rounded-lg text-xs font-medium no-underline transition-colors duration-150"
                         title="Send WhatsApp Reminder"
                       >
-                        <Send size={11} /> WhatsApp
+                        <Send size={12} strokeWidth={1.5} /> WhatsApp
                       </a>
                       {isEmailEnabled && (
                         <a
                           href={emailData.mailtoLink}
-                          className="p-1.5 bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] text-[#A1A1AA] hover:text-white rounded-md text-[11px] transition-colors"
+                          className="p-[7px] bg-bg-surface hover:bg-btn-secondary-hover border-0 text-btn-secondary-fg rounded-lg text-xs no-underline transition-colors duration-150"
                           title="Draft Email Reminder"
                         >
-                          <Mail size={12} />
+                          <Mail size={12} strokeWidth={1.5} />
                         </a>
                       )}
                       <button
                         type="button"
                         onClick={() => handleCopyEmail(cycleKey, emailData.subject, emailData.body)}
-                        className="p-1.5 bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] text-[#A1A1AA] hover:text-white rounded-md text-[11px] transition-colors cursor-pointer"
+                        className="p-[7px] bg-bg-surface hover:bg-btn-secondary-hover border-0 text-btn-secondary-fg rounded-lg text-xs transition-colors duration-150 cursor-pointer"
                         title="Copy Email Template"
                       >
-                        {copiedKey === cycleKey ? <Check size={12} className="text-white" /> : <Copy size={12} />}
+                        {copiedKey === cycleKey ? <Check size={12} strokeWidth={1.5} /> : <Copy size={12} strokeWidth={1.5} />}
                       </button>
                     </div>
                   </div>

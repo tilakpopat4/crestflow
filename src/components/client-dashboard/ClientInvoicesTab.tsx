@@ -41,10 +41,10 @@ export function ClientInvoicesTab({
         <h3 className="text-base sm:text-lg font-semibold text-text-primary">Invoices</h3>
       </div>
 
-      <div className="overflow-x-auto w-full max-w-full rounded-lg border border-surface-400/80 bg-surface-800">
+      <div className="overflow-x-auto w-full max-w-full rounded-lg border border-border-default bg-bg-surface">
         <table className="w-full min-w-[540px] sm:min-w-[620px] text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-surface-400/80 bg-surface-700/60 text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
+            <tr className="border-b border-border-default bg-bg-surface-raised text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
               <th className="p-3">Invoice Date</th>
               <th className="p-3">Line Items</th>
               <th className="p-3 text-right">Total Amount</th>
@@ -52,10 +52,10 @@ export function ClientInvoicesTab({
               <th className="p-3 text-right">Email Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-400/50">
+          <tbody className="divide-y divide-border-default">
             {clientInvoices.length === 0 ? (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-text-muted">
+                <td colSpan={5} className="p-8 text-center text-text-secondary">
                   No invoices generated for this client yet.
                 </td>
               </tr>
@@ -64,12 +64,12 @@ export function ClientInvoicesTab({
                 const emailData = generateInvoiceEmailDetails(client, inv, null);
 
                 return (
-                  <tr key={inv.id} className="hover:bg-surface-700/50 transition-colors">
+                  <tr key={inv.id} className="hover:bg-bg-surface-raised transition-colors">
                     <td className="py-3 px-3 text-text-secondary whitespace-nowrap min-w-[130px]">
                       <div className="font-semibold text-text-primary font-mono tabular-nums">
                         {formatInvoiceNumber(inv, invoices)}
                       </div>
-                      <div className="text-[11px] text-text-muted mt-0.5 font-mono tabular-nums">
+                      <div className="text-[11px] text-text-secondary mt-0.5 font-mono tabular-nums">
                         {new Date(inv.date).toLocaleDateString('en-IN', {
                           day: '2-digit',
                           month: 'short',
@@ -85,13 +85,13 @@ export function ClientInvoicesTab({
                             : `${inv.reels.length} item(s)`}
                         </span>
                         {inv.invoiceType === 'monthly_retainer' && (
-                          <span className="text-[11px] text-text-muted">
+                          <span className="text-[11px] text-text-secondary">
                             Monthly Retainer
                           </span>
                         )}
                       </div>
                       <div
-                        className="text-[11px] text-text-muted truncate max-w-[220px] mt-0.5"
+                        className="text-[11px] text-text-secondary truncate max-w-[220px] mt-0.5"
                         title={inv.reels.map((r) => r.title).join(', ')}
                       >
                         {inv.reels.map((r) => r.title).join(', ')}
@@ -113,7 +113,7 @@ export function ClientInvoicesTab({
                       <div className="flex items-center justify-end gap-1.5 whitespace-nowrap shrink-0">
                         <a
                           href={emailData.mailtoLink}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-surface-500 hover:bg-surface-400 text-text-primary rounded-lg text-xs font-semibold transition-colors border border-surface-400 whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-bg-surface-raised hover:bg-border-default text-text-primary rounded-lg text-xs font-semibold transition-colors border border-border-default whitespace-nowrap shrink-0"
                           title="Send Email for this Invoice"
                         >
                           <Mail size={12} />

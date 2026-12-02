@@ -1,7 +1,7 @@
 import { Env } from '../types';
-import { verifyFirebaseIdToken } from '../auth';
 import { jsonResponse, getBearerToken } from './subscription';
 import { parseServiceAccount, getFirestoreDoc, setFirestoreDoc } from '../firestore';
+import { verifyAdminCaller } from './adminSubscriptions';
 
 const ALLOWED_SETTINGS = new Set(['subscriptions', 'footer_config', 'ai_config', 'pricing_config', 'hero_config']);
 
@@ -76,35 +76,16 @@ export async function handleAdminSettings(request: Request, env: Env): Promise<R
     return jsonResponse({ error: 'Missing Authorization header' }, 401);
   }
 
+  let user;
   let creds;
   try {
-    creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
+    const adminCtx = await verifyAdminCaller(request, env);
+    user = adminCtx.verifiedUser;
+    creds = adminCtx.creds;
   } catch (err: any) {
-    return jsonResponse({ error: err.message }, 500);
-  }
-
-  const projectId = env.FIREBASE_PROJECT_ID || creds.project_id;
-  let user;
-  try {
-    user = await verifyFirebaseIdToken(token, projectId);
-  } catch (err: any) {
-    return jsonResponse({ error: `Authentication failed: ${err.message}` }, 401);
-  }
-
-  const normalizedEmail = (user.email || '').trim().toLowerCase();
-  const isSuperAdmin = normalizedEmail === 'tilakpopat2007@gmail.com';
-  const hasAdminClaim = user.admin === true;
-  let isDbAdmin = false;
-
-  if (!isSuperAdmin && !hasAdminClaim && normalizedEmail) {
-    try {
-      const adminDoc = await getFirestoreDoc(creds, `admin_users/${encodeURIComponent(normalizedEmail)}`);
-      isDbAdmin = Boolean(adminDoc);
-    } catch {}
-  }
-
-  if (!isSuperAdmin && !hasAdminClaim && !isDbAdmin) {
-    return jsonResponse({ error: 'Forbidden: Admin access required' }, 403);
+    const msg = err?.message || 'Forbidden: Admin access required';
+    const status = msg.includes('Missing') || msg.includes('JWT') || msg.includes('token') ? 401 : 403;
+    return jsonResponse({ error: msg }, status);
   }
 
   let body: { settingId?: string; data?: any };

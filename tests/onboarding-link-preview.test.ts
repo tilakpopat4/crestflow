@@ -9,13 +9,13 @@ import {
 } from '../worker/onboardingMeta';
 
 describe('Personalized Onboarding Link Preview Suite', () => {
-  it('1. Extracts username handle accurately from various onboarding routes', () => {
-    assert.strictEqual(extractOnboardingHandle('/tilakpopat2007/onboarding'), 'tilakpopat2007');
-    assert.strictEqual(extractOnboardingHandle('/akshatpopat/onboarding/'), 'akshatpopat');
-    assert.strictEqual(extractOnboardingHandle('/onboarding/user_abc'), 'user_abc');
-    assert.strictEqual(extractOnboardingHandle('/client-onboarding/xyz_99'), 'xyz_99');
+  it('1. Extracts unguessable portfolioId from /portfolio/:id and rejects predictable onboarding routes', () => {
+    assert.strictEqual(extractOnboardingHandle('/portfolio/a1b2c3d4e5f67890'), 'a1b2c3d4e5f67890');
+    assert.strictEqual(extractOnboardingHandle('/portfolio/cfp_9k8m7n6p5q4r/'), 'cfp_9k8m7n6p5q4r');
+    assert.strictEqual(extractOnboardingHandle('/tilakpopat2007/onboarding'), null);
+    assert.strictEqual(extractOnboardingHandle('/onboarding/user_abc'), null);
+    assert.strictEqual(extractOnboardingHandle('/portfolio'), null);
     assert.strictEqual(extractOnboardingHandle('/dashboard'), null);
-    assert.strictEqual(extractOnboardingHandle('/pricing'), null);
   });
 
   it('2. Formats experience duration accurately for link preview description', () => {

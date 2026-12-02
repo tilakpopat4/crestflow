@@ -253,12 +253,12 @@ export default function BulkEditWorkModal({
   const selectedClientObj = clients.find(c => c.id === selectedClientId);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/25 backdrop-blur-sm overflow-y-auto animate-fadeIn select-none">
-      <div className="bg-surface-700 text-text-primary rounded-xl shadow-2xl border border-surface-400 w-full max-w-2xl my-8 overflow-hidden transition-all">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-app overflow-y-auto animate-fadeIn select-none">
+      <div className="bg-bg-surface-raised text-text-primary rounded-xl border border-border-default w-full max-w-2xl my-8 overflow-hidden transition-all">
         {/* Header */}
-        <div className="px-6 py-5 border-b border-surface-400/80 flex items-center justify-between bg-surface-700">
+        <div className="px-6 py-5 border-b border-border-default flex items-center justify-between bg-bg-surface-raised">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-surface-800 border border-surface-400 text-accent rounded-xl">
+            <div className="p-2.5 bg-bg-surface border border-border-default text-accent-critical rounded-xl">
               <Layers size={20} />
             </div>
             <div>
@@ -276,7 +276,7 @@ export default function BulkEditWorkModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-text-muted hover:text-text-primary transition-colors border-0 bg-transparent cursor-pointer"
+            className="p-1 text-text-secondary hover:text-text-primary transition-colors border-0 bg-transparent cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -284,16 +284,16 @@ export default function BulkEditWorkModal({
 
         {/* Invoiced Sync Notification Banner */}
         {hasInvoiced && (
-          <div className="mx-6 mt-5 p-3.5 bg-[#131318] dark:bg-[#131318]/60 border border-[#2A2A33] dark:border-[#2A2A33] rounded-xl flex items-start gap-3">
-            <Info size={18} className="text-[#A1A1AA] dark:text-[#A1A1AA] shrink-0 mt-0.5" />
-            <div className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">
+          <div className="mx-6 mt-5 p-3.5 bg-bg-surface border border-border-default rounded-xl flex items-start gap-3">
+            <Info size={18} className="text-text-secondary shrink-0 mt-0.5" />
+            <div className="text-xs text-text-secondary">
               <span className="font-bold">Automatic Invoice Sync Active:</span> {invoicedItems.length} of the {selectedItems.length} selected logs belong to {affectedInvoices.length} existing listed invoice(s). Any edits to Rate, Quantity, Description, or Sub-Client will automatically be synchronized into the line items and grand totals of their respective invoices.
             </div>
           </div>
         )}
 
         {errorMsg && (
-          <div className="mx-6 mt-4 p-3 bg-[#1B1B22] dark:bg-red-950/30 border border-[#E0002B] dark:border-red-800/60 rounded-xl flex items-center gap-2 text-xs text-red-700 dark:text-red-300">
+          <div className="mx-6 mt-4 p-3 bg-bg-surface-raised border border-input-border-error rounded-xl flex items-center gap-2 text-xs text-accent-critical">
             <AlertCircle size={15} className="shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -302,51 +302,51 @@ export default function BulkEditWorkModal({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[68vh] overflow-y-auto">
           {/* Rate Section */}
-          <div className={`p-4 rounded-xl border transition-colors ${updateRate ? 'border-indigo-300 dark:border-indigo-700 bg-indigo-50/20 dark:bg-indigo-950/20' : 'border-[#2A2A33] dark:border-[#2A2A33] bg-[#131318]/30 dark:bg-[#131318]/30'}`}>
-            <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-[#F7F7F8] dark:text-[#F7F7F8] select-none">
+          <div className={`p-4 rounded-xl border transition-colors ${updateRate ? 'border-border-default bg-bg-surface-raised' : 'border-border-default bg-bg-surface'}`}>
+            <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-text-primary select-none">
               <Checkbox
                 checked={updateRate}
                 onChange={(e) => setUpdateRate(e.target.checked)}
                 aria-label="Update Rate"
               />
-              <IndianRupee size={15} className="text-[#FF2D4A] dark:text-[#FF2D4A]" />
+              <IndianRupee size={15} className="text-accent-critical-critical" />
               <span>Update Rate (₹)</span>
             </label>
 
             {updateRate && (
               <div className="mt-3 pl-6 space-y-3 animate-fadeIn">
                 <div className="flex items-center gap-4 text-xs">
-                  <label className="flex items-center gap-1.5 cursor-pointer text-[#A1A1AA] dark:text-[#A1A1AA]">
+                  <label className="flex items-center gap-1.5 cursor-pointer text-text-secondary">
                     <input
                       type="radio"
                       name="rateMode"
                       checked={rateMode === 'fixed'}
                       onChange={() => setRateMode('fixed')}
-                      className="text-[#FF2D4A] focus:ring-[#FF2D4A]"
+                      className="text-accent-critical-critical focus:ring-[#E1002D]"
                     />
                     <span>Set fixed rate for all</span>
                   </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer text-[#A1A1AA] dark:text-[#A1A1AA]">
+                  <label className="flex items-center gap-1.5 cursor-pointer text-text-secondary">
                     <input
                       type="radio"
                       name="rateMode"
                       checked={rateMode === 'clientDefault'}
                       onChange={() => setRateMode('clientDefault')}
-                      className="text-[#FF2D4A] focus:ring-[#FF2D4A]"
+                      className="text-accent-critical-critical focus:ring-[#E1002D]"
                     />
                     <span>Reset to each client's default rate</span>
                   </label>
                 </div>
 
                 {rateMode === 'clientDefault' && (
-                  <p className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">
+                  <p className="text-xs text-text-secondary">
                     Applies each client's standard per-reel rate. For monthly basis clients, reel rate is set to ₹0 because deliverables are covered by the monthly retainer.
                   </p>
                 )}
 
                 {rateMode === 'fixed' && (
                   <div className="relative max-w-xs">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#A1A1AA] font-semibold">₹</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-text-secondary font-semibold">₹</span>
                     <input
                       type="number"
                       min="0"
@@ -354,7 +354,7 @@ export default function BulkEditWorkModal({
                       placeholder="e.g. 2500"
                       value={rateValue}
                       onChange={(e) => setRateValue(e.target.value)}
-                      className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-surface-400 bg-surface-800 text-text-primary placeholder:text-text-muted focus:border-surface-300 outline-none"
+                      className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-border-default bg-bg-surface text-text-primary placeholder:text-text-secondary focus:border-border-default outline-none"
                     />
                   </div>
                 )}
@@ -363,14 +363,14 @@ export default function BulkEditWorkModal({
           </div>
 
           {/* Date Section */}
-          <div className={`p-4 rounded-xl border transition-colors ${updateDate ? 'border-indigo-300 dark:border-indigo-700 bg-indigo-50/20 dark:bg-indigo-950/20' : 'border-[#2A2A33] dark:border-[#2A2A33] bg-[#131318]/30 dark:bg-[#131318]/30'}`}>
-            <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-[#F7F7F8] dark:text-[#F7F7F8] select-none">
+          <div className={`p-4 rounded-xl border transition-colors ${updateDate ? 'border-border-default bg-bg-surface-raised' : 'border-border-default bg-bg-surface'}`}>
+            <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-text-primary select-none">
               <Checkbox
                 checked={updateDate}
                 onChange={(e) => setUpdateDate(e.target.checked)}
                 aria-label="Update Date Completed"
               />
-              <Calendar size={15} className="text-[#FF2D4A] dark:text-[#FF2D4A]" />
+              <Calendar size={15} className="text-accent-critical-critical" />
               <span>Update Date Completed</span>
             </label>
 
@@ -379,21 +379,21 @@ export default function BulkEditWorkModal({
                 <DateInput
                   value={dateValue}
                   onChange={(val) => setDateValue(val)}
-                  className="px-3 py-2 text-xs rounded-lg border border-surface-400 bg-surface-800 text-text-primary focus:border-surface-300 outline-none"
+                  className="px-3 py-2 text-xs rounded-lg border border-border-default bg-bg-surface text-text-primary focus:border-border-default outline-none"
                 />
               </div>
             )}
           </div>
 
           {/* Quantity Section */}
-          <div className={`p-4 rounded-xl border transition-colors ${updateQuantity ? 'border-indigo-300 dark:border-indigo-700 bg-indigo-50/20 dark:bg-indigo-950/20' : 'border-[#2A2A33] dark:border-[#2A2A33] bg-[#131318]/30 dark:bg-[#131318]/30'}`}>
-            <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-[#F7F7F8] dark:text-[#F7F7F8] select-none">
+          <div className={`p-4 rounded-xl border transition-colors ${updateQuantity ? 'border-border-default bg-bg-surface-raised' : 'border-border-default bg-bg-surface'}`}>
+            <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-text-primary select-none">
               <Checkbox
                 checked={updateQuantity}
                 onChange={(e) => setUpdateQuantity(e.target.checked)}
                 aria-label="Update Quantity"
               />
-              <Hash size={15} className="text-[#FF2D4A] dark:text-[#FF2D4A]" />
+              <Hash size={15} className="text-accent-critical-critical" />
               <span>Update Quantity</span>
             </label>
 
@@ -405,54 +405,54 @@ export default function BulkEditWorkModal({
                   step="1"
                   value={quantityValue}
                   onChange={(e) => setQuantityValue(e.target.value)}
-                  className="w-32 px-3 py-2 text-xs rounded-lg border border-surface-400 bg-surface-800 text-text-primary focus:border-surface-300 outline-none"
+                  className="w-32 px-3 py-2 text-xs rounded-lg border border-border-default bg-bg-surface text-text-primary focus:border-border-default outline-none"
                 />
               </div>
             )}
           </div>
 
           {/* Description Section */}
-          <div className={`p-4 rounded-xl border transition-colors ${updateDescription ? 'border-indigo-300 dark:border-indigo-700 bg-indigo-50/20 dark:bg-indigo-950/20' : 'border-[#2A2A33] dark:border-[#2A2A33] bg-[#131318]/30 dark:bg-[#131318]/30'}`}>
-            <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-[#F7F7F8] dark:text-[#F7F7F8] select-none">
+          <div className={`p-4 rounded-xl border transition-colors ${updateDescription ? 'border-border-default bg-bg-surface-raised' : 'border-border-default bg-bg-surface'}`}>
+            <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-text-primary select-none">
               <Checkbox
                 checked={updateDescription}
                 onChange={(e) => setUpdateDescription(e.target.checked)}
                 aria-label="Update Description"
               />
-              <FileText size={15} className="text-[#FF2D4A] dark:text-[#FF2D4A]" />
+              <FileText size={15} className="text-accent-critical-critical" />
               <span>Update Description</span>
             </label>
 
             {updateDescription && (
               <div className="mt-3 pl-6 space-y-3 animate-fadeIn">
                 <div className="flex flex-wrap items-center gap-4 text-xs">
-                  <label className="flex items-center gap-1.5 cursor-pointer text-[#A1A1AA] dark:text-[#A1A1AA]">
+                  <label className="flex items-center gap-1.5 cursor-pointer text-text-secondary">
                     <input
                       type="radio"
                       name="descMode"
                       checked={descriptionMode === 'replace'}
                       onChange={() => setDescriptionMode('replace')}
-                      className="text-[#FF2D4A] focus:ring-[#FF2D4A]"
+                      className="text-accent-critical-critical focus:ring-[#E1002D]"
                     />
                     <span>Replace completely</span>
                   </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer text-[#A1A1AA] dark:text-[#A1A1AA]">
+                  <label className="flex items-center gap-1.5 cursor-pointer text-text-secondary">
                     <input
                       type="radio"
                       name="descMode"
                       checked={descriptionMode === 'append'}
                       onChange={() => setDescriptionMode('append')}
-                      className="text-[#FF2D4A] focus:ring-[#FF2D4A]"
+                      className="text-accent-critical-critical focus:ring-[#E1002D]"
                     />
                     <span>Append to end</span>
                   </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer text-[#A1A1AA] dark:text-[#A1A1AA]">
+                  <label className="flex items-center gap-1.5 cursor-pointer text-text-secondary">
                     <input
                       type="radio"
                       name="descMode"
                       checked={descriptionMode === 'prepend'}
                       onChange={() => setDescriptionMode('prepend')}
-                      className="text-[#FF2D4A] focus:ring-[#FF2D4A]"
+                      className="text-accent-critical-critical focus:ring-[#E1002D]"
                     />
                     <span>Prefix to beginning</span>
                   </label>
@@ -463,21 +463,21 @@ export default function BulkEditWorkModal({
                   placeholder={descriptionMode === 'replace' ? 'New description text...' : 'Text to append/prefix...'}
                   value={descriptionText}
                   onChange={(e) => setDescriptionText(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-surface-400 bg-surface-800 text-text-primary placeholder:text-text-muted focus:border-surface-300 outline-none"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-border-default bg-bg-surface text-text-primary placeholder:text-text-secondary focus:border-border-default outline-none"
                 />
               </div>
             )}
           </div>
 
           {/* Client & Sub-Client Section */}
-          <div className={`p-4 rounded-xl border transition-colors ${updateClient ? 'border-indigo-300 dark:border-indigo-700 bg-indigo-50/20 dark:bg-indigo-950/20' : 'border-[#2A2A33] dark:border-[#2A2A33] bg-[#131318]/30 dark:bg-[#131318]/30'}`}>
-            <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-[#F7F7F8] dark:text-[#F7F7F8] select-none">
+          <div className={`p-4 rounded-xl border transition-colors ${updateClient ? 'border-border-default bg-bg-surface-raised' : 'border-border-default bg-bg-surface'}`}>
+            <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-text-primary select-none">
               <Checkbox
                 checked={updateClient}
                 onChange={(e) => setUpdateClient(e.target.checked)}
                 aria-label="Update Client"
               />
-              <Building2 size={15} className="text-[#FF2D4A] dark:text-[#FF2D4A]" />
+              <Building2 size={15} className="text-accent-critical-critical" />
               <span>Change Client / Sub-Client</span>
             </label>
 
@@ -485,14 +485,14 @@ export default function BulkEditWorkModal({
               <div className="mt-3 pl-6 space-y-3 animate-fadeIn">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1">Target Client</label>
+                    <label className="block text-xs font-medium text-text-secondary mb-1">Target Client</label>
                     <select
                       value={selectedClientId}
                       onChange={(e) => {
                         setSelectedClientId(e.target.value);
                         setSelectedSubClientId('');
                       }}
-                      className="w-full p-2 text-xs rounded-lg border border-surface-400 bg-surface-800 text-text-primary focus:border-surface-300 outline-none"
+                      className="w-full p-2 text-xs rounded-lg border border-border-default bg-bg-surface text-text-primary focus:border-border-default outline-none"
                     >
                       <option value="">-- Choose Client --</option>
                       {clients.map(c => (
@@ -503,13 +503,13 @@ export default function BulkEditWorkModal({
 
                   {selectedClientObj?.subClients && selectedClientObj.subClients.length > 0 && (
                     <div>
-                      <label className="block text-xs font-medium text-[#A1A1AA] dark:text-[#A1A1AA] mb-1 flex items-center gap-1">
+                      <label className="block text-xs font-medium text-text-secondary mb-1 flex items-center gap-1">
                         <Users size={11} /> Assign Sub-Client (Optional)
                       </label>
                       <select
                         value={selectedSubClientId}
                         onChange={(e) => setSelectedSubClientId(e.target.value)}
-                        className="w-full p-2 text-xs rounded-lg border border-surface-400 bg-surface-800 text-text-primary focus:border-surface-300 outline-none"
+                        className="w-full p-2 text-xs rounded-lg border border-border-default bg-bg-surface text-text-primary focus:border-border-default outline-none"
                       >
                         <option value="">Direct Parent ({selectedClientObj.name})</option>
                         {selectedClientObj.subClients.map(sc => (
@@ -526,38 +526,38 @@ export default function BulkEditWorkModal({
           </div>
 
           {/* Deliverable Video URL Section */}
-          <div className={`p-4 rounded-xl border transition-colors ${updateVideoUrl ? 'border-indigo-300 dark:border-indigo-700 bg-indigo-50/20 dark:bg-indigo-950/20' : 'border-[#2A2A33] dark:border-[#2A2A33] bg-[#131318]/30 dark:bg-[#131318]/30'}`}>
-            <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-[#F7F7F8] dark:text-[#F7F7F8] select-none">
+          <div className={`p-4 rounded-xl border transition-colors ${updateVideoUrl ? 'border-border-default bg-bg-surface-raised' : 'border-border-default bg-bg-surface'}`}>
+            <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-text-primary select-none">
               <input
                 type="checkbox"
                 checked={updateVideoUrl}
                 onChange={(e) => setUpdateVideoUrl(e.target.checked)}
-                className="w-4 h-4 rounded text-[#FF2D4A] border-[#2A2A33] focus:ring-[#FF2D4A] cursor-pointer"
+                className="w-4 h-4 rounded text-accent-critical-critical border-border-default focus:ring-[#E1002D] cursor-pointer"
               />
-              <LinkIcon size={15} className="text-[#FF2D4A] dark:text-[#FF2D4A]" />
+              <LinkIcon size={15} className="text-accent-critical-critical" />
               <span>Update Video / Deliverable Link</span>
             </label>
 
             {updateVideoUrl && (
               <div className="mt-3 pl-6 space-y-3 animate-fadeIn">
                 <div className="flex items-center gap-4 text-xs">
-                  <label className="flex items-center gap-1.5 cursor-pointer text-[#A1A1AA] dark:text-[#A1A1AA]">
+                  <label className="flex items-center gap-1.5 cursor-pointer text-text-secondary">
                     <input
                       type="radio"
                       name="videoUrlMode"
                       checked={videoUrlMode === 'set'}
                       onChange={() => setVideoUrlMode('set')}
-                      className="text-[#FF2D4A] focus:ring-[#FF2D4A]"
+                      className="text-accent-critical-critical focus:ring-[#E1002D]"
                     />
                     <span>Set link URL</span>
                   </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer text-[#A1A1AA] dark:text-[#A1A1AA]">
+                  <label className="flex items-center gap-1.5 cursor-pointer text-text-secondary">
                     <input
                       type="radio"
                       name="videoUrlMode"
                       checked={videoUrlMode === 'clear'}
                       onChange={() => setVideoUrlMode('clear')}
-                      className="text-[#FF2D4A] focus:ring-[#FF2D4A]"
+                      className="text-accent-critical-critical focus:ring-[#E1002D]"
                     />
                     <span>Clear existing links</span>
                   </label>
@@ -569,7 +569,7 @@ export default function BulkEditWorkModal({
                     placeholder="https://drive.google.com/... or post link"
                     value={videoUrlText}
                     onChange={(e) => setVideoUrlText(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-surface-400 bg-surface-800 text-text-primary placeholder:text-text-muted focus:border-surface-300 outline-none font-mono"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-border-default bg-bg-surface text-text-primary placeholder:text-text-secondary focus:border-border-default outline-none font-mono"
                   />
                 )}
               </div>
@@ -578,10 +578,10 @@ export default function BulkEditWorkModal({
         </form>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-surface-400/80 bg-surface-700 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="px-6 py-4 border-t border-border-default bg-bg-surface-raised flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="text-xs text-text-secondary text-center sm:text-left">
             {anyFieldEnabled ? (
-              <span className="text-accent font-medium">
+              <span className="text-accent-critical font-medium">
                 Ready to apply changes to {selectedItems.length} work log(s)
                 {hasInvoiced ? ` & sync ${affectedInvoices.length} invoice(s)` : ''}
               </span>
@@ -595,7 +595,7 @@ export default function BulkEditWorkModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-600 rounded-lg transition-colors cursor-pointer border-0 bg-transparent"
+              className="px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised rounded-lg transition-colors cursor-pointer border-0 bg-transparent"
             >
               Cancel
             </button>
@@ -603,11 +603,11 @@ export default function BulkEditWorkModal({
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting || !anyFieldEnabled}
-              className="px-4 py-2 text-xs font-semibold bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-xs flex items-center gap-1.5 cursor-pointer border-0"
+              className="px-4 py-2 text-xs font-semibold bg-btn-critical-bg hover:bg-btn-critical-bg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg disabled:cursor-not-allowed text-text-primary rounded-lg transition-all flex items-center gap-1.5 cursor-pointer border-0"
             >
               {isSubmitting ? (
                 <>
-                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <div className="w-3.5 h-3.5 border-2 border-border-strong border-t-transparent rounded-full animate-spin" />
                   <span>Applying Changes...</span>
                 </>
               ) : (

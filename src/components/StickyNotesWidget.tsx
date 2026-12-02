@@ -11,39 +11,39 @@ interface StickyNotesWidgetProps {
 
 const COLOR_MAP: Record<StickyNote['color'], { bg: string; border: string; text: string; pin: string; dot: string }> = {
   yellow: {
-    bg: 'bg-[#131318]',
-    border: 'border-[#2A2A33] hover:border-surface-300',
-    text: 'text-[#F7F7F8]',
-    pin: 'text-[#A1A1AA]',
-    dot: 'bg-[#A1A1AA]'
+    bg: 'bg-bg-surface',
+    border: 'border-border-default hover:border-border-strong',
+    text: 'text-text-primary',
+    pin: 'text-text-secondary',
+    dot: 'bg-text-secondary'
   },
   blue: {
-    bg: 'bg-[#131318]',
-    border: 'border-[#2A2A33] hover:border-surface-300',
-    text: 'text-[#F7F7F8]',
+    bg: 'bg-bg-surface',
+    border: 'border-border-default hover:border-border-strong',
+    text: 'text-text-primary',
     pin: 'text-text-primary',
-    dot: 'bg-surface-400'
+    dot: 'bg-text-primary'
   },
   green: {
-    bg: 'bg-[#1B1B22]',
-    border: 'border-[#2A2A33] hover:border-surface-300',
-    text: 'text-[#F7F7F8]',
-    pin: 'text-[#A1A1AA]',
-    dot: 'bg-[#2A2A33]'
+    bg: 'bg-bg-surface-raised',
+    border: 'border-border-default hover:border-border-strong',
+    text: 'text-text-primary',
+    pin: 'text-text-secondary',
+    dot: 'bg-border-default'
   },
   pink: {
-    bg: 'bg-[#131318]',
-    border: 'border-[#2A2A33] hover:border-surface-300',
-    text: 'text-[#F7F7F8]',
-    pin: 'text-[#A1A1AA]',
-    dot: 'bg-[#A1A1AA]'
+    bg: 'bg-bg-surface',
+    border: 'border-border-default hover:border-border-strong',
+    text: 'text-text-primary',
+    pin: 'text-text-secondary',
+    dot: 'bg-text-secondary'
   },
   purple: {
-    bg: 'bg-[#0B0B0E]',
-    border: 'border-[#2A2A33] hover:border-surface-300',
-    text: 'text-[#F7F7F8]',
+    bg: 'bg-bg-app',
+    border: 'border-border-default hover:border-border-strong',
+    text: 'text-text-primary',
     pin: 'text-text-primary',
-    dot: 'bg-surface-400'
+    dot: 'bg-text-primary'
   }
 };
 
@@ -166,42 +166,42 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
   }).sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
 
   return (
-    <div className="bg-[#131318] dark:bg-[#1B1B22] rounded-xl border border-[#2A2A33] dark:border-[#2A2A33] shadow-sm p-6 space-y-6">
+    <div className="bg-bg-surface-raised rounded-lg border border-border-default p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-[#131318] dark:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#A1A1AA] rounded-lg">
-            <NoteIcon size={20} />
+          <div className="p-2.5 bg-bg-surface border border-border-default text-text-secondary rounded-lg">
+            <NoteIcon size={20} strokeWidth={1.5} />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-[#F7F7F8] dark:text-[#F7F7F8] tracking-tight flex items-center gap-2">
+            <h3 className="text-lg font-bold text-text-primary tracking-tight flex items-center gap-2">
               Sticky Notes
-              <span className="text-xs font-medium px-2 py-0.5 bg-[#131318] dark:bg-[#1B1B22] text-[#A1A1AA] dark:text-[#A1A1AA] rounded">
+              <span className="text-xs font-medium px-[9px] py-[3px] bg-bg-surface text-text-secondary rounded-full">
                 {notes.length}
               </span>
             </h3>
-            <p className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">Quick temporary snippets and notes for your clients.</p>
+            <p className="text-xs text-text-secondary">Quick temporary snippets and notes for your clients.</p>
           </div>
         </div>
 
         <button
           onClick={handleOpenAdd}
-          className="flex items-center justify-center gap-1.5 px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+          className="flex items-center justify-center gap-1.5 px-4 h-10 bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer border-0"
         >
-          <Plus size={16} /> Add Note
+          <Plus size={16} strokeWidth={1.5} /> Add Note
         </button>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 bg-[#131318] dark:bg-[#131318]/70 p-3 rounded-lg border border-[#2A2A33] dark:border-[#2A2A33]">
+      <div className="flex flex-col sm:flex-row items-center gap-3 bg-bg-surface p-3 rounded-lg border border-border-default">
         <div className="relative flex-1 w-full">
-          <Search size={15} className="absolute left-3 top-2.5 text-[#A1A1AA] dark:text-[#A1A1AA]" />
+          <Search size={15} strokeWidth={1.5} className="absolute left-3 top-3 text-text-secondary" />
           <input
             type="text"
             placeholder="Search notes or clients..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 bg-[#131318] dark:bg-[#1B1B22] border border-[#2A2A33] dark:border-[#2A2A33] rounded-md text-xs text-[#F7F7F8] dark:text-[#F7F7F8] placeholder:text-[#A1A1AA] dark:placeholder:text-[#A1A1AA] focus:outline-none focus:border-[#2A2A33]"
+            className="w-full h-10 pl-9 pr-3 bg-input-bg border border-input-border rounded-lg text-xs text-input-fg placeholder:text-input-placeholder focus:border-input-border-focus"
           />
         </div>
 
@@ -209,7 +209,7 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
           <select
             value={selectedClientFilter}
             onChange={(e) => setSelectedClientFilter(e.target.value)}
-            className="w-full py-1.5 px-3 bg-[#131318] dark:bg-[#1B1B22] border border-[#2A2A33] dark:border-[#2A2A33] rounded-md text-xs font-medium text-[#A1A1AA] dark:text-[#F7F7F8] focus:outline-none focus:border-[#2A2A33]"
+            className="w-full h-10 px-3 bg-input-bg border border-input-border rounded-lg text-xs font-medium text-input-fg focus:border-input-border-focus"
           >
             <option value="ALL">All Clients & Notes</option>
             <option value="GENERAL">General Snippets Only</option>
@@ -223,25 +223,25 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
       {/* Sticky Notes Grid */}
       {loading ? (
         <div className="py-12 flex flex-col items-center justify-center gap-2 select-none">
-          <div className="w-5 h-5 rounded-full border-2 border-accent border-t-transparent animate-spin" />
-          <span className="text-xs text-[#A1A1AA] dark:text-[#A1A1AA]">Loading sticky notes...</span>
+          <div className="w-5 h-5 rounded-full border-2 border-text-primary border-t-transparent animate-spin" />
+          <span className="text-xs text-text-secondary">Loading sticky notes...</span>
         </div>
       ) : filteredNotes.length === 0 ? (
-        <div className="py-12 border-2 border-dashed border-[#2A2A33] dark:border-[#2A2A33] rounded-xl text-center space-y-2">
-          <div className="w-10 h-10 mx-auto rounded-full bg-[#131318] dark:bg-[#1B1B22] flex items-center justify-center text-[#A1A1AA] dark:text-[#A1A1AA]">
-            <Pin size={20} />
+        <div className="py-12 border border-dashed border-border-default rounded-lg text-center space-y-2">
+          <div className="w-10 h-10 mx-auto rounded-full bg-bg-surface flex items-center justify-center text-text-secondary">
+            <Pin size={20} strokeWidth={1.5} />
           </div>
-          <p className="text-xs font-semibold text-[#A1A1AA] dark:text-[#A1A1AA]">No sticky notes found</p>
-          <p className="text-[11px] text-[#A1A1AA] dark:text-[#A1A1AA] max-w-sm mx-auto">
+          <p className="text-xs font-semibold text-text-primary">No sticky notes found</p>
+          <p className="text-xs text-text-secondary max-w-sm mx-auto">
             {searchQuery || selectedClientFilter !== 'ALL'
               ? 'Try clearing your search filters to view existing notes.'
               : 'Create a quick sticky note to record client guidelines, feedback, or temporary snippets.'}
           </p>
           <button
             onClick={handleOpenAdd}
-            className="mt-2 inline-flex items-center gap-1 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
+            className="mt-2 inline-flex items-center gap-1 px-4 py-2 bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer border-0"
           >
-            <Plus size={14} /> Create First Note
+            <Plus size={14} strokeWidth={1.5} /> Create First Note
           </button>
         </div>
       ) : (
@@ -253,36 +253,33 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
             return (
               <div
                 key={note.id}
-                className={`relative p-5 rounded-xl border ${style.bg} ${style.border} ${style.text} shadow-xs hover:shadow-md transition-all flex flex-col justify-between min-h-[170px] group`}
+                className={`relative p-5 rounded-lg border ${style.bg} ${style.border} ${style.text} transition-colors duration-150 flex flex-col justify-between min-h-[170px] group`}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <Pin size={14} className={`${style.pin} rotate-45 shrink-0`} />
+                      <Pin size={14} strokeWidth={1.5} className={`${style.pin} rotate-45 shrink-0`} />
                       <span
-                        style={{ backgroundColor: 'transparent' }}
-                        className="text-[10.5px] font-bold uppercase tracking-wider text-inherit opacity-90 truncate !bg-transparent"
+                        className="text-xs font-bold uppercase tracking-wider text-text-primary truncate bg-transparent"
                       >
                         {client ? client.name : 'General Note'}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => handleOpenEdit(note)}
-                        style={{ backgroundColor: 'transparent' }}
-                        className="p-1 rounded hover:bg-black/5 dark:hover:bg-black/10 text-inherit opacity-75 hover:opacity-100 transition-opacity cursor-pointer !bg-transparent border-none"
+                        className="p-1.5 rounded-lg hover:bg-pill-hover-bg text-pill-inactive-fg hover:text-pill-hover-fg transition-colors duration-150 cursor-pointer bg-transparent border-0"
                         title="Edit note"
                       >
-                        <Edit3 size={14} />
+                        <Edit3 size={14} strokeWidth={1.5} />
                       </button>
                       <button
                         onClick={() => handleDelete(note.id)}
-                        style={{ backgroundColor: 'transparent' }}
-                        className="p-1 rounded hover:bg-[#E0002B]/10 text-rose-600 dark:text-rose-400 transition-colors cursor-pointer !bg-transparent border-none"
+                        className="p-1.5 rounded-lg hover:bg-pill-hover-bg text-pill-inactive-fg hover:text-pill-hover-fg transition-colors duration-150 cursor-pointer bg-transparent border-0"
                         title="Delete note"
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={14} strokeWidth={1.5} />
                       </button>
                     </div>
                   </div>
@@ -292,7 +289,7 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-[10px] text-[#A1A1AA] dark:text-[#A1A1AA] mt-3">
+                <div className="pt-3 border-t border-border-default flex items-center justify-between text-xs text-text-secondary mt-3">
                   <span>
                     {new Date(note.createdAt).toLocaleDateString('en-IN', {
                       day: '2-digit',
@@ -313,34 +310,34 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
 
       {/* Add/Edit Modal */}
       {isModalOpen && (
-        <div 
+        <div
           onClick={handleCloseModal}
-          className="fixed inset-0 bg-black/25 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in cursor-pointer select-none"
+          className="fixed inset-0 bg-bg-app flex items-center justify-center p-4 z-50 cursor-pointer select-none"
         >
-          <div 
+          <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-surface-700 rounded-xl max-w-lg w-full p-6 shadow-xl border border-surface-400 text-text-primary space-y-5 cursor-default"
+            className="bg-bg-surface-raised rounded-xl max-w-lg w-full p-6 border border-border-default text-text-primary space-y-5 cursor-default"
           >
-            <div className="flex items-center justify-between border-b border-surface-400/80 pb-4">
+            <div className="flex items-center justify-between border-b border-border-default pb-4">
               <h3 className="text-base font-bold text-text-primary flex items-center gap-2">
-                <Pin size={18} className="text-accent" />
+                <Pin size={18} strokeWidth={1.5} className="text-text-primary" />
                 {editingNoteId ? 'Edit Sticky Note' : 'Create New Sticky Note'}
               </h3>
               <button
                 onClick={handleCloseModal}
-                className="p-1 text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface-600 transition-colors cursor-pointer border-0 bg-transparent"
+                className="p-1.5 text-pill-inactive-fg hover:text-pill-hover-fg rounded-lg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
               >
-                <X size={18} />
+                <X size={18} strokeWidth={1.5} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-text-secondary">Client Association</label>
+                <label className="text-sm font-semibold text-text-primary">Client Association</label>
                 <select
                   value={formData.clientId}
                   onChange={(e) => setFormData({ ...formData, clientId: e.target.value })}
-                  className="w-full px-3 py-2 bg-surface-800 text-text-primary border border-surface-400 rounded-lg text-xs font-medium focus:border-surface-300 outline-none"
+                  className="w-full h-10 px-3 bg-input-bg text-input-fg border border-input-border rounded-lg text-sm font-medium focus:border-input-border-focus"
                 >
                   <option value="general">General / Quick Snippet (No Client)</option>
                   {clients.map(c => (
@@ -350,19 +347,19 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-text-secondary">Note Content *</label>
+                <label className="text-sm font-semibold text-text-primary">Note Content <span className="text-accent-critical-critical" aria-hidden="true">*</span></label>
                 <textarea
                   rows={4}
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                   placeholder="e.g., Client prefers energetic transition effects, 9:16 aspect ratio, and background music at -18dB..."
-                  className="w-full px-3 py-2.5 bg-surface-800 text-text-primary placeholder:text-text-muted border border-surface-400 rounded-lg text-xs font-normal focus:border-surface-300 outline-none resize-y"
+                  className="w-full px-3 py-2.5 bg-input-bg text-input-fg placeholder:text-input-placeholder border border-input-border rounded-lg text-sm font-normal focus:border-input-border-focus resize-y"
                   required
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-text-secondary">Color Palette</label>
+                <label className="text-sm font-semibold text-text-primary">Surface Tone</label>
                 <div className="flex items-center gap-2">
                   {(['yellow', 'blue', 'green', 'pink', 'purple'] as StickyNote['color'][]).map((color) => {
                     const style = COLOR_MAP[color];
@@ -373,29 +370,29 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
                         key={color}
                         type="button"
                         onClick={() => setFormData({ ...formData, color })}
-                        className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-colors ${style.bg} ${
-                          isSelected ? 'border-text-primary ring-2 ring-surface-400' : 'border-surface-400'
+                        className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors duration-150 ${style.bg} ${
+                          isSelected ? 'bg-bg-surface-raised font-bold' : ''
                         } cursor-pointer`}
                         title={color}
                       >
-                        {isSelected && <Check size={14} className="text-white" />}
+                        {isSelected && <Check size={14} strokeWidth={2} className="text-text-primary" />}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-4 border-t border-surface-400/80">
+              <div className="flex items-center justify-end gap-2 pt-4 border-t border-border-default">
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-600 rounded-lg transition-colors cursor-pointer border-0 bg-transparent"
+                  className="px-4 h-10 text-xs font-semibold text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg rounded-lg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold transition-colors shadow-xs cursor-pointer border-0"
+                  className="px-4 h-10 bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer border-0"
                 >
                   {editingNoteId ? 'Update Note' : 'Save Sticky Note'}
                 </button>

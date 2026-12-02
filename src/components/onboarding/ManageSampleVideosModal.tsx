@@ -16,7 +16,7 @@ interface ManageSampleVideosModalProps {
 /**
  * ManageSampleVideosModal Component
  * Modal dialog for curating public sample video deliverables from Drive.
- * Designed with blurred backdrop and surface-700 container (no white background).
+ * Designed with blurred backdrop and bg-surface-raised container (no white background).
  */
 export default function ManageSampleVideosModal({
   isOpen,
@@ -63,16 +63,16 @@ export default function ManageSampleVideosModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 bg-black/25 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 cursor-pointer select-none"
+      className="fixed inset-0 bg-bg-app z-50 flex items-center justify-center p-3 sm:p-6 cursor-pointer select-none"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-surface-700 border border-surface-400 text-text-primary rounded-xl shadow-2xl max-w-2xl w-full overflow-hidden cursor-default flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-150"
+        className="bg-bg-surface-raised border border-border-default text-text-primary rounded-xl max-w-2xl w-full overflow-hidden cursor-default flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-150"
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-surface-400/80 flex items-center justify-between gap-3 bg-surface-700">
+        <div className="p-4 sm:p-5 border-b border-border-default flex items-center justify-between gap-3 bg-bg-surface-raised">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-surface-800 border border-surface-400 text-accent flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-bg-surface border border-border-default text-accent-critical flex items-center justify-center shrink-0">
               <Video size={18} />
             </div>
             <div>
@@ -87,7 +87,7 @@ export default function ManageSampleVideosModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-600 rounded-md cursor-pointer border-0 transition-colors"
+            className="p-1.5 text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised rounded-md cursor-pointer border-0 transition-colors"
           >
             <X size={18} />
           </button>
@@ -96,7 +96,7 @@ export default function ManageSampleVideosModal({
         {/* Content Body */}
         <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
           {error && (
-            <div className="p-3 text-xs bg-surface-800 text-accent border border-accent/40 rounded-lg">
+            <div className="p-3 text-xs bg-bg-surface text-accent-critical border border-input-border-error rounded-lg">
               {error}
             </div>
           )}
@@ -150,14 +150,14 @@ export default function ManageSampleVideosModal({
           {/* Current Samples List */}
           <div className="space-y-2">
             {items.length === 0 ? (
-              <p className="text-xs text-text-muted italic text-center py-4">
+              <p className="text-xs text-text-secondary italic text-center py-4">
                 No sample videos added yet. Click &quot;Add Google Drive Link&quot; or pick from completed work items.
               </p>
             ) : (
               items.map((sample) => (
                 <div
                   key={sample.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-lg border border-surface-400 bg-surface-800"
+                  className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border-default bg-bg-surface"
                 >
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex items-center gap-2">
@@ -165,12 +165,12 @@ export default function ManageSampleVideosModal({
                         {sample.title}
                       </span>
                       {sample.category && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-700 border border-surface-400 text-text-secondary">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-surface-raised border border-border-default text-text-secondary">
                           {sample.category}
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-text-muted font-mono truncate">
+                    <p className="text-[11px] text-text-secondary font-mono truncate">
                       {sample.videoUrl}
                     </p>
                   </div>
@@ -178,7 +178,7 @@ export default function ManageSampleVideosModal({
                   <button
                     type="button"
                     onClick={() => handleRemove(sample.id)}
-                    className="p-1.5 text-text-muted hover:text-accent rounded cursor-pointer border-0 transition-colors"
+                    className="p-1.5 text-text-secondary hover:text-accent-critical rounded cursor-pointer border-0 transition-colors"
                     title="Remove sample"
                   >
                     <Trash2 size={14} />
@@ -190,7 +190,7 @@ export default function ManageSampleVideosModal({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-surface-400/80 flex items-center justify-end gap-2 bg-surface-700">
+        <div className="p-4 border-t border-border-default flex items-center justify-end gap-2 bg-bg-surface-raised">
           <Button
             type="button"
             variant="ghost"

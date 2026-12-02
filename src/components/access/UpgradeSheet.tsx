@@ -130,7 +130,7 @@ export function UpgradeSheet() {
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex justify-end bg-black/70"
+      className="fixed inset-0 z-[80] flex justify-end bg-bg-app"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upgrade-sheet-title"
@@ -139,24 +139,24 @@ export function UpgradeSheet() {
       }}
     >
       <div
-        className="w-full max-w-md h-full bg-[#131318] border-l border-[#2A2A33] text-[#F7F7F8] flex flex-col overflow-y-auto"
+        className="w-full max-w-md h-full bg-bg-surface border-l border-border-default text-text-primary flex flex-col overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 p-5 border-b border-[#2A2A33]">
+        <div className="flex items-start justify-between gap-4 p-5 border-b border-border-default">
           <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#FFC145]">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-primary">
               CrestFlow Pro
             </span>
-            <h2 id="upgrade-sheet-title" className="text-lg font-semibold text-[#F7F7F8]">
+            <h2 id="upgrade-sheet-title" className="text-lg font-semibold text-text-primary">
               {access.activatingPlan ? 'Activating your plan...' : 'Activate workspace access'}
             </h2>
             {access.upgradeContext?.benefit && !access.activatingPlan && (
-              <p className="text-xs text-[#A1A1AA] leading-relaxed">{access.upgradeContext.benefit}</p>
+              <p className="text-xs text-text-secondary leading-relaxed">{access.upgradeContext.benefit}</p>
             )}
           </div>
           {!access.activatingPlan && (
-            <button type="button" onClick={access.closeUpgradeSheet} aria-label="Close upgrade sheet" className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F7F7F8] hover:bg-[#1B1B22] bg-transparent border-0 cursor-pointer">
+            <button type="button" onClick={access.closeUpgradeSheet} aria-label="Close upgrade sheet" className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised bg-transparent border-0 cursor-pointer">
               <X size={16} />
             </button>
           )}
@@ -165,23 +165,23 @@ export function UpgradeSheet() {
         {/* Body */}
         <div className="p-5 space-y-5 flex-1">
           {access.activatingPlan ? (
-            <div className="rounded-xl bg-[#1B1B22] border border-[#2A2A33] p-5 space-y-4 text-center">
-              <Loader2 size={28} className="animate-spin text-[#FFC145] mx-auto" />
+            <div className="rounded-xl bg-bg-surface-raised border border-border-default p-5 space-y-4 text-center">
+              <Loader2 size={28} className="animate-spin text-text-primary mx-auto" />
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-[#F7F7F8]">Activating your plan...</p>
-                <p className="text-xs text-[#A1A1AA]">
+                <p className="text-sm font-semibold text-text-primary">Activating your plan...</p>
+                <p className="text-xs text-text-secondary">
                   Verifying Razorpay signature and updating your entitlement.
                 </p>
               </div>
               {activatingTimedOut && (
-                <div className="rounded-lg bg-[#131318] border border-[#2A2A33] p-3 text-left space-y-2">
-                  <p className="text-xs text-[#A1A1AA]">
+                <div className="rounded-lg bg-bg-surface border border-border-default p-3 text-left space-y-2">
+                  <p className="text-xs text-text-secondary">
                     Verification is taking slightly longer than usual. Your webhook confirmation will apply automatically, or refresh status now.
                   </p>
                   <button
                     type="button"
                     onClick={handleRefreshStatus}
-                    className="w-full py-2 px-3 rounded-lg bg-[#1B1B22] hover:bg-[#2A2A33] border border-[#2A2A33] text-xs font-semibold text-[#F7F7F8] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-[9px] px-[13px] rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 text-xs font-semibold text-text-primary inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <RefreshCw size={13} />
                     <span>Refresh status</span>
@@ -192,17 +192,17 @@ export function UpgradeSheet() {
           ) : (
             <>
               {canStartTrial && (
-                <div className="rounded-xl bg-[#1B1B22] border border-[#2A2A33] p-4 space-y-3">
+                <div className="rounded-xl bg-bg-surface-raised border border-border-default p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#F7F7F8]">Start Free Trial</span>
-                    <span className="text-xs font-semibold text-[#2DD4A0] tabular-figures">₹0</span>
+                    <span className="text-xs font-semibold text-text-primary">Start Free Trial</span>
+                    <span className="text-xs font-semibold text-text-primary tabular-figures">₹0</span>
                   </div>
-                  <p className="text-xs text-[#A1A1AA]">{TRIAL_PROMISE_COPY}</p>
+                  <p className="text-xs text-text-secondary">{TRIAL_PROMISE_COPY}</p>
                   <button
                     type="button"
                     disabled={startingTrial}
                     onClick={handleStartTrial}
-                    className="w-full py-2.5 px-4 rounded-lg cf-btn-primary text-xs font-semibold cursor-pointer disabled:opacity-50"
+                    className="w-full py-2.5 px-4 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
                   >
                     {startingTrial ? 'Starting trial...' : 'Start 7-day free trial'}
                   </button>
@@ -210,7 +210,7 @@ export function UpgradeSheet() {
               )}
 
               <div className="space-y-2.5">
-                <div className="text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">
+                <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                   Choose a plan
                 </div>
                 {PRO_PLANS.map((plan) => {
@@ -226,20 +226,20 @@ export function UpgradeSheet() {
                       className={`w-full text-left rounded-xl p-3.5 border transition-colors cursor-pointer ${
                         selected
                           ? isBestValue
-                            ? 'bg-[#1B1B22] best-value-glow'
-                            : 'bg-[#1B1B22] border-[#FF2D4A]'
-                          : 'bg-[#131318] border-[#2A2A33] hover:bg-[#1B1B22]'
+                            ? 'bg-bg-surface-raised best-value-glow'
+                            : 'bg-bg-surface-raised border-input-border-error'
+                          : 'bg-bg-surface border-border-default hover:bg-bg-surface-raised'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-[#F7F7F8]">{plan.name}</span>
-                          {isBestValue && <span className="px-2 py-0.5 rounded bg-[#2A2A33] text-[10px] font-semibold text-[#FFC145]">Best value</span>}
-                          {plan.savingsBadge && <span className="text-[11px] font-semibold text-[#2DD4A0]">{plan.savingsBadge}</span>}
+                          <span className="text-sm font-semibold text-text-primary">{plan.name}</span>
+                          {isBestValue && <span className="px-2 py-0.5 rounded bg-bg-surface-raised text-[10px] font-semibold text-text-primary">Best value</span>}
+                          {plan.savingsBadge && <span className="text-[11px] font-semibold text-text-primary">{plan.savingsBadge}</span>}
                         </div>
                         <div className="text-right">
-                          <div className="text-sm font-semibold text-[#F7F7F8] tabular-figures">₹{plan.price}<span className="text-xs font-normal text-[#A1A1AA]">/{plan.interval}</span></div>
-                          <div className="text-[11px] text-[#A1A1AA] tabular-figures">~₹{plan.monthlyEquivalent}/mo</div>
+                          <div className="text-sm font-semibold text-text-primary tabular-figures">₹{plan.price}<span className="text-xs font-normal text-text-secondary">/{plan.interval}</span></div>
+                          <div className="text-[11px] text-text-secondary tabular-figures">~₹{plan.monthlyEquivalent}/mo</div>
                         </div>
                       </div>
                     </button>
@@ -247,19 +247,19 @@ export function UpgradeSheet() {
                 })}
               </div>
 
-              <div className="rounded-xl bg-[#1B1B22] border border-[#2A2A33] p-3.5 space-y-2">
+              <div className="rounded-xl bg-bg-surface-raised border border-border-default p-3.5 space-y-2">
                 {activePlanObj.features.slice(0, 4).map((feat) => (
-                  <div key={feat} className="flex items-start gap-2 text-xs text-[#A1A1AA]">
-                    <Check size={13} className="text-[#2DD4A0] shrink-0 mt-0.5" />
+                  <div key={feat} className="flex items-start gap-2 text-xs text-text-secondary">
+                    <Check size={13} className="text-text-primary shrink-0 mt-0.5" />
                     <span>{feat}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-[11px] text-[#A1A1AA] leading-relaxed flex items-start gap-2">
-                <ShieldCheck size={14} className="shrink-0 text-[#A1A1AA] mt-0.5" /><span>{disclosureCopy}</span>
+              <p className="text-[11px] text-text-secondary leading-relaxed flex items-start gap-2">
+                <ShieldCheck size={14} className="shrink-0 text-text-secondary mt-0.5" /><span>{disclosureCopy}</span>
               </p>
               {errorMessage && (
-                <div className="rounded-lg bg-[#1B1B22] border border-[#F0607A]/50 p-3 flex items-start gap-2 text-xs text-[#F0607A]">
+                <div className="rounded-lg bg-bg-surface-raised border border-input-border-error p-3 flex items-start gap-2 text-xs text-accent-critical-critical">
                   <AlertCircle size={14} className="shrink-0 mt-0.5" /><span>{errorMessage}</span>
                 </div>
               )}
@@ -267,8 +267,8 @@ export function UpgradeSheet() {
           )}
         </div>
         {!access.activatingPlan && (
-          <div className="p-5 border-t border-[#2A2A33]">
-            <button type="button" disabled={submittingPayment || startingTrial} onClick={handleCheckout} className="w-full py-2.5 px-4 rounded-lg cf-btn-primary text-xs font-semibold cursor-pointer disabled:opacity-50">
+          <div className="p-5 border-t border-border-default">
+            <button type="button" disabled={submittingPayment || startingTrial} onClick={handleCheckout} className="w-full py-2.5 px-4 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg">
               {submittingPayment ? 'Opening Razorpay checkout...' : `Pay ₹${activePlanObj.price} for ${activePlanObj.name}`}
             </button>
           </div>

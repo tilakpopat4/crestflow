@@ -62,45 +62,20 @@ describe('CrestFlow Multi-Page Routing Architecture', () => {
     assert.strictEqual(match.params.filter, 'active');
   });
 
-  it('resolves professional /:username/onboarding routes without random IDs', () => {
-    const match = resolveRoute('/tilakpopat2007/onboarding');
-    assert.strictEqual(match.route, 'dashboard');
-    assert.strictEqual(match.path, '/tilakpopat2007/onboarding');
+  it('resolves /portfolio/:portfolioId with unguessable IDs and blocks predictable onboarding URLs', () => {
+    const match = resolveRoute('/portfolio/a1b2c3d4e5f67890');
+    assert.strictEqual(match.route, 'portfolio');
+    assert.strictEqual(match.path, '/portfolio/a1b2c3d4e5f67890');
     assert.strictEqual(match.isSpecialMode, 'freelancer_profile');
-    assert.strictEqual(match.params.username, 'tilakpopat2007');
-    assert.strictEqual(match.params.freelancerId, 'tilakpopat2007');
-    assert.strictEqual(match.params.mode, 'onboarding');
+    assert.strictEqual(match.params.freelancerId, 'a1b2c3d4e5f67890');
+
+    // Predictable /:username/onboarding and /:username/publicprofile must NOT resolve to public profiles
+    assert.strictEqual(resolveRoute('/tilakpopat2007/onboarding').route, 'not_found');
+    assert.strictEqual(resolveRoute('/tilakpopat2007/publicprofile').route, 'not_found');
+    assert.strictEqual(resolveRoute('/onboarding/fl_abc123').route, 'not_found');
   });
 
-  it('resolves professional /:username/publicprofile routes alias to /onboarding', () => {
-    const match = resolveRoute('/tilakpopat2007/publicprofile');
-    assert.strictEqual(match.route, 'dashboard');
-    assert.strictEqual(match.path, '/tilakpopat2007/onboarding');
-    assert.strictEqual(match.isSpecialMode, 'freelancer_profile');
-    assert.strictEqual(match.params.username, 'tilakpopat2007');
-    assert.strictEqual(match.params.freelancerId, 'tilakpopat2007');
-    assert.strictEqual(match.params.mode, 'onboarding');
-
-    const hyphenMatch = resolveRoute('/maya-editor/public-profile');
-    assert.strictEqual(hyphenMatch.path, '/maya-editor/onboarding');
-    assert.strictEqual(hyphenMatch.params.username, 'maya-editor');
-    assert.strictEqual(hyphenMatch.params.mode, 'onboarding');
-  });
-
-  it('identifies special mode routes and legacy formats accurately', () => {
-    const freelancerMatch = resolveRoute('/', '?freelancerId=uid_fl_1');
-    assert.strictEqual(freelancerMatch.isSpecialMode, 'freelancer_profile');
-    assert.strictEqual(freelancerMatch.params.freelancerId, 'uid_fl_1');
-
-    const pathFreelancerMatch = resolveRoute('/onboarding/fl_abc123');
-    assert.strictEqual(pathFreelancerMatch.isSpecialMode, 'freelancer_profile');
-    assert.strictEqual(pathFreelancerMatch.params.freelancerId, 'fl_abc123');
-
-    // Mixed-case Firebase UID preserves exact casing
-    const mixedCaseUidMatch = resolveRoute('/onboarding/aB12CdEfGhIj34Kl');
-    assert.strictEqual(mixedCaseUidMatch.isSpecialMode, 'freelancer_profile');
-    assert.strictEqual(mixedCaseUidMatch.params.freelancerId, 'aB12CdEfGhIj34Kl');
-
+  it('identifies special mode routes accurately', () => {
     const feedbackMatch = resolveRoute('/', '?feedback=true');
     assert.strictEqual(feedbackMatch.isSpecialMode, 'feedback');
   });
