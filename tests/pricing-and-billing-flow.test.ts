@@ -95,7 +95,7 @@ describe('Pricing Page, Plans Disclosure & Server-Governed Access Suite', () => 
 
     const appContent = fs.readFileSync(path.resolve(__dirname, '../src/App.tsx'), 'utf8');
     assert.ok(appContent.includes('AccessProvider'), 'App.tsx must mount AccessProvider');
-    assert.ok(appContent.includes('UpgradeSheet'), 'App.tsx must mount dismissible UpgradeSheet');
-    assert.ok(!appContent.includes('SubscriptionWallPage'), 'App.tsx must not block workspace with SubscriptionWallPage');
+    assert.ok(appContent.includes('UpgradeSheet'), 'App.tsx must mount UpgradeSheet');
+    assert.ok(appContent.includes('AccessPaywallGate'), 'App.tsx must enforce AccessPaywallGate before dashboard access when !canWrite');
   });
 });

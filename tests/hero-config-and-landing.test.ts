@@ -69,15 +69,15 @@ describe('Hero Section & Landing Page CMS Suite', () => {
     assert.strictEqual(hiddenBenefits.benefits.length, 0);
   });
 
-  test('4. SignInScreen renders dynamic hero config, background media, and card alignment', () => {
+  test('4. SignInScreen renders monochrome botanical lead, reduced motion guard, and light/dark auth shell', () => {
     const signInSource = fs.readFileSync(
       path.join(process.cwd(), 'src/components/auth/SignInScreen.tsx'),
       'utf-8'
     );
 
-    assert.ok(signInSource.includes('useHeroConfig'), 'SignInScreen must use useHeroConfig hook');
-    assert.ok(signInSource.includes('shouldReduceMotion') || signInSource.includes('prefers-reduced-motion'), 'SignInScreen must respect reduced motion');
-    assert.ok(signInSource.includes('bg-bg-app'), 'SignInScreen must use semantic bg-bg-app canvas');
+    assert.ok(signInSource.includes('OrganisedHeroLead'), 'SignInScreen must render OrganisedHeroLead');
+    assert.ok(signInSource.includes('useReducedMotion'), 'SignInScreen must respect reduced motion');
+    assert.ok(signInSource.includes('cf-auth-screen-root'), 'SignInScreen must scope styles via cf-auth-screen-root');
   });
 
   test('5. Admin & Worker route landing media endpoints and Cloudflare R2 bucket', () => {
@@ -117,13 +117,13 @@ describe('Hero Section & Landing Page CMS Suite', () => {
     assert.strictEqual(localR2.directUrl, '/api/media/landing-video');
   });
 
-  test('7. Palette compliance: headline highlight, SVG illustration, and SignInCard divider', () => {
-    const signInScreenSource = fs.readFileSync(
-      path.join(process.cwd(), 'src/components/auth/SignInScreen.tsx'),
+  test('7. Monochrome auth palette compliance: botanical lead, SVG illustration, and SignInCard divider', () => {
+    const leadSource = fs.readFileSync(
+      path.join(process.cwd(), 'src/components/auth/OrganisedHeroLead.tsx'),
       'utf-8'
     );
-    assert.ok(signInScreenSource.includes('text-accent'), 'Headline highlight must use text-accent (#E1002D)');
-    assert.ok(!signInScreenSource.includes('#6366f1'), 'Off-palette purple #6366f1 must be removed');
+    assert.ok(leadSource.includes('Get Ready to Be Organised'), 'Lead heading must match copy');
+    assert.ok(!leadSource.includes('#E0002B') && !leadSource.includes('#E1002D'), 'Red must remain excluded from auth hero');
 
     const signInCardSource = fs.readFileSync(
       path.join(process.cwd(), 'src/components/auth/SignInCard.tsx'),

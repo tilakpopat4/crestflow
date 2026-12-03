@@ -16,30 +16,22 @@ import { useAppRouter } from './hooks/useAppRouter';
 import { useSidebarCollapse } from './hooks/useSidebarCollapse';
 import { useAnniversaryCheck } from './hooks/useAnniversaryCheck';
 import { AppRoute } from './lib/router';
+import { isPublicSupportingRoute, resolveAuthCardModeFromPath, resolveAuthenticatedRedirect, resolveAuthenticatedView, resolveUnauthenticatedRedirect } from './lib/authRedirect';
 import { BlockedUserScreen } from './components/auth/BlockedUserScreen';
 import { SignInScreen } from './components/auth/SignInScreen';
+import { AccessPaywallGate, AdminGateView, OnboardingGateView } from './components/access/AccessPaywallGate';
 import { AppRouterView } from './components/layout/AppRouterView';
 import { SidebarSwipeReveal } from './components/layout/SidebarSwipeReveal';
 import { MembershipBanner } from './components/subscription/MembershipBanner';
 import { UpgradeSheet } from './components/access/UpgradeSheet';
 import { PwaInstallPrompt } from './components/pwa/PwaInstallPrompt';
-import Footer from './components/Footer';
-import ErrorBoundary from './components/ErrorBoundary';
 import { lazyWithRetry } from './lib/lazyWithRetry';
 import { WorkspaceShellSkeleton } from './components/skeletons';
 import PublicPageView from './components/layout/PublicPageView';
+import { SpecialRouteView } from './components/layout/SpecialRouteView';
 import { updatePageMeta } from './lib/seoMeta';
 
-const AdminTab = lazyWithRetry(() => import('./components/AdminTab'));
-const PublicFreelancerProfile = lazyWithRetry(() => import('./components/PublicFreelancerProfile'));
-const ClientFeedbackForm = lazyWithRetry(() => import('./components/ClientFeedbackForm'));
-const PublicInvoicePage = lazyWithRetry(() => import('./components/invoice/PublicInvoicePage'));
 const AnniversaryModal = lazyWithRetry(() => import('./components/AnniversaryModal'));
-const NotFoundScreen = lazyWithRetry(() => import('./components/NotFoundScreen'));
-const UserOnboardingModal: React.ComponentType<any> = lazyWithRetry(
-  () => import('./components/onboarding/UserOnboardingModal'),
-  (m) => ({ default: m.default || m.UserOnboardingModal }),
-);
 
 const ViewLoadingFallback = () => (
   <div className="flex-1 flex flex-col items-center justify-center p-12 min-h-[360px] bg-bg-app select-none">
@@ -85,46 +77,38 @@ function AppWorkspace({
   const [selectedClientIdFromSearch, setSelectedClientIdFromSearch] = useState<string | null>(null);
   const [isOnboardingCompleted, setIsOnboardingCompleted] = useState(false);
 
+  const rawPathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+
   useEffect(() => {
     updatePageMeta(currentRoute);
   }, [currentRoute]);
 
   useEffect(() => {
-    if (user && (isSpecialMode === 'auth' || isSpecialMode === 'promo')) {
-      navigate('dashboard', undefined, true);
+    if (authLoading) return;
+    if (!user) {
+      const target = resolveUnauthenticatedRedirect(rawPathname, currentRoute, isSpecialMode);
+      if (target) navigate(target, undefined, true);
+      return;
     }
-  }, [user, isSpecialMode, navigate]);
+    const authTarget = resolveAuthenticatedRedirect(rawPathname, isSpecialMode);
+    if (authTarget) navigate(authTarget, undefined, true);
+  }, [authLoading, user, rawPathname, currentRoute, isSpecialMode, navigate]);
 
-  if (isSpecialMode === 'public_invoice' && params.invoiceId) {
-    return (
-      <Suspense fallback={<ViewLoadingFallback />}>
-        <PublicInvoicePage invoiceId={params.invoiceId} token={params.t || ''} />
-      </Suspense>
-    );
-  }
+  const isSpecialRender =
+    (isSpecialMode === 'public_invoice' && Boolean(params.invoiceId)) ||
+    isSpecialMode === 'feedback' ||
+    (isSpecialMode === 'freelancer_profile' && Boolean(params.freelancerId || params.username)) ||
+    currentRoute === 'not_found';
 
-  if (isSpecialMode === 'feedback') {
+  if (isSpecialRender) {
     return (
-      <Suspense fallback={<ViewLoadingFallback />}>
-        <ClientFeedbackForm />
-      </Suspense>
-    );
-  }
-
-  if (isSpecialMode === 'freelancer_profile' && (params.freelancerId || params.username)) {
-    const targetHandle = params.username || params.freelancerId;
-    return (
-      <Suspense fallback={<ViewLoadingFallback />}>
-        <PublicFreelancerProfile freelancerId={targetHandle} />
-      </Suspense>
-    );
-  }
-
-  if (currentRoute === 'not_found') {
-    return (
-      <Suspense fallback={<ViewLoadingFallback />}>
-        <NotFoundScreen onBack={() => navigate('dashboard')} />
-      </Suspense>
+      <SpecialRouteView
+        currentRoute={currentRoute}
+        isSpecialMode={isSpecialMode}
+        params={params}
+        onNavigate={(r) => navigate(r)}
+        fallback={<ViewLoadingFallback />}
+      />
     );
   }
 
@@ -133,11 +117,7 @@ function AppWorkspace({
     return <WorkspaceShellSkeleton />;
   }
 
-  if (user && isBlocked === true) {
-    return <BlockedUserScreen user={user} onLogout={handleLogout} />;
-  }
-
-  if (['privacy', 'terms', 'refund', 'contact', 'pricing'].includes(currentRoute)) {
+  if (isPublicSupportingRoute(currentRoute)) {
     return (
       <Suspense fallback={<ViewLoadingFallback />}>
         <PublicPageView
@@ -150,6 +130,11 @@ function AppWorkspace({
   }
 
   if (!user) {
+    const forceAuthScreen = Boolean(
+      isSpecialMode === 'auth' ||
+      currentRoute === 'admin' ||
+      resolveUnauthenticatedRedirect(rawPathname, currentRoute, isSpecialMode),
+    );
     return (
       <SignInScreen
         user={user}
@@ -158,53 +143,62 @@ function AppWorkspace({
         onLogin={handleLogin}
         onEmailSignUp={handleEmailSignUp}
         onEmailSignIn={handleEmailSignIn}
-        onSupportingNavigate={(r) => navigate(r)}
-        initialMode={isSpecialMode === 'auth' ? 'auth' : 'promo'}
+        onSupportingNavigate={(r: AppRoute | string) => navigate(r)}
+        initialMode={forceAuthScreen ? 'auth' : 'promo'}
+        initialAuthTab={resolveAuthCardModeFromPath(rawPathname, 'signin')}
       />
     );
   }
 
-  if (currentRoute === 'admin') {
-    return (
-      <div className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto flex flex-col">
-        <div className="flex-1">
-          <Suspense fallback={<ViewLoadingFallback />}>
-            <AdminTab user={user} onNavigateBack={() => navigate('dashboard')} />
-          </Suspense>
-        </div>
-        <Footer onNavigate={(r) => navigate(r)} />
-      </div>
-    );
-  }
-
-  const isSupportingRoute = ['privacy', 'terms', 'contact', 'refund', 'pricing'].includes(currentRoute);
+  const isSupportingRoute = isPublicSupportingRoute(currentRoute);
   const hasCompletedProfile = Boolean(
     isOnboardingCompleted || localStorage.getItem(`crestflow_onboarded_${user.uid}`) || (profile?.upiId && profile?.name),
   );
 
-  // Starting a trial enters onboarding wizard directly
-  if (access.state === 'trialing' && !isSupportingRoute && (access.justStartedTrial || !hasCompletedProfile)) {
+  const authView = resolveAuthenticatedView({
+    isBlocked,
+    route: currentRoute,
+    accessState: access.state,
+    canWrite: access.canWrite,
+    justStartedTrial: access.justStartedTrial,
+    hasCompletedProfile,
+  });
+
+  if (authView === 'blocked') {
+    return <BlockedUserScreen user={user} onLogout={handleLogout} />;
+  }
+
+  if (authView === 'admin') {
+    return <AdminGateView user={user} fallback={<ViewLoadingFallback />} onNavigate={(r) => navigate(r)} />;
+  }
+
+  if (authView === 'paywall') {
     return (
-      <div className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto flex flex-col justify-between">
-        <ErrorBoundary fallbackTitle="Workspace Setup">
-          <Suspense fallback={<ViewLoadingFallback />}>
-            <UserOnboardingModal
-              user={user}
-              profile={profile}
-              isOpen={true}
-              onSaveProfile={handleSaveProfile}
-              onLogout={handleLogout}
-              onComplete={(nextRoute?: AppRoute) => {
-                localStorage.setItem(`crestflow_onboarded_${user.uid}`, 'true');
-                setIsOnboardingCompleted(true);
-                access.clearJustStartedTrial();
-                if (nextRoute) navigate(nextRoute);
-              }}
-            />
-          </Suspense>
-        </ErrorBoundary>
-        <Footer onNavigate={(r) => navigate(r)} />
-      </div>
+      <AccessPaywallGate
+        user={user}
+        profile={profile}
+        onNavigate={(r) => navigate(r)}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  if (authView === 'onboarding') {
+    return (
+      <OnboardingGateView
+        user={user}
+        profile={profile}
+        fallback={<ViewLoadingFallback />}
+        onSaveProfile={handleSaveProfile}
+        onLogout={handleLogout}
+        onNavigate={(r) => navigate(r)}
+        onComplete={(nextRoute) => {
+          localStorage.setItem(`crestflow_onboarded_${user.uid}`, 'true');
+          setIsOnboardingCompleted(true);
+          access.clearJustStartedTrial();
+          if (nextRoute) navigate(nextRoute);
+        }}
+      />
     );
   }
 

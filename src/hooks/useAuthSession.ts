@@ -12,6 +12,7 @@ import {
 } from 'firebase/auth';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { auth, googleProvider, db } from '../firebase';
+import { syncAuthSessionCookie } from '../lib/authRedirect';
 
 export function useAuthSession() {
   const [user, setUser] = useState<User | null>(() => auth.currentUser || null);
@@ -31,6 +32,7 @@ export function useAuthSession() {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
+      syncAuthSessionCookie(Boolean(currentUser?.uid));
       if (currentUser?.uid) {
         const profileRef = doc(db, 'profiles', currentUser.uid);
         const data = {
@@ -179,6 +181,7 @@ export function useAuthSession() {
 
   const handleLogout = async () => {
     try {
+      syncAuthSessionCookie(false);
       await signOut(auth);
     } catch (err) {
       console.error(err);

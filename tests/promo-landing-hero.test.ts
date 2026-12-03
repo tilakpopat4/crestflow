@@ -31,10 +31,9 @@ describe('Unauthenticated Promo Page & Dashboard Preview Suite', () => {
     const signInPath = path.join(process.cwd(), 'src/components/auth/SignInScreen.tsx');
     const signInSource = fs.readFileSync(signInPath, 'utf-8');
 
-    assert.ok(signInSource.includes('authView'), 'Must track promo vs auth view');
     assert.ok(signInSource.includes('TestLandingPage'), 'Must render TestLandingPage in promo mode');
     assert.ok(signInSource.includes('SignInCard'), 'Must render SignInCard in auth mode');
-    assert.ok(signInSource.includes("onSupportingNavigate('pricing')"), 'Must wire Compare Plans to /pricing');
+    assert.ok(signInSource.includes("onSupportingNavigate('/login')"), 'Sign In CTA must route to /login');
     assert.ok(signInSource.includes('onNavigate={onSupportingNavigate}'), 'Must forward supporting routes from landing page');
     assert.ok(signInSource.includes('initialMode'), 'Must accept initialMode prop');
     assert.ok(
@@ -43,11 +42,11 @@ describe('Unauthenticated Promo Page & Dashboard Preview Suite', () => {
     );
   });
 
-  test('4. Logged-in user bypasses landing page in App.tsx and router', () => {
+  test('4. Logged-in user bypasses landing/auth pages in App.tsx and router', () => {
     const appPath = path.join(process.cwd(), 'src/App.tsx');
     const appSource = fs.readFileSync(appPath, 'utf-8');
     assert.ok(
-      appSource.includes("isSpecialMode === 'auth' || isSpecialMode === 'promo'"),
+      appSource.includes('resolveAuthenticatedRedirect'),
       'Must redirect authenticated users away from promo landing and auth pages'
     );
 

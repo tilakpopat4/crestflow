@@ -1,18 +1,30 @@
 import React, { useState } from 'react';
-import Logo, { BrandWordmark } from '../Logo';
-import { Eye, EyeOff } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import { TRIAL_PROMISE_COPY } from '../../shared/pricing';
+import {
+  FernlyMagneticButton,
+  FernlyMatteCard,
+  FernlySegmentedToggle,
+} from '@/components/ui/fernly-matte';
+import { AUTH_CARD_THEME, AUTH_MODE_OPTIONS } from './authCardTheme';
+import { OfficialGoogleIcon, PasswordInputField, SignInCardFooter } from './SignInCardParts';
 
-interface SignInCardProps {
+export interface SignInCardProps {
   isAdminRoute: boolean;
   isSigningIn: boolean;
   onLogin: () => void;
   onEmailSignUp?: (email: string, pass: string, name?: string) => Promise<{ success: boolean; error?: string }>;
   onEmailSignIn?: (email: string, pass: string) => Promise<{ success: boolean; error?: string }>;
-  onSupportingNavigate: (route: 'privacy' | 'terms' | 'contact') => void;
+  onSupportingNavigate: (route: 'privacy' | 'terms' | 'contact' | string) => void;
   initialMode?: 'signin' | 'signup';
+  dark?: boolean;
 }
 
+/**
+ * Monochrome borderless Auth card in CrestFlow light & reverse dark palettes
+ * with Fernly shadow elevation, official Google G emblem, and real auth wiring.
+ */
 export const SignInCard: React.FC<SignInCardProps> = ({
   isAdminRoute,
   isSigningIn,
@@ -20,36 +32,50 @@ export const SignInCard: React.FC<SignInCardProps> = ({
   onEmailSignUp,
   onEmailSignIn,
   onSupportingNavigate,
-  initialMode = 'signup',
+  initialMode = 'signin',
+  dark = false,
 }) => {
-  const [authMode, setAuthMode] = useState<'signin' | 'signup'>(isAdminRoute ? 'signin' : initialMode);
+  const t = dark ? AUTH_CARD_THEME.dark : AUTH_CARD_THEME.light;
+  const reduced = useReducedMotion();
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>(
+    isAdminRoute ? 'signin' : initialMode,
+  );
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [errorField, setErrorField] = useState<'name' | 'email' | 'password' | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const switchMode = (next: 'signin' | 'signup') => {
+    setAuthMode(next);
+    setFormError(null);
+    setErrorField(null);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    setErrorField(null);
 
     if (authMode === 'signup' && !name.trim()) {
+      setErrorField('name');
       setFormError('Please enter your name.');
       return;
     }
-
     if (!email.trim()) {
+      setErrorField('email');
       setFormError('Please enter your email address.');
       return;
     }
-
     if (!password) {
+      setErrorField('password');
       setFormError('Please enter your password.');
       return;
     }
-
     if (password.length < 6) {
+      setErrorField('password');
       setFormError('Password must be at least 6 characters.');
       return;
     }
@@ -58,215 +84,198 @@ export const SignInCard: React.FC<SignInCardProps> = ({
     try {
       if (authMode === 'signup' && onEmailSignUp) {
         const res = await onEmailSignUp(email, password, name);
-        if (!res.success) {
-          setFormError(res.error || 'Failed to create account.');
-        }
+        if (!res.success) setFormError(res.error || 'Failed to create account.');
       } else if (onEmailSignIn) {
         const res = await onEmailSignIn(email, password);
-        if (!res.success) {
-          setFormError(res.error || 'Failed to sign in.');
-        }
+        if (!res.success) setFormError(res.error || 'Failed to sign in.');
       }
-    } catch (err: any) {
-      setFormError(err.message || 'Authentication error.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Authentication error.';
+      setFormError(msg);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="w-full max-w-[420px] mx-auto">
-      <div className="bg-bg-surface-raised border border-border-default p-6 sm:p-8 rounded-xl text-left">
-        {/* Brand Header */}
-        <div className="flex items-center justify-between mb-5">
-          <div className="flex items-center gap-2">
-            <Logo className="w-6 h-6" />
-            <BrandWordmark className="h-[17px]" />
-          </div>
+    <div className="w-full max-w-[430px] mx-auto">
+      <FernlyMatteCard tone={t.cardTone} className="p-6 sm:p-8 text-left">
+        <div className="flex items-center justify-between gap-2.5 mb-6">
+          <img
+            src={t.logoSrc}
+            alt="CrestFlow"
+            width={160}
+            height={36}
+            className={`h-[21px] sm:h-[25px] w-auto shrink-0 object-contain select-none transition-opacity duration-200 ${t.logoFilter}`}
+          />
+
           {!isAdminRoute && (
-            <div className="flex items-center gap-1 bg-bg-surface p-1 rounded-lg">
-              <button
-                type="button"
-                onClick={() => { setAuthMode('signup'); setFormError(null); }}
-                className={`px-3 py-1 text-xs rounded-full transition-colors duration-150 border-0 cursor-pointer ${
-                  authMode === 'signup'
-                    ? 'bg-pill-active-bg text-pill-active-fg font-semibold'
-                    : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'
-                }`}
-              >
-                Sign Up
-              </button>
-              <button
-                type="button"
-                onClick={() => { setAuthMode('signin'); setFormError(null); }}
-                className={`px-3 py-1 text-xs rounded-full transition-colors duration-150 border-0 cursor-pointer ${
-                  authMode === 'signin'
-                    ? 'bg-pill-active-bg text-pill-active-fg font-semibold'
-                    : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'
-                }`}
-              >
-                Sign In
-              </button>
-            </div>
+            <FernlySegmentedToggle
+              ariaLabel="Authentication mode"
+              layoutId="cf-auth-card-mode"
+              options={AUTH_MODE_OPTIONS}
+              value={authMode}
+              onChange={switchMode}
+              dark={dark}
+            />
           )}
         </div>
 
-        <h2 className="text-xl font-bold text-text-primary mb-1">
-          {isAdminRoute
-            ? 'Admin Portal'
-            : authMode === 'signup'
-            ? 'Create Your Workspace'
-            : 'Welcome Back'}
-        </h2>
-        <p className="text-text-secondary mb-5 text-xs leading-relaxed">
-          {isAdminRoute
-            ? 'Sign in with your authorized admin Google account.'
-            : authMode === 'signup'
-            ? TRIAL_PROMISE_COPY
-            : 'Sign in to access your clients, work items, and invoices.'}
-        </p>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={isAdminRoute ? 'admin' : authMode}
+            initial={reduced ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-5"
+          >
+            <h1 className={`text-[24px] font-semibold tracking-[-0.025em] ${t.title}`}>
+              {isAdminRoute
+                ? 'Admin Portal'
+                : authMode === 'signup'
+                ? 'Create Your Workspace'
+                : 'Welcome Back'}
+            </h1>
+            <p className={`mt-1.5 text-xs leading-relaxed ${t.muted}`}>
+              {isAdminRoute
+                ? 'Sign in with your authorized admin Google account.'
+                : authMode === 'signup'
+                ? TRIAL_PROMISE_COPY
+                : 'Sign in to access your clients, work items, and invoices.'}
+            </p>
+          </motion.div>
+        </AnimatePresence>
 
-        {formError && (
-          <div className="mb-4 p-3 rounded-lg bg-bg-inset border border-input-border-error text-sm font-bold text-accent-critical-critical">
-            {formError}
-          </div>
-        )}
+        <AnimatePresence initial={false}>
+          {formError && (
+            <motion.div
+              role="alert"
+              initial={reduced ? false : { opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -4 }}
+              className={`mb-4 flex items-start gap-2 rounded-[10px] p-3 ${t.alert}`}
+            >
+              <AlertCircle className={`size-4 shrink-0 mt-0.5 ${t.alertIcon}`} aria-hidden="true" />
+              <span className="text-xs font-medium leading-snug">{formError}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {/* Secondary Google Button */}
-        <button
+        <FernlyMagneticButton
           type="button"
+          variant="secondary"
+          dark={dark}
           onClick={onLogin}
           disabled={isSigningIn || isSubmitting}
-          className="w-full min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-2.5 bg-bg-surface hover:bg-btn-secondary-hover border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg text-btn-secondary-fg py-[11px] px-[17px] rounded-lg font-medium text-sm transition-colors duration-150 cursor-pointer"
+          className="w-full"
         >
           {isSigningIn ? (
-            <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent" />
+            <Loader2 className={`size-4 animate-spin ${t.title}`} aria-hidden="true" />
           ) : (
-            <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"
-              />
-            </svg>
+            <OfficialGoogleIcon />
           )}
-          <span>{isSigningIn ? 'Connecting...' : `Continue with Google`}</span>
-        </button>
+          <span>{isSigningIn ? 'Connecting...' : 'Continue with Google'}</span>
+        </FernlyMagneticButton>
 
         {!isAdminRoute && (
           <>
-            <div className="my-4 flex items-center gap-3">
-              <div className="h-px bg-border-default flex-1" />
-              <span className="text-xs uppercase tracking-wider text-text-secondary font-medium select-none">
+            <div className="my-5 flex items-center gap-3" aria-hidden="true">
+              <div className={`h-px flex-1 ${t.dividerLine}`} />
+              <span className={`text-[11px] font-medium uppercase tracking-[0.12em] select-none ${t.dividerText}`}>
                 OR
               </span>
-              <div className="h-px bg-border-default flex-1" />
+              <div className={`h-px flex-1 ${t.dividerLine}`} />
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3">
-              {authMode === 'signup' && (
-                <div>
-                  <label className="block text-sm font-semibold text-text-primary mb-1">
-                    Your Name <span className="text-accent-critical-critical" aria-hidden="true">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Tilak Popat"
-                    className="w-full h-10 bg-input-bg border border-input-border focus:border-input-border-focus rounded-lg px-3 text-sm text-input-fg placeholder:text-input-placeholder"
-                  />
-                </div>
-              )}
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3.5" noValidate>
+              <AnimatePresence initial={false}>
+                {authMode === 'signup' && (
+                  <motion.div
+                    key="signup-name-field"
+                    initial={reduced ? false : { opacity: 0, height: 0, y: -4 }}
+                    animate={{ opacity: 1, height: 'auto', y: 0 }}
+                    exit={reduced ? undefined : { opacity: 0, height: 0, y: -4 }}
+                    transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex flex-col gap-1.5 px-0.5 py-0.5 -mx-0.5 overflow-hidden"
+                  >
+                    <label htmlFor="cf-auth-name" className={`text-xs font-medium ${t.label}`}>
+                      Your Name
+                    </label>
+                    <input
+                      id="cf-auth-name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        if (errorField === 'name') setErrorField(null);
+                      }}
+                      placeholder="e.g. Rohan Deshmukh"
+                      aria-invalid={errorField === 'name'}
+                      className="cf-matte-input h-11 w-full rounded-[12px] px-3.5 text-sm"
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-              <div>
-                <label className="block text-sm font-semibold text-text-primary mb-1">
-                  Email Address <span className="text-accent-critical-critical" aria-hidden="true">*</span>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="cf-auth-email" className={`text-xs font-medium ${t.label}`}>
+                  Email Address
                 </label>
                 <input
+                  id="cf-auth-email"
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (errorField === 'email') setErrorField(null);
+                  }}
                   placeholder="you@creativestudio.com"
-                  className="w-full h-10 bg-input-bg border border-input-border focus:border-input-border-focus rounded-lg px-3 text-sm text-input-fg placeholder:text-input-placeholder"
+                  aria-invalid={errorField === 'email'}
+                  className="cf-matte-input h-11 w-full rounded-[12px] px-3.5 text-sm"
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-text-primary mb-1">
-                  Password <span className="text-accent-critical-critical" aria-hidden="true">*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full h-10 bg-input-bg border border-input-border focus:border-input-border-focus rounded-lg pl-3 pr-10 text-sm text-input-fg placeholder:text-input-placeholder"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-pill-inactive-fg hover:text-pill-hover-fg bg-transparent border-0 cursor-pointer p-1"
-                  >
-                    {showPassword ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
-                  </button>
-                </div>
-              </div>
+              <PasswordInputField
+                value={password}
+                showPassword={showPassword}
+                hasError={errorField === 'password'}
+                labelClass={t.label}
+                eyeBtnClass={t.eyeBtn}
+                onChange={(val) => {
+                  setPassword(val);
+                  if (errorField === 'password') setErrorField(null);
+                }}
+                onToggleShow={() => setShowPassword((prev) => !prev)}
+              />
 
-              <button
+              <FernlyMagneticButton
                 type="submit"
+                variant="primary"
+                dark={dark}
                 disabled={isSubmitting || isSigningIn}
-                className="w-full min-h-[44px] sm:min-h-[40px] py-2.5 px-4 bg-btn-critical-bg hover:outline-2 hover:outline-offset-2 hover:outline-focus-ring disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg text-btn-critical-fg rounded-lg font-bold text-[15px] transition-colors duration-150 cursor-pointer border-0 mt-1"
+                className="mt-1.5 w-full text-[14.5px]"
               >
-                {isSubmitting ? 'Please wait...' : authMode === 'signup' ? 'Create Account & Start Free Trial' : 'Sign In'}
-              </button>
+                {isSubmitting
+                  ? 'Please wait...'
+                  : authMode === 'signup'
+                  ? 'Create Account & Start Free Trial'
+                  : 'Sign In'}
+              </FernlyMagneticButton>
             </form>
           </>
         )}
 
-        {/* Footer info & links */}
-        <div className="mt-5 pt-3 border-t border-border-default text-center space-y-1.5">
-          {!isAdminRoute && (
-            <p className="text-xs text-text-secondary">
-              {authMode === 'signup'
-                ? 'Already have an account? '
-                : "Don't have an account yet? "}
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode(authMode === 'signup' ? 'signin' : 'signup');
-                  setFormError(null);
-                }}
-                className="text-text-primary hover:font-semibold font-medium underline border-0 bg-transparent cursor-pointer p-0 text-xs ml-1"
-              >
-                {authMode === 'signup' ? 'Sign in' : 'Create one free'}
-              </button>
-            </p>
-          )}
-
-          <p className="text-xs text-text-secondary pt-0.5 leading-relaxed">
-            By continuing, you agree to our{' '}
-            <a
-              href="/terms"
-              onClick={(e) => { e.preventDefault(); onSupportingNavigate('terms'); }}
-              className="text-text-primary underline"
-            >
-              Terms
-            </a>{' '}
-            and{' '}
-            <a
-              href="/privacy"
-              onClick={(e) => { e.preventDefault(); onSupportingNavigate('privacy'); }}
-              className="text-text-primary underline"
-            >
-              Privacy Policy
-            </a>.
-          </p>
-        </div>
-      </div>
+        <SignInCardFooter
+          isAdminRoute={isAdminRoute}
+          authMode={authMode}
+          onSwitchMode={switchMode}
+          onSupportingNavigate={onSupportingNavigate}
+          theme={t}
+        />
+      </FernlyMatteCard>
     </div>
   );
 };
