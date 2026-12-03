@@ -48,6 +48,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
 
   const handleIntroPartStart = useCallback(() => {
     setIntroBlocking(false);
+    ScrollTrigger.refresh();
   }, []);
 
   const handleIntroComplete = useCallback(() => {
@@ -72,9 +73,9 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
       smootherRef.current = ScrollSmoother.create({
         wrapper: wrapperRef.current!,
         content: pageRef.current!,
-        smooth: 0.72,
+        smooth: 0.55,
         effects: true,
-        smoothTouch: 0.08,
+        smoothTouch: false,
         normalizeScroll: false,
       });
 
@@ -111,8 +112,8 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
   }, []);
 
   useEffect(() => {
-    smootherRef.current?.paused(introBlocking || Boolean(zoomPayload));
-  }, [introBlocking, zoomPayload]);
+    smootherRef.current?.paused(Boolean(zoomPayload));
+  }, [zoomPayload]);
 
   // Measure fixed sticky footer height so bottom transparent spacer uncovers it seamlessly.
   useEffect(() => {

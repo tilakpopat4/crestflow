@@ -21,7 +21,7 @@ body:has(.lt-landing-root) {
   color: var(--lt-ink);
   color-scheme: light;
   font-family: "Inter", system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .lt-landing-root {
