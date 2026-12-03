@@ -56,7 +56,7 @@ const STICKERS: readonly StickerItem[] = [
   {
     id: 'instagram',
     label: 'Instagram',
-    href: 'https://instagram.com',
+    href: 'https://www.instagram.com/crestflow.space/?hl=en',
     external: true,
     tiltDeg: -3,
     shiftY: 2,
@@ -71,7 +71,7 @@ const STICKERS: readonly StickerItem[] = [
   {
     id: 'youtube',
     label: 'YouTube',
-    href: 'https://youtube.com',
+    href: 'https://www.youtube.com/@CrestFlow-i1u',
     external: true,
     tiltDeg: 5,
     shiftY: 3,
