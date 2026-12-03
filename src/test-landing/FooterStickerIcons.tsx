@@ -41,7 +41,7 @@ const STICKERS: readonly StickerItem[] = [
   {
     id: 'linkedin',
     label: 'LinkedIn',
-    href: 'https://linkedin.com',
+    href: 'https://www.linkedin.com/company/crestflow1/',
     external: true,
     tiltDeg: 4,
     shiftY: 0,
