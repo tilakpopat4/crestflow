@@ -6,11 +6,11 @@ import { useActiveInViewport } from './animationCache';
 export { PersonalizedPortfolioPreview, ToolIntegrationsPreview } from './BubblePreviewsExtra';
 
 const CLIENT_CARDS = [
-  { id: 'c1', initials: 'AS', name: 'Aarav Studio', sub: 'APX · Retainer', progress: 0.82 },
-  { id: 'c2', initials: 'NR', name: 'Nova Reels', sub: 'KAL · Cut v3', progress: 0.64 },
-  { id: 'c3', initials: 'KF', name: 'Klara Films', sub: 'KLF · Brief OK', progress: 0.92 },
-  { id: 'c4', initials: 'VC', name: 'Veloce Co', sub: 'VEL · Delivered', progress: 1.0 },
-  { id: 'c5', initials: 'DM', name: 'Dusk Media', sub: 'DSK · Active', progress: 0.48 },
+  { id: 'c1', initials: 'BC', name: 'Blissclub', sub: 'BLC · Retainer', progress: 0.82 },
+  { id: 'c2', initials: 'CM', name: 'COMET Sneakers', sub: 'CMT · Cut v3', progress: 0.64 },
+  { id: 'c3', initials: 'PK', name: 'Pichkaari Studio', sub: 'PKS · Brief OK', progress: 0.92 },
+  { id: 'c4', initials: 'CC', name: 'ContCave Films', sub: 'CCF · Delivered', progress: 1.0 },
+  { id: 'c5', initials: 'AC', name: 'Aachho Jaipur', sub: 'AAC · Active', progress: 0.48 },
 ];
 
 const CLIENT_STATUS_CHIPS = [
@@ -22,15 +22,15 @@ const CLIENT_STATUS_CHIPS = [
 ];
 
 const INVOICE_EVENTS = [
-  { id: 'i1', code: 'INV-042', client: 'Studio Craft · -INR 500', amount: '24,500', status: 'Paid', paid: true },
-  { id: 'i2', code: 'INV-043', client: 'Kala Roasters · UPI QR', amount: '12,000', status: 'Pending', paid: false },
-  { id: 'i3', code: 'INV-041', client: 'Apex Fitness · 4 reels', amount: '18,800', status: 'Paid', paid: true },
-  { id: 'i4', code: 'INV-040', client: 'Veloce Co · PDF Sent', amount: '32,000', status: 'Paid', paid: true },
+  { id: 'i1', code: 'INV-042', client: 'Pichkaari · -INR 500', amount: '24,500', status: 'Paid', paid: true },
+  { id: 'i2', code: 'INV-043', client: 'Blissclub · UPI QR', amount: '12,000', status: 'Pending', paid: false },
+  { id: 'i3', code: 'INV-041', client: 'COMET · 4 reels', amount: '18,800', status: 'Paid', paid: true },
+  { id: 'i4', code: 'INV-040', client: 'ContCave · PDF Sent', amount: '32,000', status: 'Paid', paid: true },
 ];
 
 /**
- * Bubble 1 preview: Dual counter-scrolling client cards (Fernly progress + sub-client tags)
- * above diagonal-hatched / solid deliverable status chips.
+ * Bubble 1 preview: Dual counter-scrolling client cards (Indian D2C & studio roster)
+ * above diagonal-hatched and solid deliverable status chips.
  */
 export const ClientsManagementPreview: React.FC = () => {
   const cards = [...CLIENT_CARDS, ...CLIENT_CARDS];
@@ -38,24 +38,23 @@ export const ClientsManagementPreview: React.FC = () => {
 
   return (
     <div className="relative flex h-full w-full flex-col justify-center gap-3.5 overflow-hidden pb-6 pt-2 [mask-image:linear-gradient(to_right,transparent_0%,#000_10%,#000_90%,transparent_100%)]">
-      {/* Row 1: client cards gliding left */}
+      {/* Row 1: client cards gliding left (borderless) */}
       <div className="lt-marquee-track gap-3 pr-3">
         {cards.map((client, idx) => (
           <figure
             key={`${client.id}-${idx}`}
             aria-hidden={idx >= CLIENT_CARDS.length || undefined}
-            className="w-40 shrink-0 rounded-[12px] border border-[#E4E4E7] bg-[#FFFFFF] p-3"
-            style={{ boxShadow: 'var(--lt-shadow-sm)' }}
+            className="w-40 shrink-0 rounded-[14px] bg-[#FFFFFF] p-3"
           >
             <div className="flex items-center gap-2">
-              <span className="lt-font-sub flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-[#E4E4E7] bg-[#F4F4F5] text-[10.5px] font-semibold text-[#52525B]">
+              <span className="lt-font-sub flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#F3F4F6] text-[10.5px] font-semibold text-[#52525B]">
                 {client.initials}
               </span>
               <span className="lt-font-sub truncate text-[12px] font-medium text-[#27272A]">
                 {client.name}
               </span>
             </div>
-            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F4F4F5]">
+            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F3F4F6]">
               <div
                 className="h-full origin-left rounded-full bg-[#A1A1AA]"
                 style={{ transform: `scaleX(${client.progress})` }}
@@ -68,7 +67,7 @@ export const ClientsManagementPreview: React.FC = () => {
         ))}
       </div>
 
-      {/* Row 2: status pills gliding gently right */}
+      {/* Row 2: borderless status pills gliding gently right */}
       <div className="lt-marquee-reverse gap-2.5 pr-2.5" aria-hidden="true">
         {chips.map((chip, idx) => (
           <span
@@ -76,7 +75,7 @@ export const ClientsManagementPreview: React.FC = () => {
             className={`lt-font-sub shrink-0 rounded-full px-3 py-1 text-[10.5px] font-medium whitespace-nowrap ${
               chip.hatched
                 ? 'lt-hatch-gray text-[#52525B]'
-                : 'border border-[#E4E4E7] bg-[#FFFFFF] text-[#52525B]'
+                : 'bg-[#FFFFFF] text-[#52525B]'
             }`}
           >
             {chip.label}
@@ -88,8 +87,7 @@ export const ClientsManagementPreview: React.FC = () => {
 };
 
 /**
- * Bubble 2 preview: Invoice Management combining Fernly/Corbel hatched revenue bars
- * with a travelling focus lens & floating stem badge above the live INR invoice queue.
+ * Bubble 2 preview: Cascading live INR invoice queue in borderless #FFFFFF cards.
  */
 export const InvoiceManagementPreview: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -132,13 +130,13 @@ export const InvoiceManagementPreview: React.FC = () => {
                 ease: [0.22, 1, 0.36, 1],
                 layout: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
               }}
-              className="flex items-center justify-between rounded-[11px] border border-[#E4E4E7] bg-[#FFFFFF] px-3 py-2"
-              style={{ boxShadow: 'var(--lt-shadow-sm)', willChange: 'transform, opacity' }}
+              className="flex items-center justify-between rounded-[12px] bg-[#FFFFFF] px-3 py-2"
+              style={{ willChange: 'transform, opacity' }}
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span
                   aria-hidden="true"
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#E4E4E7] bg-[#F7F7F8]"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6]"
                 >
                   {inv.paid ? (
                     <CheckCircle2 className="h-3 w-3 text-[#52525B]" />
@@ -162,7 +160,7 @@ export const InvoiceManagementPreview: React.FC = () => {
                 <span
                   className={`lt-font-sub rounded-[7px] px-1.5 py-0.5 text-[9.5px] font-medium ${
                     inv.paid
-                      ? 'border border-[#E4E4E7] bg-[#F4F4F5] text-[#52525B]'
+                      ? 'bg-[#F3F4F6] text-[#52525B]'
                       : 'lt-hatch-gray text-[#52525B]'
                   }`}
                 >

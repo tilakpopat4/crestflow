@@ -43,7 +43,7 @@ const STICKERS: readonly StickerItem[] = [
     label: 'LinkedIn',
     href: 'https://linkedin.com',
     external: true,
-    tiltDeg: 5,
+    tiltDeg: 4,
     shiftY: 0,
     icon: (
       <svg viewBox="0 0 24 24" className="h-11 w-11 sm:h-12 sm:w-12" fill="#FAF6E8" aria-hidden="true">
@@ -54,15 +54,31 @@ const STICKERS: readonly StickerItem[] = [
     ),
   },
   {
-    id: 'github',
-    label: 'GitHub',
-    href: 'https://github.com',
+    id: 'instagram',
+    label: 'Instagram',
+    href: 'https://instagram.com',
     external: true,
-    tiltDeg: -4,
+    tiltDeg: -3,
     shiftY: 2,
     icon: (
-      <svg viewBox="0 0 24 24" className="h-11 w-11 sm:h-12 sm:w-12" fill="#FAF6E8" aria-hidden="true">
-        <path d="M12 2c-5.52 0-10 4.48-10 10 0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z" />
+      <svg viewBox="0 0 24 24" className="h-11 w-11 sm:h-12 sm:w-12" fill="none" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5.2" stroke="#FAF6E8" strokeWidth="2.15" />
+        <circle cx="12" cy="12" r="4.1" stroke="#FAF6E8" strokeWidth="2.15" />
+        <circle cx="17.25" cy="6.75" r="1.35" fill="#FAF6E8" />
+      </svg>
+    ),
+  },
+  {
+    id: 'youtube',
+    label: 'YouTube',
+    href: 'https://youtube.com',
+    external: true,
+    tiltDeg: 5,
+    shiftY: 3,
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-11 w-11 sm:h-12 sm:w-12" fill="none" aria-hidden="true">
+        <rect x="2.2" y="5" width="19.6" height="14" rx="4.2" fill="#FAF6E8" />
+        <path d="M10.2 8.85 15.8 12l-5.6 3.15V8.85Z" fill="#18181C" />
       </svg>
     ),
   },
@@ -71,7 +87,7 @@ const STICKERS: readonly StickerItem[] = [
     label: 'X / Twitter',
     href: 'https://x.com',
     external: true,
-    tiltDeg: 6,
+    tiltDeg: -4,
     shiftY: 1,
     icon: (
       <svg viewBox="0 0 24 24" className="h-10 w-10 sm:h-11 sm:w-11" fill="none" aria-hidden="true">

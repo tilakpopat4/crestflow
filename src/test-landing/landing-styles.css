@@ -168,32 +168,42 @@ body:has(.lt-landing-root) {
   contain: layout style paint;
 }
 
+.lt-card-surface {
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 200ms ease-out;
+}
+
+.group:hover .lt-card-surface,
+.group:focus-visible .lt-card-surface,
+.lt-card-open .lt-card-surface {
+  opacity: 1;
+}
+
 .lt-preview-stage {
   will-change: transform, opacity;
   transform: translate3d(0, 0, 0) scale(1);
-  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease-out;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease-out;
 }
 
 .group:hover .lt-preview-stage,
 .group:focus-visible .lt-preview-stage,
 .lt-card-open .lt-preview-stage {
-  transform: translate3d(0, 8px, 0) scale(0.97);
-  opacity: 0.06;
+  transform: translate3d(0, 6px, 0) scale(0.98);
+  opacity: 0;
 }
 
 .lt-reveal-sheet {
-  clip-path: inset(100% 0 0 0);
   opacity: 0;
-  will-change: clip-path, opacity;
-  transition: clip-path 160ms ease-out, opacity 140ms ease-out;
+  will-change: opacity;
+  transition: opacity 160ms ease-out;
 }
 
 .group:hover .lt-reveal-sheet,
 .group:focus-visible .lt-reveal-sheet,
 .lt-card-open .lt-reveal-sheet {
-  clip-path: inset(0 0 0 0);
   opacity: 1;
-  transition: clip-path 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .lt-reveal-rule {
@@ -206,11 +216,11 @@ body:has(.lt-landing-root) {
 .group:focus-visible .lt-reveal-rule,
 .lt-card-open .lt-reveal-rule {
   transform: scaleX(1) translateZ(0);
-  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1) 40ms;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1) 30ms;
 }
 
 .lt-reveal-line {
-  transform: translate3d(0, 110%, 0);
+  transform: translate3d(0, 8px, 0);
   opacity: 0;
   will-change: transform, opacity;
   transition: transform 140ms ease-out 0ms, opacity 120ms ease-out 0ms;
@@ -219,11 +229,11 @@ body:has(.lt-landing-root) {
 .group:hover .lt-reveal-line,
 .group:focus-visible .lt-reveal-line,
 .lt-card-open .lt-reveal-line {
-  transform: translate3d(0, 0%, 0);
+  transform: translate3d(0, 0, 0);
   opacity: 1;
   transition:
-    transform 340ms cubic-bezier(0.16, 1, 0.3, 1) var(--lt-delay, 0ms),
-    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1) var(--lt-delay, 0ms);
+    transform 280ms cubic-bezier(0.16, 1, 0.3, 1) var(--lt-delay, 0ms),
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1) var(--lt-delay, 0ms);
 }
 
 .lt-accent-underline {

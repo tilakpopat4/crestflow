@@ -9,9 +9,9 @@ import iconQrUrl from './icons/icon-qr.png';
 import iconCardsUrl from './icons/icon-cards.png';
 
 const PORTFOLIO_REELS = [
-  { title: 'Brand Launch Cut', duration: '01:24', progress: 0.85 },
-  { title: 'Creator Docuseries', duration: '03:10', progress: 0.62 },
-  { title: 'Product Reveal', duration: '00:48', progress: 0.94 },
+  { title: 'COMET Launch Cut', duration: '01:24', progress: 0.86 },
+  { title: 'Jaipur Loom Film', duration: '03:10', progress: 0.64 },
+  { title: 'Blissclub Drop Reel', duration: '00:48', progress: 0.94 },
 ];
 
 const HEATMAP_CELLS = [0, 1, 2, 1, 3, 4, 2, 1, 2, 4, 3, 2, 1, 3];
@@ -32,8 +32,8 @@ const INTEGRATIONS = [
 ];
 
 /**
- * Bubble 3 preview: Personalized Portfolio featuring Corbel-style gliding segmented
- * toggle (Intake | Samples), Drive sample reels with progress lines, and activity heatmap.
+ * Bubble 3 preview: Personalized Portfolio featuring @rohan Indian D2C cuts,
+ * gliding segmented toggle (Intake | Samples), and activity heatmap.
  */
 export const PersonalizedPortfolioPreview: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -54,19 +54,16 @@ export const PersonalizedPortfolioPreview: React.FC = () => {
 
   return (
     <div ref={containerRef} className="relative flex h-full w-full items-center justify-center px-5 pb-4 pt-2">
-      <div
-        className="w-full rounded-[12px] border border-[#E4E4E7] bg-[#FFFFFF] p-3"
-        style={{ boxShadow: 'var(--lt-shadow-sm)' }}
-      >
+      <div className="w-full rounded-[14px] bg-[#FFFFFF] p-3">
         {/* Top bar: handle + Corbel sliding Segmented pill */}
-        <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#E4E4E7] pb-2">
+        <div className="mb-2.5 flex items-center justify-between gap-2 pb-1.5">
           <span className="lt-font-sub truncate text-[11px] font-medium text-[#71717A]">
-            crestflow.space/@aarav
+            crestflow.space/@rohan
           </span>
 
           <div
             aria-hidden="true"
-            className="relative grid grid-cols-2 rounded-full bg-[#F4F4F5] p-[2px]"
+            className="relative grid grid-cols-2 rounded-full bg-[#F3F4F6] p-[2px]"
           >
             <motion.span
               className="absolute inset-y-[2px] left-[2px] w-[calc(50%-2px)] rounded-full bg-[#FFFFFF] shadow-2xs"
@@ -98,15 +95,15 @@ export const PersonalizedPortfolioPreview: React.FC = () => {
             return (
               <div
                 key={reel.title}
-                className={`rounded-[8px] border px-2.5 py-1.5 transition-colors duration-300 ${
-                  active ? 'border-[#D4D4D8] bg-[#F4F4F5]' : 'border-[#E4E4E7] bg-[#FFFFFF]'
+                className={`rounded-[10px] px-2.5 py-1.5 transition-colors duration-300 ${
+                  active ? 'bg-[#F3F4F6]' : 'bg-[#FAFAFA]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
                       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] transition-colors duration-300 ${
-                        active ? 'bg-[#E4E4E7] text-[#3F3F46]' : 'bg-[#F7F7F8] text-[#71717A]'
+                        active ? 'bg-[#FFFFFF] text-[#27272A]' : 'bg-[#F3F4F6] text-[#71717A]'
                       }`}
                     >
                       <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
@@ -122,7 +119,7 @@ export const PersonalizedPortfolioPreview: React.FC = () => {
                 <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-[#E4E4E7]/80">
                   <div
                     className={`h-full origin-left rounded-full transition-colors duration-300 ${
-                      active ? 'bg-[#71717A]' : 'bg-[#D4D4D8]'
+                      active ? 'bg-[#52525B]' : 'bg-[#D4D4D8]'
                     }`}
                     style={{ transform: `scaleX(${reel.progress})` }}
                   />
@@ -133,7 +130,7 @@ export const PersonalizedPortfolioPreview: React.FC = () => {
         </div>
 
         {/* Bottom monochrome heatmap strip + rating */}
-        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#E4E4E7] pt-2">
+        <div className="mt-2.5 flex items-center justify-between gap-2 pt-1.5">
           <div className="grid grid-cols-7 gap-1" aria-hidden="true">
             {HEATMAP_CELLS.map((level, i) => (
               <span
@@ -142,7 +139,7 @@ export const PersonalizedPortfolioPreview: React.FC = () => {
               />
             ))}
           </div>
-          <span className="lt-font-sub inline-flex items-center gap-1 rounded-full border border-[#E4E4E7] bg-[#F7F7F8] px-2 py-0.5 text-[10px] font-medium text-[#52525B]">
+          <span className="lt-font-sub inline-flex items-center gap-1 rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-medium text-[#52525B]">
             <Star className="h-2.5 w-2.5 fill-[#71717A] text-[#71717A]" aria-hidden="true" />
             4.9 · 12 reviews
           </span>
@@ -153,8 +150,8 @@ export const PersonalizedPortfolioPreview: React.FC = () => {
 };
 
 /**
- * Bubble 4 preview: Tool Integrations connecting CrestFlow hub to 5 labeled real
- * product integrations with Corbel-inspired live ping dot arrival indicators.
+ * Bubble 4 preview: Tool Integrations connecting CrestFlow hub to 4 labeled
+ * integrations with CSS tracer beams and crisp bordered live ping pills.
  */
 export const ToolIntegrationsPreview: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);

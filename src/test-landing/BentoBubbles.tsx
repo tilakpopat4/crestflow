@@ -23,6 +23,7 @@ interface BubbleCardProps {
   fadeEdge?: 'top' | 'bottom';
   delay?: number;
   cacheKey: string;
+  borderlessSurface?: boolean;
   children: React.ReactNode;
 }
 
@@ -40,6 +41,7 @@ const BubbleCard: React.FC<BubbleCardProps> = ({
   fadeEdge,
   delay = 0,
   cacheKey,
+  borderlessSurface = false,
   children,
 }) => {
   const cardRef = useRef<HTMLElement>(null);
@@ -59,7 +61,7 @@ const BubbleCard: React.FC<BubbleCardProps> = ({
 
   const padMaskClass =
     fadeEdge === 'top'
-      ? 'self-stretch -mx-28 px-28 -mt-12 pt-12 -mb-32 pb-32 [mask-image:linear-gradient(to_bottom,transparent_0%,transparent_7%,rgba(0,0,0,0.65)_12%,#000_16%)]'
+      ? 'self-stretch -mx-28 px-28 -mt-12 pt-12 -mb-32 pb-32 [mask-image:linear-gradient(to_bottom,transparent_0%,transparent_4.5%,rgba(0,0,0,0.75)_7.5%,#000_9.5%)]'
       : fadeEdge === 'bottom'
         ? 'self-stretch -mx-28 px-28 -mt-32 pt-32 -mb-14 pb-14 [mask-image:linear-gradient(to_top,transparent_0%,transparent_9%,rgba(0,0,0,0.65)_14%,#000_19%)]'
         : 'w-full';
@@ -84,58 +86,64 @@ const BubbleCard: React.FC<BubbleCardProps> = ({
           tappedOpen ? 'lt-card-open' : ''
         }`}
       >
-        <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[14px] border border-[#E4E4E7] bg-gradient-to-b from-[#FFFFFF] via-[#F7F7F8] to-[#ECECEF] transition-colors duration-200 group-hover:border-[#D4D4D8]">
+        <div
+          className={`relative flex h-full w-full flex-col overflow-hidden rounded-[14px] ${
+            borderlessSurface
+              ? 'bg-[#F3F4F6]'
+              : 'border border-[#E4E4E7] bg-gradient-to-b from-[#FFFFFF] via-[#F7F7F8] to-[#ECECEF] transition-colors duration-200 group-hover:border-[#D4D4D8]'
+          }`}
+        >
+          {/* Full-card solid white wash when opened so header & body share one clean surface */}
+          <div
+            className="lt-card-surface pointer-events-none absolute inset-0 z-10 bg-[#FFFFFF]"
+            aria-hidden="true"
+          />
+
           <h2
             className={`lt-font-sub relative z-20 shrink-0 px-5 text-left text-[24px] sm:text-[26px] lg:text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#3F3F46] ${headerClassName}`}
           >
             {title}
           </h2>
 
-          {/* Stage below heading: 6% ghost animation behind bg-white/92 Spectral text sheet */}
-          <div className="relative min-h-0 flex-1">
+          {/* Stage below heading: fades out cleanly while Spectral sheet glides in */}
+          <div className="relative z-20 min-h-0 flex-1">
             <div className="lt-preview-stage h-full w-full">{children}</div>
 
-            <div className="lt-reveal-sheet pointer-events-none absolute inset-0 z-20 flex flex-col justify-between bg-[#FFFFFF]/92 px-5 pt-3.5 pb-5">
+            <div className="lt-reveal-sheet pointer-events-none absolute inset-0 z-20 flex flex-col justify-between overflow-y-auto px-5 pt-3.5 pb-5">
               <div>
                 <div className="lt-reveal-rule mb-3 h-px w-full bg-[#E4E4E7]" aria-hidden="true" />
                 <div className="space-y-2.5">
                   {paragraphs.map((segments, pIdx) => (
-                    <span
+                    <p
                       key={pIdx}
-                      className="block overflow-hidden pb-[0.22em] -mb-[0.22em]"
+                      style={{ '--lt-delay': `${35 + pIdx * 55}ms` } as React.CSSProperties}
+                      className="lt-reveal-line spectral-regular-italic text-[16px] sm:text-[17px] leading-[1.52] text-[#27272A]"
                     >
-                      <p
-                        style={{ '--lt-delay': `${45 + pIdx * 65}ms` } as React.CSSProperties}
-                        className="lt-reveal-line spectral-regular-italic text-[16px] sm:text-[17px] leading-[1.52] text-[#27272A]"
-                      >
-                        {segments.map((seg, sIdx) =>
-                          seg.highlight ? (
-                            <span
-                              key={sIdx}
-                              style={
-                                { '--lt-ul-delay': `${seg.ulDelayMs ?? 210}ms` } as React.CSSProperties
-                              }
-                              className="lt-accent-underline spectral-semibold-italic text-[#111111]"
-                            >
-                              {seg.text}
-                            </span>
-                          ) : (
-                            <React.Fragment key={sIdx}>{seg.text}</React.Fragment>
-                          )
-                        )}
-                      </p>
-                    </span>
+                      {segments.map((seg, sIdx) =>
+                        seg.highlight ? (
+                          <span
+                            key={sIdx}
+                            style={
+                              { '--lt-ul-delay': `${seg.ulDelayMs ?? 190}ms` } as React.CSSProperties
+                            }
+                            className="lt-accent-underline spectral-semibold-italic text-[#111111]"
+                          >
+                            {seg.text}
+                          </span>
+                        ) : (
+                          <React.Fragment key={sIdx}>{seg.text}</React.Fragment>
+                        )
+                      )}
+                    </p>
                   ))}
                 </div>
               </div>
 
-              <span className="mt-3 block overflow-hidden pb-[0.18em] -mb-[0.18em]">
-                <span
-                  style={{ '--lt-delay': '180ms' } as React.CSSProperties}
-                  className="lt-reveal-line spectral-medium-italic block text-[14px] sm:text-[15px] text-[#52525B]"
-                >
-                  {closingNote}
-                </span>
+              <span
+                style={{ '--lt-delay': '150ms' } as React.CSSProperties}
+                className="lt-reveal-line spectral-medium-italic mt-3 block text-[14px] sm:text-[15px] text-[#52525B]"
+              >
+                {closingNote}
               </span>
             </div>
           </div>
@@ -173,6 +181,7 @@ export const BentoBubbles: React.FC<BentoBubblesProps> = ({ paused = false }) =>
           fadeEdge="top"
           delay={0.02}
           cacheKey="lt-bubble-1"
+          borderlessSurface
           paragraphs={[
             [
               { text: 'Keep every brief, cut revision, and ' },
@@ -195,6 +204,7 @@ export const BentoBubbles: React.FC<BentoBubblesProps> = ({ paused = false }) =>
           originClass="origin-center"
           delay={0.12}
           cacheKey="lt-bubble-3"
+          borderlessSurface
           paragraphs={[
             [
               { text: 'Turn delivered cuts into a ' },
@@ -220,6 +230,7 @@ export const BentoBubbles: React.FC<BentoBubblesProps> = ({ paused = false }) =>
           originClass="origin-center"
           delay={0.07}
           cacheKey="lt-bubble-2"
+          borderlessSurface
           paragraphs={[
             [
               { text: 'Issue clean ' },
