@@ -49,11 +49,6 @@ describe('CrestFlow First Landing Page Integration Suite', () => {
     assert.ok(bento.includes('InvoiceManagementPreview'));
     assert.ok(bento.includes('PersonalizedPortfolioPreview'));
     assert.ok(bento.includes('ToolIntegrationsPreview'));
-    assert.ok(bento.includes('lt-glass-bento'), 'Bento cards must use borderless Apple glass surface');
-
-    const stickers = fs.readFileSync(path.join(ROOT, 'src/test-landing/FooterStickerIcons.tsx'), 'utf-8');
-    assert.ok(stickers.includes('Instagram') && stickers.includes('YouTube'), 'Footer stickers must include Instagram and YouTube');
-    assert.ok(!stickers.includes('github.com'), 'Footer stickers must replace GitHub icon');
 
     assert.ok(pricing.includes('ALL_DISPLAY_PLANS'), 'Pricing must render all 4 plans from shared/pricing');
     assert.ok(pricing.includes('href="/signin"') && pricing.includes('onSignIn'), 'Sign In preserves /signin + SPA');

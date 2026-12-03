@@ -6,6 +6,7 @@ import {
   type Variants,
 } from 'motion/react';
 import { hasPlayedAnimation, markAnimationPlayed } from './animationCache';
+import { isConstrainedNetwork } from './assetPreloader';
 
 export interface BlurFadeProps {
   children: React.ReactNode;
@@ -16,23 +17,25 @@ export interface BlurFadeProps {
   offset?: number;
   direction?: 'up' | 'down' | 'left' | 'right';
   inView?: boolean;
+  blur?: string;
   /** Optional session cache key so completed entrances skip replay on revisit. */
   cacheKey?: string;
 }
 
 /**
- * Lightweight GPU-composited entrance wrapper with session playback caching,
- * memoized variants, and automatic willChange release.
+ * Lightweight GPU-accelerated Magic UI-style BlurFade transition with session
+ * playback caching, memoized variants, and automatic willChange release.
  */
 export const BlurFade: React.FC<BlurFadeProps> = ({
   children,
   className = '',
   variant,
-  duration = 0.38,
+  duration = 0.42,
   delay = 0,
   offset = 8,
   direction = 'up',
   inView = false,
+  blur = '5px',
   cacheKey,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -42,6 +45,8 @@ export const BlurFade: React.FC<BlurFadeProps> = ({
   const prefersReduced = useReducedMotion();
   const isInView = !inView || inViewResult || alreadyCached;
 
+  const constrained = useMemo(() => isConstrainedNetwork(), []);
+
   const defaultVariants = useMemo<Variants>(() => {
     const axis = direction === 'left' || direction === 'right' ? 'x' : 'y';
     const sign = direction === 'right' || direction === 'down' ? -offset : offset;
@@ -49,13 +54,15 @@ export const BlurFade: React.FC<BlurFadeProps> = ({
       hidden: {
         [axis]: sign,
         opacity: 0,
+        ...(constrained ? {} : { filter: `blur(${blur})` }),
       },
       visible: {
         [axis]: 0,
         opacity: 1,
+        ...(constrained ? {} : { filter: 'blur(0px)' }),
       },
     };
-  }, [direction, offset]);
+  }, [direction, offset, blur, constrained]);
 
   if (prefersReduced || alreadyCached) {
     return <div className={className}>{children}</div>;
@@ -79,7 +86,7 @@ export const BlurFade: React.FC<BlurFadeProps> = ({
         }
       }}
       style={{
-        willChange: settled ? 'auto' : 'transform, opacity',
+        willChange: settled ? 'auto' : 'transform, opacity, filter',
         backfaceVisibility: 'hidden',
         transform: 'translateZ(0)',
       }}
