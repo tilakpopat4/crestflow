@@ -1,95 +1,123 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
 import { CheckCircle2, Clock } from 'lucide-react';
 import { useActiveInViewport } from './animationCache';
 
 export { PersonalizedPortfolioPreview, ToolIntegrationsPreview } from './BubblePreviewsExtra';
 
-const CLIENT_CARDS = [
-  { id: 'c1', initials: 'AS', name: 'Aarav Studio', sub: 'APX · Retainer', progress: 0.82 },
-  { id: 'c2', initials: 'NR', name: 'Nova Reels', sub: 'KAL · Cut v3', progress: 0.64 },
-  { id: 'c3', initials: 'KF', name: 'Klara Films', sub: 'KLF · Brief OK', progress: 0.92 },
-  { id: 'c4', initials: 'VC', name: 'Veloce Co', sub: 'VEL · Delivered', progress: 1.0 },
-  { id: 'c5', initials: 'DM', name: 'Dusk Media', sub: 'DSK · Active', progress: 0.48 },
-];
+const INDIAN_CLIENTS = [
+  { id: 'c1', initials: 'RD', name: 'Arora & Co. Skincare', lead: 'Rohan Deshmukh · Mumbai', stage: 'Cut v3 · Ready', progress: 0.86 },
+  { id: 'c2', initials: 'KS', name: 'Kavya Sharma Official', lead: 'YouTube & Reels · Delhi', stage: 'Rev 1/2 · Approved', progress: 0.72 },
+  { id: 'c3', initials: 'VV', name: 'Vana & Veda Botanicals', lead: 'Brand Film · Bengaluru', stage: '4 Reels · Delivered', progress: 0.96 },
+  { id: 'c4', initials: 'DD', name: 'DailyDose Roasters', lead: 'Ad Sprint · Chennai', stage: 'Brief Locked', progress: 0.54 },
+] as const;
 
-const CLIENT_STATUS_CHIPS = [
-  { label: 'Rev 1/2 · Approved', hatched: false },
-  { label: 'Pending Review', hatched: true },
-  { label: 'Due 18 Dec', hatched: false },
-  { label: 'Intake Link Ready', hatched: false },
-  { label: 'Sub-clients · 4 Active', hatched: true },
-];
+const INVOICE_RECORDS = [
+  { id: 'i1', code: 'INV-043', client: 'DailyDose Roasters · Chennai', amount: '₹12,000', status: 'Pending UPI', paid: false },
+  { id: 'i2', code: 'INV-042', client: 'Vana & Veda · Bengaluru', amount: '₹24,500', status: 'Paid · UPI', paid: true },
+  { id: 'i3', code: 'INV-041', client: 'ZingFit Nutrition · Gurugram', amount: '₹18,800', status: 'Paid · UPI', paid: true },
+  { id: 'i4', code: 'INV-040', client: 'Arora & Co. · Mumbai', amount: '₹32,000', status: 'Paid · UPI', paid: true },
+] as const;
 
-const INVOICE_EVENTS = [
-  { id: 'i1', code: 'INV-042', client: 'Studio Craft · -INR 500', amount: '24,500', status: 'Paid', paid: true },
-  { id: 'i2', code: 'INV-043', client: 'Kala Roasters · UPI QR', amount: '12,000', status: 'Pending', paid: false },
-  { id: 'i3', code: 'INV-041', client: 'Apex Fitness · 4 reels', amount: '18,800', status: 'Paid', paid: true },
-  { id: 'i4', code: 'INV-040', client: 'Veloce Co · PDF Sent', amount: '32,000', status: 'Paid', paid: true },
-];
+const STACK_OFFSETS = [
+  { y: 0, scale: 1, opacity: 1, z: 30 },
+  { y: 14, scale: 0.95, opacity: 0.88, z: 20 },
+  { y: 26, scale: 0.9, opacity: 0.68, z: 10 },
+  { y: -16, scale: 0.96, opacity: 0, z: 5 },
+] as const;
 
 /**
- * Bubble 1 preview: Dual counter-scrolling client cards (Fernly progress + sub-client tags)
- * above diagonal-hatched / solid deliverable status chips.
+ * Bubble 1 preview: Calm Apple-glass depth stack cycling authentic Indian creator
+ * clients forward via pure GPU transform + opacity (zero bleed-through or layout thrash).
  */
 export const ClientsManagementPreview: React.FC = () => {
-  const cards = [...CLIENT_CARDS, ...CLIENT_CARDS];
-  const chips = [...CLIENT_STATUS_CHIPS, ...CLIENT_STATUS_CHIPS];
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isActive = useActiveInViewport(containerRef);
+  const reduced = useReducedMotion();
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  useEffect(() => {
+    if (reduced || !isActive) return;
+    const timer = window.setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % INDIAN_CLIENTS.length);
+    }, 2600);
+    return () => window.clearInterval(timer);
+  }, [reduced, isActive]);
+
+  const upNext = INDIAN_CLIENTS[(activeIdx + 1) % INDIAN_CLIENTS.length];
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-center gap-3.5 overflow-hidden pb-6 pt-2 [mask-image:linear-gradient(to_right,transparent_0%,#000_10%,#000_90%,transparent_100%)]">
-      {/* Row 1: client cards gliding left */}
-      <div className="lt-marquee-track gap-3 pr-3">
-        {cards.map((client, idx) => (
-          <figure
-            key={`${client.id}-${idx}`}
-            aria-hidden={idx >= CLIENT_CARDS.length || undefined}
-            className="w-40 shrink-0 rounded-[12px] border border-[#E4E4E7] bg-[#FFFFFF] p-3"
-            style={{ boxShadow: 'var(--lt-shadow-sm)' }}
-          >
-            <div className="flex items-center gap-2">
-              <span className="lt-font-sub flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-[#E4E4E7] bg-[#F4F4F5] text-[10.5px] font-semibold text-[#52525B]">
-                {client.initials}
-              </span>
-              <span className="lt-font-sub truncate text-[12px] font-medium text-[#27272A]">
-                {client.name}
-              </span>
-            </div>
-            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F4F4F5]">
-              <div
-                className="h-full origin-left rounded-full bg-[#A1A1AA]"
-                style={{ transform: `scaleX(${client.progress})` }}
-              />
-            </div>
-            <span className="lt-font-sub mt-2 block truncate text-[10.5px] text-[#71717A]">
-              {client.sub}
-            </span>
-          </figure>
-        ))}
+    <div ref={containerRef} className="relative flex h-full w-full flex-col justify-center gap-3 px-5 pb-5 pt-2 font-sans">
+      <div className="relative h-[126px] w-full">
+        {INDIAN_CLIENTS.map((client, idx) => {
+          const slot = (idx - activeIdx + INDIAN_CLIENTS.length) % INDIAN_CLIENTS.length;
+          const pose = STACK_OFFSETS[slot];
+          const isFront = slot === 0;
+          return (
+            <figure
+              key={client.id}
+              aria-hidden={!isFront}
+              className="lt-glass-tile font-sans absolute inset-x-0 top-0 h-[96px] rounded-[15px] bg-[#FFFFFF] p-3.5"
+              style={{
+                zIndex: pose.z,
+                opacity: pose.opacity,
+                transform: `translate3d(0, ${pose.y}px, 0) scale(${pose.scale})`,
+                transformOrigin: 'center bottom',
+                transition: reduced
+                  ? 'none'
+                  : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease-out',
+                pointerEvents: 'none',
+              }}
+            >
+              <div className={isFront ? 'opacity-100 transition-opacity duration-200' : 'opacity-0'}>
+                <div className="flex items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#111111]/[0.06] text-[11px] font-semibold text-[#111111]">
+                      {client.initials}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate text-[12.5px] font-semibold tracking-[-0.01em] text-[#111111]">
+                        {client.name}
+                      </div>
+                      <div className="truncate text-[10.5px] text-[#71717A]">
+                        {client.lead}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="lt-glass-pill shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-medium text-[#3F3F46]">
+                    {client.stage}
+                  </span>
+                </div>
+
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#111111]/[0.07]">
+                  <div
+                    className="h-full origin-left rounded-full bg-[#27272A]"
+                    style={{
+                      transform: `scaleX(${client.progress})`,
+                      transition: reduced ? 'none' : 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                  />
+                </div>
+              </div>
+            </figure>
+          );
+        })}
       </div>
 
-      {/* Row 2: status pills gliding gently right */}
-      <div className="lt-marquee-reverse gap-2.5 pr-2.5" aria-hidden="true">
-        {chips.map((chip, idx) => (
-          <span
-            key={`${chip.label}-${idx}`}
-            className={`lt-font-sub shrink-0 rounded-full px-3 py-1 text-[10.5px] font-medium whitespace-nowrap ${
-              chip.hatched
-                ? 'lt-hatch-gray text-[#52525B]'
-                : 'border border-[#E4E4E7] bg-[#FFFFFF] text-[#52525B]'
-            }`}
-          >
-            {chip.label}
-          </span>
-        ))}
+      {/* Subtle borderless queue indicator below deck */}
+      <div className="lt-glass-pill flex items-center justify-between rounded-[11px] px-3 py-2 text-[10.5px] text-[#52525B]">
+        <span className="truncate">
+          Up next: <span className="font-semibold text-[#111111]">{upNext.name}</span>
+        </span>
+        <span className="shrink-0 text-[#71717A]">{upNext.stage}</span>
       </div>
     </div>
   );
 };
 
 /**
- * Bubble 2 preview: Invoice Management combining Fernly/Corbel hatched revenue bars
- * with a travelling focus lens & floating stem badge above the live INR invoice queue.
+ * Bubble 2 preview: Focused UPI receipt spotlight paired with calm secondary glass
+ * rows cycling purely via opacity/transform (zero Framer layout FLIP overhead).
  */
 export const InvoiceManagementPreview: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -100,78 +128,70 @@ export const InvoiceManagementPreview: React.FC = () => {
   useEffect(() => {
     if (reduced || !isActive) return;
     const timer = window.setInterval(() => {
-      setTick((prev) => prev + 1);
-    }, 2400);
+      setTick((prev) => (prev + 1) % INVOICE_RECORDS.length);
+    }, 2700);
     return () => window.clearInterval(timer);
   }, [reduced, isActive]);
 
-  const ordered = [
-    INVOICE_EVENTS[tick % INVOICE_EVENTS.length],
-    INVOICE_EVENTS[(tick + 1) % INVOICE_EVENTS.length],
-    INVOICE_EVENTS[(tick + 2) % INVOICE_EVENTS.length],
-    INVOICE_EVENTS[(tick + 3) % INVOICE_EVENTS.length],
-  ];
+  const featured = INVOICE_RECORDS[tick];
+  const secondaryA = INVOICE_RECORDS[(tick + 1) % INVOICE_RECORDS.length];
+  const secondaryB = INVOICE_RECORDS[(tick + 2) % INVOICE_RECORDS.length];
 
   return (
-    <div ref={containerRef} className="relative flex h-full w-full flex-col justify-center px-5 pb-4 pt-1">
-      {/* Cascading live INR invoice rows */}
+    <div ref={containerRef} className="relative flex h-full w-full flex-col justify-center gap-2.5 px-5 pb-5 pt-1 font-sans">
+      {/* Focused active invoice card */}
       <div
-        aria-live="off"
-        className="relative flex flex-1 flex-col justify-center gap-2 overflow-hidden [mask-image:linear-gradient(to_top,transparent_2%,#000_62%)]"
+        key={featured.id}
+        className="lt-glass-tile rounded-[15px] p-3.5"
+        style={{
+          animation: reduced ? 'none' : 'lt-card-spotlight 420ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
       >
-        <AnimatePresence initial={false} mode="popLayout">
-          {ordered.map((inv) => (
-            <motion.div
-              key={inv.id}
-              layout
-              initial={reduced ? false : { opacity: 0, y: -12, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={reduced ? undefined : { opacity: 0, y: 10, scale: 0.97 }}
-              transition={{
-                duration: 0.42,
-                ease: [0.22, 1, 0.36, 1],
-                layout: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
-              }}
-              className="flex items-center justify-between rounded-[11px] border border-[#E4E4E7] bg-[#FFFFFF] px-3 py-2"
-              style={{ boxShadow: 'var(--lt-shadow-sm)', willChange: 'transform, opacity' }}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              aria-hidden="true"
+              className="lt-glass-pill flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#111111]"
             >
-              <div className="flex items-center gap-2 min-w-0">
-                <span
-                  aria-hidden="true"
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#E4E4E7] bg-[#F7F7F8]"
-                >
-                  {inv.paid ? (
-                    <CheckCircle2 className="h-3 w-3 text-[#52525B]" />
-                  ) : (
-                    <Clock className="h-3 w-3 text-[#71717A]" />
-                  )}
-                </span>
-                <div className="min-w-0">
-                  <span className="lt-font-sub block truncate text-[11px] font-semibold text-[#27272A]">
-                    {inv.code}
-                  </span>
-                  <span className="lt-font-sub block truncate text-[9.5px] text-[#71717A]">
-                    {inv.client}
-                  </span>
-                </div>
+              {featured.paid ? (
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#111111]" />
+              ) : (
+                <Clock className="h-3.5 w-3.5 text-[#52525B]" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-[12px] font-semibold text-[#111111]">
+                {featured.code} · {featured.amount}
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="lt-font-sub text-[11px] font-medium tabular-nums text-[#3F3F46]">
-                  INR {inv.amount}
-                </span>
-                <span
-                  className={`lt-font-sub rounded-[7px] px-1.5 py-0.5 text-[9.5px] font-medium ${
-                    inv.paid
-                      ? 'border border-[#E4E4E7] bg-[#F4F4F5] text-[#52525B]'
-                      : 'lt-hatch-gray text-[#52525B]'
-                  }`}
-                >
-                  {inv.status}
-                </span>
+              <div className="truncate text-[10.5px] text-[#71717A]">
+                {featured.client}
               </div>
-            </motion.div>
-          ))}
-        </AnimatePresence>
+            </div>
+          </div>
+
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-medium ${
+              featured.paid
+                ? 'bg-[#111111] text-[#FFFFFF]'
+                : 'lt-hatch-gray text-[#3F3F46]'
+            }`}
+          >
+            {featured.status}
+          </span>
+        </div>
+      </div>
+
+      {/* Calm secondary glass ledger rows */}
+      <div className="space-y-1.5 opacity-80 [mask-image:linear-gradient(to_top,transparent_0%,#000_65%)]">
+        {[secondaryA, secondaryB].map((item) => (
+          <div
+            key={item.id}
+            className="lt-glass-pill flex items-center justify-between rounded-[11px] px-3 py-2 text-[11px]"
+          >
+            <span className="truncate font-medium text-[#3F3F46]">{item.client}</span>
+            <span className="shrink-0 font-semibold tabular-nums text-[#52525B]">{item.amount}</span>
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -71,9 +71,9 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
       smootherRef.current = ScrollSmoother.create({
         wrapper: wrapperRef.current!,
         content: pageRef.current!,
-        smooth: 0.72,
-        effects: true,
-        smoothTouch: 0.08,
+        smooth: 0.52,
+        effects: false,
+        smoothTouch: 0,
         normalizeScroll: false,
       });
 

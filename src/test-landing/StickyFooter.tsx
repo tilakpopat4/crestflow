@@ -1,7 +1,11 @@
-import React, { forwardRef, useId } from 'react';
+import React, { forwardRef } from 'react';
 import crestflowLockupCreamUrl from './brand-assets/crestflow-lockup-cream-transparent.png';
 import { FooterStickerIcons } from './FooterStickerIcons';
 import { TeamRgbMascot } from './TeamRgbMascot';
+
+// Lightweight static SVG micro-dot pattern (zero live feTurbulence filter cost)
+const GRAIN_PATTERN_URL =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='11' cy='14' r='0.9'/%3E%3Ccircle cx='47' cy='8' r='0.7'/%3E%3Ccircle cx='81' cy='21' r='0.8'/%3E%3Ccircle cx='29' cy='43' r='0.7'/%3E%3Ccircle cx='66' cy='52' r='0.9'/%3E%3Ccircle cx='9' cy='77' r='0.8'/%3E%3Ccircle cx='54' cy='83' r='0.7'/%3E%3Ccircle cx='87' cy='68' r='0.8'/%3E%3Ccircle cx='38' cy='19' r='0.6'/%3E%3Ccircle cx='74' cy='37' r='0.6'/%3E%3Ccircle cx='18' cy='61' r='0.6'/%3E%3Ccircle cx='42' cy='67' r='0.7'/%3E%3C/g%3E%3C/svg%3E\")";
 
 const LEGAL_LINKS = [
   { label: 'Privacy', href: '/privacy', route: 'privacy' },
@@ -22,30 +26,18 @@ interface StickyFooterProps {
  * CrestFlow lockup artwork, workspace summary, Team RGB dev mascot, and sticker badges below.
  */
 export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({ onScrollTop, onNavigate }, ref) => {
-  const grainId = useId();
-
   return (
     <footer
       ref={ref}
       aria-label="Site footer"
       className="fixed inset-x-0 bottom-0 z-0 overflow-hidden bg-[#141417] text-[#F7F7F8]"
     >
-      {/* Subtle monochrome film-grain texture via procedural SVG fractalNoise */}
-      <svg
+      {/* Cached monochrome film-grain texture with zero runtime SVG filter rasterization */}
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.09] mix-blend-overlay"
-      >
-        <filter id={grainId}>
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.82"
-            numOctaves="3"
-            stitchTiles="stitch"
-          />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <rect width="100%" height="100%" filter={`url(#${grainId})`} />
-      </svg>
+        className="pointer-events-none absolute inset-0"
+        style={{ backgroundImage: GRAIN_PATTERN_URL, backgroundSize: '96px 96px' }}
+      />
 
       <div className="relative z-10 mx-auto w-full max-w-[1600px] px-6 sm:px-10 lg:px-12">
         {/* Top Row: Crisp CrestFlow Brand Lockup on Left, Team RGB dev Mascot on Right */}

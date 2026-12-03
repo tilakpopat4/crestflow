@@ -80,22 +80,22 @@ const BubbleCard: React.FC<BubbleCardProps> = ({
           setTappedOpen(false);
           e.currentTarget.blur();
         }}
-        className={`lt-bubble-card group pointer-events-auto relative flex h-[300px] lg:h-auto lg:flex-1 w-full cursor-pointer rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F3F46] ${originClass} ${
+        className={`lt-bubble-card group pointer-events-auto relative flex h-[300px] lg:h-auto lg:flex-1 w-full cursor-pointer rounded-[18px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F3F46] ${originClass} ${
           tappedOpen ? 'lt-card-open' : ''
         }`}
       >
-        <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[14px] border border-[#E4E4E7] bg-gradient-to-b from-[#FFFFFF] via-[#F7F7F8] to-[#ECECEF] transition-colors duration-200 group-hover:border-[#D4D4D8]">
+        <div className="lt-glass-bento relative flex h-full w-full flex-col overflow-hidden rounded-[18px]">
           <h2
-            className={`lt-font-sub relative z-20 shrink-0 px-5 text-left text-[24px] sm:text-[26px] lg:text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#3F3F46] ${headerClassName}`}
+            className={`font-sans relative z-20 shrink-0 px-5 text-left text-[24px] sm:text-[26px] lg:text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#27272A] ${headerClassName}`}
           >
             {title}
           </h2>
 
-          {/* Stage below heading: 6% ghost animation behind bg-white/92 Spectral text sheet */}
+          {/* Stage below heading: Apple-glass translucent reveal sheet on hover/tap */}
           <div className="relative min-h-0 flex-1">
             <div className="lt-preview-stage h-full w-full">{children}</div>
 
-            <div className="lt-reveal-sheet pointer-events-none absolute inset-0 z-20 flex flex-col justify-between bg-[#FFFFFF]/92 px-5 pt-3.5 pb-5">
+            <div className="lt-reveal-sheet pointer-events-none absolute inset-0 z-20 flex flex-col justify-between bg-[#FFFFFF]/90 px-5 pt-3.5 pb-5">
               <div>
                 <div className="lt-reveal-rule mb-3 h-px w-full bg-[#E4E4E7]" aria-hidden="true" />
                 <div className="space-y-2.5">
