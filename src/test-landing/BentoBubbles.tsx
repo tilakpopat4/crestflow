@@ -101,17 +101,17 @@ const BubbleCard: React.FC<BubbleCardProps> = ({
                 borderlessSurface ? 'bg-[#F3F4F6]' : 'bg-[#F7F7F8]'
               }`}
             >
-              <div className="space-y-3 max-w-[38ch]">
+              <div className="space-y-2.5 max-w-[38ch]">
                 {paragraphs.map((segments, pIdx) => (
                   <p
                     key={pIdx}
-                    className="lt-font-sub not-italic text-[16px] leading-[1.5] font-normal tracking-[-0.005em] text-[#4B5059]"
+                    className="spectral-regular-italic text-[16px] sm:text-[17px] leading-[1.52] text-[#27272A]"
                   >
                     {segments.map((seg, sIdx) =>
                       seg.highlight ? (
                         <span
                           key={sIdx}
-                          className="italic font-medium text-[#111111]"
+                          className="spectral-semibold-italic text-[#111111]"
                         >
                           {seg.text}
                         </span>
@@ -123,9 +123,9 @@ const BubbleCard: React.FC<BubbleCardProps> = ({
                 ))}
               </div>
 
-              <p className="lt-font-sub not-italic mt-4 max-w-[38ch] text-[14px] leading-[1.5] font-normal text-[#52525B]">
+              <span className="spectral-medium-italic mt-3 block max-w-[38ch] text-[14px] sm:text-[15px] text-[#52525B]">
                 {closingNote}
-              </p>
+              </span>
             </div>
           </div>
         </div>
