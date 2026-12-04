@@ -1,7 +1,8 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Moon, Sun } from 'lucide-react';
-import crestflowLogoBlackUrl from '../../test-landing/crestflow-logo-black.png';
+import Logo from '../Logo';
+import { useTheme } from '../../context/ThemeContext';
 import { HoverBorderGradient } from '../../test-landing/HoverBorderGradient';
 import { StickyFooter, type FooterPublicRoute } from '../../test-landing/StickyFooter';
 import { auth } from '../../firebase';
@@ -56,15 +57,7 @@ const DarkFloatingLogoPill: React.FC<{
         transition={reduced ? { duration: 0 } : { duration: 0.75, ease: 'linear' }}
       />
       <span className="relative z-10 flex h-full w-full items-center justify-center rounded-full bg-[#131318] px-5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-        <img
-          src={crestflowLogoBlackUrl}
-          alt="CrestFlow logo"
-          width={155}
-          height={99}
-          loading="eager"
-          decoding="async"
-          className="h-9 sm:h-[42px] w-auto brightness-0 invert object-contain select-none"
-        />
+        <Logo className="h-9 sm:h-[42px] w-auto" />
       </span>
     </a>
   );
@@ -100,10 +93,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
   const reduced = useReducedMotion();
   const footerRef = useRef<HTMLElement>(null);
   const [footerHeight, setFooterHeight] = useState(400);
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return new URLSearchParams(window.location.search).get('theme') === 'dark';
-  });
+  const { isDark, toggleTheme } = useTheme();
 
   useEffect(() => {
     if (user || auth.currentUser) onSupportingNavigate('dashboard');
@@ -191,22 +181,14 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
                   containerClassName="pointer-events-auto rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
                   className="flex h-[68px] w-[98px] sm:h-[76px] sm:w-[114px] items-center justify-center bg-[#FFFFFF] px-5 py-3"
                 >
-                  <img
-                    src={crestflowLogoBlackUrl}
-                    alt="CrestFlow logo"
-                    width={155}
-                    height={99}
-                    loading="eager"
-                    decoding="async"
-                    className="h-9 sm:h-[42px] w-auto object-contain select-none"
-                  />
+                  <Logo className="h-9 sm:h-[42px] w-auto" />
                 </HoverBorderGradient>
               )}
 
               <button
                 type="button"
                 aria-label={isDark ? 'Switch preview to light mode' : 'Switch preview to dark mode'}
-                onClick={() => setIsDark((prev) => !prev)}
+                onClick={toggleTheme}
                 className={`pointer-events-auto inline-flex h-10 items-center gap-2 rounded-full border-0 px-3.5 text-xs font-medium transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   isDark
                     ? 'bg-[#141419] text-[#FFFFFF] cf-dark-shadow-control hover:bg-[#1E1E27] focus-visible:outline-[#FFFFFF]'

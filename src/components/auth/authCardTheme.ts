@@ -1,6 +1,3 @@
-import crestflowLockupBlackUrl from '../../test-landing/brand-assets/crestflow-lockup-black-transparent.png';
-import crestflowLockupLightUrl from '../../test-landing/brand-assets/crestflow-lockup-cream-transparent.png';
-
 export const AUTH_MODE_OPTIONS = [
   { id: 'signup' as const, label: 'Sign Up' },
   { id: 'signin' as const, label: 'Sign In' },
@@ -9,8 +6,6 @@ export const AUTH_MODE_OPTIONS = [
 export const AUTH_CARD_THEME = {
   light: {
     cardTone: 'white' as const,
-    logoSrc: crestflowLockupBlackUrl,
-    logoFilter: '',
     title: 'text-[#111111]',
     muted: 'text-[#71717A]',
     label: 'text-[#27272A]',
@@ -25,8 +20,6 @@ export const AUTH_CARD_THEME = {
   },
   dark: {
     cardTone: 'dark' as const,
-    logoSrc: crestflowLockupLightUrl,
-    logoFilter: 'brightness-0 invert',
     title: 'text-[#FFFFFF]',
     muted: 'text-[#B4B4BE]',
     label: 'text-[#E4E4E7]',

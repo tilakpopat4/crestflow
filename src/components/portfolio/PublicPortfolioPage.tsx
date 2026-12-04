@@ -116,7 +116,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, 
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 hover:underline"
-          style={{ color: tokens.muted }}
+          style={{ color: tokens.muted, ['--logo-color' as string]: '#f5f5f5' }}
         >
           <span>Made with</span>
           <Logo className="w-4 h-4" />

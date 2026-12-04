@@ -53,7 +53,7 @@ export const PersonalizedPortfolioPreview: React.FC = () => {
   const activeTab = tick % 2 === 0 ? 'Samples' : 'Intake';
 
   return (
-    <div ref={containerRef} className="relative flex h-full w-full items-center justify-center px-5 pb-4 pt-2">
+    <div ref={containerRef} className="relative flex w-full items-center justify-center">
       <div className="w-full rounded-[14px] bg-[#FFFFFF] p-3">
         {/* Top bar: handle + Corbel sliding Segmented pill */}
         <div className="mb-2.5 flex items-center justify-between gap-2 pb-1.5">
@@ -171,7 +171,7 @@ export const ToolIntegrationsPreview: React.FC = () => {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="relative flex h-full w-full items-center justify-center px-5 pb-9 pt-2 [mask-image:linear-gradient(to_top,transparent_2%,#000_26%)]"
+      className="relative flex w-full items-center justify-center"
     >
       <div className="relative flex h-[164px] w-full items-center justify-between">
         <svg

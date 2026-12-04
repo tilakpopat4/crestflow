@@ -178,11 +178,11 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
         </div>
       </header>
 
-      {/* First 100vh screen: Hero + 4 Bento Bubbles + Page-Aligned Floor Line */}
-      <div className="flex w-full flex-col lg:h-screen lg:min-h-[640px]">
+      {/* First screen: Hero + 4 Bento Bubbles */}
+      <div className="flex w-full flex-col lg:min-h-screen lg:justify-center">
         <main
           id="top"
-          className="mx-auto flex w-full max-w-[1600px] flex-1 min-h-0 px-6 pt-32 pb-8 sm:px-10 lg:px-12 lg:py-0"
+          className="mx-auto flex w-full max-w-[1600px] flex-1 min-h-0 px-6 pt-32 pb-10 sm:px-10 lg:px-12 lg:py-12"
         >
           <div className="grid w-full grid-cols-1 items-center gap-12 lg:h-full lg:grid-cols-12 lg:gap-8">
             {/* Left Hero Copy */}

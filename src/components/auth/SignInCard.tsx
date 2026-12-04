@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AlertCircle, Loader2 } from 'lucide-react';
+import Logo, { BrandWordmark } from '../Logo';
 import { TRIAL_PROMISE_COPY } from '../../shared/pricing';
 import {
   FernlyMagneticButton,
@@ -101,13 +102,10 @@ export const SignInCard: React.FC<SignInCardProps> = ({
     <div className="w-full max-w-[430px] mx-auto">
       <FernlyMatteCard tone={t.cardTone} className="p-6 sm:p-8 text-left">
         <div className="flex items-center justify-between gap-2.5 mb-6">
-          <img
-            src={t.logoSrc}
-            alt="CrestFlow"
-            width={160}
-            height={36}
-            className={`h-[21px] sm:h-[25px] w-auto shrink-0 object-contain select-none transition-opacity duration-200 ${t.logoFilter}`}
-          />
+          <div className="logo flex items-center gap-2 shrink-0 select-none">
+            <Logo className="h-[21px] sm:h-[25px] w-auto" />
+            <BrandWordmark className="h-[21px] sm:h-[25px]" />
+          </div>
 
           {!isAdminRoute && (
             <FernlySegmentedToggle

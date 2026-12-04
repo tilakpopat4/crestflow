@@ -92,9 +92,28 @@
 
 @layer base {
   :root {
+    --logo-color: #111111;
     color-scheme: dark;
     font-family: var(--font-sans);
     accent-color: var(--c-gray-100);
+  }
+
+  :root[data-theme="dark"] {
+    --logo-color: #f5f5f5;
+  }
+
+  .logo {
+    color: var(--logo-color);
+  }
+
+  .logo,
+  .logo * {
+    transition: none !important;
+  }
+
+  .theme-switching,
+  .theme-switching * {
+    transition: none !important;
   }
 
   html, body {

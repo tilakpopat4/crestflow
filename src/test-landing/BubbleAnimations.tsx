@@ -22,35 +22,34 @@ const CLIENT_STATUS_CHIPS = [
 ];
 
 const INVOICE_EVENTS = [
-  { id: 'i1', code: 'INV-042', client: 'Pichkaari · -INR 500', amount: '24,500', status: 'Paid', paid: true },
-  { id: 'i2', code: 'INV-043', client: 'Blissclub · UPI QR', amount: '12,000', status: 'Pending', paid: false },
-  { id: 'i3', code: 'INV-041', client: 'COMET · 4 reels', amount: '18,800', status: 'Paid', paid: true },
   { id: 'i4', code: 'INV-040', client: 'ContCave · PDF Sent', amount: '32,000', status: 'Paid', paid: true },
+  { id: 'i3', code: 'INV-041', client: 'COMET · 4 reels', amount: '18,800', status: 'Paid', paid: true },
+  { id: 'i1', code: 'INV-042', client: 'Pichkaari', amount: '24,500', status: 'Paid', paid: true },
+  { id: 'i2', code: 'INV-043', client: 'Blissclub · UPI QR', amount: '12,000', status: 'Pending', paid: false },
 ];
 
 /**
- * Bubble 1 preview: Dual counter-scrolling client cards (Indian D2C & studio roster)
- * above diagonal-hatched and solid deliverable status chips.
+ * Bubble 1 preview: 3 full client cards (Indian D2C & studio roster)
+ * above 4 deliverable status chips, fitting cleanly without edge clipping.
  */
 export const ClientsManagementPreview: React.FC = () => {
-  const cards = [...CLIENT_CARDS, ...CLIENT_CARDS];
-  const chips = [...CLIENT_STATUS_CHIPS, ...CLIENT_STATUS_CHIPS];
+  const cards = CLIENT_CARDS.slice(0, 3);
+  const chips = CLIENT_STATUS_CHIPS.slice(0, 4);
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-center gap-3.5 overflow-hidden pb-6 pt-2 [mask-image:linear-gradient(to_right,transparent_0%,#000_10%,#000_90%,transparent_100%)]">
-      {/* Row 1: client cards gliding left (borderless) */}
-      <div className="lt-marquee-track gap-3 pr-3">
-        {cards.map((client, idx) => (
+    <div className="relative flex w-full flex-col items-center justify-center gap-3.5">
+      {/* Row 1: 3 full client cards fitting cleanly inside the tile */}
+      <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3">
+        {cards.map((client) => (
           <figure
-            key={`${client.id}-${idx}`}
-            aria-hidden={idx >= CLIENT_CARDS.length || undefined}
-            className="w-40 shrink-0 rounded-[14px] bg-[#FFFFFF] p-3"
+            key={client.id}
+            className="min-w-0 rounded-[14px] bg-[#FFFFFF] p-3"
           >
             <div className="flex items-center gap-2">
               <span className="lt-font-sub flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#F3F4F6] text-[10.5px] font-semibold text-[#52525B]">
                 {client.initials}
               </span>
-              <span className="lt-font-sub truncate text-[12px] font-medium text-[#27272A]">
+              <span className="lt-font-sub text-[11.5px] font-medium leading-tight text-[#27272A]">
                 {client.name}
               </span>
             </div>
@@ -67,11 +66,11 @@ export const ClientsManagementPreview: React.FC = () => {
         ))}
       </div>
 
-      {/* Row 2: borderless status pills gliding gently right */}
-      <div className="lt-marquee-reverse gap-2.5 pr-2.5" aria-hidden="true">
-        {chips.map((chip, idx) => (
+      {/* Row 2: 4 full status pills */}
+      <div className="flex flex-wrap items-center justify-center gap-2" aria-hidden="true">
+        {chips.map((chip) => (
           <span
-            key={`${chip.label}-${idx}`}
+            key={chip.label}
             className={`lt-font-sub shrink-0 rounded-full px-3 py-1 text-[10.5px] font-medium whitespace-nowrap ${
               chip.hatched
                 ? 'lt-hatch-gray text-[#52525B]'
@@ -111,11 +110,11 @@ export const InvoiceManagementPreview: React.FC = () => {
   ];
 
   return (
-    <div ref={containerRef} className="relative flex h-full w-full flex-col justify-center px-5 pb-4 pt-1">
+    <div ref={containerRef} className="relative flex w-full flex-col justify-center">
       {/* Cascading live INR invoice rows */}
       <div
         aria-live="off"
-        className="relative flex flex-1 flex-col justify-center gap-2 overflow-hidden [mask-image:linear-gradient(to_top,transparent_2%,#000_62%)]"
+        className="relative flex flex-col justify-center gap-2"
       >
         <AnimatePresence initial={false} mode="popLayout">
           {ordered.map((inv) => (

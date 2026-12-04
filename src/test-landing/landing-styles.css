@@ -132,12 +132,26 @@ body:has(.lt-landing-root) {
   animation: lt-beam-flow 2.8s linear infinite;
 }
 
+.lt-bento-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  width: 100%;
+}
+
+@media (min-width: 820px) {
+  .lt-bento-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: minmax(420px, 1fr);
+  }
+  .lt-tile-wide { grid-column: span 7; }
+  .lt-tile-narrow { grid-column: span 5; }
+}
+
 .lt-bubble-card {
   position: relative;
   contain: layout style;
   box-shadow: var(--lt-shadow-3d);
-  transform: translate3d(0, 0, 0) scale(1);
-  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .lt-bubble-card::after {
@@ -148,18 +162,11 @@ body:has(.lt-landing-root) {
   box-shadow: var(--lt-shadow-3d-hover);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.lt-bubble-card:hover,
-.lt-bubble-card:focus-visible,
-.lt-bubble-card.lt-card-open {
-  z-index: 30;
-  transform: translate3d(0, -6px, 0) scale(1.07);
+  transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .lt-bubble-card:hover::after,
-.lt-bubble-card:focus-visible::after,
+.lt-bubble-card:focus-within::after,
 .lt-bubble-card.lt-card-open::after {
   opacity: 1;
 }
@@ -170,88 +177,37 @@ body:has(.lt-landing-root) {
 
 .lt-card-surface {
   opacity: 0;
-  will-change: opacity;
-  transition: opacity 200ms ease-out;
+  transition: opacity 220ms ease;
 }
 
-.group:hover .lt-card-surface,
-.group:focus-visible .lt-card-surface,
-.lt-card-open .lt-card-surface {
-  opacity: 1;
+.lt-bubble-card:hover .lt-card-surface,
+.lt-bubble-card:focus-within .lt-card-surface,
+.lt-bubble-card.lt-card-open .lt-card-surface {
+  opacity: 0;
 }
 
 .lt-preview-stage {
-  will-change: transform, opacity;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease-out;
+  will-change: opacity, filter;
+  transition: opacity 0.25s ease, filter 0.25s ease;
 }
 
-.group:hover .lt-preview-stage,
-.group:focus-visible .lt-preview-stage,
-.lt-card-open .lt-preview-stage {
-  transform: translate3d(0, 6px, 0) scale(0.98);
+.lt-bubble-card:hover .lt-preview-stage,
+.lt-bubble-card:focus-within .lt-preview-stage,
+.lt-bubble-card.lt-card-open .lt-preview-stage {
   opacity: 0;
+  filter: blur(4px);
 }
 
 .lt-reveal-sheet {
   opacity: 0;
   will-change: opacity;
-  transition: opacity 160ms ease-out;
+  transition: opacity 220ms ease;
 }
 
-.group:hover .lt-reveal-sheet,
-.group:focus-visible .lt-reveal-sheet,
-.lt-card-open .lt-reveal-sheet {
+.lt-bubble-card:hover .lt-reveal-sheet,
+.lt-bubble-card:focus-within .lt-reveal-sheet,
+.lt-bubble-card.lt-card-open .lt-reveal-sheet {
   opacity: 1;
-  transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.lt-reveal-rule {
-  transform: scaleX(0) translateZ(0);
-  transform-origin: left center;
-  transition: transform 150ms ease-out;
-}
-
-.group:hover .lt-reveal-rule,
-.group:focus-visible .lt-reveal-rule,
-.lt-card-open .lt-reveal-rule {
-  transform: scaleX(1) translateZ(0);
-  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1) 30ms;
-}
-
-.lt-reveal-line {
-  transform: translate3d(0, 8px, 0);
-  opacity: 0;
-  will-change: transform, opacity;
-  transition: transform 140ms ease-out 0ms, opacity 120ms ease-out 0ms;
-}
-
-.group:hover .lt-reveal-line,
-.group:focus-visible .lt-reveal-line,
-.lt-card-open .lt-reveal-line {
-  transform: translate3d(0, 0, 0);
-  opacity: 1;
-  transition:
-    transform 280ms cubic-bezier(0.16, 1, 0.3, 1) var(--lt-delay, 0ms),
-    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1) var(--lt-delay, 0ms);
-}
-
-.lt-accent-underline {
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  background-image: linear-gradient(#111111, #111111);
-  background-repeat: no-repeat;
-  background-position: left 100%;
-  background-size: 0% 2px;
-  padding-bottom: 2px;
-  transition: background-size 140ms ease-out 0ms;
-}
-
-.group:hover .lt-accent-underline,
-.group:focus-visible .lt-accent-underline,
-.lt-card-open .lt-accent-underline {
-  background-size: 100% 2px;
-  transition: background-size 420ms cubic-bezier(0.16, 1, 0.3, 1) var(--lt-ul-delay, 220ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -269,31 +225,15 @@ body:has(.lt-landing-root) {
   }
   .lt-bubble-card,
   .lt-bubble-card::after,
-  .lt-bubble-card:hover,
-  .lt-bubble-card:focus-visible,
-  .lt-bubble-card.lt-card-open,
+  .lt-card-surface,
   .lt-preview-stage,
-  .lt-reveal-sheet,
-  .lt-reveal-rule,
-  .lt-reveal-line,
-  .lt-accent-underline {
+  .lt-reveal-sheet {
     transform: none !important;
     transition: none !important;
   }
-  .group:hover .lt-reveal-sheet,
-  .group:focus-visible .lt-reveal-sheet,
-  .lt-card-open .lt-reveal-sheet {
-    clip-path: inset(0 0 0 0);
+  .lt-bubble-card:hover .lt-reveal-sheet,
+  .lt-bubble-card:focus-within .lt-reveal-sheet,
+  .lt-bubble-card.lt-card-open .lt-reveal-sheet {
     opacity: 1;
-  }
-  .group:hover .lt-reveal-line,
-  .group:focus-visible .lt-reveal-line,
-  .lt-card-open .lt-reveal-line {
-    opacity: 1;
-  }
-  .group:hover .lt-accent-underline,
-  .group:focus-visible .lt-accent-underline,
-  .lt-card-open .lt-accent-underline {
-    background-size: 100% 2px;
   }
 }
