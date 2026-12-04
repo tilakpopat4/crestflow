@@ -3,7 +3,7 @@
 import React from 'react';
 
 interface PrivacyPolicyPageProps {
-  onNavigate?: (route: 'privacy' | 'terms' | 'contact' | 'refund' | 'pricing') => void;
+  onNavigate?: (route: 'privacy' | 'terms' | 'contact' | 'refund') => void;
 }
 
 export default function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {

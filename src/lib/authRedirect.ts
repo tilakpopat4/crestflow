@@ -8,7 +8,6 @@ const PUBLIC_SUPPORTING_ROUTES = new Set<AppRoute>([
   'terms',
   'refund',
   'contact',
-  'pricing',
 ]);
 
 const PROTECTED_WORKSPACE_ROUTES = new Set<AppRoute>([

@@ -262,7 +262,7 @@ function AppWorkspace({
           onToggleSidebar={toggleSidebar}
         />
 
-        <MembershipBanner subscriptionState={subscriptionState} profile={profile} onOpenPricing={() => navigate('pricing')} onOpenBilling={() => navigate('billing')} />
+        <MembershipBanner subscriptionState={subscriptionState} profile={profile} onOpenPricing={openUpgrade} onOpenBilling={() => navigate('billing')} />
         <AppRouterView
           currentRoute={currentRoute} user={user} profile={profile} subscriptionState={subscriptionState}
           globalSearchQuery={globalSearchQuery} selectedClientId={selectedClientIdFromSearch || params.id || null}

@@ -14,16 +14,6 @@ export interface SitemapPageItem {
 export const SITEMAP_PAGES: SitemapPageItem[] = [
   // 1. Public Marketing & Legal Pages
   {
-    id: 'pricing',
-    name: 'Pricing & Membership Plans',
-    path: '/pricing',
-    samplePath: '/pricing',
-    category: 'public',
-    description: 'Membership tiers, ₹79/mo freelance workspace features, and platform FAQ.',
-    accessLevel: 'Public',
-    inXmlSitemap: true,
-  },
-  {
     id: 'billing',
     name: 'Subscription Billing & Checkout',
     path: '/billing',

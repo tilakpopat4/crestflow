@@ -28,7 +28,7 @@ describe('CrestFlow Multi-Page Routing Architecture', () => {
     assert.strictEqual(resolveRoute('/onboarding').route, 'onboarding');
     assert.strictEqual(resolveRoute('/profile').route, 'profile');
     assert.strictEqual(resolveRoute('/admin').route, 'admin');
-    assert.strictEqual(resolveRoute('/pricing').route, 'pricing');
+    assert.strictEqual(resolveRoute('/pricing').route, 'not_found');
     assert.strictEqual(resolveRoute('/billing').route, 'billing');
     assert.strictEqual(resolveRoute('/privacy').route, 'privacy');
     assert.strictEqual(resolveRoute('/terms').route, 'terms');
@@ -47,7 +47,7 @@ describe('CrestFlow Multi-Page Routing Architecture', () => {
 
   it('resolves legacy path aliases to canonical routes', () => {
     assert.strictEqual(resolveRoute('/settings').route, 'profile');
-    assert.strictEqual(resolveRoute('/plans').route, 'pricing');
+    assert.strictEqual(resolveRoute('/plans').route, 'not_found');
     assert.strictEqual(resolveRoute('/subscription').route, 'billing');
     assert.strictEqual(resolveRoute('/work-log').route, 'work');
     assert.strictEqual(resolveRoute('/invoice').route, 'invoices');

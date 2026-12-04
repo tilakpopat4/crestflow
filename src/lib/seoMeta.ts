@@ -16,11 +16,6 @@ export const ROUTE_METADATA: Record<string, PageMeta> = {
     description: 'The complete end-to-end CRM for freelancers and creators. Manage clients, track deliverables, automate 6:00 AM invoice delivery, and receive zero-fee direct UPI payments.',
     canonicalPath: '/',
   },
-  pricing: {
-    title: 'Pricing Plans | CrestFlow',
-    description: 'Transparent, zero-commission pricing for freelancers. Start with a 7-day free trial, then choose CrestFlow Pro with automated invoicing and UPI QR codes.',
-    canonicalPath: '/pricing',
-  },
   terms: {
     title: 'Terms of Service | CrestFlow',
     description: 'Terms of service, usage guidelines, and subscription policies for CrestFlow.',

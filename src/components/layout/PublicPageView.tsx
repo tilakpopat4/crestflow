@@ -5,7 +5,6 @@ import PrivacyPolicyPage from '../PrivacyPolicyPage';
 import TermsOfServicePage from '../TermsOfServicePage';
 import RefundPolicyPage from '../RefundPolicyPage';
 import ContactPage from '../ContactPage';
-import PricingPage from '../subscription/PricingPage';
 import Footer from '../Footer';
 import Logo, { BrandWordmark } from '../Logo';
 
@@ -37,17 +36,6 @@ export default function PublicPageView({
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
-              onClick={() => onNavigate('pricing')}
-              className={`text-xs px-3 py-1.5 rounded-full transition-colors duration-150 cursor-pointer border-0 ${
-                currentRoute === 'pricing'
-                  ? 'bg-pill-active-bg text-pill-active-fg font-semibold'
-                  : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'
-              }`}
-            >
-              Pricing
-            </button>
-            <button
-              type="button"
               onClick={() => onNavigate('dashboard')}
               className="px-4 py-2 text-xs font-semibold rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 transition-colors duration-150 cursor-pointer"
             >
@@ -63,13 +51,6 @@ export default function PublicPageView({
         {currentRoute === 'terms' && <TermsOfServicePage onNavigate={onNavigate} />}
         {currentRoute === 'refund' && <RefundPolicyPage onNavigate={onNavigate} />}
         {currentRoute === 'contact' && <ContactPage />}
-        {currentRoute === 'pricing' && (
-          <PricingPage
-            user={user}
-            onNavigateToDashboard={() => onNavigate('dashboard')}
-            onNavigateToAuth={() => onNavigate('dashboard')}
-          />
-        )}
       </main>
 
       {/* Unified Footer */}

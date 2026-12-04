@@ -34,7 +34,7 @@ export const DEFAULT_FOOTER_CONFIG: FooterConfig = {
   primaryLinks: [
     { id: 'prod', name: 'Product', url: '/', route: 'dashboard' },
     { id: 'feat', name: 'Features', url: '/work', route: 'work' },
-    { id: 'price', name: 'Pricing', url: '/pricing', route: 'pricing' },
+    { id: 'price', name: 'Billing', url: '/billing', route: 'billing' },
     { id: 'cust', name: 'Customers', url: '/reviews', route: 'reviews' },
     { id: 'docs', name: 'Docs', url: '/terms', route: 'terms' },
     { id: 'cont', name: 'Contact', url: '/contact', route: 'contact' },

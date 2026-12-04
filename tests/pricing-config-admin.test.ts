@@ -166,8 +166,7 @@ describe('Editable Subscription Wall & Admin Pricing Config Suite', () => {
       'src/components/AdminTab.tsx',
       'src/components/access/UpgradeSheet.tsx',
       'src/components/access/TrialProgressCard.tsx',
-      'src/components/subscription/PricingPage.tsx',
-      'src/components/subscription/PricingCard.tsx',
+      'src/components/access/AccessPaywallGate.tsx',
       'worker/routes/adminSettings.ts',
       'worker/index.ts',
     ];

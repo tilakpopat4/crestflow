@@ -10,7 +10,7 @@ const LEGAL_LINKS = [
   { label: 'Cookies', href: '/terms', route: 'terms' },
 ] as const;
 
-export type FooterPublicRoute = 'privacy' | 'terms' | 'refund' | 'contact' | 'pricing';
+export type FooterPublicRoute = 'privacy' | 'terms' | 'refund' | 'contact';
 
 interface StickyFooterProps {
   onScrollTop?: (e: React.MouseEvent<HTMLAnchorElement>) => void;

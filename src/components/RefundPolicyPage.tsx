@@ -4,7 +4,7 @@ import React from 'react';
 import { TRIAL_PROMISE_COPY } from '../shared/pricing';
 
 interface RefundPolicyPageProps {
-  onNavigate?: (route: 'privacy' | 'terms' | 'contact' | 'refund' | 'pricing') => void;
+  onNavigate?: (route: 'privacy' | 'terms' | 'contact' | 'refund') => void;
 }
 
 export default function RefundPolicyPage({ onNavigate }: RefundPolicyPageProps) {

@@ -39,7 +39,7 @@ describe('Auth Redirection, Session Cookie & Paywall Fuzz Suite', () => {
     assert.equal(resolveUnauthenticatedRedirect('/landing', 'dashboard', 'promo'), null);
     assert.equal(resolveUnauthenticatedRedirect('/login', 'dashboard', 'auth'), null);
     assert.equal(resolveUnauthenticatedRedirect('/signup', 'dashboard', 'auth'), null);
-    assert.equal(resolveUnauthenticatedRedirect('/pricing', 'pricing', undefined), null);
+    assert.equal(resolveUnauthenticatedRedirect('/pricing', 'not_found', undefined), null);
     assert.equal(resolveUnauthenticatedRedirect('/privacy', 'privacy', undefined), null);
     assert.equal(resolveUnauthenticatedRedirect('/admin', 'admin', undefined), null);
     assert.equal(

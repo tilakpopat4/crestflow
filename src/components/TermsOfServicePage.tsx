@@ -3,7 +3,7 @@
 import React from 'react';
 
 interface TermsOfServicePageProps {
-  onNavigate?: (route: 'privacy' | 'terms' | 'contact' | 'refund' | 'pricing') => void;
+  onNavigate?: (route: 'privacy' | 'terms' | 'contact' | 'refund') => void;
 }
 
 export default function TermsOfServicePage({ onNavigate }: TermsOfServicePageProps) {
