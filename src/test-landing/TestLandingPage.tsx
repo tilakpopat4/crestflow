@@ -178,15 +178,15 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
         </div>
       </header>
 
-      {/* First screen: Centered Hero + Centered 4 Bento Tiles */}
-      <div className="flex w-full flex-col">
+      {/* First screen: Hero + 4 Bento Bubbles */}
+      <div className="flex w-full flex-col lg:min-h-screen lg:justify-center">
         <main
           id="top"
-          className="mx-auto flex w-full max-w-[1600px] flex-col items-center px-6 pt-32 pb-12 sm:px-10 lg:px-12 lg:pt-36 lg:pb-16"
+          className="mx-auto flex w-full max-w-[1600px] flex-1 min-h-0 px-6 pt-32 pb-10 sm:px-10 lg:px-12 lg:py-12"
         >
-          <div className="flex w-full flex-col items-center gap-12 lg:gap-14">
-            {/* Centered Hero Copy */}
-            <div className="flex items-center justify-center text-center">
+          <div className="grid w-full grid-cols-1 items-center gap-12 lg:h-full lg:grid-cols-12 lg:gap-8">
+            {/* Left Hero Copy */}
+            <div className="lg:col-span-5 flex items-center">
               <h1 className="lt-font-hero text-[44px] leading-[1.08] tracking-[-0.02em] text-[#111111] sm:text-[56px] lg:text-[64px]">
                 <span className="block">Meet Crestflow</span>
                 <span className="block">For those who</span>
@@ -208,8 +208,8 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
               </h1>
             </div>
 
-            {/* Centered 12-column Bento Grid */}
-            <div className="mx-auto w-full max-w-[1160px]">
+            {/* Right 2-column Animated Bubble Grid */}
+            <div className="lg:col-span-7 lg:h-full lg:min-h-0">
               <BentoBubbles paused={introBlocking} />
             </div>
           </div>
