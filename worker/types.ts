@@ -48,6 +48,7 @@ export interface Env {
   RATE_LIMIT_KV?: KVNamespace;
   RELEASES_KV?: KVNamespace;
   UPLOADTHING_TOKEN?: string;
+  LICENSE_ED25519_PRIVATE_KEY?: string;
   BASE_URL?: string;
   CRON_SECRET?: string;
 

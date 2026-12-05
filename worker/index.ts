@@ -53,6 +53,7 @@ import {
 import { handleLandingMediaUpload, handleGetLandingVideo, handleGetLandingPoster, handleDeleteLandingMedia } from './routes/landingMedia';
 import { handleSaveGstProfile, handleIssueGstInvoice, handleCancelGstInvoice } from './routes/gst';
 import { handleWindowsUpdateFeed } from './routes/windowsUpdates';
+import { handleLicenseRequest } from './routes/license';
 
 async function handleRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
@@ -101,6 +102,9 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       }
       if (url.pathname === '/api/me' && request.method === 'GET') {
         return await handleGetMe(request, env);
+      }
+      if ((url.pathname === '/api/license/activate' || url.pathname === '/api/license/refresh') && request.method === 'POST') {
+        return await handleLicenseRequest(request, env);
       }
       if (url.pathname === '/api/cancel-subscription' && request.method === 'POST') {
         return await handleCancelSubscription(request, env);

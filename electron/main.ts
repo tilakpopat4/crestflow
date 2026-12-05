@@ -158,6 +158,13 @@ app.whenReady().then(async () => {
   const check = await licenseManager.verify();
   mainWindow = createWindow(check.valid, check.reason);
 
+  const lockToPaywall = (reason: string) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      void mainWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(buildPaywallHtml(reason))}`);
+    }
+  };
+  licenseManager.startRefreshTimer(lockToPaywall);
+
   ipcMain.handle('crestflow:get-version', () => app.getVersion());
   ipcMain.handle('crestflow:license-status', () => licenseManager.verify());
   ipcMain.handle('crestflow:submit-license', async (_e, token: string) => {
@@ -171,6 +178,7 @@ app.whenReady().then(async () => {
   });
 
   ipcMain.handle('crestflow:open-external', async (_e, url: string) => {
+    await licenseManager.requireLicense();
     try {
       const parsed = new URL(url);
       if (!ALLOWED_EXTERNAL_ORIGINS.has(parsed.origin)) return false;
@@ -182,7 +190,8 @@ app.whenReady().then(async () => {
   });
 
   ipcMain.handle('crestflow:check-updates', async () => {
-    const token = licenseManager.getStoredToken();
+    const license = await licenseManager.requireLicense();
+    const token = license.token || licenseManager.getStoredToken();
     if (!token) return { updateAvailable: false, error: 'License token required.' };
     try {
       const result = await fetchAndDownloadSignedUpdate({
