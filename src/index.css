@@ -96,10 +96,14 @@
 
 @layer base {
   :root {
-    --logo-color: #111111;
+    --logo-color: #f5f5f5;
     color-scheme: dark;
     font-family: var(--font-sans);
     accent-color: var(--c-gray-100);
+  }
+
+  :root[data-theme="light"] {
+    --logo-color: #111111;
   }
 
   :root[data-theme="dark"] {
