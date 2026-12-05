@@ -20,8 +20,10 @@ files:
   - "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}"
   - "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}"
 
-# Do not publish directly from electron-builder; CI uploads verified artifacts to private Cloudflare R2.
-publish: null
+# Generate latest.yml locally; --publish never prevents electron-builder from uploading (CI uploads to private R2).
+publish:
+  provider: generic
+  url: https://crestflow.space/api/updates/win
 
 win:
   target:
