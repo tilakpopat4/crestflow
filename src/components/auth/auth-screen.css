@@ -1,6 +1,7 @@
 /* Light & Reversed Dark monochrome auth styles + GPU breeze animations */
 
 .cf-auth-screen-root {
+  --logo-color: #111111;
   color-scheme: light;
   background-color: #ffffff;
   color: #111111;
@@ -55,6 +56,7 @@
 }
 
 .cf-auth-screen-root.cf-theme-dark {
+  --logo-color: #ffffff;
   color-scheme: dark;
   background-color: #09090b;
   color: #ffffff;
