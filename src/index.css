@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 
+.logo {
+  color: var(--logo-color, var(--text-primary, #F7F7F8));
+}
+
 /* Self-hosted sans family (400/600; 500/700 synthesize cleanly or fall back to system UI) */
 @font-face {
   font-family: 'Inter';

@@ -82,7 +82,7 @@ export default function Sidebar({
             isIconOnly ? "justify-center mb-0" : "justify-between gap-2 mb-3"
           )}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 text-text-primary">
             <Logo className="w-8 h-8 shrink-0" />
             <AnimatePresence initial={false}>
               {!isIconOnly && (
