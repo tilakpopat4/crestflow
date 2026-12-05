@@ -67,8 +67,7 @@ export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({ onScro
                     className="h-8 sm:h-9 w-auto select-none object-contain"
                   />
                 </a>
-                <span className="lt-font-sub inline-flex items-center gap-2 rounded-full border border-[#27272A] bg-[#1B1B20] px-3 py-1 text-[11.5px] text-[#D4D4D8]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FAF6E8]" aria-hidden="true" />
+                <span className="lt-font-sub inline-flex items-center gap-1 rounded-full bg-[#1B1B20] px-3 py-1 text-[11.5px] text-[#D4D4D8]">
                   Built by <span className="font-semibold text-[#FFFFFF]">Team RGB dev</span>
                 </span>
               </div>

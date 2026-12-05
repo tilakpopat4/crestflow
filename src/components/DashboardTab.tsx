@@ -11,7 +11,6 @@ import {
   buildClientsCsv,
   buildInvoicesCsv,
   buildWorkItemsCsv,
-  buildWorkspaceBackupJson,
   downloadExportFile,
 } from '../lib/workspaceExport';
 import StickyNotesWidget from './StickyNotesWidget';
@@ -72,13 +71,6 @@ export default function DashboardTab({
     batchReplaceClients,
     batchReplaceAllInvoices: batchReplaceAll,
   });
-
-  const handleExportJsonBackup = () => {
-    trackAccessEvent('export_clicked', { format: 'json', source: 'dashboard' });
-    const stamp = new Date().toISOString().slice(0, 10);
-    const json = buildWorkspaceBackupJson({ profile, clients, workItems, invoices });
-    downloadExportFile(`crestflow-backup-${stamp}.json`, json, 'application/json;charset=utf-8');
-  };
 
   const handleExportCsvFiles = () => {
     trackAccessEvent('export_clicked', { format: 'csv', source: 'dashboard' });
@@ -169,20 +161,24 @@ export default function DashboardTab({
   const trialInvoicedTotal = invoices.reduce((sum, inv) => sum + (Number(inv.totalAmount) || 0), 0);
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 w-full min-w-0">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 flex-wrap">
+    <div className="p-5 sm:p-8 lg:px-12 lg:py-8 max-w-7xl mx-auto space-y-8 w-full min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex items-end gap-3 flex-wrap">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">Dashboard</h2>
-            <p className="text-text-secondary mt-1 text-sm">Financial overview.</p>
+            <span className="cf-editorial-label opacity-65 block mb-1.5">
+              Financial Overview
+            </span>
+            <h1 className="font-sans text-[1.75rem] sm:text-[2.125rem] font-semibold leading-[1.1] tracking-[-0.03em] text-text-primary">
+              Dashboard
+            </h1>
           </div>
           {isExploring && (
-            <span className="text-xs font-medium text-text-primary bg-bg-surface-raised px-[11px] py-[5px] rounded-full">
+            <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.08em] text-text-secondary bg-bg-surface border border-border-default px-2.5 py-1 rounded-full mb-1">
               Sample data
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2 flex-wrap shrink-0">
+        <div className="flex items-center gap-2.5 flex-wrap shrink-0">
           {localStorage.getItem('clients') || localStorage.getItem('monthlyWork') ? (
             <Button
               variant="secondary"
@@ -196,9 +192,6 @@ export default function DashboardTab({
               <span className="hidden min-[380px]:inline">Migrate</span>
             </Button>
           ) : null}
-          <Button variant="secondary" size="sm" onClick={handleExportJsonBackup}>
-            <DownloadCloud size={13} /> Export JSON
-          </Button>
           <Button variant="secondary" size="sm" onClick={handleExportCsvFiles}>
             <DownloadCloud size={13} /> Export CSV
           </Button>
@@ -212,6 +205,11 @@ export default function DashboardTab({
           >
             {!access.canWrite ? <Lock size={12} /> : <UploadCloud size={13} />} Import
           </Button>
+          {onNavigateToInvoices && (
+            <Button variant="primary" size="sm" onClick={onNavigateToInvoices}>
+              Issue Invoice
+            </Button>
+          )}
           <input type="file" accept=".json" ref={fileInputRef} onChange={handleImport} className="hidden" />
         </div>
       </div>
@@ -227,33 +225,36 @@ export default function DashboardTab({
       />
 
       {/* Metric Cards: Top Financial Pulse Hero */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
-        <StatCard label="Total Earned This Month" value={`₹${metrics.totalEarned.toLocaleString('en-IN')}`} icon={<IndianRupee size={16} strokeWidth={1.5} />} comparison={`${metrics.totalInvoicesThisMonth} this month`} />
-        <StatCard label="Total Due" value={`₹${metrics.totalDue.toLocaleString('en-IN')}`} icon={<Clock size={16} strokeWidth={1.5} />} comparison="Active clients" />
-        <StatCard label="Overdue Amount" value={`₹${metrics.overdueAmount.toLocaleString('en-IN')}`} icon={<AlertCircle size={16} strokeWidth={1.5} className="text-text-secondary" />} comparison={metrics.overdueAmount > 0 ? 'Past due date' : 'On time'} />
-        <StatCard label="Invoices Issued" value={metrics.totalInvoicesThisMonth} icon={<TrendingUp size={16} strokeWidth={1.5} />} comparison="This month" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <StatCard label="Earned / Month" value={`₹${metrics.totalEarned.toLocaleString('en-IN')}`} icon={<IndianRupee size={15} strokeWidth={1.5} />} comparison={`${metrics.totalInvoicesThisMonth} this month`} />
+        <StatCard label="Total Due" value={`₹${metrics.totalDue.toLocaleString('en-IN')}`} icon={<Clock size={15} strokeWidth={1.5} />} comparison="Active clients" />
+        <StatCard label="Overdue" value={`₹${metrics.overdueAmount.toLocaleString('en-IN')}`} accentColor="red" icon={<AlertCircle size={15} strokeWidth={1.5} className="text-accent-critical" />} comparison={metrics.overdueAmount > 0 ? 'Past due date' : 'On time'} />
+        <StatCard label="Issued" value={metrics.totalInvoicesThisMonth} icon={<TrendingUp size={15} strokeWidth={1.5} />} comparison="This month" />
       </div>
 
-      <div className="bg-bg-surface-raised border border-border-default p-4 sm:p-6 rounded-lg flex flex-col min-w-0">
+      <div className="bg-bg-surface border border-border-default p-6 sm:p-8 rounded-[16px] flex flex-col min-w-0">
         <RevenueComparisonChart invoices={invoices} freelanceStartDate={profile?.freelanceStartDate} workItems={workItems} onNavigateToInvoices={onNavigateToInvoices} />
       </div>
 
       <DashboardRecentInvoices recentInvoices={recentInvoices} toggleInvoiceStatus={toggleInvoiceStatus} deleteInvoice={deleteInvoice} onNavigateToInvoices={onNavigateToInvoices} />
 
-      <div className="bg-bg-surface-raised border border-border-default p-4 sm:p-6 rounded-lg">
+      <div className="bg-bg-surface border border-border-default p-5 sm:p-6 rounded-[12px]">
         <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 ${activeWorkspaceTool !== 'none' ? 'mb-4' : ''}`}>
-          <h3 className="text-xs sm:text-sm font-semibold text-text-primary uppercase tracking-wider">Workspace Tools</h3>
-          <div className="inline-flex gap-1 p-1 bg-bg-surface rounded-lg shrink-0 self-start sm:self-auto flex-wrap">
-            <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'notes' ? 'none' : 'notes'))} className={`px-3 py-1.5 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'notes' ? 'bg-pill-active-bg text-pill-active-fg font-semibold' : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'}`}>
+          <div>
+            <span className="cf-editorial-label opacity-65 block mb-0.5">Utilities</span>
+            <h3 className="font-sans text-base sm:text-lg font-semibold tracking-[-0.02em] text-text-primary">Workspace Tools</h3>
+          </div>
+          <div className="inline-flex gap-1 p-1 bg-bg-app border border-border-default rounded-[8px] shrink-0 self-start sm:self-auto flex-wrap">
+            <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'notes' ? 'none' : 'notes'))} className={`px-3 py-1.5 rounded-[6px] text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'notes' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg font-normal hover:bg-pill-hover-bg hover:text-pill-hover-fg'}`}>
               <StickyNoteIcon size={13} strokeWidth={1.5} /> Notes
             </button>
             {isAiEnabled && (
-              <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'ai' ? 'none' : 'ai'))} className={`px-3 py-1.5 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'ai' ? 'bg-pill-active-bg text-pill-active-fg font-semibold' : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'}`}>
+              <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'ai' ? 'none' : 'ai'))} className={`px-3 py-1.5 rounded-[6px] text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'ai' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg font-normal hover:bg-pill-hover-bg hover:text-pill-hover-fg'}`}>
                 <FileText size={13} strokeWidth={1.5} /> AI Summarizer
               </button>
             )}
             {journey && (
-              <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'milestones' ? 'none' : 'milestones'))} className={`px-3 py-1.5 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'milestones' ? 'bg-pill-active-bg text-pill-active-fg font-semibold' : 'bg-transparent text-pill-inactive-fg font-medium hover:bg-pill-hover-bg hover:text-pill-hover-fg'}`}>
+              <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'milestones' ? 'none' : 'milestones'))} className={`px-3 py-1.5 rounded-[6px] text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'milestones' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg font-normal hover:bg-pill-hover-bg hover:text-pill-hover-fg'}`}>
                 <Award size={13} strokeWidth={1.5} /> Milestones
               </button>
             )}

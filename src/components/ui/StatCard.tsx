@@ -23,9 +23,9 @@ export function StatCard({
   comparison,
   sublabel,
   subtext,
-  alert: _alert = false,
-  accentColor: _accentColor = 'default',
-  useDisplayFont: _useDisplayFont = false,
+  alert = false,
+  accentColor = 'default',
+  useDisplayFont: _useDisplayFont = true,
   icon,
   action,
   className,
@@ -36,31 +36,35 @@ export function StatCard({
     if (React.isValidElement(icon)) return icon;
     if (typeof icon === 'function' || (typeof icon === 'object' && icon !== null)) {
       const IconComp = icon as React.ComponentType<{ size?: number; className?: string }>;
-      return <IconComp size={16} />;
+      return <IconComp size={15} />;
     }
     return <>{icon}</>;
   };
 
   const footerPrimary = comparison ?? subtext;
+  const isCritical = alert || accentColor === 'red' || accentColor === 'rose';
 
   return (
     <div
       className={cn(
-        'bg-bg-surface-raised border border-border-default rounded-lg p-4 sm:p-5 flex flex-col justify-between transition-colors duration-150 contain-paint',
+        'bg-bg-surface border border-border-default rounded-[12px] p-5 sm:p-6 flex flex-col justify-between transition-colors duration-150 contain-paint',
         className,
       )}
       {...props}
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="text-xs font-medium text-text-secondary uppercase tracking-wider leading-snug">
+        <div className="cf-editorial-label opacity-70 leading-snug">
           {label}
         </div>
-        {icon && <div className="text-text-secondary shrink-0">{renderIcon()}</div>}
+        {icon && <div className="text-text-secondary opacity-65 shrink-0">{renderIcon()}</div>}
       </div>
 
       <div className="mt-2.5 flex items-baseline justify-between gap-2 flex-wrap">
         <div
-          className="text-2xl font-bold tracking-tight tabular-figures leading-none text-text-primary"
+          className={cn(
+            'font-sans text-[1.75rem] sm:text-[2rem] font-semibold tracking-[-0.025em] tabular-figures leading-none',
+            isCritical ? 'text-accent-critical' : 'text-text-primary',
+          )}
         >
           {value}
         </div>
@@ -68,7 +72,7 @@ export function StatCard({
       </div>
 
       {(footerPrimary || sublabel) && (
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-text-secondary tabular-figures">
+        <div className="mt-3 flex items-center justify-between gap-2 text-xs text-text-secondary tabular-figures">
           {footerPrimary ? <span>{footerPrimary}</span> : <span />}
           {sublabel && <span className="truncate">{sublabel}</span>}
         </div>

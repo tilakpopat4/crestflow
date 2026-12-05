@@ -146,6 +146,27 @@ export default function RevenueComparisonChart({
             <span className="-mb-2">₹0</span>
           </div>
 
+          {/* Variation 5 Architectural Revenue Bars */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-end gap-1.5 sm:gap-2 px-1 border-b border-border-default group-data-off-now/plot:hidden"
+          >
+            {months.map((p, i) => {
+              const pct = Math.max(p.now > 0 ? 4 : 1.5, Math.min(100, (p.now / MAX) * 100));
+              const isHighlighted = active !== null ? i === active : i === months.length - 1;
+              return (
+                <div key={`bar-${p.year}-${p.month}`} className="flex-1 h-full flex items-end">
+                  <div
+                    className={`w-full rounded-t-[4px] transition-colors duration-150 ${
+                      isHighlighted ? 'bg-text-primary' : 'bg-border-default'
+                    }`}
+                    style={{ height: `${pct}%` }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+
           <svg
             role="img"
             aria-label={`Monthly revenue comparison chart from ${months[0]?.month} to ${last?.month}`}
@@ -158,7 +179,7 @@ export default function RevenueComparisonChart({
               fill="none"
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
-              className="stroke-border-default"
+              className="stroke-border-default/70"
             />
             <path
               d="M0 200H600"
@@ -173,16 +194,7 @@ export default function RevenueComparisonChart({
               strokeWidth="1.5"
               strokeDasharray="4 4"
               vectorEffect="non-scaling-stroke"
-              className="stroke-text-secondary group-data-off-prev/plot:hidden"
-            />
-            <path
-              d={line('now')}
-              fill="none"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-              className="stroke-text-primary group-data-off-now/plot:hidden"
+              className="stroke-text-secondary/75 group-data-off-prev/plot:hidden"
             />
           </svg>
 
@@ -194,9 +206,9 @@ export default function RevenueComparisonChart({
             <circle
               cx={left(months.length - 1)}
               cy={yAt(last.now)}
-              r="5"
+              r="4.5"
               strokeWidth="2"
-              className="fill-accent-critical stroke-bg-surface-raised"
+              className="fill-accent-critical stroke-bg-surface"
             />
             <text
               x={left(months.length - 1)}

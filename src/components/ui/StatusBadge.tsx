@@ -39,24 +39,24 @@ type BadgeStyle = {
 };
 
 const STATUS_STYLE_MAP: Record<string, BadgeStyle> = {
-  paid: { container: 'bg-badge-paid-bg text-badge-paid-fg text-xs font-semibold', icon: 'check' },
-  active: { container: 'bg-badge-paid-bg text-badge-paid-fg text-xs font-semibold', icon: 'check' },
-  approved: { container: 'bg-badge-paid-bg text-badge-paid-fg text-xs font-semibold', icon: 'check' },
-  accepted: { container: 'bg-badge-paid-bg text-badge-paid-fg text-xs font-semibold', icon: 'check' },
+  paid: { container: 'bg-badge-paid-bg text-badge-paid-fg text-[11px] font-semibold uppercase tracking-[0.04em]', icon: 'check' },
+  active: { container: 'bg-badge-paid-bg text-badge-paid-fg text-[11px] font-semibold uppercase tracking-[0.04em]', icon: 'check' },
+  approved: { container: 'bg-badge-paid-bg text-badge-paid-fg text-[11px] font-semibold uppercase tracking-[0.04em]', icon: 'check' },
+  accepted: { container: 'bg-badge-paid-bg text-badge-paid-fg text-[11px] font-semibold uppercase tracking-[0.04em]', icon: 'check' },
 
-  pending: { container: 'bg-badge-pending-bg text-badge-pending-fg text-xs font-medium', icon: 'clock' },
-  invoiced: { container: 'bg-badge-pending-bg text-badge-pending-fg text-xs font-medium', icon: 'clock' },
-  grace: { container: 'bg-badge-pending-bg text-badge-pending-fg text-xs font-medium', icon: 'clock' },
-  pending_review: { container: 'bg-badge-pending-bg text-badge-pending-fg text-xs font-medium', icon: 'clock' },
+  pending: { container: 'bg-badge-pending-bg text-badge-pending-fg border border-border-default text-[11px] font-medium uppercase tracking-[0.04em]', icon: 'clock' },
+  invoiced: { container: 'bg-badge-pending-bg text-badge-pending-fg border border-border-default text-[11px] font-medium uppercase tracking-[0.04em]', icon: 'clock' },
+  grace: { container: 'bg-badge-pending-bg text-badge-pending-fg border border-border-default text-[11px] font-medium uppercase tracking-[0.04em]', icon: 'clock' },
+  pending_review: { container: 'bg-badge-pending-bg text-badge-pending-fg border border-border-default text-[11px] font-medium uppercase tracking-[0.04em]', icon: 'clock' },
 
-  overdue: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[15px] font-bold', icon: 'alert' },
-  expired: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[15px] font-bold', icon: 'alert' },
-  declined: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[15px] font-bold', icon: 'alert' },
-  changes_requested: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[15px] font-bold', icon: 'alert' },
+  overdue: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[11px] font-semibold uppercase tracking-[0.04em]', icon: 'alert' },
+  expired: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[11px] font-semibold uppercase tracking-[0.04em]', icon: 'alert' },
+  declined: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[11px] font-semibold uppercase tracking-[0.04em]', icon: 'alert' },
+  changes_requested: { container: 'bg-badge-overdue-bg text-badge-overdue-fg text-[11px] font-semibold uppercase tracking-[0.04em]', icon: 'alert' },
 
-  draft: { container: 'bg-badge-draft-bg text-badge-draft-fg text-xs font-medium', icon: 'draft' },
-  uninvoiced: { container: 'bg-badge-draft-bg text-badge-draft-fg text-xs font-medium', icon: 'draft' },
-  closed: { container: 'bg-badge-draft-bg text-badge-draft-fg text-xs font-medium', icon: 'draft' },
+  draft: { container: 'bg-badge-draft-bg text-badge-draft-fg text-[11px] font-medium uppercase tracking-[0.04em]', icon: 'draft' },
+  uninvoiced: { container: 'bg-badge-draft-bg text-badge-draft-fg text-[11px] font-medium uppercase tracking-[0.04em]', icon: 'draft' },
+  closed: { container: 'bg-badge-draft-bg text-badge-draft-fg text-[11px] font-medium uppercase tracking-[0.04em]', icon: 'draft' },
 };
 
 /**
@@ -86,12 +86,12 @@ export function StatusBadge({
   const content = (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full whitespace-nowrap',
+        'inline-flex items-center gap-1 px-2.5 py-1 rounded-full whitespace-nowrap leading-none',
         style.container,
         className,
       )}
     >
-      {showIndicator && <Icon size={14} strokeWidth={1.5} aria-hidden="true" />}
+      {showIndicator && <Icon size={12} strokeWidth={2} aria-hidden="true" />}
       <span>{displayLabel}</span>
     </span>
   );

@@ -39,7 +39,7 @@ export function DataTable<T>({
   return (
     <div
       className={cn(
-        "w-full overflow-x-auto rounded-lg border border-border-default bg-bg-surface select-none",
+        "w-full overflow-x-auto rounded-[12px] border border-border-default bg-bg-app select-none",
         className
       )}
     >
@@ -51,7 +51,7 @@ export function DataTable<T>({
                 key={col.key}
                 style={{ width: col.width }}
                 className={cn(
-                  "py-3 px-4 text-xs font-semibold uppercase tracking-wider text-table-header-fg select-none whitespace-nowrap",
+                  "py-3.5 px-4 text-[11px] font-semibold uppercase tracking-[0.05em] text-table-header-fg select-none whitespace-nowrap",
                   col.align === 'right' && "text-right",
                   col.align === 'center' && "text-center",
                   col.className

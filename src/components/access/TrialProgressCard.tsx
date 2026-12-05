@@ -68,7 +68,7 @@ export function TrialProgressCard({
                       benefit: 'Choose a monthly, quarterly, or yearly plan to keep working smoothly.',
                     })
               }
-              className="px-3 py-1.5 rounded-lg bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary text-xs font-semibold border-0 cursor-pointer inline-flex items-center gap-1"
+              className="px-3 py-1.5 rounded-[8px] bg-btn-critical-bg text-btn-critical-fg text-xs font-medium border-0 cursor-pointer inline-flex items-center gap-1 hover:opacity-90"
             >
               <span>Choose plan</span>
               <ArrowUpRight size={13} />
@@ -85,26 +85,26 @@ export function TrialProgressCard({
         </div>
       )}
 
-      <div className="rounded-xl bg-bg-surface border border-border-default p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-[12px] bg-bg-surface border border-border-default p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-2 flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-text-primary">
+            <span className="cf-editorial-label text-text-primary">
               Trial Progress · Day {day} of 7
             </span>
             <span className="text-text-secondary tabular-figures">
               {access.daysLeft} {access.daysLeft === 1 ? 'day' : 'days'} left
             </span>
           </div>
-          <p className="text-xs text-text-primary">
+          <p className="text-xs text-text-secondary">
             You have invoiced{' '}
             <span className="font-semibold text-text-primary tabular-figures">{formattedTotal}</span>{' '}
             and tracked{' '}
             <span className="font-semibold text-text-primary tabular-figures">{deliverablesCount}</span>{' '}
             {deliverablesCount === 1 ? 'deliverable' : 'deliverables'}.
           </p>
-          <div className="h-1.5 w-full rounded-full bg-bg-surface-raised overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-border-default overflow-hidden">
             <div
-              className="h-full rounded-full bg-bg-surface-raised"
+              className="h-full rounded-full bg-text-primary"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -120,7 +120,7 @@ export function TrialProgressCard({
                   benefit: 'Lock in CrestFlow Pro from ₹58/month with Yearly billing.',
                 })
           }
-          className="px-[15px] py-[9px] rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 text-xs font-semibold text-text-primary shrink-0 cursor-pointer transition-colors"
+          className="px-4 py-2 rounded-[8px] bg-bg-app hover:bg-bg-surface border border-border-default text-xs font-medium text-text-primary shrink-0 cursor-pointer transition-colors"
         >
           View plans
         </button>

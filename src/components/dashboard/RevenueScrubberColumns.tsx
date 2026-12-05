@@ -55,7 +55,7 @@ export const RevenueScrubberColumns: React.FC<RevenueScrubberColumnsProps> = ({
 
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute top-0 z-20 hidden w-44 rounded-lg bg-bg-surface border border-border-default p-3 text-left text-xs group-data-active/pt:block sm:w-48 ${
+              className={`pointer-events-none absolute top-0 z-20 hidden w-44 rounded-[10px] bg-bg-app border border-border-default p-3 text-left text-xs cf-nav-active-3d group-data-active/pt:block sm:w-48 ${
                 i < months.length / 2 ? 'left-[calc(50%+12px)]' : 'right-[calc(50%+12px)]'
               }`}
             >

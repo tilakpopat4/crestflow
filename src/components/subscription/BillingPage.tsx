@@ -10,7 +10,6 @@ import {
   buildClientsCsv,
   buildInvoicesCsv,
   buildWorkItemsCsv,
-  buildWorkspaceBackupJson,
   downloadExportFile,
 } from '../../lib/workspaceExport';
 import { trackAccessEvent } from '../../lib/analytics';
@@ -81,13 +80,6 @@ export default function BillingPage({
     } finally {
       setCancelling(false);
     }
-  };
-
-  const handleExportJson = () => {
-    trackAccessEvent('export_clicked', { format: 'json', source: 'billing' });
-    const stamp = new Date().toISOString().slice(0, 10);
-    const json = buildWorkspaceBackupJson({ clients, workItems, invoices });
-    downloadExportFile(`crestflow-backup-${stamp}.json`, json, 'application/json;charset=utf-8');
   };
 
   const handleExportCsv = () => {
@@ -224,13 +216,6 @@ export default function BillingPage({
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleExportJson}
-                className="px-3 py-2 rounded-lg bg-bg-surface-raised border border-border-default text-xs font-medium text-text-primary inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <Download size={13} /> Export JSON
-              </button>
               <button
                 type="button"
                 onClick={handleExportCsv}

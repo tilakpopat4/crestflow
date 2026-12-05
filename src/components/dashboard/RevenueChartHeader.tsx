@@ -50,19 +50,16 @@ export const RevenueChartHeader: React.FC<RevenueChartHeaderProps> = ({
   }
 
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-6">
+    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 mb-7">
       <div className="max-w-xl min-w-0">
-        <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
-          Net Revenue (INR)
-        </p>
         <h3
           id={`chart-title-${chartId}`}
-          className="mt-1 text-base sm:text-lg font-semibold text-text-primary tracking-tight tabular-figures"
+          className="font-sans text-lg sm:text-xl font-semibold tracking-[-0.02em] text-text-primary leading-tight"
         >
-          {headline}
+          Net Revenue (INR)
         </h3>
-        <p className="mt-0.5 text-xs text-text-secondary">
-          {periodLabel}{totalPrev > 0 ? ` · vs ${comparisonLabel}` : ''}
+        <p className="mt-1 text-sm text-text-secondary tabular-figures">
+          {headline} · {periodLabel}{totalPrev > 0 ? ` · vs ${comparisonLabel}` : ''}
         </p>
       </div>
 
@@ -72,13 +69,13 @@ export const RevenueChartHeader: React.FC<RevenueChartHeaderProps> = ({
           type="button"
           aria-pressed={shown.now}
           onClick={() => toggle('now')}
-          className="group/key inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs whitespace-nowrap bg-pill-active-bg text-pill-active-fg font-semibold border-0 transition-colors duration-150 aria-[pressed=false]:text-pill-inactive-fg aria-[pressed=false]:bg-transparent aria-[pressed=false]:font-medium aria-[pressed=false]:hover:bg-pill-hover-bg aria-[pressed=false]:hover:text-pill-hover-fg aria-[pressed=false]:line-through"
+          className="group/key inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-3 text-xs whitespace-nowrap bg-pill-active-bg text-pill-active-fg font-medium border border-transparent transition-colors duration-150 aria-[pressed=false]:text-pill-inactive-fg aria-[pressed=false]:bg-bg-app aria-[pressed=false]:border-border-default aria-[pressed=false]:font-normal aria-[pressed=false]:hover:text-pill-hover-fg aria-[pressed=false]:line-through"
         >
           <span
             aria-hidden="true"
-            className="flex size-3.5 shrink-0 items-center justify-center"
+            className="flex size-3 shrink-0 items-center justify-center"
           >
-            <span className="h-0.5 w-3.5 shrink-0 rounded-full bg-current" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-current" />
           </span>
           <span>{seriesButtonLabel}</span>
         </button>
@@ -87,7 +84,7 @@ export const RevenueChartHeader: React.FC<RevenueChartHeaderProps> = ({
           type="button"
           aria-pressed={shown.prev}
           onClick={() => toggle('prev')}
-          className="group/key inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs whitespace-nowrap bg-pill-active-bg text-pill-active-fg font-semibold border-0 transition-colors duration-150 aria-[pressed=false]:text-pill-inactive-fg aria-[pressed=false]:bg-transparent aria-[pressed=false]:font-medium aria-[pressed=false]:hover:bg-pill-hover-bg aria-[pressed=false]:hover:text-pill-hover-fg aria-[pressed=false]:line-through"
+          className="group/key inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-3 text-xs whitespace-nowrap bg-bg-app text-text-primary border border-border-default font-medium transition-colors duration-150 aria-[pressed=false]:text-pill-inactive-fg aria-[pressed=false]:bg-transparent aria-[pressed=false]:font-normal aria-[pressed=false]:hover:text-pill-hover-fg aria-[pressed=false]:line-through"
         >
           <span
             aria-hidden="true"

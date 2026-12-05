@@ -13,7 +13,7 @@ export function Card({ className, children, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        "bg-bg-surface-raised border border-border-default rounded-lg p-4 sm:p-5 transition-colors duration-150",
+        "bg-bg-surface border border-border-default rounded-[12px] p-5 sm:p-6 transition-colors duration-150",
         className
       )}
       {...props}
@@ -37,7 +37,7 @@ export function CardHeader({ className, children, ...props }: CardProps) {
 export function CardTitle({ className, children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-sm font-semibold text-text-primary tracking-tight", className)}
+      className={cn("font-sans text-base sm:text-lg font-semibold text-text-primary tracking-[-0.02em]", className)}
       {...props}
     >
       {children}

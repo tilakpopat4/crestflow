@@ -12,7 +12,6 @@ import {
   buildClientsCsv,
   buildInvoicesCsv,
   buildWorkItemsCsv,
-  buildWorkspaceBackupJson,
   downloadExportFile,
 } from '../../lib/workspaceExport';
 
@@ -54,14 +53,6 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
         benefit: TRIAL_PROMISE_COPY,
       });
     }
-  };
-
-  const handleExportJson = () => {
-    trackAccessEvent('export_clicked', { format: 'json', state: access.state });
-    const json = buildWorkspaceBackupJson({ profile, clients, workItems, invoices });
-    const stamp = new Date().toISOString().slice(0, 10);
-    downloadExportFile(`crestflow-backup-${stamp}.json`, json, 'application/json;charset=utf-8');
-    showToast('Full workspace JSON backup downloaded.', 'success');
   };
 
   const handleExportCsvAll = () => {
@@ -179,14 +170,6 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleExportJson}
-            className="px-[13px] py-[7px] rounded-lg bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 text-xs font-medium text-text-primary inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-          >
-            <Download size={13} />
-            <span>Export JSON</span>
-          </button>
           <button
             type="button"
             onClick={handleExportCsvAll}

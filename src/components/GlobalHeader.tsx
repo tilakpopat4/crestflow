@@ -69,15 +69,15 @@ export default function GlobalHeader({
   });
 
   return (
-    <header className="sticky top-0 z-30 bg-bg-surface border-b border-border-default px-3 pt-[max(env(safe-area-inset-top),0.625rem)] pb-2.5 md:px-6 md:py-2 transition-colors duration-150">
+    <header className="sticky top-0 z-30 bg-bg-app border-b border-border-default px-3 pt-[max(env(safe-area-inset-top),0.625rem)] pb-2.5 md:px-8 md:py-3 transition-colors duration-150">
       <div className="max-w-[1280px] mx-auto flex flex-wrap md:flex-nowrap items-center justify-between gap-2 md:gap-4">
         <div className="flex items-center gap-2 md:hidden shrink-0">
           <Logo className="w-7 h-7" />
-          <span className="inline-flex items-start gap-1">
+          <span className="inline-flex items-baseline gap-1.5">
             <BrandWordmark className="h-[18px]" />
             <span className="sr-only">CrestFlow</span>
             {(access.state === 'active' || access.state === 'grace') && (
-              <span className="px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-wider uppercase rounded-full bg-bg-surface-raised text-text-primary shrink-0 -mt-0.5">
+              <span className="font-mono px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-[0.1em] uppercase rounded-[4px] bg-text-primary text-bg-app shrink-0">
                 PRO
               </span>
             )}
@@ -96,9 +96,9 @@ export default function GlobalHeader({
           </button>
         )}
 
-        <div ref={search.searchRef} className="relative w-full md:w-auto md:flex-1 md:max-w-2xl mx-auto md:mx-0 order-last md:order-none min-w-0">
+        <div ref={search.searchRef} className="relative w-full md:w-auto md:flex-1 md:max-w-xl mx-auto md:mx-0 order-last md:order-none min-w-0">
           <div className="relative flex items-center">
-            <Search size={16} strokeWidth={1.5} className="absolute left-3 text-text-secondary pointer-events-none shrink-0" />
+            <Search size={15} strokeWidth={1.5} className="absolute left-3 text-text-secondary pointer-events-none shrink-0" />
             <input
               ref={search.inputRef}
               type="text"
@@ -109,9 +109,9 @@ export default function GlobalHeader({
               }}
               onFocus={() => search.setIsOpen(true)}
               placeholder="Search clients, work items, video links, invoices..."
-              className="w-full h-10 bg-input-bg text-input-fg text-sm pl-9 pr-10 md:pr-20 rounded-lg border border-input-border focus:border-input-border-focus transition-colors duration-150 placeholder:text-input-placeholder"
+              className="w-full h-9 bg-bg-surface text-input-fg text-sm pl-9 pr-10 md:pr-16 rounded-lg border border-input-border focus:bg-bg-app focus:border-input-border-focus transition-colors duration-150 placeholder:text-input-placeholder"
             />
-            <div className="absolute right-3 flex items-center gap-1.5">
+            <div className="absolute right-2.5 flex items-center gap-1.5">
               {globalQuery ? (
                 <button
                   type="button"
@@ -126,7 +126,7 @@ export default function GlobalHeader({
                   <X size={14} strokeWidth={1.5} />
                 </button>
               ) : (
-                <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-xs font-semibold text-text-secondary bg-bg-surface-raised border border-border-default rounded pointer-events-none">
+                <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 font-mono text-[10px] font-normal text-text-secondary bg-bg-app border border-border-default rounded pointer-events-none">
                   ⌘K
                 </kbd>
               )}

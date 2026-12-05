@@ -72,18 +72,18 @@ export default function Sidebar({
     >
       <div
         className={clsx(
-          "hidden md:block border-b border-border-default mb-2 transition-all duration-150",
-          isIconOnly ? "p-3" : "p-6"
+          "hidden md:block transition-all duration-150",
+          isIconOnly ? "p-3 mb-2" : "px-6 pt-7 pb-6"
         )}
       >
         <div
           className={clsx(
             "flex items-center transition-all duration-150",
-            isIconOnly ? "justify-center mb-0" : "justify-between gap-2 mb-3"
+            isIconOnly ? "justify-center" : "justify-between gap-2"
           )}
         >
-          <div className="flex items-center gap-2.5 min-w-0 text-text-primary">
-            <Logo className="w-8 h-8 shrink-0" />
+          <div className="flex items-center gap-2 min-w-0 text-text-primary">
+            <Logo className="w-7 h-7 shrink-0" />
             <AnimatePresence initial={false}>
               {!isIconOnly && (
                 <motion.span
@@ -92,12 +92,12 @@ export default function Sidebar({
                   animate={{ opacity: 1, width: 'auto' }}
                   exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, width: 0 }}
                   transition={{ duration: 0.15 }}
-                  className="inline-flex items-start gap-1.5 whitespace-nowrap"
+                  className="inline-flex items-baseline gap-2 whitespace-nowrap"
                 >
                   <BrandWordmark className="h-[22px]" />
                   <span className="sr-only">CrestFlow</span>
                   {isUpgradedPro && (
-                    <span className="px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-wider uppercase rounded-full bg-bg-surface-raised text-text-primary shrink-0 -mt-0.5">
+                    <span className="font-mono px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-[0.1em] uppercase rounded-[4px] bg-text-primary text-bg-app shrink-0">
                       PRO
                     </span>
                   )}
@@ -109,7 +109,7 @@ export default function Sidebar({
             <button
               type="button"
               onClick={onCollapse}
-              className="p-1.5 rounded-lg text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent shrink-0"
+              className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-app/80 transition-colors duration-150 cursor-pointer border-0 bg-transparent shrink-0"
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
             >
@@ -117,28 +117,19 @@ export default function Sidebar({
             </button>
           )}
         </div>
-        <AnimatePresence initial={false}>
-          {!isIconOnly && (
-            <motion.p
-              key="brand-desc"
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              transition={{ duration: 0.15 }}
-              className="text-xs text-text-secondary overflow-hidden whitespace-nowrap"
-            >
-              Freelancing Client Manager
-            </motion.p>
-          )}
-        </AnimatePresence>
       </div>
 
       <div
         className={clsx(
-          "flex flex-row md:flex-col justify-around md:justify-start flex-1 py-1 md:py-0 md:space-y-1 overflow-x-hidden overflow-y-hidden md:overflow-y-auto transition-all duration-200",
-          isIconOnly ? "px-0.5 md:px-2" : "px-0.5 md:px-4"
+          "flex flex-row md:flex-col justify-around md:justify-start flex-1 py-1 md:py-0 md:space-y-1.5 overflow-x-hidden overflow-y-hidden md:overflow-y-auto transition-all duration-200",
+          isIconOnly ? "px-0.5 md:px-2" : "px-0.5 md:px-5"
         )}
       >
+        {!isIconOnly && (
+          <span className="hidden md:block cf-editorial-label opacity-65 px-3 pb-1 select-none">
+            Menu
+          </span>
+        )}
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -149,11 +140,11 @@ export default function Sidebar({
               onClick={() => setActiveTab(item.id)}
               title={isIconOnly ? item.label : undefined}
               className={clsx(
-                "group relative flex items-center justify-center px-2 md:px-3 py-2 md:py-2.5 rounded-lg text-xs md:text-sm flex-1 md:flex-initial md:w-full md:max-w-none flex-shrink md:flex-shrink-0 min-w-0 min-h-[44px] md:min-h-[40px] border-0 select-none cursor-pointer transition-colors duration-150",
+                "group relative flex items-center justify-center px-2 md:px-3.5 py-2 md:py-2.5 rounded-[8px] text-xs md:text-[13.5px] flex-1 md:flex-initial md:w-full md:max-w-none flex-shrink md:flex-shrink-0 min-w-0 min-h-[44px] md:min-h-[40px] border-0 select-none cursor-pointer transition-all duration-150",
                 isIconOnly ? "md:justify-center" : "md:justify-start md:space-x-3",
                 isActive
-                  ? "bg-pill-active-bg text-pill-active-fg font-semibold"
-                  : "bg-transparent text-pill-inactive-fg font-medium hover:text-pill-hover-fg hover:bg-pill-hover-bg"
+                  ? "bg-bg-app text-text-primary font-medium cf-nav-active-3d"
+                  : "bg-transparent text-text-secondary font-normal hover:text-text-primary hover:bg-bg-app/60"
               )}
             >
               <span
@@ -163,18 +154,18 @@ export default function Sidebar({
                 )}
               >
                 <Icon
-                  size={20}
+                  size={19}
                   strokeWidth={1.5}
                   className={clsx(
-                    isActive ? "text-pill-active-fg" : "text-pill-inactive-fg group-hover:text-pill-hover-fg",
-                    "shrink-0 md:w-[18px] md:h-[18px]"
+                    isActive ? "text-text-primary" : "text-text-secondary group-hover:text-text-primary",
+                    "shrink-0 md:w-[17px] md:h-[17px]"
                   )}
                 />
                 {!isIconOnly && (
                   <span
                     className={clsx(
                       "hidden md:inline-block truncate leading-tight overflow-hidden whitespace-nowrap",
-                      isActive ? "font-semibold text-pill-active-fg" : "text-pill-inactive-fg group-hover:text-pill-hover-fg"
+                      isActive ? "font-medium text-text-primary" : "text-text-secondary group-hover:text-text-primary"
                     )}
                   >
                     {item.label}

@@ -23,26 +23,31 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2",
+        "flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2",
         className
       )}
     >
-      <div className="space-y-1 min-w-0">
+      <div className="space-y-1.5 min-w-0">
         {breadcrumbs && (
-          <div className="text-xs text-text-secondary flex items-center gap-1.5 mb-1">
+          <div className="cf-editorial-label flex items-center gap-1.5 mb-1">
             {breadcrumbs}
           </div>
         )}
-        <h1 className="text-2xl sm:text-3xl font-semibold text-text-primary tracking-tight truncate">
+        {description && !breadcrumbs && (
+          <span className="cf-editorial-label opacity-65 block">
+            {description}
+          </span>
+        )}
+        <h1 className="font-sans text-[1.75rem] sm:text-[2.125rem] font-semibold text-text-primary leading-[1.1] tracking-[-0.03em] truncate">
           {title}
         </h1>
-        {description && (
+        {description && breadcrumbs && (
           <p className="text-sm text-text-secondary max-w-2xl leading-relaxed">
             {description}
           </p>
         )}
       </div>
-      {action && <div className="flex items-center gap-2 shrink-0">{action}</div>}
+      {action && <div className="flex items-center gap-2.5 shrink-0">{action}</div>}
     </div>
   );
 }

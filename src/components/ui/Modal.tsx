@@ -46,12 +46,12 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-app select-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111111]/45 backdrop-blur-[2px] select-none"
       onClick={onClose}
     >
       <div
         className={cn(
-          "w-full bg-bg-surface-raised border border-border-default rounded-xl overflow-hidden transition-colors duration-200 text-text-primary",
+          "w-full bg-bg-app border border-border-default rounded-[16px] overflow-hidden transition-colors duration-200 text-text-primary cf-nav-active-3d",
           maxWidthMap[maxWidth],
           className
         )}
@@ -60,10 +60,10 @@ export function Modal({
         aria-modal="true"
       >
         {(title || description) && (
-          <div className="flex items-start justify-between p-4 sm:p-5 border-b border-border-default">
-            <div className="space-y-0.5 min-w-0 pr-4">
+          <div className="flex items-start justify-between p-5 sm:p-6 border-b border-border-default">
+            <div className="space-y-1 min-w-0 pr-4">
               {title && (
-                <h3 className="text-base font-semibold text-text-primary tracking-tight truncate">
+                <h3 className="font-sans text-lg sm:text-xl font-semibold text-text-primary tracking-[-0.02em] truncate">
                   {title}
                 </h3>
               )}
