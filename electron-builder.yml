@@ -1,0 +1,51 @@
+appId: space.crestflow.desktop
+productName: Crestflow
+copyright: Copyright © 2026 Crestflow
+asar: true
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}"
+  - "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}"
+
+# Do not publish directly from electron-builder; CI uploads verified artifacts to private Cloudflare R2.
+publish: null
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  publisherName: ${env.SIGNING_PUBLISHER_NAME}
+  verifyUpdateCodeSignature: true
+  requestedExecutionLevel: asInvoker
+  sign: electron/sign.cjs
+  signAndEditExecutable: true
+  extraResources: []
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  shortcutName: Crestflow
+  uninstallDisplayName: Crestflow
+  artifactName: Crestflow-Setup-x64.exe
+  include: build/installer.nsh
+  differentialPackage: false
+  warningsAsErrors: true

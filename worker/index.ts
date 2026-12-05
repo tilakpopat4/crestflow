@@ -52,6 +52,7 @@ import {
 } from './routes/entitlementActions';
 import { handleLandingMediaUpload, handleGetLandingVideo, handleGetLandingPoster, handleDeleteLandingMedia } from './routes/landingMedia';
 import { handleSaveGstProfile, handleIssueGstInvoice, handleCancelGstInvoice } from './routes/gst';
+import { handleWindowsUpdateFeed } from './routes/windowsUpdates';
 
 async function handleRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
@@ -262,6 +263,10 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       }
       if (url.pathname === '/api/admin/landing-media' && request.method === 'DELETE') {
         return await handleDeleteLandingMedia(request, env);
+      }
+
+      if (url.pathname === '/api/updates/win/latest.yml' && request.method === 'GET') {
+        return await handleWindowsUpdateFeed(request, env);
       }
 
       return jsonResponse({ error: 'Endpoint not found' }, 404, request, env);

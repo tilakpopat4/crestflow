@@ -15,6 +15,12 @@
 			"remote": true
 		}
 	],
+	"r2_buckets": [
+		{
+			"binding": "RELEASES_BUCKET",
+			"bucket_name": "crestflow-releases"
+		}
+	],
 	// Cloudflare R2 bucket binding for custom videos (uncomment once bucket 'crestflow-videos' is created in Cloudflare Dashboard -> R2)
 	// "r2_buckets": [
 	//   {

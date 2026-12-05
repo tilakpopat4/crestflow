@@ -1,0 +1,127 @@
+name: Windows Desktop Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry-run mode (build, sign, and verify without uploading to R2)'
+        required: true
+        type: boolean
+        default: true
+
+jobs:
+  build-and-sign-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Guard against LICENSE_STUB or bypass on release tags
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $lm = Get-Content -Path "electron/licenseManager.ts" -Raw
+          if ($lm -match "LICENSE_STUB\s*=\s*true") {
+            throw "Release blocked: LICENSE_STUB must be false before tagging a release."
+          }
+          if ($lm -match "LICENSE_BYPASS\s*=\s*true") {
+            throw "Release blocked: LICENSE_BYPASS must be false before tagging a release."
+          }
+
+      - name: Validate required publisher & signing configuration
+        if: github.event_name != 'workflow_dispatch' || inputs.dry_run != true
+        shell: pwsh
+        env:
+          SIGNING_PUBLISHER_NAME: ${{ secrets.SIGNING_PUBLISHER_NAME }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:SIGNING_PUBLISHER_NAME)) {
+            throw "Missing required secret: SIGNING_PUBLISHER_NAME (must equal your exact legal company name / certificate subject)."
+          }
+
+      - name: Validate R2 secrets for release upload
+        if: github.event_name != 'workflow_dispatch' || inputs.dry_run != true
+        shell: pwsh
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+        run: |
+          foreach ($name in @('R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET_NAME')) {
+            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
+              throw "Missing required R2 secret: $name"
+            }
+          }
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web bundle and Electron main process
+        run: |
+          npm run build
+          npm run desktop:build
+
+      - name: Package & Cloud-HSM sign Windows installer
+        shell: pwsh
+        env:
+          DRY_RUN_NO_SIGN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true && 'true' || 'false' }}
+          SIGNING_PUBLISHER_NAME: ${{ secrets.SIGNING_PUBLISHER_NAME }}
+          SIGNING_PROVIDER: ${{ vars.SIGNING_PROVIDER }}
+          SIGNING_TIMESTAMP_URL: ${{ vars.SIGNING_TIMESTAMP_URL }}
+          SM_API_KEY: ${{ secrets.SM_API_KEY }}
+          SM_CLIENT_CERT_FILE: ${{ secrets.SM_CLIENT_CERT_FILE }}
+          SM_KEYPAIR_ALIAS: ${{ secrets.SM_KEYPAIR_ALIAS }}
+          SM_HOST: ${{ secrets.SM_HOST }}
+          SM_PKCS11_CONFIG: ${{ secrets.SM_PKCS11_CONFIG }}
+          ESIGNER_USERNAME: ${{ secrets.ESIGNER_USERNAME }}
+          ESIGNER_PASSWORD: ${{ secrets.ESIGNER_PASSWORD }}
+          ESIGNER_CREDENTIAL_ID: ${{ secrets.ESIGNER_CREDENTIAL_ID }}
+          ESIGNER_TOTP_SECRET: ${{ secrets.ESIGNER_TOTP_SECRET }}
+          SIGNING_CERT_SHA1: ${{ secrets.SIGNING_CERT_SHA1 }}
+          SIGNING_CSP: ${{ vars.SIGNING_CSP }}
+          SIGNING_KEY_CONTAINER: ${{ secrets.SIGNING_KEY_CONTAINER }}
+          CRESTFLOW_API_URL: ${{ vars.CRESTFLOW_API_URL }}
+        run: npx electron-builder --win nsis --x64 --config electron-builder.yml
+
+      - name: Verify all signatures & latest.yml sha512
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}' -eq 'True') {
+            pwsh -NoProfile -File scripts/windows-sign-and-verify.ps1 -ReleaseDir release -SkipSignatureVerify
+          } else {
+            pwsh -NoProfile -File scripts/windows-sign-and-verify.ps1 -ReleaseDir release
+          }
+
+      - name: Upload signed installer, checksum & latest.yml to private Cloudflare R2
+        if: github.event_name != 'workflow_dispatch' || inputs.dry_run != true
+        shell: pwsh
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          $endpoint = "https://$($env:R2_ACCOUNT_ID).r2.cloudflarestorage.com"
+          $prefix = "desktop/win/$($env:RELEASE_TAG)"
+          aws s3 cp "release/Crestflow-Setup-x64.exe" "s3://$($env:R2_BUCKET_NAME)/$prefix/Crestflow-Setup-x64.exe" --endpoint-url $endpoint
+          if ($LASTEXITCODE -ne 0) { throw "Failed to upload installer to R2." }
+          aws s3 cp "release/Crestflow-Setup-x64.exe.sha256" "s3://$($env:R2_BUCKET_NAME)/$prefix/Crestflow-Setup-x64.exe.sha256" --endpoint-url $endpoint
+          if ($LASTEXITCODE -ne 0) { throw "Failed to upload checksum to R2." }
+          aws s3 cp "release/latest.yml" "s3://$($env:R2_BUCKET_NAME)/$prefix/latest.yml" --endpoint-url $endpoint
+          if ($LASTEXITCODE -ne 0) { throw "Failed to upload versioned latest.yml to R2." }
+          aws s3 cp "release/latest.yml" "s3://$($env:R2_BUCKET_NAME)/desktop/win/latest.yml" --endpoint-url $endpoint
+          if ($LASTEXITCODE -ne 0) { throw "Failed to upload root latest.yml to R2." }
+          Write-Host "[release] Uploaded signed artifacts to private R2 bucket $($env:R2_BUCKET_NAME)/$prefix"
