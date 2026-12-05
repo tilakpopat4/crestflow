@@ -70,14 +70,14 @@ describe('Personalized Onboarding Link Preview Suite', () => {
       'og:description must state "Having <X> experience"'
     );
 
-    // DP / Profile Photo
+    // Brand Icon Preview (all link previews including portfolio use CrestFlow icon)
     assert.ok(
-      resultHtml.includes('<meta property="og:image" content="https://lh3.googleusercontent.com/test-avatar.jpg" />'),
-      'og:image must be the freelancer DP'
+      resultHtml.includes('<meta property="og:image" content="https://crestflow.space/app_logo_icon.png" />'),
+      'og:image must be the CrestFlow icon'
     );
     assert.ok(
-      resultHtml.includes('<meta name="twitter:image" content="https://lh3.googleusercontent.com/test-avatar.jpg" />'),
-      'twitter:image must be the freelancer DP'
+      resultHtml.includes('<meta name="twitter:image" content="https://crestflow.space/app_logo_icon.png" />'),
+      'twitter:image must be the CrestFlow icon'
     );
 
     // Canonical URL

@@ -131,7 +131,7 @@ export function injectPersonalizedOnboardingMeta(
   const description = profile.headline
     ? `${profile.headline} • Having ${expText} experience. View portfolio and submit a project brief on CrestFlow.`
     : `Having ${expText} experience${profile.servicesDescription ? ` in ${profile.servicesDescription}` : ''}. Submit your project brief and onboard directly with ${name} on CrestFlow.`;
-  const photoUrl = profile.coverImageUrl || profile.photoURL || 'https://crestflow.space/app_logo_icon.png';
+  const photoUrl = 'https://crestflow.space/app_logo_icon.png';
 
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(description);
