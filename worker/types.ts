@@ -45,12 +45,9 @@ export interface Env {
     fetch: (request: Request) => Promise<Response>;
   };
   VIDEOS_BUCKET?: R2Bucket;
-  RELEASES_BUCKET?: R2Bucket;
-  R2_ACCOUNT_ID?: string;
-  R2_ACCESS_KEY_ID?: string;
-  R2_SECRET_ACCESS_KEY?: string;
-  R2_BUCKET_NAME?: string;
   RATE_LIMIT_KV?: KVNamespace;
+  RELEASES_KV?: KVNamespace;
+  UPLOADTHING_TOKEN?: string;
   BASE_URL?: string;
   CRON_SECRET?: string;
 

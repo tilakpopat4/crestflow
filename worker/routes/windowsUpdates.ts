@@ -1,155 +1,107 @@
+import { UTApi } from 'uploadthing/server';
+import { requireEntitlement } from '../entitlements';
 import { Env } from '../types';
-import { verifyFirebaseIdToken } from '../auth';
 
-export const PRESIGNED_URL_TTL_SECONDS = 900; // 15 minutes minimum
+export const MIN_SIGNED_URL_TTL_SECONDS = 900; // 15 minutes
+export const MAX_SIGNED_URL_TTL_SECONDS = 3600; // 1 hour
+export const KV_LATEST_RELEASE_KEY = 'win:latest';
 
-function toHex(buffer: ArrayBuffer): string {
-  return Array.from(new Uint8Array(buffer))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+export interface StoredWindowsRelease {
+  version: string;
+  tag?: string;
+  sha512: string;
+  size: number;
+  releaseDate: string;
+  fileKeys: {
+    exe: string;
+    blockmap?: string;
+    sha256?: string;
+    latestYml?: string;
+  };
 }
 
-async function sha256Hex(input: string): Promise<string> {
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
-  return toHex(hash);
-}
-
-async function hmacSha256(key: ArrayBuffer | Uint8Array, data: string): Promise<ArrayBuffer> {
-  const keyBytes = key instanceof Uint8Array ? key : new Uint8Array(key);
-  const cryptoKey = await crypto.subtle.importKey(
-    'raw',
-    keyBytes.buffer as ArrayBuffer,
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign'],
-  );
-  return crypto.subtle.sign('HMAC', cryptoKey, new TextEncoder().encode(data));
+export interface SignedUrlGenerator {
+  generateSignedURL: (key: string, opts: { expiresIn: number }) => Promise<{ ufsUrl: string }>;
 }
 
 /**
- * Generates an S3-compatible AWS Signature V4 presigned GET URL for a private Cloudflare R2 object.
+ * Clamps signed URL lifetime to [900s, 3600s] (15 minutes to 1 hour).
  */
-export async function createR2PresignedGetUrl(opts: {
-  accountId: string;
-  accessKeyId: string;
-  secretAccessKey: string;
-  bucketName: string;
-  objectKey: string;
-  expiresInSeconds?: number;
-  now?: Date;
-}): Promise<string> {
-  const expires = Math.max(PRESIGNED_URL_TTL_SECONDS, opts.expiresInSeconds ?? PRESIGNED_URL_TTL_SECONDS);
-  const now = opts.now ?? new Date();
-  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
-  const dateStamp = amzDate.slice(0, 8);
-  const region = 'auto';
-  const service = 's3';
-  const host = `${opts.accountId}.r2.cloudflarestorage.com`;
-  const encodedKey = opts.objectKey
-    .replace(/^\/+/, '')
-    .split('/')
-    .map((seg) => encodeURIComponent(seg))
-    .join('/');
-  const canonicalUri = `/${encodeURIComponent(opts.bucketName)}/${encodedKey}`;
-  const credentialScope = `${dateStamp}/${region}/${service}/aws4_request`;
+export function clampSignedUrlTtl(seconds = MIN_SIGNED_URL_TTL_SECONDS): number {
+  return Math.min(MAX_SIGNED_URL_TTL_SECONDS, Math.max(MIN_SIGNED_URL_TTL_SECONDS, Math.floor(seconds)));
+}
 
-  const queryParams: Array<[string, string]> = [
-    ['X-Amz-Algorithm', 'AWS4-HMAC-SHA256'],
-    ['X-Amz-Credential', `${opts.accessKeyId}/${credentialScope}`],
-    ['X-Amz-Date', amzDate],
-    ['X-Amz-Expires', String(expires)],
-    ['X-Amz-SignedHeaders', 'host'],
-  ];
-  queryParams.sort((a, b) => a[0].localeCompare(b[0]));
-  const canonicalQuery = queryParams
-    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
-    .join('&');
-
-  const canonicalRequest = [
-    'GET',
-    canonicalUri,
-    canonicalQuery,
-    `host:${host}\n`,
-    'host',
-    'UNSIGNED-PAYLOAD',
+/**
+ * Builds electron-builder compatible latest.yml dynamically from release metadata and signed URL.
+ */
+export function buildLatestYml(meta: StoredWindowsRelease, signedExeUrl: string): string {
+  return [
+    `version: ${meta.version}`,
+    'files:',
+    `  - url: ${signedExeUrl}`,
+    `    sha512: ${meta.sha512}`,
+    `    size: ${meta.size}`,
+    `path: ${signedExeUrl}`,
+    `sha512: ${meta.sha512}`,
+    `releaseDate: '${meta.releaseDate}'`,
+    '',
   ].join('\n');
-
-  const stringToSign = [
-    'AWS4-HMAC-SHA256',
-    amzDate,
-    credentialScope,
-    await sha256Hex(canonicalRequest),
-  ].join('\n');
-
-  const kDate = await hmacSha256(new TextEncoder().encode(`AWS4${opts.secretAccessKey}`), dateStamp);
-  const kRegion = await hmacSha256(kDate, region);
-  const kService = await hmacSha256(kRegion, service);
-  const kSigning = await hmacSha256(kService, 'aws4_request');
-  const signature = toHex(await hmacSha256(kSigning, stringToSign));
-
-  return `https://${host}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
 }
 
 /**
  * GET /api/updates/win/latest.yml
- * Authenticated Windows auto-updater feed endpoint backed by a private Cloudflare R2 bucket.
+ * Authenticated Windows auto-updater feed backed by private UploadThing files + RELEASES_KV.
  *
  * Security model:
- * - Desktop clients send `Authorization: Bearer <token>` ONLY to this API endpoint.
- * - After verifying the user's token, this endpoint reads `desktop/win/latest.yml` from R2,
- *   mints a short-lived (>= 15 min) presigned R2 GET URL for the installer, and returns it.
- * - Differential `.blockmap` downloads are disabled (`disableDifferentialDownload: true`).
+ * - Verifies Firebase ID token and active/trialing/grace Firestore entitlement first.
+ * - Never forwards the user's Authorization header to UploadThing.
+ * - Generates short-lived private signed URLs (15 min <= expiresIn <= 1 hour).
+ * - Returns 503 cleanly if UPLOADTHING_TOKEN, RELEASES_KV, or release metadata is missing.
  */
-export async function handleWindowsUpdateFeed(request: Request, env: Env): Promise<Response> {
-  const authHeader = request.headers.get('Authorization') || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  if (!token) {
-    return new Response('Unauthorized: license bearer token required.\n', { status: 401 });
+export async function handleWindowsUpdateFeed(
+  request: Request,
+  env: Env,
+  deps?: {
+    requireEntitlementFn?: typeof requireEntitlement;
+    createUtApi?: (token: string) => SignedUrlGenerator;
+    ttlSeconds?: number;
+  },
+): Promise<Response> {
+  const gate = await (deps?.requireEntitlementFn ?? requireEntitlement)(request, env);
+  if (!gate.ok) {
+    return gate.response;
   }
 
-  const projectId = env.FIREBASE_PROJECT_ID || 'crestflow-14f4b';
-  const user = await verifyFirebaseIdToken(token, projectId);
-  if (!user) {
-    return new Response('Unauthorized: invalid or expired license token.\n', { status: 401 });
+  const token = (env.UPLOADTHING_TOKEN || '').trim();
+  if (!token || !env.RELEASES_KV) {
+    return new Response('Private release storage is not configured.\n', { status: 503 });
   }
 
-  if (!env.RELEASES_BUCKET || !env.R2_ACCOUNT_ID || !env.R2_ACCESS_KEY_ID || !env.R2_SECRET_ACCESS_KEY || !env.R2_BUCKET_NAME) {
-    return new Response('Private R2 release storage is not configured.\n', { status: 503 });
+  let meta: StoredWindowsRelease | null = null;
+  try {
+    const raw = await env.RELEASES_KV.get(KV_LATEST_RELEASE_KEY);
+    if (raw) {
+      meta = JSON.parse(raw) as StoredWindowsRelease;
+    }
+  } catch {
+    return new Response('Release metadata is invalid or unavailable.\n', { status: 503 });
   }
 
-  // TODO(release): Query Firestore `users/{uid}/entitlements` to confirm active/trialing status.
-  const manifestObj = await env.RELEASES_BUCKET.get('desktop/win/latest.yml');
-  if (!manifestObj) {
-    return new Response('Update feed not yet published.\n', { status: 404 });
+  if (!meta || !meta.version || !meta.sha512 || !meta.fileKeys?.exe) {
+    return new Response('No published release metadata available.\n', { status: 503 });
   }
 
-  const rawYaml = await manifestObj.text();
-  const versionMatch = rawYaml.match(/^version:\s*['"]?([^\s'"]+)['"]?/m);
-  const version = versionMatch?.[1]?.trim();
-  if (!version) {
-    return new Response('Invalid latest.yml manifest.\n', { status: 500 });
-  }
+  const ttl = clampSignedUrlTtl(deps?.ttlSeconds ?? MIN_SIGNED_URL_TTL_SECONDS);
+  const utapi = deps?.createUtApi ? deps.createUtApi(token) : new UTApi({ token });
+  const { ufsUrl } = await utapi.generateSignedURL(meta.fileKeys.exe, { expiresIn: ttl });
 
-  const installerKey = `desktop/win/v${version.replace(/^v/, '')}/Crestflow-Setup-x64.exe`;
-  const presignedUrl = await createR2PresignedGetUrl({
-    accountId: env.R2_ACCOUNT_ID,
-    accessKeyId: env.R2_ACCESS_KEY_ID,
-    secretAccessKey: env.R2_SECRET_ACCESS_KEY,
-    bucketName: env.R2_BUCKET_NAME,
-    objectKey: installerKey,
-    expiresInSeconds: PRESIGNED_URL_TTL_SECONDS,
-  });
-
-  const rewrittenYaml = rawYaml
-    .replace(/^(\s*-?\s*url:\s*).+$/m, `$1${presignedUrl}`)
-    .replace(/^(path:\s*).+$/m, `$1${presignedUrl}`);
-
-  return new Response(rewrittenYaml, {
+  const yamlBody = buildLatestYml(meta, ufsUrl);
+  return new Response(yamlBody, {
     status: 200,
     headers: {
       'Content-Type': 'text/yaml; charset=utf-8',
       'Cache-Control': 'no-store',
-      'X-Presigned-TTL-Seconds': String(PRESIGNED_URL_TTL_SECONDS),
+      'X-Signed-TTL-Seconds': String(ttl),
     },
   });
 }

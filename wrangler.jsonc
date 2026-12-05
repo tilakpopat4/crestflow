@@ -13,12 +13,11 @@
 			"binding": "RATE_LIMIT_KV",
 			"id": "8affd835ff784b9c9b1b23124c00d406",
 			"remote": true
-		}
-	],
-	"r2_buckets": [
+		},
 		{
-			"binding": "RELEASES_BUCKET",
-			"bucket_name": "crestflow-releases"
+			"binding": "RELEASES_KV",
+			"id": "efef5525e6ed4e63a6cfcc33ec45fdea",
+			"remote": true
 		}
 	],
 	// Cloudflare R2 bucket binding for custom videos (uncomment once bucket 'crestflow-videos' is created in Cloudflare Dashboard -> R2)
