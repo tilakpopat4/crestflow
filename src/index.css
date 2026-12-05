@@ -102,14 +102,6 @@
     accent-color: var(--c-gray-100);
   }
 
-  :root[data-theme="light"] {
-    --logo-color: #111111;
-  }
-
-  :root[data-theme="dark"] {
-    --logo-color: #f5f5f5;
-  }
-
   .logo {
     color: var(--logo-color);
   }
