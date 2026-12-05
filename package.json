@@ -1,6 +1,7 @@
 {
   "name": "crestflow",
   "description": "Crestflow Desktop Workspace",
+  "author": "Crestflow",
   "private": true,
   "version": "1.2.0",
   "type": "module",

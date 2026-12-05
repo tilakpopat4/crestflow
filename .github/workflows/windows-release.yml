@@ -92,7 +92,7 @@ jobs:
           SIGNING_CSP: ${{ vars.SIGNING_CSP }}
           SIGNING_KEY_CONTAINER: ${{ secrets.SIGNING_KEY_CONTAINER }}
           CRESTFLOW_API_URL: ${{ vars.CRESTFLOW_API_URL }}
-        run: npx electron-builder --win nsis --x64 --config electron-builder.yml
+        run: npx electron-builder --win nsis --x64 --config electron-builder.yml --publish never
 
       - name: Verify all signatures & latest.yml sha512
         shell: pwsh

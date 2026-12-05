@@ -29,12 +29,13 @@ win:
       arch:
         - x64
   icon: build/icon.ico
-  publisherName: ${env.SIGNING_PUBLISHER_NAME}
   verifyUpdateCodeSignature: true
   requestedExecutionLevel: asInvoker
-  sign: electron/sign.cjs
   signAndEditExecutable: true
   extraResources: []
+  signtoolOptions:
+    publisherName: ${env.SIGNING_PUBLISHER_NAME}
+    sign: electron/sign.cjs
 
 nsis:
   oneClick: false
