@@ -1,5 +1,6 @@
 import { Env } from './types';
 import { fromFirestoreValue, parseServiceAccount, getGoogleAccessToken } from './firestore';
+import { parseImageDataUrl } from '../src/shared/avatarUtils';
 
 export interface PublicFreelancerMeta {
   userId: string;
@@ -14,6 +15,7 @@ export interface PublicFreelancerMeta {
   freelanceStartDate?: string | null;
   isPublished?: boolean;
   searchIndexable?: boolean;
+  updatedAt?: number;
 }
 
 /**
@@ -107,6 +109,7 @@ export async function fetchFreelancerPublicMeta(portfolioId: string, env: Env): 
       freelanceStartDate: raw.freelanceStartDate || null,
       isPublished: raw.isPublished === true,
       searchIndexable: raw.searchIndexable === true,
+      updatedAt: Number(raw.updatedAt || 0),
     };
   } catch (err) {
     console.warn('[OnboardingMeta] portfolioLinks fetch error:', err);
@@ -120,7 +123,8 @@ export async function fetchFreelancerPublicMeta(portfolioId: string, env: Env): 
 export function injectPersonalizedOnboardingMeta(
   html: string,
   profile: PublicFreelancerMeta,
-  canonicalUrl: string
+  canonicalUrl: string,
+  portfolioId?: string
 ): string {
   const name = profile.name || 'Freelancer';
   const expText = calculateExperienceText(profile.freelanceStartDate);
@@ -131,12 +135,36 @@ export function injectPersonalizedOnboardingMeta(
   const description = profile.headline
     ? `${profile.headline} • Having ${expText} experience. View portfolio and submit a project brief on CrestFlow.`
     : `Having ${expText} experience${profile.servicesDescription ? ` in ${profile.servicesDescription}` : ''}. Submit your project brief and onboard directly with ${name} on CrestFlow.`;
-  const photoUrl = 'https://crestflow.space/app_logo_icon.png';
+
+  const customImage = parseImageDataUrl(profile.photoURL);
+  const resolvedPortfolioId = portfolioId || extractOnboardingHandle((() => {
+    try {
+      return new URL(canonicalUrl).pathname;
+    } catch {
+      return '';
+    }
+  })());
+  let origin = 'https://crestflow.space';
+  try {
+    origin = new URL(canonicalUrl).origin;
+  } catch {}
+
+  const useCustomAvatar = Boolean(customImage && resolvedPortfolioId);
+  const versionParam = profile.updatedAt ? `?v=${profile.updatedAt}` : '';
+  const photoUrl = useCustomAvatar
+    ? `${origin}/api/public/portfolio/${encodeURIComponent(resolvedPortfolioId!)}/avatar${versionParam}`
+    : 'https://crestflow.space/app_logo_icon.png';
+  const imageType = useCustomAvatar ? customImage!.mimeType : 'image/png';
+  const imageDim = useCustomAvatar ? '400' : '512';
+  const imageAlt = useCustomAvatar
+    ? `${name} — Portfolio on CrestFlow`
+    : `${name} | CrestFlow`;
 
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(description);
   const safePhoto = escapeHtml(photoUrl);
   const safeUrl = escapeHtml(canonicalUrl);
+  const safeImageAlt = escapeHtml(imageAlt);
 
   let updated = html;
 
@@ -164,12 +192,18 @@ export function injectPersonalizedOnboardingMeta(
   updated = updated.replace(/<meta\s+property=["']og:title["'][^>]*>/i, `<meta property="og:title" content="${safeTitle}" />`);
   updated = updated.replace(/<meta\s+property=["']og:description["'][^>]*>/i, `<meta property="og:description" content="${safeDesc}" />`);
   updated = updated.replace(/<meta\s+property=["']og:image["'][^>]*>/i, `<meta property="og:image" content="${safePhoto}" />`);
+  updated = updated.replace(/<meta\s+property=["']og:image:secure_url["'][^>]*>/i, `<meta property="og:image:secure_url" content="${safePhoto}" />`);
+  updated = updated.replace(/<meta\s+property=["']og:image:type["'][^>]*>/i, `<meta property="og:image:type" content="${imageType}" />`);
+  updated = updated.replace(/<meta\s+property=["']og:image:width["'][^>]*>/i, `<meta property="og:image:width" content="${imageDim}" />`);
+  updated = updated.replace(/<meta\s+property=["']og:image:height["'][^>]*>/i, `<meta property="og:image:height" content="${imageDim}" />`);
+  updated = updated.replace(/<meta\s+property=["']og:image:alt["'][^>]*>/i, `<meta property="og:image:alt" content="${safeImageAlt}" />`);
   updated = updated.replace(/<meta\s+property=["']og:url["'][^>]*>/i, `<meta property="og:url" content="${safeUrl}" />`);
 
   // Replace Twitter Card tags
   updated = updated.replace(/<meta\s+name=["']twitter:title["'][^>]*>/i, `<meta name="twitter:title" content="${safeTitle}" />`);
   updated = updated.replace(/<meta\s+name=["']twitter:description["'][^>]*>/i, `<meta name="twitter:description" content="${safeDesc}" />`);
   updated = updated.replace(/<meta\s+name=["']twitter:image["'][^>]*>/i, `<meta name="twitter:image" content="${safePhoto}" />`);
+  updated = updated.replace(/<meta\s+name=["']twitter:image:alt["'][^>]*>/i, `<meta name="twitter:image:alt" content="${safeImageAlt}" />`);
   updated = updated.replace(/<meta\s+name=["']twitter:url["'][^>]*>/i, `<meta name="twitter:url" content="${safeUrl}" />`);
 
   return updated;

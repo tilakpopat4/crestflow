@@ -1,10 +1,10 @@
 import React from 'react';
 import { User as FirebaseUser } from 'firebase/auth';
 import { Check } from 'lucide-react';
-import { cleanUsername, isValidUsername, getOnboardingUrl } from '../../lib/userHandle';
-import { SITE_URL } from '../../lib/siteConfig';
+import { cleanUsername, isValidUsername } from '../../lib/userHandle';
 import ProfilePublicLinksCard from './ProfilePublicLinksCard';
 import ProfileAvatarUploader from './ProfileAvatarUploader';
+import { isCustomUploadedPhoto, resolveUserAvatarUrl } from '../../shared/avatarUtils';
 
 interface ProfilePublicSectionProps {
   user: FirebaseUser;
@@ -20,13 +20,16 @@ interface ProfilePublicSectionProps {
   setFreelanceStartDate: (val: string) => void;
   onAutoSaveDate?: (val: string) => void;
   photoURL?: string;
-  onPhotoChange?: (val: string) => void;
+  onPhotoChange?: (val: string) => void | Promise<void>;
+  isPhotoSaving?: boolean;
   canEditUsername?: boolean;
   isSaving: boolean;
   isSaved: boolean;
   isDirty: boolean;
   onSave: () => void;
   onDiscard: () => void;
+  onNavigateToPortfolio?: () => void;
+  onNavigateToPricing?: () => void;
 }
 
 /**
@@ -48,17 +51,19 @@ export const ProfilePublicSection: React.FC<ProfilePublicSectionProps> = ({
   onAutoSaveDate,
   photoURL,
   onPhotoChange,
+  isPhotoSaving = false,
   canEditUsername = true,
   isSaving,
   isSaved,
   isDirty,
   onSave,
   onDiscard,
+  onNavigateToPortfolio,
+  onNavigateToPricing,
 }) => {
   const charsLeft = 160 - (bio?.length || 0);
 
   const cleanHandle = cleanUsername(username) || 'creator';
-  const onboardingUrl = getOnboardingUrl(cleanHandle);
   const isHandleValid = isValidUsername(cleanHandle);
 
   const getActiveDaysLabel = () => {
@@ -87,10 +92,12 @@ export const ProfilePublicSection: React.FC<ProfilePublicSectionProps> = ({
           {/* Avatar with Direct Photo Upload */}
           <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center">
             <ProfileAvatarUploader
-              currentPhotoUrl={photoURL || user.photoURL}
+              currentPhotoUrl={resolveUserAvatarUrl(photoURL, user.photoURL)}
+              hasCustomPhoto={isCustomUploadedPhoto(photoURL)}
               fallbackInitial={(name || user.displayName || 'U').charAt(0).toUpperCase()}
-              onPhotoUploaded={(url) => onPhotoChange && onPhotoChange(url)}
-              onPhotoRemoved={() => onPhotoChange && onPhotoChange('')}
+              onPhotoUploaded={(url) => onPhotoChange?.(url)}
+              onPhotoRemoved={() => onPhotoChange?.('')}
+              isSaving={isPhotoSaving}
               disabled={isSaving}
             />
 
@@ -148,15 +155,15 @@ export const ProfilePublicSection: React.FC<ProfilePublicSectionProps> = ({
           <div className="sm:col-span-2">
             <div className="mb-1.5 flex items-baseline justify-between gap-2">
               <label htmlFor="profile-username" className="block text-xs font-semibold text-text-primary">
-                Username
+                Creator handle
               </label>
               {!canEditUsername && (
-                <span className="text-[11px] text-text-primary">Activate plan to change public handle</span>
+                <span className="text-[11px] text-text-secondary">Activate plan to change handle</span>
               )}
             </div>
             <div className="flex h-10 w-full overflow-hidden rounded-lg bg-bg-surface-raised border border-border-default focus-within:border-border-strong transition-colors">
               <span className="flex shrink-0 items-center pl-3 text-xs text-text-secondary select-none font-mono">
-                {SITE_URL.replace(/^https?:\/\//, '')}/
+                @
               </span>
               <input
                 id="profile-username"
@@ -165,12 +172,12 @@ export const ProfilePublicSection: React.FC<ProfilePublicSectionProps> = ({
                 value={username}
                 onChange={(e) => setUsername(cleanUsername(e.target.value))}
                 placeholder="username"
-                className="min-w-0 flex-1 bg-transparent px-1 text-xs text-text-primary font-mono outline-none disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
+                className="min-w-0 flex-1 bg-transparent px-1.5 text-xs text-text-primary font-mono outline-none disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
               />
-              <span className="flex shrink-0 items-center pr-3 text-xs text-text-secondary select-none font-mono">
-                /onboarding
-              </span>
             </div>
+            <p className="mt-1 text-[11px] text-text-secondary">
+              Used across your invoices, client portal, and combined portfolio &amp; onboarding page.
+            </p>
             {!isHandleValid && cleanHandle.length > 0 && (
               <p className="mt-1 text-[11px] text-accent-critical">
                 Handle must be 3-30 letters, numbers, hyphens or underscores (no spaces or reserved words).
@@ -178,10 +185,12 @@ export const ProfilePublicSection: React.FC<ProfilePublicSectionProps> = ({
             )}
           </div>
 
-          {/* Live Link Card */}
+          {/* Combined Portfolio & Client Onboarding Link Card */}
           <ProfilePublicLinksCard
+            user={user}
             cleanHandle={cleanHandle}
-            onboardingUrl={onboardingUrl}
+            onNavigateToPortfolio={onNavigateToPortfolio}
+            onNavigateToPricing={onNavigateToPricing}
           />
 
           {/* Career Start Date */}

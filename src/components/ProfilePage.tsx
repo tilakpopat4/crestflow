@@ -14,6 +14,7 @@ import { getUserHandle, cleanUsername } from '../lib/userHandle';
 import { isValidUpiId } from '../lib/upiQr';
 import { ProfileSkeleton } from './skeletons';
 import { useAiSummarizerConfig } from '../lib/aiConfig';
+import { syncPortfolioAvatar } from '../lib/portfolioApi';
 import AccessStatusBadgeButton from './header/AccessStatusBadgeButton';
 
 interface ProfilePageProps {
@@ -22,41 +23,32 @@ interface ProfilePageProps {
   onSave: (updatedProfile: UserProfile) => Promise<void>;
   subscriptionState?: SubscriptionState;
   onOpenSubscriptionModal?: () => void;
+  onNavigateToPricing?: () => void;
+  onNavigateToPortfolio?: () => void;
 }
 
 /**
- * Account & Creator Settings Page.
- * Styled after modern high-productivity settings interfaces with responsive sidebar navigation,
- * split section headers, live unsaved change indicators, and per-section save/discard flows.
- * Adheres strictly to GEMINI.md design standards: slate neutrals, steel blue accents, no green.
+ * Account & Creator Settings Page with responsive sidebar navigation and per-section save flows.
  */
 export default function ProfilePage({
-  user,
-  profile,
-  onSave,
-  subscriptionState,
-  onOpenSubscriptionModal,
+  user, profile, onSave, subscriptionState, onOpenSubscriptionModal, onNavigateToPricing, onNavigateToPortfolio,
 }: ProfilePageProps) {
   const { isEnabled: isAiEnabled } = useAiSummarizerConfig();
   const access = useAccess();
 
-  // Live form state
   const [name, setName] = useState(''); const [username, setUsername] = useState('');
   const [phone, setPhone] = useState(''); const [upiId, setUpiId] = useState('');
   const [professionalTitle, setProfessionalTitle] = useState('Freelancer');
   const [servicesDescription, setServicesDescription] = useState('Freelance Services');
   const [geminiApiKey, setGeminiApiKey] = useState(''); const [freelanceStartDate, setFreelanceStartDate] = useState('');
   const [workExperienceBio, setWorkExperienceBio] = useState(''); const [photoURL, setPhotoURL] = useState('');
-
-  // Saved snapshot for dirty checking and discarding
   const [savedSnapshot, setSavedSnapshot] = useState({
     name: '', username: '', phone: '', upiId: '',
     professionalTitle: 'Freelancer', servicesDescription: 'Freelance Services',
     geminiApiKey: '', freelanceStartDate: '', workExperienceBio: '', photoURL: '',
   });
-
   const [activeSection, setActiveSection] = useState<SettingsSectionId>('profile');
-  const [isSaving, setIsSaving] = useState(false);
+  const [isSaving, setIsSaving] = useState(false); const [isPhotoSaving, setIsPhotoSaving] = useState(false);
   const [savedSection, setSavedSection] = useState<SettingsSectionId | null>(null);
   const [error, setError] = useState('');
   const [upiError, setUpiError] = useState('');
@@ -128,9 +120,26 @@ export default function ProfilePage({
   const handleDiscardInvoicing = () => { setUpiId(savedSnapshot.upiId); setPhone(savedSnapshot.phone); setServicesDescription(savedSnapshot.servicesDescription); setUpiError(''); if (error) setError(''); };
   const handleDiscardAi = () => { setGeminiApiKey(savedSnapshot.geminiApiKey); if (error) setError(''); };
 
+  const buildProfilePayload = (overrides: Record<string, string> = {}) => {
+    const cleanHandle = cleanUsername(username) || getUserHandle(profile, user);
+    const snapshot = {
+      name: name.trim() || user.displayName || 'Creator', username: cleanHandle, phone: phone.trim(), upiId: upiId.trim(),
+      professionalTitle: professionalTitle.trim() || 'Freelancer', servicesDescription: servicesDescription.trim() || 'Freelance Services',
+      geminiApiKey: geminiApiKey.trim(), freelanceStartDate: freelanceStartDate.trim(),
+      workExperienceBio: workExperienceBio.trim(), photoURL: photoURL.trim(), ...overrides,
+    };
+    const payload: Record<string, any> = {
+      ...(profile || {}), ...snapshot, id: user.uid, isPublicProfile: true,
+      createdAt: profile?.createdAt || Date.now(), photoURL: snapshot.photoURL || user.photoURL || '',
+    };
+    for (const k of ['geminiApiKey', 'freelanceStartDate', 'workExperienceBio']) {
+      if (!payload[k]) delete payload[k];
+    }
+    return { cleanHandle, snapshot, payload: payload as UserProfile };
+  };
+
   // Save handler
   const handleSaveSection = async (section: SettingsSectionId) => {
-    const trimmedName = name.trim() || user.displayName || 'Creator';
     const trimmedUpi = upiId.trim();
 
     if (section === 'profile' && !access.canWrite && cleanUsername(username) !== cleanUsername(savedSnapshot.username)) {
@@ -158,22 +167,10 @@ export default function ProfilePage({
     setSavedSection(null);
 
     try {
-      const cleanHandle = cleanUsername(username) || getUserHandle(profile, user);
-      const snapshotData = {
-        name: trimmedName, username: cleanHandle, phone: phone.trim(), upiId: trimmedUpi,
-        professionalTitle: professionalTitle.trim() || 'Freelancer',
-        servicesDescription: servicesDescription.trim() || 'Freelance Services',
-        geminiApiKey: geminiApiKey.trim(), freelanceStartDate: freelanceStartDate.trim(),
-        workExperienceBio: workExperienceBio.trim(), photoURL: photoURL.trim(),
-      };
-      const profilePayload: Record<string, any> = {
-        ...snapshotData, id: user.uid, isPublicProfile: true, createdAt: profile?.createdAt || Date.now(),
-      };
-      for (const k of ['photoURL', 'geminiApiKey', 'freelanceStartDate', 'workExperienceBio']) {
-        if (!profilePayload[k]) delete profilePayload[k];
-      }
-      await onSave(profilePayload as UserProfile);
-      setSavedSnapshot(snapshotData);
+      const { cleanHandle, snapshot, payload } = buildProfilePayload();
+      await onSave(payload);
+      if (section === 'profile') void syncPortfolioAvatar(user, cleanHandle, payload.photoURL || '');
+      setSavedSnapshot(snapshot);
       setSavedSection(section);
       setTimeout(() => setSavedSection(null), 3000);
     } catch (err: any) {
@@ -188,24 +185,34 @@ export default function ProfilePage({
     const trimmed = newDate.trim();
     setFreelanceStartDate(trimmed);
     try {
-      const cleanHandle = cleanUsername(username) || getUserHandle(profile, user);
-      const autoSavePayload: Record<string, any> = {
-        ...(profile || {}), id: user.uid, name: name.trim() || user.displayName || 'Creator',
-        username: cleanHandle, phone: phone.trim(), upiId: upiId.trim(),
-        professionalTitle: professionalTitle.trim() || 'Freelancer',
-        servicesDescription: servicesDescription.trim() || 'Freelance Services',
-        isPublicProfile: true, createdAt: profile?.createdAt || Date.now(),
-        freelanceStartDate: trimmed, geminiApiKey: geminiApiKey.trim(), workExperienceBio: workExperienceBio.trim(),
-      };
-      for (const k of ['freelanceStartDate', 'geminiApiKey', 'workExperienceBio']) {
-        if (!autoSavePayload[k]) delete autoSavePayload[k];
-      }
-      await onSave(autoSavePayload as UserProfile);
+      const { payload } = buildProfilePayload({ freelanceStartDate: trimmed });
+      await onSave(payload);
       setSavedSnapshot((prev) => ({ ...prev, freelanceStartDate: trimmed }));
       setSavedSection('profile');
       setTimeout(() => setSavedSection(null), 3000);
     } catch (err) {
       console.warn('Auto-save start date error:', err);
+    }
+  };
+
+  const handleAutoSavePhoto = async (nextPhotoInput: string) => {
+    const resolvedPhoto = nextPhotoInput.trim() || user.photoURL || '';
+    const previousPhoto = photoURL;
+    setPhotoURL(resolvedPhoto);
+    setIsPhotoSaving(true);
+    setError('');
+    try {
+      const { cleanHandle, payload } = buildProfilePayload({ photoURL: resolvedPhoto });
+      await onSave(payload);
+      await syncPortfolioAvatar(user, cleanHandle, resolvedPhoto);
+      setSavedSnapshot((prev) => ({ ...prev, photoURL: resolvedPhoto }));
+      setSavedSection('profile');
+      setTimeout(() => setSavedSection(null), 3000);
+    } catch (err: any) {
+      setPhotoURL(previousPhoto);
+      setError(err?.message || 'Failed to save profile photo. Please try again.');
+    } finally {
+      setIsPhotoSaving(false);
     }
   };
 
@@ -226,11 +233,11 @@ export default function ProfilePage({
             Profile, payouts, and plan.
           </p>
         </div>
-        <AccessStatusBadgeButton onOpenSubscriptionModal={onOpenSubscriptionModal} />
+        <AccessStatusBadgeButton onOpenSubscriptionModal={onNavigateToPricing || onOpenSubscriptionModal} />
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-bg-surface-raised border border-input-border-error text-xs text-accent-critical-critical">
+        <div className="p-3.5 rounded-xl bg-bg-surface-raised border border-input-border-error text-xs text-accent-critical">
           {error}
         </div>
       )}
@@ -249,9 +256,11 @@ export default function ProfilePage({
             professionalTitle={professionalTitle} setProfessionalTitle={setProfessionalTitle}
             bio={workExperienceBio} setBio={setWorkExperienceBio}
             freelanceStartDate={freelanceStartDate} setFreelanceStartDate={setFreelanceStartDate}
-            onAutoSaveDate={handleAutoSaveStartDate} photoURL={photoURL} onPhotoChange={setPhotoURL}
-            canEditUsername={access.canWrite} isSaving={isSaving} isSaved={savedSection === 'profile'}
-            isDirty={isProfileDirty} onSave={() => handleSaveSection('profile')} onDiscard={handleDiscardProfile}
+            onAutoSaveDate={handleAutoSaveStartDate} photoURL={photoURL} onPhotoChange={handleAutoSavePhoto}
+            isPhotoSaving={isPhotoSaving} canEditUsername={access.canWrite} isSaving={isSaving}
+            isSaved={savedSection === 'profile'} isDirty={isProfileDirty}
+            onSave={() => handleSaveSection('profile')} onDiscard={handleDiscardProfile}
+            onNavigateToPortfolio={onNavigateToPortfolio} onNavigateToPricing={onNavigateToPricing}
           />
           <ProfileInvoicingSection
             userId={user.uid} handle={cleanUsername(username) || getUserHandle(profile, user)}
@@ -269,7 +278,12 @@ export default function ProfilePage({
             />
           )}
           {subscriptionState && (
-            <ProfileSubscriptionSection subscriptionState={subscriptionState} onOpenSubscriptionModal={onOpenSubscriptionModal} />
+            <ProfileSubscriptionSection
+              userId={user.uid}
+              subscriptionState={subscriptionState}
+              onOpenSubscriptionModal={onOpenSubscriptionModal}
+              onNavigateToPricing={onNavigateToPricing}
+            />
           )}
           <ProfileDangerSection user={user} />
         </div>

@@ -407,3 +407,43 @@ export async function loadPublicPortfolio(identifier: string): Promise<PublicPor
     return null;
   }
 }
+
+/**
+ * Syncs an updated profile photo (custom upload or fallback URL) to the user's
+ * existing publicProfiles/{handle} portfolio document so portfolio pages and
+ * social link previews reflect changes immediately.
+ */
+export async function syncPortfolioAvatar(
+  user: User,
+  handle: string,
+  photoURL: string,
+): Promise<void> {
+  const check = validatePortfolioUsername(handle);
+  if (!check.valid) return;
+
+  const cleanPhoto = typeof photoURL === 'string' ? photoURL.trim().slice(0, 250000) : '';
+
+  try {
+    const tok = await user.getIdToken();
+    const res = await fetch('/api/portfolio/sync-avatar', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ handle: check.handle, photoURL: cleanPhoto }),
+    });
+    if (res.ok) return;
+  } catch {
+    // Fall back to direct Firestore update when Worker is unavailable
+  }
+
+  try {
+    const profileRef = doc(db, 'publicProfiles', check.handle);
+    const snap = await getDoc(profileRef);
+    if (!snap.exists()) return;
+    const data = snap.data() as Partial<PublicPortfolioProfile>;
+    if (data.userId && data.userId !== user.uid) return;
+    await setDoc(profileRef, { photoURL: cleanPhoto, updatedAt: Date.now() }, { merge: true });
+  } catch {
+    // Best-effort sync; non-Pro users or uncreated portfolios simply skip
+  }
+}
+

@@ -17,6 +17,14 @@ export const AUTOMATED_TRIGGERS: TriggerItem[] = [
     status: 'Active',
   },
   {
+    id: 'trial_ending_1d',
+    name: 'Trial Ending Tomorrow Reminder',
+    triggerEvent: '1 day (<= 24 hours) before 7-day free trial ends',
+    recipient: 'Freelancer Email',
+    subject: '1 day left on your CrestFlow trial',
+    status: 'Active',
+  },
+  {
     id: 'milestone_100',
     name: '100 Days Milestone',
     triggerEvent: 'Freelancer completes 100 days worked',

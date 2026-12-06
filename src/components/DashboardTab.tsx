@@ -5,7 +5,6 @@ import { User } from 'firebase/auth';
 import { useFirestore } from '../hooks/useFirestore';
 import { useAccess } from '../hooks/useAccess';
 import { SAMPLE_CLIENTS, SAMPLE_INVOICES, SAMPLE_WORK_ITEMS } from '../data/sampleWorkspaceData';
-import { TrialProgressCard } from './access/TrialProgressCard';
 import { trackAccessEvent } from '../lib/analytics';
 import {
   buildClientsCsv,
@@ -157,7 +156,6 @@ export default function DashboardTab({
   if (loading) return <DashboardSkeleton />;
 
   const modalInv = invoices.find((i) => i.id === paymentModalState.invoiceId);
-  const trialInvoicedTotal = invoices.reduce((sum, inv) => sum + (Number(inv.totalAmount) || 0), 0);
 
   return (
     <div className="p-5 sm:p-8 lg:px-12 lg:py-8 max-w-7xl mx-auto space-y-8 w-full min-w-0">
@@ -212,11 +210,6 @@ export default function DashboardTab({
           <input type="file" accept=".json" ref={fileInputRef} onChange={handleImport} className="hidden" />
         </div>
       </div>
-
-      <TrialProgressCard
-        invoicedAmount={trialInvoicedTotal}
-        deliverablesCount={workItems.length}
-      />
 
       {/* Metric Cards: Top Financial Pulse Hero */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">

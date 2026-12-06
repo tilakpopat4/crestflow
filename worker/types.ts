@@ -120,6 +120,7 @@ export interface EntitlementRecord {
   lastEventTimestamp?: number;
   lockTimestamp?: number;
   notifiedTrialDay5?: boolean;
+  notifiedTrialEndingSoon?: boolean;
   notifiedChargeFailed?: boolean;
   notifiedExpired?: boolean;
   lastPaymentAt?: number;

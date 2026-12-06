@@ -238,17 +238,17 @@ export function InvoiceFormCard({
           role="alert"
           className="rounded-lg bg-bg-surface border border-input-border-error p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
         >
-          <div className="flex items-start gap-2 text-accent-critical-critical">
+          <div className="flex items-start gap-2 text-accent-critical">
             <AlertCircle size={15} className="shrink-0 mt-0.5" />
-            <span>{upiError}</span>
+            <span className="font-medium">{upiError}</span>
           </div>
           {onOpenUpiSettings && (
             <button
               type="button"
               onClick={onOpenUpiSettings}
-              className="px-[13px] py-[7px] rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 text-text-primary text-xs font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
+              className="px-3.5 py-2 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 text-xs font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
             >
-              <span>Add UPI ID in Settings</span>
+              <span>Configure UPI ID</span>
               <ArrowUpRight size={13} />
             </button>
           )}

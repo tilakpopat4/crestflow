@@ -28,7 +28,8 @@ export type SupportedEventType =
   | 'payment_due_today'
   | 'new_client_request'
   | 'scheduled_reminder'
-  | 'promotional_campaign';
+  | 'promotional_campaign'
+  | 'trial_ending_soon';
 
 /**
  * 1. Contact Form Submission (Sent to CrestFlow Support)
@@ -361,6 +362,41 @@ export function renderPromotionalCampaignTemplate(data: {
 }
 
 /**
+ * 10. 1-Day-Before-Trial-Ends Automated Reminder (No card / no automatic charge)
+ */
+export function renderTrialEndingSoonTemplate(data: {
+  name?: string;
+  validUntilFormatted?: string;
+  pricingUrl?: string;
+}): EmailTemplateRenderResult {
+  const safeName = data.name ? escapeHtml(data.name) : '';
+  const greetingHtml = safeName ? `Hi ${safeName},` : 'Hello,';
+  const greetingText = data.name ? `Hi ${data.name},` : 'Hello,';
+  const pricingUrl = data.pricingUrl || 'https://crestflow.space/pricing';
+  const safePricingUrl = escapeHtml(pricingUrl);
+  const endDateSentence = data.validUntilFormatted
+    ? ` (ends ${data.validUntilFormatted})`
+    : '';
+  const safeEndDateHtml = data.validUntilFormatted
+    ? ` (ends <strong>${escapeHtml(data.validUntilFormatted)}</strong>)`
+    : '';
+
+  const subject = '1 day left on your CrestFlow trial';
+  const text = `${greetingText}\n\nYou have 1 day remaining on your 7-day free trial${endDateSentence}.\n\nReminder: 7-day free trial, no card needed, no automatic charge. Your clients, deliverables, and invoices stay safe when the trial ends.\n\nTo keep creating invoices and managing client portals without interruption, pick Monthly (₹79), Quarterly (₹199), or Yearly (₹699) at ${pricingUrl}\n\n— The CrestFlow Team`;
+  const html = wrapEmailHtml(
+    subject,
+    `<h1>1 day left on your CrestFlow trial</h1>
+     <p>${greetingHtml}</p>
+     <p>You have <strong>1 day remaining</strong> on your 7-day free trial${safeEndDateHtml}.</p>
+     <p>No card is stored and there is no automatic charge. All of your existing clients, deliverables, and invoices stay safe when the trial ends.</p>
+     <p>Choose Monthly (&#8377;79), Quarterly (&#8377;199), or Yearly (&#8377;699) anytime to continue without interruption:</p>
+     <p><a href="${safePricingUrl}" class="btn">View Pro Plans</a></p>`
+  );
+
+  return { subject, html, text };
+}
+
+/**
  * Master dispatcher that renders any supported event type with schema validation.
  */
 export function renderEmailTemplate(eventType: SupportedEventType, data: any): EmailTemplateRenderResult {
@@ -383,6 +419,8 @@ export function renderEmailTemplate(eventType: SupportedEventType, data: any): E
       return renderScheduledReminderTemplate(data);
     case 'promotional_campaign':
       return renderPromotionalCampaignTemplate(data);
+    case 'trial_ending_soon':
+      return renderTrialEndingSoonTemplate(data);
     default:
       throw new Error(`Unsupported email event type: ${eventType}`);
   }

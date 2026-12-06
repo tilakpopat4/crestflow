@@ -6,7 +6,7 @@ import { useAccess } from './useAccess';
 import { useToast } from '../context/ToastContext';
 import { SAMPLE_CLIENTS, SAMPLE_INVOICES, SAMPLE_WORK_ITEMS } from '../data/sampleWorkspaceData';
 import { generateUUID } from '../lib/utils';
-import { isValidUpiId } from '../lib/upiQr';
+import { resolveConfiguredUpiId, UPI_REQUIRED_MESSAGE, UpiNotConfiguredError } from '../lib/upiQr';
 import { formatInvoiceNumber, getNextInvoiceNumber } from '../lib/invoiceUtils';
 import { generateInvoiceEmailDetails } from '../lib/paymentUtils';
 import { generateOffscreenPdfBlob } from '../lib/invoiceRenderer';
@@ -14,6 +14,7 @@ import { SubscriptionState } from './useSubscription';
 import { useInvoicePdfOperations } from './useInvoicePdfOperations';
 import { useInvoiceFormState } from './useInvoiceFormState';
 import { useInvoiceShareActions } from './useInvoiceShareActions';
+import { IMMUTABLE_INVOICE_MESSAGE, isInvoiceLocked, validateInvoiceDraftForGst } from '../lib/gstInvoiceGuard';
 
 interface UseInvoiceTabOptions {
   user: User | null;
@@ -76,9 +77,8 @@ export function useInvoiceTab({
 
   const formState = useInvoiceFormState({ clients, workItems });
 
-  const hasSavedUpi = Boolean(profile?.upiId && profile.upiId !== 'Not specified' && isValidUpiId(profile.upiId));
   const payeeName = profile?.name || user?.displayName || 'Creator';
-  const activeUpi = formState.customUpiId.trim() && isValidUpiId(formState.customUpiId.trim()) ? formState.customUpiId.trim() : hasSavedUpi ? profile!.upiId!.trim() : '';
+  const activeUpi = resolveConfiguredUpiId(profile, formState.customUpiId);
 
   const { downloadingPdfId, isSendingGmail, handleRedownloadPdf, handleSendGmailManual } = useInvoicePdfOperations({
     profile,
@@ -87,6 +87,7 @@ export function useInvoiceTab({
     clients,
     emailModalData,
     setEmailModalData,
+    onUpiMissing: (msg) => setUpiMissingError(msg),
   });
 
   const handleDeleteInvoice = async (invoiceId: string) => {
@@ -155,6 +156,10 @@ export function useInvoiceTab({
 
   const handleEditInvoice = (inv: Invoice) => {
     if (!access.requireAccess('create_invoice', 'Edit existing invoice items and totals.')) return;
+    if (isInvoiceLocked(inv)) {
+      showToast(IMMUTABLE_INVOICE_MESSAGE, 'warning');
+      return;
+    }
     formState.setSelectedClientId(inv.clientId);
     formState.setReels(inv.reels.map((r) => ({ ...r, id: generateUUID() })));
     const isRetainer = inv.invoiceType === 'monthly_retainer' || (inv.reels.length === 1 && inv.reels[0].title.toLowerCase().includes('retainer'));
@@ -180,17 +185,39 @@ export function useInvoiceTab({
       showToast('Please select a client first.', 'warning');
       return;
     }
-    const candidateUpi = formState.customUpiId.trim() || (hasSavedUpi ? profile!.upiId!.trim() : '');
-    if (!candidateUpi || !isValidUpiId(candidateUpi)) {
-      setUpiMissingError('UPI ID is required to generate invoices with scannable QR payments. Add your UPI ID in Settings or enter a valid VPA below.');
-      showToast('Add a valid UPI ID to generate invoices.', 'warning');
+    const candidateUpi = resolveConfiguredUpiId(profile, formState.customUpiId);
+    if (!candidateUpi) {
+      setUpiMissingError(UPI_REQUIRED_MESSAGE);
+      showToast(UPI_REQUIRED_MESSAGE, 'warning');
       return;
     }
     setUpiMissingError(null);
 
     const targetReels = formState.invoiceBillingMode === 'monthly_retainer' ? formState.effectiveReels : formState.reels;
-    if (targetReels.some((r) => !r.title.trim())) return alert('Please provide a title for invoice items.');
-    if (formState.invoiceBillingMode === 'monthly_retainer' && (!formState.monthlyRetainerInput || Number(formState.monthlyRetainerInput) <= 0)) return alert('Please enter a valid monthly retainer amount.');
+    if (targetReels.some((r) => !r.title.trim())) {
+      showToast('Please provide a title for invoice items.', 'warning');
+      return;
+    }
+    if (formState.invoiceBillingMode === 'monthly_retainer' && (!formState.monthlyRetainerInput || Number(formState.monthlyRetainerInput) <= 0)) {
+      showToast('Please enter a valid monthly retainer amount.', 'warning');
+      return;
+    }
+
+    const editingTarget = formState.editingInvoiceId ? invoices.find((i) => i.id === formState.editingInvoiceId) : null;
+    if (isInvoiceLocked(editingTarget)) {
+      showToast(IMMUTABLE_INVOICE_MESSAGE, 'warning');
+      return;
+    }
+
+    const gstViolations = validateInvoiceDraftForGst({
+      profile,
+      client: formState.selectedClient,
+      reels: targetReels,
+    });
+    if (gstViolations.length > 0) {
+      showToast(gstViolations[0].label, 'warning');
+      return;
+    }
 
     setIsGenerating(true);
     try {
@@ -258,8 +285,13 @@ export function useInvoiceTab({
         clientObj: formState.selectedClient,
       });
     } catch (err: any) {
-      console.error(err);
-      alert('Error generating invoice: ' + (err?.message || String(err)));
+      if (err instanceof UpiNotConfiguredError) {
+        setUpiMissingError(err.message);
+        showToast(err.message, 'warning');
+      } else {
+        console.error(err);
+        showToast('Error generating invoice: ' + (err?.message || String(err)), 'error');
+      }
     } finally {
       setIsGenerating(false);
     }

@@ -4,9 +4,11 @@ import { processProfileImage } from '../../lib/imageUpload';
 
 interface ProfileAvatarUploaderProps {
   currentPhotoUrl?: string | null;
+  hasCustomPhoto?: boolean;
   fallbackInitial: string;
-  onPhotoUploaded: (dataUrl: string) => void;
-  onPhotoRemoved?: () => void;
+  onPhotoUploaded: (dataUrl: string) => void | Promise<void>;
+  onPhotoRemoved?: () => void | Promise<void>;
+  isSaving?: boolean;
   disabled?: boolean;
 }
 
@@ -16,14 +18,17 @@ interface ProfileAvatarUploaderProps {
  */
 export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
   currentPhotoUrl,
+  hasCustomPhoto = false,
   fallbackInitial,
   onPhotoUploaded,
   onPhotoRemoved,
+  isSaving = false,
   disabled = false,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const isBusy = isProcessing || isSaving;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -33,8 +38,8 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
     setUploadError(null);
 
     try {
-      const result = await processProfileImage(file, 160, 0.82);
-      onPhotoUploaded(result.dataUrl);
+      const result = await processProfileImage(file, 400, 0.85);
+      await onPhotoUploaded(result.dataUrl);
     } catch (err: any) {
       setUploadError(err.message || 'Failed to process image');
     } finally {
@@ -54,23 +59,23 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
           accept="image/png,image/jpeg,image/webp"
           className="hidden"
           onChange={handleFileChange}
-          disabled={disabled || isProcessing}
+          disabled={disabled || isBusy}
         />
 
         <div
-          onClick={() => !disabled && !isProcessing && fileInputRef.current?.click()}
-          className="relative size-16 rounded-full cursor-pointer overflow-hidden border-0 bg-bg-surface flex items-center justify-center transition-opacity"
+          onClick={() => !disabled && !isBusy && fileInputRef.current?.click()}
+          className="relative size-16 rounded-full cursor-pointer overflow-hidden border border-border-default bg-bg-surface-raised flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-brand"
           title="Click to upload profile photo directly from device"
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              fileInputRef.current?.click();
+              if (!disabled && !isBusy) fileInputRef.current?.click();
             }
           }}
         >
-          {isProcessing ? (
+          {isBusy ? (
             <Loader2 size={20} className="animate-spin text-text-secondary" />
           ) : currentPhotoUrl ? (
             <img
@@ -86,10 +91,12 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
             </span>
           )}
 
-          {/* Hover overlay hint */}
-          <div className="absolute inset-0 bg-bg-app flex items-center justify-center transition-opacity">
-            <Camera size={18} className="text-text-primary" />
-          </div>
+          {/* Hover/focus overlay hint — invisible at rest so the uploaded photo is never obscured */}
+          {!isBusy && (
+            <div className="absolute inset-0 bg-bg-app/65 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 flex items-center justify-center transition-opacity duration-150 motion-reduce:transition-none">
+              <Camera size={18} className="text-text-primary" />
+            </div>
+          )}
         </div>
       </div>
 
@@ -98,19 +105,23 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            disabled={disabled || isProcessing}
-            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-bg-surface hover:bg-bg-surface-raised text-text-secondary transition-colors border-0 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
+            disabled={disabled || isBusy}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-bg-surface-raised border border-border-default hover:border-border-strong text-text-primary transition-colors duration-150 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
           >
-            {isProcessing ? 'Processing...' : 'Upload Photo'}
+            {isBusy ? 'Saving...' : hasCustomPhoto ? 'Change Photo' : 'Upload Photo'}
           </button>
 
-          {currentPhotoUrl && onPhotoRemoved && (
+          {hasCustomPhoto && onPhotoRemoved && (
             <button
               type="button"
-              onClick={onPhotoRemoved}
-              disabled={disabled || isProcessing}
-              className="p-1.5 text-text-secondary hover:text-accent-critical-critical rounded-lg transition-colors border-0 cursor-pointer"
-              title="Remove uploaded photo"
+              onClick={() => {
+                setUploadError(null);
+                void onPhotoRemoved();
+              }}
+              disabled={disabled || isBusy}
+              className="p-1.5 text-text-secondary hover:text-accent-critical rounded-lg transition-colors duration-150 border-0 bg-transparent cursor-pointer"
+              title="Remove custom photo and revert to Google account photo"
+              aria-label="Remove custom photo"
             >
               <Trash2 size={14} />
             </button>
@@ -118,11 +129,11 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
         </div>
 
         <p className="text-[11px] text-text-secondary">
-          PNG, JPG, or WEBP.
+          PNG, JPG, or WEBP. Syncs to your profile &amp; portfolio link preview.
         </p>
 
         {uploadError && (
-          <p className="text-xs text-accent-critical-critical font-medium">{uploadError}</p>
+          <p className="text-xs text-accent-critical font-medium">{uploadError}</p>
         )}
       </div>
     </div>

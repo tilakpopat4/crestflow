@@ -49,6 +49,7 @@ const getRouteSkeleton = (route: AppRoute) => {
     case 'profile':
       return <ProfileSkeleton />;
     case 'billing':
+    case 'pricing':
       return <BillingSkeleton />;
     case 'dashboard':
     default:
@@ -162,6 +163,8 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                     onSave={onSaveProfile}
                     subscriptionState={subscriptionState}
                     onOpenSubscriptionModal={onOpenSubscriptionModal}
+                    onNavigateToPricing={() => onNavigate('pricing')}
+                    onNavigateToPortfolio={() => onNavigate('portfolio')}
                   />
                 )}
 
@@ -169,7 +172,7 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                   <BillingPage
                     user={user}
                     subscriptionState={subscriptionState}
-                    onNavigateToPricing={onOpenSubscriptionModal}
+                    onNavigateToPricing={() => onNavigate('pricing')}
                     onNavigateToDashboard={() => onNavigate('dashboard')}
                   />
                 )}

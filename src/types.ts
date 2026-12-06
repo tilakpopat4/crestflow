@@ -13,23 +13,13 @@ export interface SubClient {
 }
 
 import type {
-  GstRegistrationType,
-  GstDocumentType,
-  InvoiceLifecycleStatus,
-  GstAddress,
-  GstAuditEntry,
-  GstPartySnapshot,
-  GstTotalsPaise,
+  GstRegistrationType, GstDocumentType, InvoiceLifecycleStatus, GstVerificationStatus,
+  GstAddress, GstAuditEntry, GstPartySnapshot, GstTotalsPaise,
 } from './types/gst';
 
 export type {
-  GstRegistrationType,
-  GstDocumentType,
-  InvoiceLifecycleStatus,
-  GstAddress,
-  GstAuditEntry,
-  GstPartySnapshot,
-  GstTotalsPaise,
+  GstRegistrationType, GstDocumentType, InvoiceLifecycleStatus, GstVerificationStatus,
+  GstAddress, GstAuditEntry, GstPartySnapshot, GstTotalsPaise,
 };
 
 export interface Client {
@@ -251,6 +241,11 @@ export interface UserProfilePrivate {
   invoicePrefix?: string;
   gstLogoUrl?: string;
   gstSignatureUrl?: string;
+  gstEntityType?: string;
+  gstVerificationStatus?: GstVerificationStatus;
+  gstDeclarationAccepted?: boolean;
+  gstDeclarationAcceptedAt?: number;
+  gstPortalCheckedAt?: number;
   gstAuditTrail?: GstAuditEntry[];
 }
 export interface StickyNote {

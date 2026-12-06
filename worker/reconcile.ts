@@ -4,10 +4,10 @@ import { writeEntitlement } from './entitlements';
 import { fetchRazorpaySubscription } from './razorpay';
 import { GRACE_DURATION_DAYS } from '../src/shared/pricing';
 import {
-  sendTrialDay5Email,
   sendChargeFailedEmail,
   sendExpiredEmail,
 } from './resend';
+import { dispatchTrialEndingSoonEmail } from './routes/trialEndingRoute';
 
 /**
  * Lists all entitlement documents from Firestore `entitlements` collection.
@@ -128,11 +128,16 @@ export async function reconcileEntitlement(
   }
 
   if ((updates.status || ent.status) === 'trialing' && currentValidUntil) {
-    const msRemaining = new Date(currentValidUntil).getTime() - nowMs;
-    if (msRemaining <= 48 * 3600 * 1000 && msRemaining > 0 && !ent.notifiedTrialDay5 && userEmail) {
-      await sendTrialDay5Email(env, userEmail, userName);
-      updates.notifiedTrialDay5 = true;
-      emailsSent.push('trial_day_5');
+    const trialRes = await dispatchTrialEndingSoonEmail(
+      env,
+      creds,
+      { ...ent, ...updates, status: 'trialing', validUntil: currentValidUntil },
+      userEmail,
+      userName,
+      nowMs
+    );
+    if (trialRes.dispatched) {
+      emailsSent.push('trial_ending_1d');
     }
   }
 

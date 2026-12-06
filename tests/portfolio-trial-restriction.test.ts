@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { resolveAccessFromSnapshot, normalizeEntitlementPayload } from '../src/lib/accessState';
+import { resolvePortfolioTrialRedirect } from '../src/lib/authRedirect';
 import { isPaidSubscriberRecord } from '../worker/entitlements';
 
 const futureIso = () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
@@ -95,5 +96,13 @@ describe('Strict 7-Day Trial Portfolio Restriction', () => {
     assert.equal(ownerCode.includes('requireEntitlement('), false);
     assert.equal((ownerCode.match(/requirePaidSubscription\(/g) || []).length >= 4, true);
     assert.equal((publicCode.match(/requirePaidSubscription\(/g) || []).length >= 2, true);
+  });
+
+  it('redirects 7-day trial and non-paid users on /portfolio or /onboarding to /pricing once loaded', () => {
+    assert.equal(resolvePortfolioTrialRedirect('portfolio', false, false), 'pricing');
+    assert.equal(resolvePortfolioTrialRedirect('onboarding', false, false), 'pricing');
+    assert.equal(resolvePortfolioTrialRedirect('portfolio', false, true), null);
+    assert.equal(resolvePortfolioTrialRedirect('portfolio', true, false), null);
+    assert.equal(resolvePortfolioTrialRedirect('dashboard', false, false), null);
   });
 });

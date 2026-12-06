@@ -1,8 +1,23 @@
-import { VALID_GST_STATE_CODES, getGstStateByCode } from '../config/gstConfig';
-import { isValidSacCode } from '../config/sacCodes';
-import { Client, GstAddress, UserProfilePrivate } from '../types';
+import { GST_RATE_SLABS, VALID_GST_STATE_CODES, getGstStateByCode } from '../config/gstConfig';
+import { GstAddress, GstRegistrationType } from '../types';
 
 const MOD36_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+/**
+ * Official Income Tax / GSTN 4th PAN character taxpayer entity classification.
+ */
+export const GST_PAN_ENTITY_TYPES: Record<string, string> = {
+  P: 'Individual / Sole Proprietor',
+  C: 'Company (Pvt / Public Ltd)',
+  H: 'Hindu Undivided Family (HUF)',
+  F: 'Partnership Firm / LLP',
+  A: 'Association of Persons (AOP)',
+  T: 'Trust',
+  B: 'Body of Individuals (BOI)',
+  L: 'Local Authority',
+  J: 'Artificial Juridical Person',
+  G: 'Government Body',
+};
 
 export interface GstinValidationResult {
   valid: boolean;
@@ -10,12 +25,14 @@ export interface GstinValidationResult {
   stateCode?: string;
   stateName?: string;
   pan?: string;
+  entityTypeCode?: string;
+  entityTypeLabel?: string;
   error?: string;
 }
 
 /**
- * Validates an Indian 15-character GSTIN including state code, embedded PAN,
- * 13th entity digit/letter, 'Z' at position 14, and mod-36 check digit.
+ * Validates an Indian 15-character GSTIN per Section 25 CGST Act / Form GST REG-06:
+ * state code, embedded PAN with official 4th-char entity code, entity count, 'Z', and mod-36 check digit.
  */
 export function validateGstin(raw?: string | null, selectedStateCode?: string | null): GstinValidationResult {
   const normalized = (raw || '').trim().toUpperCase();
@@ -34,20 +51,27 @@ export function validateGstin(raw?: string | null, selectedStateCode?: string | 
     return { valid: false, normalized, error: `Invalid GST state code "${stateCode}" in GSTIN.` };
   }
 
-  // Standard GSTIN mod-36 checksum verification
+  const pan = normalized.slice(2, 12);
+  const entityTypeCode = pan[3];
+  const entityTypeLabel = GST_PAN_ENTITY_TYPES[entityTypeCode];
+  if (!entityTypeLabel) {
+    return {
+      valid: false,
+      normalized,
+      error: `Invalid PAN entity code "${entityTypeCode}" in GSTIN (must be P, C, H, F, A, T, B, L, J, or G).`,
+    };
+  }
+
   let factor = 1;
   let sum = 0;
   for (let i = 0; i < 14; i++) {
     const codePoint = MOD36_CHARS.indexOf(normalized[i]);
-    if (codePoint === -1) {
-      return { valid: false, normalized, error: 'Invalid character in GSTIN.' };
-    }
+    if (codePoint === -1) return { valid: false, normalized, error: 'Invalid character in GSTIN.' };
     const digit = factor * codePoint;
     factor = factor === 2 ? 1 : 2;
     sum += Math.floor(digit / 36) + (digit % 36);
   }
-  const checkCodePoint = (36 - (sum % 36)) % 36;
-  const expectedCheckChar = MOD36_CHARS[checkCodePoint];
+  const expectedCheckChar = MOD36_CHARS[(36 - (sum % 36)) % 36];
   if (normalized[14] !== expectedCheckChar) {
     return { valid: false, normalized, error: 'GSTIN checksum is invalid. Please re-check the 15 characters.' };
   }
@@ -62,26 +86,84 @@ export function validateGstin(raw?: string | null, selectedStateCode?: string | 
   }
 
   const state = getGstStateByCode(stateCode);
-  return {
-    valid: true,
-    normalized,
-    stateCode,
-    stateName: state?.name,
-    pan: normalized.slice(2, 12),
-  };
+  return { valid: true, normalized, stateCode, stateName: state?.name, pan, entityTypeCode, entityTypeLabel };
 }
 
-/**
- * Returns Indian Financial Year label (e.g. "25-26") in IST (April 1 - March 31).
- */
+/** Validates an Indian 6-digit postal PIN code (cannot start with 0). */
+export function validateIndianPincode(raw?: string | null): { valid: boolean; normalized: string; error?: string } {
+  const normalized = (raw || '').trim();
+  if (!/^[1-9]\d{5}$/.test(normalized)) {
+    return { valid: false, normalized, error: 'Enter a valid 6-digit Indian PIN code (cannot start with 0).' };
+  }
+  return { valid: true, normalized };
+}
+
+/** Returns Indian Financial Year short label (e.g. "26-27") in IST (April 1 - March 31). */
 export function getIndianFinancialYear(timestampMs: number = Date.now()): string {
   const istStr = new Date(timestampMs).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
   const [yearStr, monthStr] = istStr.split('-');
-  const year = Number(yearStr);
-  const month = Number(monthStr);
-  const startYear = month >= 4 ? year : year - 1;
-  const endYear = startYear + 1;
-  return `${String(startYear).slice(-2)}-${String(endYear).slice(-2)}`;
+  const startYear = Number(monthStr) >= 4 ? Number(yearStr) : Number(yearStr) - 1;
+  return `${String(startYear).slice(-2)}-${String(startYear + 1).slice(-2)}`;
+}
+
+/** Returns full Indian Financial Year label (e.g. "2026-27") in IST for LUT / statutory filings. */
+export function getIndianFinancialYearFull(timestampMs: number = Date.now()): string {
+  const istStr = new Date(timestampMs).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  const [yearStr, monthStr] = istStr.split('-');
+  const startYear = Number(monthStr) >= 4 ? Number(yearStr) : Number(yearStr) - 1;
+  return `${startYear}-${String(startYear + 1).slice(-2)}`;
+}
+
+/**
+ * Validates Form GST RFD-11 Export LUT ARN (CGST Rule 96A) and current Financial Year validity.
+ */
+export function validateLutArn(params: {
+  lutNumber?: string | null;
+  supplierStateCode?: string | null;
+  lutFinancialYear?: string | null;
+  referenceTimeMs?: number;
+  requireFinancialYear?: boolean;
+}): { valid: boolean; normalized: string; normalizedFy: string; error?: string } {
+  const normalized = (params.lutNumber || '').trim().toUpperCase();
+  const normalizedFy = (params.lutFinancialYear || '').trim();
+  if (!normalized) return { valid: true, normalized: '', normalizedFy: '' };
+
+  if (!/^A[A-Z]\d{2}(0[1-9]|1[0-2])\d{2}\d{6}[0-9A-Z]$/.test(normalized)) {
+    return {
+      valid: false,
+      normalized,
+      normalizedFy,
+      error: 'Invalid LUT ARN format (15 chars from Form GST RFD-11, e.g. AD270426000123A).',
+    };
+  }
+  const arnState = normalized.slice(2, 4);
+  if (params.supplierStateCode && arnState !== params.supplierStateCode.trim()) {
+    return {
+      valid: false,
+      normalized,
+      normalizedFy,
+      error: `LUT ARN state code (${arnState}) must match supplier GSTIN state (${params.supplierStateCode}).`,
+    };
+  }
+  if (params.requireFinancialYear || normalizedFy) {
+    const activeFy = getIndianFinancialYearFull(params.referenceTimeMs);
+    if (!/^\d{4}-\d{2}$/.test(normalizedFy)) {
+      return { valid: false, normalized, normalizedFy, error: `Enter LUT Financial Year in YYYY-YY format (current FY: ${activeFy}).` };
+    }
+    if (normalizedFy !== activeFy) {
+      return {
+        valid: false,
+        normalized,
+        normalizedFy,
+        error: `LUT under Rule 96A expires March 31 each year. Active FY must be ${activeFy}.`,
+      };
+    }
+  }
+  return { valid: true, normalized, normalizedFy };
+}
+
+export function isValidGstRateSlab(rate: number): boolean {
+  return (GST_RATE_SLABS as readonly number[]).includes(Number(rate));
 }
 
 export function isValidGstInvoiceNumber(num?: string | null): boolean {
@@ -90,70 +172,106 @@ export function isValidGstInvoiceNumber(num?: string | null): boolean {
   return clean.length >= 1 && clean.length <= 16 && /^[A-Za-z0-9/-]+$/.test(clean);
 }
 
-export interface Rule46MissingField {
-  field: string;
-  label: string;
-  targetId?: string;
+export interface GstProfileSaveValidation {
+  valid: boolean;
+  error?: string;
+  normalizedGstin: string;
+  resolvedStateCode: string;
+  pan: string;
+  entityTypeLabel: string;
+  effectiveDefaultRate: number;
+  normalizedPrefix: string;
+  normalizedLut: string;
+  normalizedLutFy: string;
 }
 
 /**
- * Validates mandatory Rule 46 fields before issuing a GST Tax Invoice or Bill of Supply.
+ * Validates a GST profile before persisting to private settings (shared by client and Worker).
  */
-export function validateRule46ForIssue(params: {
-  gstProfile?: UserProfilePrivate | null;
-  client?: Client | null;
-  placeOfSupplyStateCode?: string;
-  lines: Array<{ title: string; sacCode?: string; quantity: number; rate: number }>;
-  isGstDocument: boolean;
-}): Rule46MissingField[] {
-  const missing: Rule46MissingField[] = [];
-  const { gstProfile, client, placeOfSupplyStateCode, lines, isGstDocument } = params;
-
-  if (!client) {
-    missing.push({ field: 'client', label: 'Select a client', targetId: 'invoice-client-select' });
-  }
-  if (lines.length === 0 || lines.some((l) => !l.title.trim() || l.quantity <= 0)) {
-    missing.push({ field: 'lines', label: 'Add at least one line item with description and quantity', targetId: 'invoice-lines-table' });
-  }
-
-  if (!isGstDocument) return missing;
-
-  const regType = gstProfile?.gstRegistrationType || 'unregistered';
-  if (regType !== 'unregistered') {
-    if (!gstProfile?.gstin || !validateGstin(gstProfile.gstin, gstProfile.stateCode).valid) {
-      missing.push({ field: 'supplier.gstin', label: 'Valid supplier GSTIN in Settings', targetId: 'gst-settings-link' });
-    }
-    if (!gstProfile?.legalName?.trim()) {
-      missing.push({ field: 'supplier.legalName', label: 'Supplier legal name in Settings', targetId: 'gst-settings-link' });
-    }
-    const addr: Partial<GstAddress> = gstProfile?.registeredAddress || {};
-    if (!addr.line1?.trim() || !addr.city?.trim() || !addr.pincode?.trim()) {
-      missing.push({ field: 'supplier.address', label: 'Supplier registered address in Settings', targetId: 'gst-settings-link' });
-    }
-    if (!gstProfile?.stateCode || !VALID_GST_STATE_CODES.has(gstProfile.stateCode)) {
-      missing.push({ field: 'supplier.state', label: 'Supplier state in Settings', targetId: 'gst-settings-link' });
-    }
+export function validateGstProfileForSave(body: {
+  gstRegistrationType?: GstRegistrationType;
+  gstin?: string;
+  legalName?: string;
+  registeredAddress?: Partial<GstAddress>;
+  stateCode?: string;
+  defaultGstRate?: number;
+  invoicePrefix?: string;
+  lutNumber?: string;
+  lutFinancialYear?: string;
+  gstDeclarationAccepted?: boolean;
+  referenceTimeMs?: number;
+}): GstProfileSaveValidation {
+  const regType = body.gstRegistrationType || 'unregistered';
+  const baseFail = (error: string): GstProfileSaveValidation => ({
+    valid: false, error, normalizedGstin: '', resolvedStateCode: '', pan: '',
+    entityTypeLabel: '', effectiveDefaultRate: 0, normalizedPrefix: 'INV', normalizedLut: '', normalizedLutFy: '',
+  });
+  if (!['unregistered', 'regular', 'composition'].includes(regType)) {
+    return baseFail('Invalid GST registration type.');
   }
 
-  if (client) {
-    const isNonInr = (client.currency || 'INR').toUpperCase() !== 'INR';
-    if (isNonInr && !gstProfile?.lutNumber?.trim()) {
-      missing.push({
-        field: 'client.currency',
-        label: 'Add your LUT Number in Settings to issue zero-rated Export Invoices for non-INR clients',
-        targetId: 'gst-settings-link',
-      });
-    }
-    if (!placeOfSupplyStateCode || !VALID_GST_STATE_CODES.has(placeOfSupplyStateCode)) {
-      missing.push({ field: 'placeOfSupply', label: 'Place of supply state', targetId: 'invoice-pos-select' });
-    }
-    if (client.gstin?.trim() && !validateGstin(client.gstin, client.stateCode).valid) {
-      missing.push({ field: 'client.gstin', label: 'Client GSTIN is invalid', targetId: 'invoice-client-select' });
-    }
-    if (lines.some((l) => l.sacCode && !isValidSacCode(l.sacCode))) {
-      missing.push({ field: 'lines.sacCode', label: 'SAC code must be 6 digits', targetId: 'invoice-lines-table' });
-    }
+  const rawPrefix = String(body.invoicePrefix || 'INV').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+  if (!/^[A-Z0-9]{1,5}$/.test(rawPrefix)) {
+    return baseFail('Invoice prefix must be 1 to 5 letters/numbers (CGST Rule 46(b)).');
   }
 
-  return missing;
+  if (regType === 'unregistered') {
+    return {
+      valid: true, normalizedGstin: '', resolvedStateCode: '', pan: '',
+      entityTypeLabel: '', effectiveDefaultRate: 0, normalizedPrefix: rawPrefix, normalizedLut: '', normalizedLutFy: '',
+    };
+  }
+
+  const gstinCheck = validateGstin(body.gstin, body.stateCode || undefined);
+  if (!gstinCheck.valid) return baseFail(gstinCheck.error || 'Invalid GSTIN.');
+
+  const legalName = String(body.legalName || '').trim();
+  if (legalName.length < 2 || legalName.length > 160) {
+    return baseFail('Legal name as per GST Registration Certificate (REG-06) is required.');
+  }
+  const addr = body.registeredAddress || {};
+  if (!String(addr.line1 || '').trim() || !String(addr.city || '').trim()) {
+    return baseFail('Complete registered business address (line 1 and city) is required under Rule 46.');
+  }
+  const pinCheck = validateIndianPincode(addr.pincode);
+  if (!pinCheck.valid) return baseFail(pinCheck.error!);
+
+  if (body.gstDeclarationAccepted !== true) {
+    return baseFail('You must confirm the statutory CGST declaration (Section 32 & 122) before saving.');
+  }
+
+  const rawRate = Number(body.defaultGstRate ?? (regType === 'composition' ? 0 : 18));
+  if (regType === 'composition') {
+    if (String(body.lutNumber || '').trim()) {
+      return baseFail('Composition Scheme dealers (Section 10) cannot file Export LUTs.');
+    }
+    return {
+      valid: true, normalizedGstin: gstinCheck.normalized, resolvedStateCode: gstinCheck.stateCode!,
+      pan: gstinCheck.pan!, entityTypeLabel: gstinCheck.entityTypeLabel || '',
+      effectiveDefaultRate: 0, normalizedPrefix: rawPrefix, normalizedLut: '', normalizedLutFy: '',
+    };
+  }
+
+  if (!isValidGstRateSlab(rawRate)) {
+    return baseFail('Default GST rate must be an official Indian GST slab (0%, 5%, 12%, 18%, or 28%).');
+  }
+
+  const lutCheck = validateLutArn({
+    lutNumber: body.lutNumber,
+    supplierStateCode: gstinCheck.stateCode,
+    lutFinancialYear: body.lutFinancialYear,
+    referenceTimeMs: body.referenceTimeMs,
+    requireFinancialYear: Boolean(String(body.lutNumber || '').trim()),
+  });
+  if (!lutCheck.valid) return baseFail(lutCheck.error!);
+
+  return {
+    valid: true, normalizedGstin: gstinCheck.normalized, resolvedStateCode: gstinCheck.stateCode!,
+    pan: gstinCheck.pan!, entityTypeLabel: gstinCheck.entityTypeLabel || '',
+    effectiveDefaultRate: rawRate, normalizedPrefix: rawPrefix,
+    normalizedLut: lutCheck.normalized, normalizedLutFy: lutCheck.normalizedFy,
+  };
 }
+
+export { validateRule46ForIssue } from './gstRule46Validation';
+export type { Rule46MissingField } from './gstRule46Validation';

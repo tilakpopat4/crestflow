@@ -237,7 +237,7 @@ export function InvoiceTable({
                             title="Revoke public invoice link"
                             className="h-7 w-7"
                           >
-                            <Link2Off size={13} className="text-accent-critical-critical" />
+                            <Link2Off size={13} className="text-accent-critical" />
                           </Button>
                         )}
 

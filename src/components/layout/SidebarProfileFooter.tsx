@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { User } from 'firebase/auth';
 import { UserProfile } from '../../types';
 import { usePwaInstall } from '../../hooks/usePwaInstall';
+import { resolveUserAvatarUrl } from '../../shared/avatarUtils';
 
 interface SidebarProfileFooterProps {
   user?: User;
@@ -30,6 +31,7 @@ export const SidebarProfileFooter: React.FC<SidebarProfileFooterProps> = ({
   shouldReduceMotion,
 }) => {
   const { isInstallable, isInstalled, promptInstall } = usePwaInstall();
+  const avatarUrl = resolveUserAvatarUrl(profile?.photoURL, user?.photoURL);
 
   return (
     <div
@@ -51,11 +53,11 @@ export const SidebarProfileFooter: React.FC<SidebarProfileFooterProps> = ({
           )}
           title={isIconOnly ? (profile?.name || user?.displayName || 'Profile Settings') : "Open Profile Settings"}
         >
-          {user?.photoURL ? (
+          {avatarUrl ? (
             <img
-              src={user.photoURL}
+              src={avatarUrl}
               alt="Profile"
-              className="w-8 h-8 rounded-full shrink-0"
+              className="w-8 h-8 rounded-full object-cover shrink-0"
               referrerPolicy="no-referrer"
               decoding="async"
             />

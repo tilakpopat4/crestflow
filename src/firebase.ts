@@ -1,10 +1,25 @@
-import { initializeApp } from 'firebase/app';
+import { initializeApp, type FirebaseOptions } from 'firebase/app';
 import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import firebaseConfig from '../firebase-applet-config.json';
+import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
+
+const env =
+  typeof import.meta !== 'undefined'
+    ? ((import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {})
+    : {};
+
+export const firebaseConfig: FirebaseOptions = {
+  apiKey: env.VITE_FIREBASE_API_KEY || 'AIzaSyBEN7rH5LuqXPeLlwhE9IoKHMXVpaCUmUE',
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || 'crestflow-92e2b.firebaseapp.com',
+  projectId: env.VITE_FIREBASE_PROJECT_ID || 'crestflow-92e2b',
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || 'crestflow-92e2b.firebasestorage.app',
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '917602376159',
+  appId: env.VITE_FIREBASE_APP_ID || '1:917602376159:web:9154bba8235630ff798c6a',
+  measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || 'G-DXNXYY8WTX',
+};
 
 export const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = getFirestore(app);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
@@ -12,6 +27,32 @@ const isNodeRuntime =
   typeof process !== 'undefined' &&
   Boolean((process as unknown as { versions?: { node?: string } }).versions?.node) &&
   typeof window === 'undefined';
+
+let analyticsInstance: Analytics | null = null;
+let analyticsInitPromise: Promise<Analytics | null> | null = null;
+
+/**
+ * Lazily initializes Firebase Analytics in supported browser environments.
+ * Returns null in Node/test runtimes or when blocked by privacy settings.
+ */
+export function getFirebaseAnalytics(): Promise<Analytics | null> {
+  if (isNodeRuntime || typeof window === 'undefined') {
+    return Promise.resolve(null);
+  }
+  if (analyticsInstance) {
+    return Promise.resolve(analyticsInstance);
+  }
+  if (!analyticsInitPromise) {
+    analyticsInitPromise = isSupported()
+      .then((supported) => {
+        if (!supported) return null;
+        analyticsInstance = getAnalytics(app);
+        return analyticsInstance;
+      })
+      .catch(() => null);
+  }
+  return analyticsInitPromise;
+}
 
 /**
  * Validates Firestore connectivity once on startup to catch configuration or
@@ -32,4 +73,5 @@ export const testFirestoreConnection = testConnection;
 
 if (!isNodeRuntime) {
   void testConnection();
+  void getFirebaseAnalytics();
 }

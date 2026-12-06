@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Invoice, Client, UserProfile } from '../types';
 import { generateOffscreenPdfBlob } from '../lib/invoiceRenderer';
-import { sendEmailWithPdfAttachment, acquireGmailAccessToken } from '../lib/gmailService';
+import { sendEmailWithPdfAttachment } from '../lib/gmailService';
 import { formatInvoiceNumber } from '../lib/invoiceUtils';
+import { resolveConfiguredUpiId, UPI_REQUIRED_MESSAGE, UpiNotConfiguredError } from '../lib/upiQr';
+import { useToast } from '../context/ToastContext';
 
 interface UseInvoicePdfOperationsOptions {
   profile: UserProfile | null;
@@ -11,10 +13,12 @@ interface UseInvoicePdfOperationsOptions {
   clients: Client[];
   emailModalData: any;
   setEmailModalData: (val: any) => void;
+  onUpiMissing?: (message: string) => void;
 }
 
 /**
  * Handles offscreen PDF generation, downloads, and Gmail dispatch for invoices.
+ * Strictly blocks printing/downloading any invoice unless a valid UPI ID is configured.
  */
 export function useInvoicePdfOperations({
   profile,
@@ -23,11 +27,20 @@ export function useInvoicePdfOperations({
   clients,
   emailModalData,
   setEmailModalData,
+  onUpiMissing,
 }: UseInvoicePdfOperationsOptions) {
+  const { showToast } = useToast();
   const [downloadingPdfId, setDownloadingPdfId] = useState<string | null>(null);
   const [isSendingGmail, setIsSendingGmail] = useState(false);
 
   const handleRedownloadPdf = async (inv: Invoice) => {
+    const configuredUpi = resolveConfiguredUpiId(profile, customUpiId);
+    if (!configuredUpi) {
+      onUpiMissing?.(UPI_REQUIRED_MESSAGE);
+      showToast(UPI_REQUIRED_MESSAGE, 'warning');
+      return;
+    }
+
     const clientObj = clients.find((c) => c.id === inv.clientId) || {
       id: inv.clientId,
       name: inv.clientName,
@@ -54,15 +67,23 @@ export function useInvoicePdfOperations({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (e) {
-      console.error(e);
-      alert('Failed to generate PDF download.');
+      if (e instanceof UpiNotConfiguredError) {
+        onUpiMissing?.(e.message);
+        showToast(e.message, 'warning');
+      } else {
+        console.error(e);
+        showToast('Failed to generate PDF download.', 'error');
+      }
     } finally {
       setDownloadingPdfId(null);
     }
   };
 
   const handleSendGmailManual = async () => {
-    if (!emailModalData?.clientEmail?.trim()) return alert('Please enter recipient email.');
+    if (!emailModalData?.clientEmail?.trim()) {
+      showToast('Please enter a recipient email address.', 'warning');
+      return;
+    }
     setIsSendingGmail(true);
     setEmailModalData((prev: any) => (prev ? { ...prev, gmailStatus: { sending: true } } : null));
     try {

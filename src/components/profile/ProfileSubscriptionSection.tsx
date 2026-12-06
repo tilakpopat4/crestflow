@@ -1,22 +1,36 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { SubscriptionState } from '../../hooks/useSubscription';
 import { useAccess } from '../../hooks/useAccess';
+import { useFirestore } from '../../hooks/useFirestore';
+import { Invoice, WorkItem } from '../../types';
+import { TrialProgressCard } from '../access/TrialProgressCard';
 
 interface ProfileSubscriptionSectionProps {
+  userId?: string;
   subscriptionState?: SubscriptionState;
   onOpenSubscriptionModal?: () => void;
+  onNavigateToPricing?: () => void;
 }
 
 /**
  * Membership and plan settings section aligned with server entitlements.
  */
 export const ProfileSubscriptionSection: React.FC<ProfileSubscriptionSectionProps> = ({
+  userId,
   onOpenSubscriptionModal,
+  onNavigateToPricing,
 }) => {
   const access = useAccess();
   const [cancelling, setCancelling] = useState(false);
   const [cancelMessage, setCancelMessage] = useState<string | null>(null);
+  const trialUid = access.state === 'trialing' ? userId : undefined;
+  const { data: invoices } = useFirestore<Invoice>('invoices', trialUid);
+  const { data: workItems } = useFirestore<WorkItem>('workItems', trialUid);
+  const trialInvoicedTotal = useMemo(
+    () => invoices.reduce((sum, inv) => sum + (Number(inv.totalAmount) || 0), 0),
+    [invoices],
+  );
 
   const handleCancel = async () => {
     const formattedDate = access.validUntil
@@ -151,11 +165,13 @@ export const ProfileSubscriptionSection: React.FC<ProfileSubscriptionSectionProp
                 <button
                   type="button"
                   onClick={() =>
-                    onOpenSubscriptionModal
+                    onNavigateToPricing
+                      ? onNavigateToPricing()
+                      : onOpenSubscriptionModal
                       ? onOpenSubscriptionModal()
                       : access.openUpgradeSheet({ action: 'upgrade' })
                   }
-                  className="h-9 px-4 rounded-lg text-xs font-semibold bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-text-primary cursor-pointer inline-flex items-center gap-1.5"
+                  className="h-9 px-4 rounded-lg text-xs font-semibold bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 cursor-pointer inline-flex items-center gap-1.5 transition-colors"
                 >
                   <span>{access.isExpired ? 'Reactivate' : 'View plans'}</span>
                   <ArrowUpRight size={13} />
@@ -163,6 +179,15 @@ export const ProfileSubscriptionSection: React.FC<ProfileSubscriptionSectionProp
               ) : null}
             </div>
           </div>
+
+          {isTrial && (
+            <TrialProgressCard
+              embedded
+              invoicedAmount={trialInvoicedTotal}
+              deliverablesCount={workItems.length}
+              onUpgradeClick={onNavigateToPricing || onOpenSubscriptionModal}
+            />
+          )}
 
           {cancelMessage && (
             <div className="p-3 text-xs rounded-lg bg-bg-surface-raised border border-border-default text-text-primary">

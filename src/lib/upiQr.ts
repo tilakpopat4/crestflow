@@ -5,9 +5,52 @@ import { QRCodeSVG } from 'qrcode.react';
 
 export const UPI_VPA_REGEX = /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/;
 
+export const UPI_REQUIRED_MESSAGE =
+  'UPI ID is not configured. Please configure your UPI ID in Settings first before printing or downloading invoices.';
+
+export class UpiNotConfiguredError extends Error {
+  constructor(message = UPI_REQUIRED_MESSAGE) {
+    super(message);
+    this.name = 'UpiNotConfiguredError';
+  }
+}
+
 export function isValidUpiId(upiId?: string | null): boolean {
   if (!upiId) return false;
   return UPI_VPA_REGEX.test(upiId.trim());
+}
+
+/**
+ * Resolves a valid configured UPI ID from an explicit override or the saved user profile.
+ * Strictly rejects empty values, placeholders like 'Not specified', and invalid VPAs.
+ */
+export function resolveConfiguredUpiId(
+  profile?: { upiId?: string | null } | null,
+  customUpiId?: string | null,
+): string {
+  const override = (customUpiId || '').trim();
+  if (override && override !== 'Not specified' && isValidUpiId(override)) {
+    return override;
+  }
+  const saved = (profile?.upiId || '').trim();
+  if (saved && saved !== 'Not specified' && isValidUpiId(saved)) {
+    return saved;
+  }
+  return '';
+}
+
+/**
+ * Enforces the strict rule that no invoice may print or generate a PDF without a configured UPI ID.
+ */
+export function assertInvoiceUpiConfigured(
+  profile?: { upiId?: string | null } | null,
+  customUpiId?: string | null,
+): string {
+  const upiId = resolveConfiguredUpiId(profile, customUpiId);
+  if (!upiId) {
+    throw new UpiNotConfiguredError(UPI_REQUIRED_MESSAGE);
+  }
+  return upiId;
 }
 
 export function buildUpiPaymentUri(

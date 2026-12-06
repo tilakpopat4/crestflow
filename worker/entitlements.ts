@@ -91,6 +91,7 @@ export async function getEntitlementFromFirestore(
     lastEventTimestamp: typeof doc.lastEventTimestamp === 'number' ? doc.lastEventTimestamp : undefined,
     lockTimestamp: typeof doc.lockTimestamp === 'number' ? doc.lockTimestamp : undefined,
     notifiedTrialDay5: Boolean(doc.notifiedTrialDay5),
+    notifiedTrialEndingSoon: Boolean(doc.notifiedTrialEndingSoon || doc.notifiedTrialDay5),
     notifiedChargeFailed: Boolean(doc.notifiedChargeFailed),
     notifiedExpired: Boolean(doc.notifiedExpired),
     lastPaymentAt: typeof doc.lastPaymentAt === 'number' ? doc.lastPaymentAt : undefined,

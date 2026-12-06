@@ -3,6 +3,9 @@ import { Bell, X, Send, Mail, Copy, Check } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { Client, Invoice, WorkItem } from '../../types';
 import { getPaymentStatusInfo, calculateClientFinancials, generateWhatsAppReminder, generateEmailReminder } from '../../lib/paymentUtils';
+import { useAccess } from '../../hooks/useAccess';
+import { buildTrialEndingCycleKey, formatTrialExpiryLabel, isTrialEndingWithinOneDay } from '../../lib/trialReminder';
+import TrialEndingNotificationItem from './TrialEndingNotificationItem';
 
 export interface NotificationBellPopoverProps {
   user: User | null;
@@ -10,6 +13,7 @@ export interface NotificationBellPopoverProps {
   invoices: Invoice[];
   workItems: WorkItem[];
   onNavigateToClients?: () => void;
+  onNavigateToPricing?: () => void;
 }
 
 interface ActivePaymentNotification {
@@ -25,7 +29,9 @@ export default function NotificationBellPopover({
   invoices,
   workItems,
   onNavigateToClients,
+  onNavigateToPricing,
 }: NotificationBellPopoverProps) {
+  const access = useAccess();
   const [isOpen, setIsOpen] = useState(false);
   const [dismissedKeys, setDismissedKeys] = useState<Set<string>>(() => {
     try {
@@ -110,25 +116,33 @@ export default function NotificationBellPopover({
     return list;
   }, [clients, invoices, workItems, dismissedKeys]);
 
+  const trialEndingCycleKey = useMemo(() => {
+    if (!isTrialEndingWithinOneDay(access.state, access.validUntil)) return null;
+    const key = buildTrialEndingCycleKey(user?.uid, access.validUntil);
+    return dismissedKeys.has(key) ? null : key;
+  }, [access.state, access.validUntil, user?.uid, dismissedKeys]);
+
+  const totalNotificationCount = activeNotifications.length + (trialEndingCycleKey ? 1 : 0);
+
   // Unread badge: count items that haven't been opened yet
   const hasUnread = useMemo(() => {
-    return activeNotifications.some(n => !seenKeys.has(n.cycleKey));
-  }, [activeNotifications, seenKeys]);
+    const trialUnread = Boolean(trialEndingCycleKey && !seenKeys.has(trialEndingCycleKey));
+    return trialUnread || activeNotifications.some((n) => !seenKeys.has(n.cycleKey));
+  }, [activeNotifications, seenKeys, trialEndingCycleKey]);
 
   // When dropdown opens, mark all visible notifications as seen
   const handleToggle = () => {
     const nextState = !isOpen;
     setIsOpen(nextState);
 
-    if (nextState && activeNotifications.length > 0) {
+    if (nextState && totalNotificationCount > 0) {
       const updatedSeen = new Set(seenKeys);
-      activeNotifications.forEach(n => updatedSeen.add(n.cycleKey));
+      if (trialEndingCycleKey) updatedSeen.add(trialEndingCycleKey);
+      activeNotifications.forEach((n) => updatedSeen.add(n.cycleKey));
       setSeenKeys(updatedSeen);
       try {
         localStorage.setItem(`crestflow_seen_notifs_${user?.uid || 'guest'}`, JSON.stringify(Array.from(updatedSeen)));
-      } catch {
-        // ignore
-      }
+      } catch { /* ignore */ }
     }
   };
 
@@ -140,13 +154,13 @@ export default function NotificationBellPopover({
   };
 
   const handleDismiss = (cycleKey: string) => {
-    const updated = new Set(dismissedKeys).add(cycleKey);
-    saveDismissed(updated);
+    saveDismissed(new Set(dismissedKeys).add(cycleKey));
   };
 
   const handleClearAll = () => {
     const updated = new Set(dismissedKeys);
-    activeNotifications.forEach(n => updated.add(n.cycleKey));
+    if (trialEndingCycleKey) updated.add(trialEndingCycleKey);
+    activeNotifications.forEach((n) => updated.add(n.cycleKey));
     saveDismissed(updated);
   };
 
@@ -185,11 +199,11 @@ export default function NotificationBellPopover({
           <div className="flex items-center justify-between pb-3 border-b border-border-default">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-sm text-text-primary">Notifications</span>
-              {activeNotifications.length > 0 && (
-                <span className="text-xs text-text-secondary">({activeNotifications.length})</span>
+              {totalNotificationCount > 0 && (
+                <span className="text-xs text-text-secondary">({totalNotificationCount})</span>
               )}
             </div>
-            {activeNotifications.length > 0 && (
+            {totalNotificationCount > 0 && (
               <button
                 type="button"
                 onClick={handleClearAll}
@@ -201,10 +215,22 @@ export default function NotificationBellPopover({
           </div>
 
           <div className="max-h-80 overflow-y-auto divide-y divide-border-default">
-            {activeNotifications.length === 0 ? (
+            {trialEndingCycleKey && (
+              <TrialEndingNotificationItem
+                badgeLabel={formatTrialExpiryLabel(access.validUntil)}
+                validUntil={access.validUntil}
+                onViewPlans={() => {
+                  setIsOpen(false);
+                  if (onNavigateToPricing) onNavigateToPricing();
+                  else access.openUpgradeSheet({ action: 'upgrade' });
+                }}
+                onDismiss={() => handleDismiss(trialEndingCycleKey)}
+              />
+            )}
+            {totalNotificationCount === 0 ? (
               <div className="py-6 text-center text-text-secondary">
                 <p className="text-xs font-medium text-text-secondary">No new notifications</p>
-                <p className="text-xs text-text-secondary mt-1">Payment reminders will appear here once payment is due.</p>
+                <p className="text-xs text-text-secondary mt-1">Trial alerts and payment reminders will appear here.</p>
               </div>
             ) : (
               activeNotifications.map(({ client, cycleKey, statusInfo, financials }) => {

@@ -1,3 +1,6 @@
+import { logEvent } from 'firebase/analytics';
+import { getFirebaseAnalytics } from '../firebase';
+
 export type AccessAnalyticsEvent =
   | 'explore_viewed'
   | 'trial_started'
@@ -20,7 +23,7 @@ const SESSION_LOG_KEY = 'crestflow_analytics_events';
 
 /**
  * Emits structured product analytics events through a single shared helper.
- * Supports optional gtag/analytics endpoints without throwing in offline or test runs.
+ * Supports Firebase Analytics and optional gtag endpoints without throwing in offline or test runs.
  */
 export function trackAccessEvent(event: AccessAnalyticsEvent, payload: AnalyticsPayload = {}): void {
   const entry = {
@@ -46,6 +49,14 @@ export function trackAccessEvent(event: AccessAnalyticsEvent, payload: Analytics
       if (typeof w.gtag === 'function') {
         w.gtag('event', event, payload);
       }
+
+      void getFirebaseAnalytics()
+        .then((analytics) => {
+          if (analytics) {
+            logEvent(analytics, event, payload);
+          }
+        })
+        .catch(() => undefined);
 
       try {
         const raw = window.sessionStorage.getItem(SESSION_LOG_KEY);

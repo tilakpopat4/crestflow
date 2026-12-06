@@ -158,26 +158,30 @@ function wrapEmailHtml(title: string, contentHtml: string): string {
 }
 
 /**
- * 1. Day 5 of Trial Notification (No card / no automatic charge)
+ * 1. 1-Day-Before-Trial-Ends Notification (No card / no automatic charge)
  */
-export async function sendTrialDay5Email(
+export async function sendTrialEndingSoonEmail(
   env: Env,
   toEmail: string,
-  name?: string
+  name?: string,
+  validUntilFormatted?: string
 ): Promise<{ success: boolean; id?: string; error?: string }> {
   const baseUrl = env.BASE_URL || 'https://crestflow.space';
-  const greeting = name ? `Hi ${name},` : 'Hello,';
-  const subject = '2 days left on your CrestFlow trial';
-  const text = `${greeting}\n\nYou have 2 days remaining on your 7-day free trial.\n\nReminder: 7-day free trial, no card needed, no automatic charge. Your clients, deliverables, and invoices stay safe when the trial ends.\n\nTo keep creating invoices and managing client portals after day 7, pick Monthly (₹79), Quarterly (₹199), or Yearly (₹699) at ${baseUrl}/pricing\n\n— The CrestFlow Team`;
+  const safeName = (name || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c] || c));
+  const greetingText = name ? `Hi ${name},` : 'Hello,';
+  const greetingHtml = safeName ? `Hi ${safeName},` : 'Hello,';
+  const endText = validUntilFormatted ? ` (ends ${validUntilFormatted})` : '';
+  const subject = '1 day left on your CrestFlow trial';
+  const text = `${greetingText}\n\nYou have 1 day remaining on your 7-day free trial${endText}.\n\nReminder: 7-day free trial, no card needed, no automatic charge. Your clients, deliverables, and invoices stay safe when the trial ends.\n\nTo keep creating invoices and managing client portals after day 7, pick Monthly (₹79), Quarterly (₹199), or Yearly (₹699) at ${baseUrl}/pricing\n\n— The CrestFlow Team`;
 
   const html = wrapEmailHtml(
     subject,
-    `<h1>2 days left on your CrestFlow trial</h1>
-     <p>${greeting}</p>
-     <p>You have <strong>2 days remaining</strong> on your 7-day free trial.</p>
+    `<h1>1 day left on your CrestFlow trial</h1>
+     <p>${greetingHtml}</p>
+     <p>You have <strong>1 day remaining</strong> on your 7-day free trial${endText}.</p>
      <p>7-day free trial, no card needed, no automatic charge. All of your existing clients, deliverables, and invoices stay safe when the trial ends.</p>
      <p>Choose Monthly (&#8377;79), Quarterly (&#8377;199), or Yearly (&#8377;699) anytime to continue without interruption:</p>
-     <p><a href="${baseUrl}/pricing" class="btn">View Plans</a></p>`
+     <p><a href="${baseUrl}/pricing" class="btn">View Pro Plans</a></p>`
   );
 
   return sendResendEmail(env, { to: toEmail, subject, text, html });

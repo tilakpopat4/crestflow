@@ -12,6 +12,7 @@ export type AppRoute =
   | 'portfolio'
   | 'profile'
   | 'billing'
+  | 'pricing'
   | 'admin'
   | 'privacy'
   | 'terms'
@@ -36,6 +37,7 @@ export const ROUTE_PATHS: Record<AppRoute, string> = {
   portfolio: '/portfolio',
   profile: '/profile',
   billing: '/billing',
+  pricing: '/pricing',
   admin: '/admin',
   privacy: '/privacy',
   terms: '/terms',
@@ -122,6 +124,10 @@ export function resolveRoute(pathname: string, search: string = ''): RouteMatch 
     case '/subscription':
       return { route: 'billing', path: '/billing', params };
 
+    case '/pricing':
+    case '/plans':
+      return { route: 'pricing', path: '/pricing', params };
+
     case '/admin':
     case '/sitemap':
       return { route: 'admin', path: '/admin', params };
@@ -161,6 +167,7 @@ export function resolveRoute(pathname: string, search: string = ''): RouteMatch 
       const hash = (typeof window !== 'undefined' ? window.location.hash : '').toLowerCase();
       if (hash.includes('admin') || hash.includes('sitemap')) return { route: 'admin', path: '/admin', params };
       if (hash.includes('billing') || hash.includes('subscription')) return { route: 'billing', path: '/billing', params };
+      if (hash.includes('pricing') || hash.includes('plans')) return { route: 'pricing', path: '/pricing', params };
       if (hash.includes('privacy')) return { route: 'privacy', path: '/privacy', params };
       if (hash.includes('terms')) return { route: 'terms', path: '/terms', params };
       if (hash.includes('contact')) return { route: 'contact', path: '/contact', params };

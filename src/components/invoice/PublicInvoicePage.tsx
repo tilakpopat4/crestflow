@@ -127,10 +127,16 @@ export function PublicInvoicePage({ invoiceId, token }: PublicInvoicePageProps) 
 
   const isPaid = invoice.status === 'Paid';
   const currency = invoice.currency || 'INR';
+  const hasValidPayeeUpi = isValidUpiId(invoice.payeeUpiId);
 
   return (
     <div className="min-h-screen bg-bg-app text-text-primary py-8 px-4 sm:px-6">
-      <div className="max-w-2xl mx-auto rounded-xl bg-bg-surface border border-border-default overflow-hidden">
+      {!hasValidPayeeUpi && (
+        <div className="hidden print:block max-w-2xl mx-auto p-6 text-sm font-semibold text-text-primary">
+          This invoice cannot be printed because the creator&apos;s UPI ID is not configured yet.
+        </div>
+      )}
+      <div className={`max-w-2xl mx-auto rounded-xl bg-bg-surface border border-border-default overflow-hidden ${!hasValidPayeeUpi ? 'print:hidden' : ''}`}>
         <div className="p-6 border-b border-border-default flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">

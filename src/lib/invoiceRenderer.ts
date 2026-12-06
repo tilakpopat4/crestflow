@@ -1,6 +1,11 @@
 import DOMPurify from 'dompurify';
 import { Invoice, Client, UserProfile, InvoiceDeliverable } from '../types';
-import { generateUpiQrCodeDataUrl, isValidUpiId } from './upiQr';
+import {
+  assertInvoiceUpiConfigured,
+  generateUpiQrCodeDataUrl,
+  isValidUpiId,
+  UpiNotConfiguredError,
+} from './upiQr';
 import { preprocessElementStylesForPdf, replaceUnsupportedColorsWithRgb } from './pdfColorEngine';
 import { formatInvoiceNumber } from './invoiceUtils';
 import { renderGstDocumentHtml } from './gstPdfTemplate';
@@ -480,7 +485,19 @@ export function renderDocumentHtml(params: {
   return pagesHtml;
 }
 
-export function printDocumentHtml(htmlContent: string, documentTitle: string = 'Invoice') {
+export function printDocumentHtml(
+  htmlContent: string,
+  documentTitle: string = 'Invoice',
+  configuredUpiId?: string | null
+) {
+  const hasValidUpi =
+    configuredUpiId !== undefined
+      ? isValidUpiId(configuredUpiId)
+      : htmlContent.includes('UPI ID:');
+  if (!hasValidUpi) {
+    throw new UpiNotConfiguredError();
+  }
+
   const printIframe = document.createElement('iframe');
   printIframe.style.position = 'fixed';
   printIframe.style.right = '0';
@@ -614,6 +631,9 @@ export async function generateOffscreenPdfBlob(params: {
   hideFinance?: boolean;
   deliverables?: InvoiceDeliverable[];
 }): Promise<Blob> {
+  // Strict rule: block all invoice PDF generation/printing unless a valid UPI ID is configured.
+  const upiId = assertInvoiceUpiConfigured(params.profile, params.customUpiId);
+
   const container = document.createElement('div');
   container.setAttribute('data-offscreen-pdf-container', 'true');
   container.style.position = 'fixed';
@@ -631,9 +651,6 @@ export async function generateOffscreenPdfBlob(params: {
   container.style.pointerEvents = 'none';
 
   const senderName = params.profile?.name || 'Tilak Popat';
-  const rawUpi = (params.customUpiId && params.customUpiId.trim())
-    || (params.profile?.upiId && params.profile.upiId !== 'Not specified' ? params.profile.upiId.trim() : '');
-  const upiId = isValidUpiId(rawUpi) ? rawUpi : '';
 
   const grandTotal = Math.max(0, params.invoice.totalAmount);
   const invNo = formatInvoiceNumber(params.invoice);

@@ -162,3 +162,19 @@ export function resolveAuthenticatedView(
   }
   return 'crm';
 }
+
+/**
+ * Redirects 7-day trial and non-paid users away from Portfolio routes directly to /pricing
+ * once access state finishes loading.
+ */
+export function resolvePortfolioTrialRedirect(
+  route: AppRoute,
+  isPaidSubscriber: boolean,
+  isAccessLoading: boolean,
+): AppRoute | null {
+  if (isAccessLoading) return null;
+  if ((route === 'portfolio' || route === 'onboarding') && !isPaidSubscriber) {
+    return 'pricing';
+  }
+  return null;
+}

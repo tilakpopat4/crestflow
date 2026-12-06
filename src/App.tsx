@@ -16,7 +16,8 @@ import { useAppRouter } from './hooks/useAppRouter';
 import { useSidebarCollapse } from './hooks/useSidebarCollapse';
 import { useAnniversaryCheck } from './hooks/useAnniversaryCheck';
 import { AppRoute } from './lib/router';
-import { isPublicSupportingRoute, resolveAuthCardModeFromPath, resolveAuthenticatedRedirect, resolveAuthenticatedView, resolveUnauthenticatedRedirect } from './lib/authRedirect';
+import { isPublicSupportingRoute, resolveAuthCardModeFromPath, resolveAuthenticatedView, resolveUnauthenticatedRedirect } from './lib/authRedirect';
+import { useWorkspaceRedirects } from './hooks/useWorkspaceRedirects';
 import { BlockedUserScreen } from './components/auth/BlockedUserScreen';
 import { SignInScreen } from './components/auth/SignInScreen';
 import { AccessPaywallGate, AdminGateView, OnboardingGateView } from './components/access/AccessPaywallGate';
@@ -83,16 +84,16 @@ function AppWorkspace({
     updatePageMeta(currentRoute);
   }, [currentRoute]);
 
-  useEffect(() => {
-    if (authLoading) return;
-    if (!user) {
-      const target = resolveUnauthenticatedRedirect(rawPathname, currentRoute, isSpecialMode);
-      if (target) navigate(target, undefined, true);
-      return;
-    }
-    const authTarget = resolveAuthenticatedRedirect(rawPathname, isSpecialMode);
-    if (authTarget) navigate(authTarget, undefined, true);
-  }, [authLoading, user, rawPathname, currentRoute, isSpecialMode, navigate]);
+  const { redirectPortfolioToPricing } = useWorkspaceRedirects({
+    authLoading,
+    user,
+    rawPathname,
+    currentRoute,
+    isSpecialMode,
+    isPaidSubscriber: access.isPaidSubscriber,
+    isAccessLoading: access.isLoading,
+    navigate,
+  });
 
   const isSpecialRender =
     (isSpecialMode === 'public_invoice' && Boolean(params.invoiceId)) ||
@@ -172,11 +173,12 @@ function AppWorkspace({
     return <AdminGateView user={user} fallback={<ViewLoadingFallback />} onNavigate={(r) => navigate(r)} />;
   }
 
-  if (authView === 'paywall') {
+  if (authView === 'paywall' || currentRoute === 'pricing') {
     return (
       <AccessPaywallGate
         user={user}
         profile={profile}
+        reason={params.reason}
         onNavigate={(r) => navigate(r)}
         onLogout={handleLogout}
       />
@@ -208,33 +210,32 @@ function AppWorkspace({
       benefit: 'Choose a CrestFlow Pro plan for uninterrupted client & UPI invoice management.',
     });
 
-  const sidebarTab =
-    currentRoute === 'invoices'
-      ? 'invoice'
-      : currentRoute === 'onboarding'
-      ? 'portfolio'
-      : currentRoute;
+  const handleTabSelect = (tab: Tab, query?: string) => {
+    if ((tab === 'portfolio' || tab === 'onboarding') && !access.isPaidSubscriber) {
+      redirectPortfolioToPricing();
+      return;
+    }
+    if (query !== undefined) setGlobalSearchQuery(query);
+    navigate(tab === 'invoice' ? 'invoices' : (tab as AppRoute));
+  };
+
+  const sidebarTab = currentRoute === 'invoices' ? 'invoice' : currentRoute === 'onboarding' ? 'portfolio' : currentRoute;
+  const activeNavTab = isSupportingRoute ? ('' as any) : sidebarTab;
 
   return (
     <div className="flex flex-col md:flex-row h-[100dvh] max-h-[100dvh] w-full bg-bg-app text-text-primary overflow-hidden font-sans relative">
       <SidebarSwipeReveal isCollapsed={isSidebarCollapsed} onExpand={expandSidebar} />
 
       <Sidebar
-        activeTab={isSupportingRoute ? ('' as any) : sidebarTab}
-        setActiveTab={(tab) => {
-          if ((tab === 'portfolio' || tab === 'onboarding') && !access.isPaidSubscriber) {
-            access.requirePaidPlan('portfolio_premium');
-            return;
-          }
-          const target = tab === 'invoice' ? 'invoices' : (tab as AppRoute);
-          navigate(target);
-        }}
+        activeTab={activeNavTab}
+        setActiveTab={handleTabSelect}
         user={user}
         onLogout={handleLogout}
         profile={profile}
         onEditProfile={() => navigate('profile')}
         subscriptionState={subscriptionState}
         onOpenSubscriptionModal={openUpgrade}
+        onRedirectToPricing={redirectPortfolioToPricing}
         isCollapsed={isSidebarCollapsed}
         onCollapse={collapseSidebar}
       />
@@ -242,16 +243,8 @@ function AppWorkspace({
       <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative pb-16 md:pb-0 bg-bg-app">
         <GlobalHeader
           user={user}
-          activeTab={isSupportingRoute ? ('' as any) : sidebarTab}
-          setActiveTab={(tab, query) => {
-            if ((tab === 'portfolio' || tab === 'onboarding') && !access.isPaidSubscriber) {
-              access.requirePaidPlan('portfolio_premium');
-              return;
-            }
-            if (query !== undefined) setGlobalSearchQuery(query);
-            const target = tab === 'invoice' ? 'invoices' : (tab as AppRoute);
-            navigate(target);
-          }}
+          activeTab={activeNavTab}
+          setActiveTab={handleTabSelect}
           onSearchSelect={(type, id, query) => {
             if (query !== undefined) setGlobalSearchQuery(query);
             if (type === 'client') {
@@ -270,12 +263,12 @@ function AppWorkspace({
           onOpenAnniversaryModal={openAnniversaryModal}
           onLogout={handleLogout}
           subscriptionState={subscriptionState}
-          onOpenSubscriptionModal={openUpgrade}
+          onOpenSubscriptionModal={openUpgrade} onNavigateToPricing={() => navigate('pricing')}
           isSidebarCollapsed={isSidebarCollapsed}
           onToggleSidebar={toggleSidebar}
         />
 
-        <MembershipBanner subscriptionState={subscriptionState} profile={profile} onOpenPricing={openUpgrade} onOpenBilling={() => navigate('billing')} />
+        <MembershipBanner subscriptionState={subscriptionState} profile={profile} onOpenPricing={() => navigate('pricing')} onOpenBilling={() => navigate('billing')} />
         <AppRouterView
           currentRoute={currentRoute} user={user} profile={profile} subscriptionState={subscriptionState}
           globalSearchQuery={globalSearchQuery} selectedClientId={selectedClientIdFromSearch || params.id || null}

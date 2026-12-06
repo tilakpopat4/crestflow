@@ -12,12 +12,12 @@ import { usePortfolioRequests } from '../../hooks/usePortfolioRequests';
 import { getUserHandle } from '../../lib/userHandle';
 import { SITE_URL } from '../../lib/siteConfig';
 import { deleteOwnerWork, loadOwnerPortfolio, saveOwnerPortfolio, saveOwnerWork } from '../../lib/portfolioApi';
+import { resolveUserAvatarUrl } from '../../shared/avatarUtils';
 import { SAMPLE_WORK_ITEMS } from '../../data/sampleWorkspaceData';
 import { PortfolioIdentityForm } from './PortfolioIdentityForm';
 import { PortfolioWorksManager } from './PortfolioWorksManager';
 import { PortfolioSetupWizard } from './PortfolioSetupWizard';
 import { PortfolioDetailsSummary } from './PortfolioDetailsSummary';
-import { PortfolioProGate } from './PortfolioProGate';
 import { PortfolioRequestsPanel } from './PortfolioRequestsPanel';
 import { PortfolioEditorSkeleton } from '../skeletons';
 
@@ -86,7 +86,8 @@ export default function PortfolioEditorPage({
       .then((res) => {
         if (!active) return;
         if (res.profile) {
-          setForm((prev) => ({ ...prev, ...res.profile, username: handle, userId: user.uid }));
+          const latestPhoto = resolveUserAvatarUrl(profile?.photoURL, res.profile.photoURL || user.photoURL) || '';
+          setForm((prev) => ({ ...prev, ...res.profile, photoURL: latestPhoto, username: handle, userId: user.uid }));
           setSkillsText((res.profile.skills || []).join(', '));
           setHighlightsText((res.profile.highlights || []).join('\n'));
           setViewMode('summary');
@@ -103,6 +104,11 @@ export default function PortfolioEditorPage({
       active = false;
     };
   }, [handle, user, isPaidSubscriber]);
+
+  useEffect(() => {
+    const latestPhoto = resolveUserAvatarUrl(profile?.photoURL, user.photoURL) || '';
+    setForm((prev) => (prev.photoURL === latestPhoto ? prev : { ...prev, photoURL: latestPhoto }));
+  }, [profile?.photoURL, user.photoURL]);
 
   const { accent } = resolveAccessibleAccent('#E1002D', 'studio_dark');
   const completeness = computePortfolioCompleteness({
@@ -184,7 +190,7 @@ export default function PortfolioEditorPage({
   };
 
   if (!isPaidSubscriber) {
-    return <PortfolioProGate />;
+    return null;
   }
 
   const portfolioUrl = form.portfolioId ? `${SITE_URL}/portfolio/${form.portfolioId}` : '';

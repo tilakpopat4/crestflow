@@ -5,6 +5,7 @@
 export type GstRegistrationType = 'unregistered' | 'regular' | 'composition';
 export type GstDocumentType = 'tax_invoice' | 'bill_of_supply' | 'invoice' | 'credit_note' | 'debit_note' | 'export_invoice';
 export type InvoiceLifecycleStatus = 'draft' | 'issued' | 'cancelled';
+export type GstVerificationStatus = 'unverified' | 'self_verified_portal';
 
 export interface GstAddress {
   line1: string;
@@ -18,6 +19,8 @@ export interface GstAuditEntry {
   changedByUid: string;
   field: string;
   oldLast4Hash: string;
+  newLast4Hash?: string;
+  reason?: string;
 }
 
 export interface GstPartySnapshot {

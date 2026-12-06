@@ -13,6 +13,8 @@ import { useGlobalHeaderSearch } from '../hooks/useGlobalHeaderSearch';
 import NotificationBellPopover from './notifications/NotificationBellPopover';
 import GlobalSearchDropdown from './header/GlobalSearchDropdown';
 import JourneyStatusPopover from './header/JourneyStatusPopover';
+import { useTrialEndingNotifier } from '../hooks/useTrialEndingNotifier';
+import { resolveUserAvatarUrl } from '../shared/avatarUtils';
 
 interface GlobalHeaderProps {
   user: User | null;
@@ -27,6 +29,7 @@ interface GlobalHeaderProps {
   onLogout?: () => void;
   subscriptionState?: SubscriptionState;
   onOpenSubscriptionModal?: () => void;
+  onNavigateToPricing?: () => void;
   isSidebarCollapsed?: boolean;
   onToggleSidebar?: () => void;
 }
@@ -41,11 +44,14 @@ export default function GlobalHeader({
   onEditProfile,
   onOpenAnniversaryModal,
   onLogout,
+  onNavigateToPricing,
   isSidebarCollapsed = false,
   onToggleSidebar,
 }: GlobalHeaderProps) {
   const journey = calculateWorkJourney(profile?.freelanceStartDate);
+  const avatarUrl = resolveUserAvatarUrl(profile?.photoURL, user?.photoURL);
   const access = useAccess();
+  useTrialEndingNotifier(user, access.state, access.validUntil);
   const isExploring = access.state === 'none';
   const liveUid = !isExploring ? user?.uid : undefined;
 
@@ -67,8 +73,8 @@ export default function GlobalHeader({
   });
 
   return (
-    <header className="sticky top-0 z-30 bg-bg-app border-b border-border-default px-3 pt-[max(env(safe-area-inset-top),0.625rem)] pb-2.5 md:px-8 md:py-3 transition-colors duration-150">
-      <div className="max-w-[1280px] mx-auto flex flex-wrap md:flex-nowrap items-center justify-between gap-2 md:gap-4">
+    <header className="sticky top-0 z-30 bg-bg-app border-b border-border-default px-4 sm:px-8 lg:px-12 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 md:py-3 transition-colors duration-150">
+      <div className="max-w-7xl mx-auto flex flex-wrap md:flex-nowrap items-center gap-x-2.5 gap-y-2.5 md:gap-3">
         <div className="flex items-center gap-2 md:hidden shrink-0">
           {access.state === 'active' || access.state === 'grace' || access.isLifetime ? (
             <BrandProLogo className="h-[24px]" />
@@ -87,7 +93,7 @@ export default function GlobalHeader({
           <button
             type="button"
             onClick={onToggleSidebar}
-            className="hidden md:flex items-center justify-center p-2 rounded-lg text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
+            className="hidden md:inline-flex items-center justify-center h-10 w-10 shrink-0 rounded-lg text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
             title={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-label="Toggle sidebar"
           >
@@ -95,9 +101,9 @@ export default function GlobalHeader({
           </button>
         )}
 
-        <div ref={search.searchRef} className="relative w-full md:w-auto md:flex-1 md:max-w-xl mx-auto md:mx-0 order-last md:order-none min-w-0">
+        <div ref={search.searchRef} className="relative w-full md:flex-1 md:max-w-xl md:mr-auto order-last md:order-none min-w-0">
           <div className="relative flex items-center">
-            <Search size={15} strokeWidth={1.5} className="absolute left-3 text-text-secondary pointer-events-none shrink-0" />
+            <Search size={16} strokeWidth={1.5} className="absolute left-3.5 text-text-secondary pointer-events-none shrink-0" />
             <input
               ref={search.inputRef}
               type="text"
@@ -108,9 +114,9 @@ export default function GlobalHeader({
               }}
               onFocus={() => search.setIsOpen(true)}
               placeholder="Search clients, work items, video links, invoices..."
-              className="w-full h-9 bg-bg-surface text-input-fg text-sm pl-9 pr-10 md:pr-16 rounded-lg border border-input-border focus:bg-bg-app focus:border-input-border-focus transition-colors duration-150 placeholder:text-input-placeholder"
+              className="w-full h-10 bg-bg-surface text-input-fg text-sm pl-10 pr-12 rounded-lg border border-input-border focus:bg-bg-app focus:border-input-border-focus focus:outline-none transition-colors duration-150 placeholder:text-input-placeholder"
             />
-            <div className="absolute right-2.5 flex items-center gap-1.5">
+            <div className="absolute right-3 flex items-center gap-1.5">
               {globalQuery ? (
                 <button
                   type="button"
@@ -148,13 +154,14 @@ export default function GlobalHeader({
           )}
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-2 md:gap-3 shrink-0 ml-auto md:ml-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto md:pl-3">
           <NotificationBellPopover
             user={user}
             clients={clients}
             invoices={invoices}
             workItems={workItems}
             onNavigateToClients={() => setActiveTab('clients')}
+            onNavigateToPricing={onNavigateToPricing}
           />
 
           <JourneyStatusPopover
@@ -176,9 +183,9 @@ export default function GlobalHeader({
                 title="Open Profile Settings"
                 aria-label="Open Profile Settings"
               >
-                {user?.photoURL ? (
+                {avatarUrl ? (
                   <img
-                    src={user.photoURL}
+                    src={avatarUrl}
                     alt="Profile"
                     className="w-7 h-7 rounded-full object-cover"
                     referrerPolicy="no-referrer"

@@ -17,6 +17,7 @@ import {
   EMAIL_REGEX,
 } from './emailSchedule';
 import { handleNotifyPaymentDueToday } from './paymentDueRoutes';
+import { handleNotifyTrialEndingSoon } from './trialEndingRoute';
 import { handleNotifyNewClientRequest } from './clientRequestRoutes';
 import {
   sendWelcomeEmailForUser,
@@ -29,6 +30,7 @@ export {
   handleCancelEmail,
   handleProcessEmailQueue,
   handleNotifyPaymentDueToday,
+  handleNotifyTrialEndingSoon,
   handleNotifyNewClientRequest,
   sendWelcomeEmailForUser,
   handleNotifyWelcome,

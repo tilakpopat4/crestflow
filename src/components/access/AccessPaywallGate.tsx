@@ -1,6 +1,6 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { User } from 'firebase/auth';
-import { AlertCircle, Check, Loader2, LogOut, RefreshCw, ShieldCheck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Check, Loader2, LogOut, RefreshCw, ShieldCheck } from 'lucide-react';
 import { UserProfile } from '../../types';
 import { AppRoute } from '../../lib/router';
 import { useAccess } from '../../hooks/useAccess';
@@ -22,6 +22,7 @@ const UserOnboardingModal: React.ComponentType<any> = lazyWithRetry(
 interface AccessPaywallGateProps {
   user: User;
   profile: UserProfile | null;
+  reason?: string;
   onNavigate: (route: AppRoute) => void;
   onLogout: () => Promise<void>;
 }
@@ -30,12 +31,7 @@ interface AccessPaywallGateProps {
  * Monochrome post-auth payment & trial activation gate rendered before entering
  * the CRM dashboard when the account holds no active trial or paid entitlement.
  */
-export const AccessPaywallGate: React.FC<AccessPaywallGateProps> = ({
-  user,
-  profile,
-  onNavigate,
-  onLogout,
-}) => {
+export const AccessPaywallGate: React.FC<AccessPaywallGateProps> = ({ user, profile, reason, onNavigate, onLogout }) => {
   const access = useAccess();
   const { showToast } = useToast();
   const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
@@ -45,7 +41,11 @@ export const AccessPaywallGate: React.FC<AccessPaywallGateProps> = ({
 
   useEffect(() => () => { if (timeoutRef.current) window.clearTimeout(timeoutRef.current); }, []);
 
-  const isReturningExpired = access.isExpired || access.trialUsed;
+  const isTrialActive = access.state === 'trialing';
+  const isPaidActive = access.isPaidSubscriber;
+  const isReturningExpired = access.isExpired || (!isTrialActive && !isPaidActive && access.trialUsed);
+  const canReturnToDashboard = access.canWrite;
+  const postPaymentRoute: AppRoute = reason === 'portfolio' ? 'portfolio' : 'dashboard';
   const checkoutMode = access.recurringPlansConfigured ? 'subscription' : 'order';
 
   const handleSelectPlan = async (plan: PlanPricing) => {
@@ -95,7 +95,7 @@ export const AccessPaywallGate: React.FC<AccessPaywallGateProps> = ({
           access.setActivatingPlan(false);
           setActivatingTimedOut(false);
           showToast(`${plan.name} activated.`, 'success');
-          onNavigate('dashboard');
+          onNavigate(postPaymentRoute);
         },
       });
     } catch (err) {
@@ -110,17 +110,19 @@ export const AccessPaywallGate: React.FC<AccessPaywallGateProps> = ({
       <header className="w-full px-5 sm:px-10 py-5">
         <div className="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <img src={crestflowLockupBlackUrl} alt="CrestFlow" width={160} height={36} className="h-6 w-auto object-contain select-none" />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             {user.email && (
               <span className="hidden sm:inline-block text-xs text-[#52525B]">
                 Signed in as <strong className="font-medium text-[#111111]">{user.email}</strong>
               </span>
             )}
-            <button
-              type="button"
-              onClick={() => void onLogout()}
-              className="inline-flex items-center gap-1.5 rounded-full border-0 bg-[#F3F4F6] hover:bg-[#E4E4E7] px-3.5 py-1.5 text-xs font-medium text-[#111111] cursor-pointer transition-colors"
-            >
+            {canReturnToDashboard && (
+              <button type="button" onClick={() => onNavigate('dashboard')} className="inline-flex items-center gap-1.5 rounded-full border-0 bg-[#F3F4F6] hover:bg-[#E4E4E7] px-3.5 py-1.5 text-xs font-medium text-[#111111] cursor-pointer transition-colors">
+                <ArrowLeft className="size-3.5" aria-hidden="true" />
+                <span>Back to Dashboard</span>
+              </button>
+            )}
+            <button type="button" onClick={() => void onLogout()} className="inline-flex items-center gap-1.5 rounded-full border-0 bg-[#F3F4F6] hover:bg-[#E4E4E7] px-3.5 py-1.5 text-xs font-medium text-[#111111] cursor-pointer transition-colors">
               <LogOut className="size-3.5" aria-hidden="true" />
               <span>Sign Out</span>
             </button>
@@ -136,6 +138,8 @@ export const AccessPaywallGate: React.FC<AccessPaywallGateProps> = ({
           <p className="lt-font-sub text-[15px] text-[#52525B] leading-relaxed">
             {isReturningExpired
               ? 'Your 7-day trial or prior billing term has ended. Pick any plan below to restore full dashboard access immediately.'
+              : reason === 'portfolio' && isTrialActive
+              ? 'Your 7-day free trial is active. Choose any Pro plan below to unlock Portfolio and Client Requests immediately.'
               : `${TRIAL_PROMISE_COPY} Pick your free 7-day trial or go Pro to unlock your CrestFlow CRM dashboard.`}
           </p>
         </div>
@@ -177,7 +181,8 @@ export const AccessPaywallGate: React.FC<AccessPaywallGateProps> = ({
           {ALL_DISPLAY_PLANS.map((plan) => {
             const isTrial = Boolean(plan.isTrial || plan.id === 'trial');
             const isBest = Boolean(plan.isBestValue);
-            const trialDisabled = isTrial && isReturningExpired;
+            const trialDisabled = isTrial && (isReturningExpired || isTrialActive || isPaidActive);
+            const paidDisabled = !isTrial && isPaidActive;
             const disclosure = isTrial ? TRIAL_PROMISE_COPY : getPlanDisclosureText(plan, checkoutMode);
 
             return (
@@ -219,18 +224,20 @@ export const AccessPaywallGate: React.FC<AccessPaywallGateProps> = ({
                 <div className="mt-6 space-y-2">
                   <button
                     type="button"
-                    disabled={Boolean(loadingPlanId) || trialDisabled}
+                    disabled={Boolean(loadingPlanId) || trialDisabled || paidDisabled}
                     onClick={() => void handleSelectPlan(plan)}
                     className={`w-full rounded-full border-0 py-2.5 px-4 text-xs font-semibold transition-opacity cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
-                      isBest
-                        ? 'bg-[#FFFFFF] text-[#111111] hover:opacity-90'
-                        : 'bg-[#111111] text-[#FFFFFF] hover:opacity-90'
+                      isBest ? 'bg-[#FFFFFF] text-[#111111] hover:opacity-90' : 'bg-[#111111] text-[#FFFFFF] hover:opacity-90'
                     }`}
                   >
                     {loadingPlanId === plan.id
                       ? 'Please wait...'
+                      : isTrial && isTrialActive
+                      ? 'Trial Active'
                       : trialDisabled
                       ? 'Trial Already Used'
+                      : paidDisabled
+                      ? 'Plan Active'
                       : isTrial
                       ? 'Start 7-Day Free Trial'
                       : `Choose ${plan.name}`}
@@ -256,18 +263,12 @@ export const AccessPaywallGate: React.FC<AccessPaywallGateProps> = ({
 };
 
 interface OnboardingGateViewProps {
-  user: User;
-  profile: UserProfile | null;
-  fallback: React.ReactNode;
-  onSaveProfile: (next: UserProfile) => Promise<void>;
-  onLogout: () => Promise<void>;
-  onComplete: (nextRoute?: AppRoute) => void;
-  onNavigate: (route: AppRoute) => void;
+  user: User; profile: UserProfile | null; fallback: React.ReactNode;
+  onSaveProfile: (next: UserProfile) => Promise<void>; onLogout: () => Promise<void>;
+  onComplete: (nextRoute?: AppRoute) => void; onNavigate: (route: AppRoute) => void;
 }
 
-export const OnboardingGateView: React.FC<OnboardingGateViewProps> = ({
-  user, profile, fallback, onSaveProfile, onLogout, onComplete, onNavigate,
-}) => (
+export const OnboardingGateView: React.FC<OnboardingGateViewProps> = ({ user, profile, fallback, onSaveProfile, onLogout, onComplete, onNavigate }) => (
   <div className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto flex flex-col justify-between">
     <ErrorBoundary fallbackTitle="Workspace Setup">
       <Suspense fallback={fallback}>
@@ -278,17 +279,9 @@ export const OnboardingGateView: React.FC<OnboardingGateViewProps> = ({
   </div>
 );
 
-export const AdminGateView: React.FC<{
-  user: User;
-  fallback: React.ReactNode;
-  onNavigate: (route: AppRoute) => void;
-}> = ({ user, fallback, onNavigate }) => (
+export const AdminGateView: React.FC<{ user: User; fallback: React.ReactNode; onNavigate: (route: AppRoute) => void }> = ({ user, fallback, onNavigate }) => (
   <div className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto flex flex-col">
-    <div className="flex-1">
-      <Suspense fallback={fallback}>
-        <AdminTab user={user} onNavigateBack={() => onNavigate('dashboard')} />
-      </Suspense>
-    </div>
+    <div className="flex-1"><Suspense fallback={fallback}><AdminTab user={user} onNavigateBack={() => onNavigate('dashboard')} /></Suspense></div>
     <Footer onNavigate={(r) => onNavigate(r as AppRoute)} />
   </div>
 );

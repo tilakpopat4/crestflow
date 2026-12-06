@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { User } from 'firebase/auth';
 import { IndianRupee, FileText } from 'lucide-react';
 import { UserProfile } from '../types';
@@ -7,6 +7,8 @@ import { InvoicesSkeleton } from './skeletons';
 import PaymentDateModal from './PaymentDateModal';
 import { useInvoiceTab } from '../hooks/useInvoiceTab';
 import { useAccess } from '../hooks/useAccess';
+import { useToast } from '../context/ToastContext';
+import { UPI_REQUIRED_MESSAGE } from '../lib/upiQr';
 import InvoiceMetrics from './invoice/InvoiceMetrics';
 import InvoiceFormCard from './invoice/InvoiceFormCard';
 import InvoiceTable from './invoice/InvoiceTable';
@@ -41,14 +43,10 @@ export default function InvoiceTab({
   onOpenSubscriptionModal,
 }: InvoiceTabProps) {
   const access = useAccess();
+  const { showToast } = useToast();
   const {
-    isExploring,
-    canWrite,
-    upiMissingError,
-    sharedLinks,
-    shareLoadingId,
-    handleCreateShareLink,
-    handleRevokeShareLink,
+    isExploring, canWrite, hasValidUpi, upiMissingError, setUpiMissingError,
+    sharedLinks, shareLoadingId, handleCreateShareLink, handleRevokeShareLink,
     clients,
     invoices,
     clientsLoading,
@@ -123,15 +121,32 @@ export default function InvoiceTab({
     onOpenSubscriptionModal,
   });
 
+  useEffect(() => {
+    if (hasValidUpi) return;
+    const handleBeforePrint = () => {
+      setUpiMissingError(UPI_REQUIRED_MESSAGE);
+      showToast(UPI_REQUIRED_MESSAGE, 'warning');
+    };
+    window.addEventListener('beforeprint', handleBeforePrint);
+    return () => window.removeEventListener('beforeprint', handleBeforePrint);
+  }, [hasValidUpi, setUpiMissingError, showToast]);
+
   if (clientsLoading || invoicesLoading || workLoading) {
     return <InvoicesSkeleton />;
   }
 
   const pendingCount = displayedInvoices.filter((i) => i.status === 'Pending').length;
   const closedCount = clients.filter((c) => c.isClosed).length;
+  const activeUpiNotice = upiMissingError || (!hasValidUpi ? UPI_REQUIRED_MESSAGE : null);
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 w-full min-w-0">
+    <>
+      {!hasValidUpi && (
+        <div className="hidden print:block p-8 text-sm font-semibold text-text-primary">
+          {UPI_REQUIRED_MESSAGE}
+        </div>
+      )}
+    <div className={`p-4 md:p-8 max-w-7xl mx-auto space-y-6 w-full min-w-0 ${!hasValidUpi ? 'print:hidden' : ''}`}>
       {/* Workspace Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -180,7 +195,7 @@ export default function InvoiceTab({
         editingInvoiceId={editingInvoiceId}
         isGenerating={isGenerating}
         canWrite={canWrite}
-        upiError={upiMissingError}
+        upiError={activeUpiNotice}
         onOpenUpiSettings={() => {
           window.location.hash = 'invoicing';
           onNavigateToProfile?.();
@@ -266,7 +281,10 @@ export default function InvoiceTab({
             void handleConfirmPaymentDate(inv.id, Date.now());
           }}
           onOpenEmailModal={(inv) => {
-            if (!access.requireAccess('send_invoice', 'Send this invoice with an offline UPI QR directly via Gmail.')) {
+            if (!access.requireAccess('send_invoice', 'Send this invoice with an offline UPI QR directly via Gmail.')) return;
+            if (!hasValidUpi) {
+              setUpiMissingError(UPI_REQUIRED_MESSAGE);
+              showToast(UPI_REQUIRED_MESSAGE, 'warning');
               return;
             }
             const clientObj = clients.find((c) => c.id === inv.clientId);
@@ -295,5 +313,6 @@ export default function InvoiceTab({
         <InvoiceEmailModal data={emailModalData} onClose={() => setEmailModalData(null)} onSendGmail={handleSendGmailManual} isSendingGmail={isSendingGmail} />
       )}
     </div>
+    </>
   );
 }

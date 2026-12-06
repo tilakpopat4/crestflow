@@ -59,8 +59,8 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
             {avail.label}
           </span>
           <h1
-            className="text-5xl sm:text-7xl font-normal uppercase tracking-[0.04em] leading-[0.95]"
-            style={{ fontFamily: '"Bebas Neue", "Inter", sans-serif' }}
+            className="text-5xl sm:text-7xl font-normal tracking-tight leading-[1.05]"
+            style={{ fontFamily: '"DM Serif Display", Georgia, serif' }}
           >
             {profile.name}
           </h1>

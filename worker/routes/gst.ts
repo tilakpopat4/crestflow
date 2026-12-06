@@ -3,145 +3,151 @@ import { getFirestoreDoc, getGoogleAccessToken, setFirestoreDoc, toFirestoreValu
 import { requireEntitlement } from '../entitlements';
 import { jsonResponse } from './subscription';
 import { getGstStateByCode } from '../../src/config/gstConfig';
-import { getIndianFinancialYear, isValidGstInvoiceNumber, validateGstin } from '../../src/shared/gstValidation';
+import {
+  getIndianFinancialYear,
+  isValidGstInvoiceNumber,
+  isValidGstRateSlab,
+  validateRule46ForIssue,
+} from '../../src/shared/gstValidation';
 import { calculateGstInvoiceTotals, paiseToRupees, resolveTaxMode, rupeesToPaise } from '../../src/shared/gstMath';
+import { GstDocumentType } from '../../src/types/gst';
 
-function maskLast4(val?: string): string {
-  const clean = (val || '').trim();
-  if (!clean) return 'none';
-  return `***${clean.slice(-4)}`;
-}
+export { handleSaveGstProfile } from './gstProfile';
 
-/**
- * POST /api/gst/profile
- * Validates supplier GSTIN (mod-36 + state match) and saves private GST settings with audit trail.
- */
-export async function handleSaveGstProfile(request: Request, env: Env): Promise<Response> {
-  const gate = await requireEntitlement(request, env);
-  if (!gate.ok) return gate.response;
-
-  const body = (await request.json().catch(() => null)) as Record<string, any> | null;
-  if (!body) return jsonResponse({ error: 'Invalid JSON payload' }, 400, request, env);
-
-  const regType = body.gstRegistrationType || 'unregistered';
-  if (!['unregistered', 'regular', 'composition'].includes(regType)) {
-    return jsonResponse({ error: 'Invalid GST registration type' }, 400, request, env);
-  }
-
-  let normalizedGstin = '';
-  let resolvedStateCode = String(body.stateCode || '').trim();
-  let pan = String(body.pan || '').trim().toUpperCase();
-
-  if (regType !== 'unregistered') {
-    const check = validateGstin(body.gstin, resolvedStateCode || undefined);
-    if (!check.valid) {
-      return jsonResponse({ error: check.error || 'Invalid GSTIN' }, 400, request, env);
-    }
-    normalizedGstin = check.normalized;
-    resolvedStateCode = check.stateCode!;
-    pan = check.pan!;
-    const addr = body.registeredAddress || {};
-    if (!String(body.legalName || '').trim() || !String(addr.line1 || '').trim() || !String(addr.city || '').trim() || !String(addr.pincode || '').trim()) {
-      return jsonResponse({ error: 'Legal name and complete registered address are required' }, 400, request, env);
-    }
-  }
-
-  const path = `profiles/${gate.user.uid}/private/settings`;
-  const existing = (await getFirestoreDoc(gate.creds, path)) || {};
-  const auditTrail = Array.isArray(existing.gstAuditTrail) ? [...existing.gstAuditTrail] : [];
-  if (existing.gstin !== normalizedGstin && (existing.gstin || normalizedGstin)) {
-    auditTrail.push({
-      changedAt: Date.now(),
-      changedByUid: gate.user.uid,
-      field: 'gstin',
-      oldLast4Hash: maskLast4(existing.gstin),
-    });
-  }
-
-  const stateEntry = getGstStateByCode(resolvedStateCode);
-  const updated = {
-    ...existing,
-    gstRegistrationType: regType,
-    gstin: normalizedGstin,
-    legalName: String(body.legalName || '').trim(),
-    tradeName: String(body.tradeName || '').trim(),
-    registeredAddress: {
-      line1: String(body.registeredAddress?.line1 || '').trim(),
-      line2: String(body.registeredAddress?.line2 || '').trim(),
-      city: String(body.registeredAddress?.city || '').trim(),
-      pincode: String(body.registeredAddress?.pincode || '').trim(),
-    },
-    stateCode: resolvedStateCode,
-    stateName: stateEntry?.name || '',
-    pan,
-    defaultGstRate: Number(body.defaultGstRate ?? 18),
-    invoicePrefix: String(body.invoicePrefix || 'INV').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) || 'INV',
-    turnoverOver5CrConfirmed: Boolean(body.turnoverOver5CrConfirmed),
-    lutNumber: String(body.lutNumber || '').trim().toUpperCase(),
-    lutFinancialYear: String(body.lutFinancialYear || '').trim(),
-    showGstinOnPublicProfile: Boolean(body.showGstinOnPublicProfile),
-    gstAuditTrail: auditTrail.slice(-25),
-    updatedAt: Date.now(),
-  };
-
-  await setFirestoreDoc(gate.creds, path, updated);
-  return jsonResponse({ success: true, gstProfile: updated }, 200, request, env);
-}
+const ALLOWED_DOC_TYPES: ReadonlySet<string> = new Set<GstDocumentType>([
+  'invoice',
+  'tax_invoice',
+  'bill_of_supply',
+  'export_invoice',
+  'credit_note',
+  'debit_note',
+]);
 
 /**
  * POST /api/gst/issue-invoice (also supports /api/gst/issue-note for CN/DN)
- * Allocates gap-free per-FY invoice number inside a Firestore transaction and freezes snapshot.
+ * Strictly validates Indian CGST Rules 46/48/49/96A & Sections 10/25/32/34,
+ * allocates a gap-free per-FY invoice number inside a Firestore transaction, and locks snapshot.
  */
 export async function handleIssueGstInvoice(request: Request, env: Env): Promise<Response> {
   const gate = await requireEntitlement(request, env);
   if (!gate.ok) return gate.response;
 
   const body = (await request.json().catch(() => null)) as Record<string, any> | null;
-  if (!body || !body.invoiceId || !body.client) {
+  if (!body || typeof body.invoiceId !== 'string' || !body.invoiceId.trim() || !body.client) {
     return jsonResponse({ error: 'Missing invoiceId or client' }, 400, request, env);
+  }
+
+  const invoicePath = `invoices/${body.invoiceId.trim()}`;
+  const existingInv = await getFirestoreDoc(gate.creds, invoicePath);
+  if (existingInv) {
+    if (existingInv.userId && existingInv.userId !== gate.user.uid) {
+      return jsonResponse({ error: 'Forbidden' }, 403, request, env);
+    }
+    if (existingInv.lifecycleStatus === 'issued' || existingInv.lifecycleStatus === 'cancelled') {
+      return jsonResponse(
+        { error: 'Issued or cancelled GST invoices are legally locked under CGST Rule 46.' },
+        409,
+        request,
+        env,
+      );
+    }
   }
 
   const privateSettings = (await getFirestoreDoc(gate.creds, `profiles/${gate.user.uid}/private/settings`)) || {};
   const publicProfile = (await getFirestoreDoc(gate.creds, `profiles/${gate.user.uid}`)) || {};
   const regType = privateSettings.gstRegistrationType || 'unregistered';
-  const isExportUnderLut = Boolean(body.isExportUnderLut) || ((body.client.currency || 'INR').toUpperCase() !== 'INR' && regType === 'regular' && Boolean(privateSettings.lutNumber));
-  const docType = body.documentType || (isExportUnderLut ? 'export_invoice' : regType === 'regular' ? 'tax_invoice' : regType === 'composition' ? 'bill_of_supply' : 'invoice');
-  const isNote = docType === 'credit_note' || docType === 'debit_note';
-  const series = docType === 'credit_note' ? 'CN' : docType === 'debit_note' ? 'DN' : (privateSettings.invoicePrefix || 'INV').slice(0, 5);
+  const isNonInr = String(body.client.currency || 'INR').toUpperCase() !== 'INR';
+  const isExportUnderLut =
+    regType === 'regular' &&
+    (Boolean(body.isExportUnderLut) || (isNonInr && Boolean(privateSettings.lutNumber)));
 
+  const defaultDocType: GstDocumentType = isExportUnderLut
+    ? 'export_invoice'
+    : regType === 'regular'
+      ? 'tax_invoice'
+      : regType === 'composition'
+        ? 'bill_of_supply'
+        : 'invoice';
+
+  const docType = (body.documentType || defaultDocType) as GstDocumentType;
+  if (!ALLOWED_DOC_TYPES.has(docType)) {
+    return jsonResponse({ error: 'Invalid GST document type' }, 400, request, env);
+  }
+
+  const isNote = docType === 'credit_note' || docType === 'debit_note';
   const issueTime = Number(body.date) || Date.now();
-  const fy = getIndianFinancialYear(issueTime);
-  const posCode = isExportUnderLut ? '97' : String(body.placeOfSupplyStateCode || body.client.stateCode || privateSettings.stateCode || '');
-  const isTaxable = (regType === 'regular') && (docType === 'tax_invoice' || isNote) && !isExportUnderLut;
-  const taxMode = resolveTaxMode({ isTaxableDocument: isTaxable, isExportUnderLut, supplierStateCode: privateSettings.stateCode, placeOfSupplyStateCode: posCode });
+  const posCode = isExportUnderLut
+    ? '97'
+    : String(body.placeOfSupplyStateCode || body.client.stateCode || privateSettings.stateCode || '').trim();
 
   const rawLines = Array.isArray(body.reels) ? body.reels : [];
   if (rawLines.length === 0) {
     return jsonResponse({ error: 'At least one line item is required' }, 400, request, env);
   }
 
+  const effectiveDefaultRate = regType === 'regular' && !isExportUnderLut ? Number(privateSettings.defaultGstRate ?? 18) : 0;
+  const lineInputsForValidation = rawLines.map((r: any) => ({
+    title: String(r.title || ''),
+    sacCode: typeof r.sacCode === 'string' ? r.sacCode : undefined,
+    quantity: Number(r.quantity) || 0,
+    rate: Number(r.rate) || 0,
+    gstRate: regType === 'regular' && !isExportUnderLut ? Number(r.gstRate ?? effectiveDefaultRate) : 0,
+  }));
+
+  const violations = validateRule46ForIssue({
+    gstProfile: privateSettings,
+    client: body.client,
+    placeOfSupplyStateCode: posCode,
+    lines: lineInputsForValidation,
+    isGstDocument: regType !== 'unregistered' || docType !== 'invoice',
+    documentType: docType,
+    strictCompliance: true,
+    issueTimeMs: issueTime,
+    originalInvoiceNumber: body.originalInvoiceNumber,
+    noteReason: body.noteReason,
+  });
+
+  if (violations.length > 0) {
+    return jsonResponse({ error: violations[0].label, violations }, 400, request, env);
+  }
+
+  if (isNote && body.originalInvoiceId) {
+    const origDoc = await getFirestoreDoc(gate.creds, `invoices/${String(body.originalInvoiceId).trim()}`);
+    if (!origDoc || origDoc.userId !== gate.user.uid) {
+      return jsonResponse({ error: 'Original invoice not found for Credit/Debit Note (Section 34).' }, 404, request, env);
+    }
+  }
+
+  if (regType === 'regular' && !isExportUnderLut && lineInputsForValidation.some((l) => !isValidGstRateSlab(l.gstRate))) {
+    return jsonResponse({ error: 'Line GST rate must be an official slab (0%, 5%, 12%, 18%, or 28%).' }, 400, request, env);
+  }
+
+  const series = docType === 'credit_note' ? 'CN' : docType === 'debit_note' ? 'DN' : (privateSettings.invoicePrefix || 'INV').slice(0, 5);
+  const fy = getIndianFinancialYear(issueTime);
+  const isTaxable = regType === 'regular' && (docType === 'tax_invoice' || isNote) && !isExportUnderLut;
+  const taxMode = resolveTaxMode({
+    isTaxableDocument: isTaxable,
+    isExportUnderLut,
+    supplierStateCode: privateSettings.stateCode,
+    placeOfSupplyStateCode: posCode,
+  });
+
   const { lines: computedLines, totals } = calculateGstInvoiceTotals({
-    lines: rawLines.map((r: any) => ({
-      quantity: Number(r.quantity) || 0,
-      unitPricePaise: rupeesToPaise(Number(r.rate) || 0),
+    lines: rawLines.map((r: any, idx: number) => ({
+      quantity: lineInputsForValidation[idx].quantity,
+      unitPricePaise: rupeesToPaise(lineInputsForValidation[idx].rate),
       discountPaise: Number(r.discountPaise) || 0,
-      gstRate: Number(r.gstRate ?? privateSettings.defaultGstRate ?? 18),
+      gstRate: lineInputsForValidation[idx].gstRate,
     })),
     taxMode,
     pricesIncludeGst: Boolean(body.pricesIncludeGst),
   });
 
-  const mergedLines = rawLines.map((r: any, idx: number) => ({
-    ...r,
-    ...computedLines[idx],
-  }));
-
+  const mergedLines = rawLines.map((r: any, idx: number) => ({ ...r, ...computedLines[idx] }));
   const token = await getGoogleAccessToken(gate.creds);
   const baseApi = `https://firestore.googleapis.com/v1/projects/${gate.creds.project_id}/databases/(default)/documents`;
   const counterPath = `gst_counters/${gate.user.uid}_${fy}_${series}`;
-  const invoicePath = `invoices/${body.invoiceId}`;
 
-  // Retry up to 4 times on Firestore transaction contention
   for (let attempt = 0; attempt < 4; attempt++) {
     const beginRes = await fetch(`${baseApi}:beginTransaction`, {
       method: 'POST',
@@ -190,7 +196,7 @@ export async function handleIssueGstInvoice(request: Request, env: Env): Promise
 
     const invoiceDoc = {
       ...body,
-      id: body.invoiceId,
+      id: body.invoiceId.trim(),
       userId: gate.user.uid,
       invoiceNumber,
       documentType: docType,
@@ -205,12 +211,7 @@ export async function handleIssueGstInvoice(request: Request, env: Env): Promise
       reels: mergedLines,
       totalAmount: paiseToRupees(totals.grandTotalPaise),
       gstTotalsPaise: totals,
-      gstSnapshot: {
-        supplier: supplierSnap,
-        client: clientSnap,
-        lines: mergedLines,
-        gstRegistrationType: regType,
-      },
+      gstSnapshot: { supplier: supplierSnap, client: clientSnap, lines: mergedLines, gstRegistrationType: regType },
       status: body.status || 'Pending',
     };
 

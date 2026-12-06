@@ -21,6 +21,7 @@ interface SidebarProps {
   onEditProfile?: () => void;
   subscriptionState?: SubscriptionState;
   onOpenSubscriptionModal?: () => void;
+  onRedirectToPricing?: () => void;
   isCollapsed?: boolean;
   onCollapse?: () => void;
 }
@@ -34,6 +35,7 @@ export default function Sidebar({
   onEditProfile,
   subscriptionState,
   onOpenSubscriptionModal,
+  onRedirectToPricing,
   isCollapsed = false,
   onCollapse,
 }: SidebarProps) {
@@ -144,7 +146,11 @@ export default function Sidebar({
               type="button"
               onClick={() => {
                 if (isPortfolioLocked) {
-                  access.requirePaidPlan('portfolio_premium');
+                  if (onRedirectToPricing) {
+                    onRedirectToPricing();
+                  } else {
+                    access.requirePaidPlan('portfolio_premium');
+                  }
                   return;
                 }
                 setActiveTab(item.id);

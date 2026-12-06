@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Check } from 'lucide-react';
+import { AlertCircle, Check } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { GST_STATES, getGstStateByCode } from '../../config/gstConfig';
-import { validateGstin } from '../../shared/gstValidation';
+import { validateGstProfileForSave, validateGstin } from '../../shared/gstValidation';
 import { GstAddress, GstRegistrationType, UserProfilePrivate } from '../../types';
 import { useAccess } from '../../hooks/useAccess';
 import { useToast } from '../../context/ToastContext';
 import { ProfileGstAddressFields } from './ProfileGstAddressFields';
 import { ProfileGstExtras } from './ProfileGstExtras';
+import { ProfileGstVerificationPanel } from './ProfileGstVerificationPanel';
 
 interface ProfileGstSectionProps {
   user: User;
@@ -17,8 +18,8 @@ interface ProfileGstSectionProps {
 const EMPTY_ADDR: GstAddress = { line1: '', line2: '', city: '', pincode: '' };
 
 /**
- * Optional GST registration, address, and invoicing preferences (Settings > Invoicing & payouts).
- * Stored strictly in owner-only private profile via Worker validation.
+ * Indian GST registration, official verification, statutory declaration, and compliance audit log.
+ * Stored strictly in owner-only private profile via server-validated Worker route.
  */
 export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, privateSettings }) => {
   const access = useAccess();
@@ -37,7 +38,11 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
   const [lutNumber, setLutNumber] = useState('');
   const [lutFy, setLutFy] = useState('');
   const [showOnPublic, setShowOnPublic] = useState(false);
+  const [declarationAccepted, setDeclarationAccepted] = useState(false);
+  const [portalCheckedAt, setPortalCheckedAt] = useState<number | undefined>(undefined);
+  const [changeConfirmed, setChangeConfirmed] = useState(false);
   const [gstinError, setGstinError] = useState('');
+  const [formError, setFormError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [savedOk, setSavedOk] = useState(false);
 
@@ -50,45 +55,84 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
     setAddress(privateSettings.registeredAddress || EMPTY_ADDR);
     setStateCode(privateSettings.stateCode || '');
     setPan(privateSettings.pan || '');
-    setDefaultRate(privateSettings.defaultGstRate ?? 18);
+    setDefaultRate(privateSettings.defaultGstRate ?? (privateSettings.gstRegistrationType === 'composition' ? 0 : 18));
     setInvoicePrefix(privateSettings.invoicePrefix || 'INV');
     setTurnoverOver5Cr(Boolean(privateSettings.turnoverOver5CrConfirmed));
     setLutNumber(privateSettings.lutNumber || '');
     setLutFy(privateSettings.lutFinancialYear || '');
     setShowOnPublic(Boolean(privateSettings.showGstinOnPublicProfile));
+    setDeclarationAccepted(Boolean(privateSettings.gstDeclarationAccepted));
+    setPortalCheckedAt(privateSettings.gstPortalCheckedAt);
+    setChangeConfirmed(false);
   }, [privateSettings]);
+
+  const isRegistered = regType !== 'unregistered';
+  const liveGstinCheck = gstin.length === 15 ? validateGstin(gstin) : null;
+  const hadRegisteredProfile = Boolean(
+    privateSettings?.gstin && privateSettings.gstRegistrationType && privateSettings.gstRegistrationType !== 'unregistered',
+  );
+  const requiresChangeConfirmation =
+    hadRegisteredProfile &&
+    (regType !== (privateSettings?.gstRegistrationType || 'unregistered') ||
+      gstin.trim().toUpperCase() !== (privateSettings?.gstin || '').toUpperCase() ||
+      legalName.trim() !== (privateSettings?.legalName || '').trim());
 
   const handleGstinChange = (raw: string) => {
     const clean = raw.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 15);
     setGstin(clean);
-    if (clean.length >= 2) {
-      const st = getGstStateByCode(clean.slice(0, 2));
-      if (st) setStateCode(st.code);
-    }
-    if (clean.length >= 12) setPan(clean.slice(2, 12));
+    setFormError('');
+    setStateCode(clean.length >= 2 && getGstStateByCode(clean.slice(0, 2)) ? clean.slice(0, 2) : '');
+    setPan(clean.length >= 12 ? clean.slice(2, 12) : '');
     if (clean.length === 15) {
-      const res = validateGstin(clean, clean.slice(0, 2));
+      const res = validateGstin(clean);
       setGstinError(res.valid ? '' : res.error || 'Invalid GSTIN.');
     } else if (clean.length > 0) {
-      setGstinError('GSTIN is 15 characters, e.g. 24ABCDE1234F1Z5.');
+      setGstinError('GSTIN must be 15 characters (e.g. 27AAPFU0939F1ZV).');
     } else {
       setGstinError('');
     }
   };
 
+  const handleRegTypeChange = (nextType: GstRegistrationType) => {
+    setRegType(nextType);
+    setFormError('');
+    if (nextType === 'composition') {
+      setDefaultRate(0);
+      setLutNumber('');
+      setLutFy('');
+      setTurnoverOver5Cr(false);
+    } else if (nextType === 'regular' && defaultRate === 0) {
+      setDefaultRate(18);
+    }
+  };
+
   const handleSave = async () => {
     if (!access.requireAccess('update_gst', 'Activate a plan to save GST registration settings.')) return;
-    if (regType !== 'unregistered') {
-      const check = validateGstin(gstin, stateCode);
-      if (!check.valid) {
-        setGstinError(check.error || 'Invalid GSTIN.');
-        return;
-      }
-      if (!legalName.trim() || !address.line1.trim() || !address.city.trim() || !address.pincode.trim()) {
-        showToast('Enter legal name and complete registered address.', 'warning');
-        return;
-      }
+    setFormError('');
+
+    if (requiresChangeConfirmation && !changeConfirmed) {
+      setFormError('Please confirm the GST registration change acknowledgement before saving.');
+      return;
     }
+
+    const check = validateGstProfileForSave({
+      gstRegistrationType: regType,
+      gstin: gstin.trim(),
+      legalName: legalName.trim(),
+      registeredAddress: address,
+      stateCode,
+      defaultGstRate: regType === 'regular' ? defaultRate : 0,
+      invoicePrefix,
+      lutNumber: regType === 'regular' ? lutNumber : '',
+      lutFinancialYear: regType === 'regular' ? lutFy : '',
+      gstDeclarationAccepted: isRegistered ? declarationAccepted : false,
+    });
+    if (!check.valid) {
+      setFormError(check.error || 'Please fix the GST compliance errors above.');
+      showToast(check.error || 'GST validation failed.', 'warning');
+      return;
+    }
+
     setIsSaving(true);
     setSavedOk(false);
     try {
@@ -98,33 +142,38 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           gstRegistrationType: regType,
-          gstin: gstin.trim(),
+          gstin: check.normalizedGstin,
           legalName: legalName.trim(),
           tradeName: tradeName.trim(),
           registeredAddress: address,
-          stateCode,
-          pan: pan.trim(),
-          defaultGstRate: defaultRate,
-          invoicePrefix: invoicePrefix.trim().toUpperCase().slice(0, 5) || 'INV',
-          turnoverOver5CrConfirmed: turnoverOver5Cr,
-          lutNumber: lutNumber.trim().toUpperCase(),
-          lutFinancialYear: lutFy.trim(),
-          showGstinOnPublicProfile: showOnPublic,
+          stateCode: check.resolvedStateCode,
+          pan: check.pan,
+          defaultGstRate: check.effectiveDefaultRate,
+          invoicePrefix: check.normalizedPrefix,
+          turnoverOver5CrConfirmed: regType === 'regular' ? turnoverOver5Cr : false,
+          lutNumber: check.normalizedLut,
+          lutFinancialYear: check.normalizedLutFy,
+          showGstinOnPublicProfile: isRegistered ? showOnPublic : false,
+          gstDeclarationAccepted: isRegistered ? declarationAccepted : false,
+          gstPortalCheckedAt: portalCheckedAt,
+          confirmIdentityChange: requiresChangeConfirmation ? changeConfirmed : undefined,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(data.error || 'Failed to save GST settings.');
       setSavedOk(true);
-      showToast('GST settings saved.', 'success');
+      setChangeConfirmed(false);
+      showToast('GST registration settings verified and saved.', 'success');
       setTimeout(() => setSavedOk(false), 2500);
     } catch (err: any) {
-      showToast(err?.message || 'Could not save GST settings.', 'error');
+      const msg = err?.message || 'Could not save GST settings.';
+      setFormError(msg);
+      showToast(msg, 'error');
     } finally {
       setIsSaving(false);
     }
   };
 
-  const isRegistered = regType !== 'unregistered';
   const inputCls = 'block h-10 w-full rounded-lg bg-bg-surface-raised px-3 text-sm text-text-primary border border-border-default focus:border-border-strong outline-none';
 
   return (
@@ -132,7 +181,7 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
       <div>
         <h2 className="text-base font-semibold text-text-primary">GST registration</h2>
         <p className="mt-1 text-xs text-text-secondary leading-relaxed">
-          Optional tax profile. GST can be charged only by registered persons.
+          Statutory Indian GST tax profile (CGST Act, 2017). Only verified registered businesses can collect GST.
         </p>
       </div>
 
@@ -145,18 +194,18 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
             <select
               id="gst-reg-type"
               value={regType}
-              onChange={(e) => setRegType(e.target.value as GstRegistrationType)}
+              onChange={(e) => handleRegTypeChange(e.target.value as GstRegistrationType)}
               className={inputCls}
             >
               <option value="unregistered">Unregistered (no GST charged)</option>
-              <option value="regular">Regular GSTIN (Tax Invoice)</option>
-              <option value="composition">Composition Scheme (Bill of Supply)</option>
+              <option value="regular">Regular GSTIN (Tax Invoice — CGST/SGST or IGST)</option>
+              <option value="composition">Composition Scheme (Bill of Supply — 0% tax, intra-state only)</option>
             </select>
           </div>
 
           <div>
             <label htmlFor="gst-gstin" className="block text-xs font-semibold text-text-primary mb-1.5">
-              GSTIN {isRegistered && <span className="text-accent-critical-critical">*</span>}
+              GSTIN {isRegistered && <span className="text-accent-critical">*</span>}
             </label>
             <input
               id="gst-gstin"
@@ -165,28 +214,30 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
               value={gstin}
               disabled={!isRegistered}
               onChange={(e) => handleGstinChange(e.target.value)}
-              placeholder="24ABCDE1234F1Z5"
+              placeholder="27AAPFU0939F1ZV"
               className={`${inputCls} font-mono uppercase disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
             />
-            {gstinError && <p className="mt-1 text-xs text-accent-critical-critical">{gstinError}</p>}
+            {gstinError && (
+              <p className="mt-1 flex items-center gap-1 text-xs text-accent-critical">
+                <AlertCircle size={12} className="shrink-0" />
+                <span>{gstinError}</span>
+              </p>
+            )}
           </div>
 
           <div>
             <label htmlFor="gst-state" className="block text-xs font-semibold text-text-primary mb-1.5">
-              State {isRegistered && <span className="text-accent-critical-critical">*</span>}
+              State (locked to GSTIN) {isRegistered && <span className="text-accent-critical">*</span>}
             </label>
             <select
               id="gst-state"
               value={stateCode}
-              disabled={!isRegistered}
-              onChange={(e) => setStateCode(e.target.value)}
-              className={`${inputCls} disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
+              disabled
+              className={`${inputCls} bg-btn-disabled-bg text-btn-disabled-fg cursor-not-allowed`}
             >
-              <option value="">Select state</option>
+              <option value="">Auto-derived from GSTIN</option>
               {GST_STATES.map((s) => (
-                <option key={s.code} value={s.code}>
-                  {s.code} — {s.name}
-                </option>
+                <option key={s.code} value={s.code}>{s.code} — {s.name}</option>
               ))}
             </select>
           </div>
@@ -201,7 +252,7 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
             address={address}
             setAddress={setAddress}
             pan={pan}
-            setPan={setPan}
+            entityTypeLabel={liveGstinCheck?.valid ? liveGstinCheck.entityTypeLabel : privateSettings?.gstEntityType}
             defaultRate={defaultRate}
             setDefaultRate={setDefaultRate}
             invoicePrefix={invoicePrefix}
@@ -211,6 +262,7 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
 
           <ProfileGstExtras
             regType={regType}
+            stateCode={stateCode}
             lutNumber={lutNumber}
             setLutNumber={setLutNumber}
             lutFy={lutFy}
@@ -221,6 +273,30 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
             setShowOnPublic={setShowOnPublic}
             inputCls={inputCls}
           />
+
+          <ProfileGstVerificationPanel
+            isRegistered={isRegistered}
+            gstin={gstin}
+            isGstinValid={Boolean(liveGstinCheck?.valid)}
+            entityTypeLabel={liveGstinCheck?.entityTypeLabel || privateSettings?.gstEntityType}
+            stateName={liveGstinCheck?.stateName || privateSettings?.stateName}
+            declarationAccepted={declarationAccepted}
+            setDeclarationAccepted={setDeclarationAccepted}
+            declarationAcceptedAt={privateSettings?.gstDeclarationAcceptedAt}
+            portalCheckedAt={portalCheckedAt}
+            onMarkPortalChecked={() => setPortalCheckedAt(Date.now())}
+            requiresChangeConfirmation={requiresChangeConfirmation}
+            changeConfirmed={changeConfirmed}
+            setChangeConfirmed={setChangeConfirmed}
+            auditTrail={privateSettings?.gstAuditTrail || []}
+          />
+
+          {formError && (
+            <div className="sm:col-span-2 flex items-start gap-2 rounded-lg bg-bg-surface-raised border border-input-border-error p-3 text-xs text-accent-critical">
+              <AlertCircle size={14} className="shrink-0 mt-0.5" />
+              <span>{formError}</span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-border-default bg-bg-surface-raised px-5 py-3">

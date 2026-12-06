@@ -18,7 +18,8 @@ export type SupportedEventType =
   | 'payment_due_today'
   | 'new_client_request'
   | 'scheduled_reminder'
-  | 'promotional_campaign';
+  | 'promotional_campaign'
+  | 'trial_ending_soon';
 
 /**
  * Escapes HTML characters to prevent XSS and template injection.

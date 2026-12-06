@@ -15,15 +15,9 @@ import { handleRazorpayWebhook } from './routes/webhook';
 import { handleCronReconciliation } from './reconcile';
 import { constantTimeCompare } from './razorpay';
 import {
-  handleNotifyContact,
-  handleNotifyWelcome,
-  handleNotifyNewClientRequest,
-  handleNotifyMilestone,
-  handleNotifyPaymentDueToday,
-  handleScheduleEmail,
-  handleCancelEmail,
-  handleProcessEmailQueue,
-  handleNotifyTestEmail,
+  handleNotifyContact, handleNotifyWelcome, handleNotifyNewClientRequest,
+  handleNotifyMilestone, handleNotifyPaymentDueToday, handleNotifyTrialEndingSoon,
+  handleScheduleEmail, handleCancelEmail, handleProcessEmailQueue, handleNotifyTestEmail,
 } from './routes/notifications';
 import { handleAdminGrantSubscription, handleAdminRevokeSubscription } from './routes/adminSubscriptions';
 import { handleGetAdminEmailHistory, handleRetryAdminEmail } from './routes/adminEmailHistory';
@@ -187,33 +181,16 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       }
 
       // Notification & Reminder Endpoints
-      if (url.pathname === '/api/notify/contact' && request.method === 'POST') {
-        return await handleNotifyContact(request, env);
-      }
-      if (url.pathname === '/api/notify/welcome' && request.method === 'POST') {
-        return await handleNotifyWelcome(request, env);
-      }
-      if (url.pathname === '/api/notify/test-email' && request.method === 'POST') {
-        return await handleNotifyTestEmail(request, env);
-      }
-      if (url.pathname === '/api/notify/new-client-request' && request.method === 'POST') {
-        return await handleNotifyNewClientRequest(request, env);
-      }
-      if (url.pathname === '/api/notify/milestone' && request.method === 'POST') {
-        return await handleNotifyMilestone(request, env);
-      }
-      if (url.pathname === '/api/notify/payment-due-today' && request.method === 'POST') {
-        return await handleNotifyPaymentDueToday(request, env);
-      }
-      if (url.pathname === '/api/email/schedule' && request.method === 'POST') {
-        return await handleScheduleEmail(request, env);
-      }
-      if (url.pathname === '/api/email/cancel' && request.method === 'POST') {
-        return await handleCancelEmail(request, env);
-      }
-      if (url.pathname === '/api/email/process-queue' && request.method === 'POST') {
-        return await handleProcessEmailQueue(request, env);
-      }
+      if (url.pathname === '/api/notify/contact' && request.method === 'POST') return await handleNotifyContact(request, env);
+      if (url.pathname === '/api/notify/welcome' && request.method === 'POST') return await handleNotifyWelcome(request, env);
+      if (url.pathname === '/api/notify/test-email' && request.method === 'POST') return await handleNotifyTestEmail(request, env);
+      if (url.pathname === '/api/notify/new-client-request' && request.method === 'POST') return await handleNotifyNewClientRequest(request, env);
+      if (url.pathname === '/api/notify/milestone' && request.method === 'POST') return await handleNotifyMilestone(request, env);
+      if (url.pathname === '/api/notify/payment-due-today' && request.method === 'POST') return await handleNotifyPaymentDueToday(request, env);
+      if (url.pathname === '/api/notify/trial-ending-soon' && request.method === 'POST') return await handleNotifyTrialEndingSoon(request, env);
+      if (url.pathname === '/api/email/schedule' && request.method === 'POST') return await handleScheduleEmail(request, env);
+      if (url.pathname === '/api/email/cancel' && request.method === 'POST') return await handleCancelEmail(request, env);
+      if (url.pathname === '/api/email/process-queue' && request.method === 'POST') return await handleProcessEmailQueue(request, env);
 
       // Admin Email & Settings Routes
       if (url.pathname === '/api/admin/email-history' && request.method === 'GET') {
