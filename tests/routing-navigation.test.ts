@@ -34,6 +34,8 @@ describe('CrestFlow Multi-Page Routing Architecture', () => {
     assert.strictEqual(resolveRoute('/terms').route, 'terms');
     assert.strictEqual(resolveRoute('/contact').route, 'contact');
     assert.strictEqual(resolveRoute('/refund').route, 'refund');
+    assert.strictEqual(resolveRoute('/cookies').route, 'cookies');
+    assert.strictEqual(resolveRoute('/cookie-policy').route, 'cookies');
 
     // /login and /signup routes
     const loginMatch = resolveRoute('/login');

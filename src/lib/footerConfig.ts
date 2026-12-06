@@ -35,7 +35,7 @@ export const DEFAULT_FOOTER_CONFIG: FooterConfig = {
   primaryLinks: [
     { id: 'prod', name: 'Product', url: '/', route: 'dashboard' },
     { id: 'feat', name: 'Features', url: '/work', route: 'work' },
-    { id: 'price', name: 'Billing', url: '/billing', route: 'billing' },
+    { id: 'price', name: 'Pricing', url: '/pricing', route: 'pricing' },
     { id: 'cust', name: 'Customers', url: '/reviews', route: 'reviews' },
     { id: 'docs', name: 'Docs', url: '/terms', route: 'terms' },
     { id: 'cont', name: 'Contact', url: '/contact', route: 'contact' },
@@ -44,7 +44,7 @@ export const DEFAULT_FOOTER_CONFIG: FooterConfig = {
     { id: 'priv', name: 'Privacy', url: '/privacy', route: 'privacy' },
     { id: 'terms', name: 'Terms', url: '/terms', route: 'terms' },
     { id: 'refund', name: 'Refund Policy', url: '/refund', route: 'refund' },
-    { id: 'cookies', name: 'Cookies', url: '/terms', route: 'terms' },
+    { id: 'cookies', name: 'Cookies', url: '/cookies', route: 'cookies' },
   ],
   socialLinks: [
     { id: 'soc_ig', platform: 'instagram', name: 'CrestFlow on Instagram', url: 'https://instagram.com' },

@@ -151,7 +151,7 @@ export const PersonalizedPortfolioPreview: React.FC = () => {
 
 /**
  * Bubble 4 preview: Tool Integrations connecting CrestFlow hub to 4 labeled
- * integrations with CSS tracer beams and crisp bordered live ping pills.
+ * integrations with CSS tracer beams and borderless live ping pills.
  */
 export const ToolIntegrationsPreview: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -204,8 +204,8 @@ export const ToolIntegrationsPreview: React.FC = () => {
             return (
               <div
                 key={label}
-                className={`flex h-[34px] w-full items-center gap-2 rounded-full border px-2.5 transition-colors duration-300 ${
-                  lit ? 'border-[#A1A1AA] bg-[#F4F4F5]' : 'border-[#E4E4E7] bg-[#FFFFFF]'
+                className={`flex h-[34px] w-full items-center gap-2 rounded-full border-0 px-2.5 transition-colors duration-300 ${
+                  lit ? 'bg-[#F4F4F5]' : 'bg-[#FFFFFF]'
                 }`}
                 style={{ boxShadow: 'var(--lt-shadow-sm)' }}
               >

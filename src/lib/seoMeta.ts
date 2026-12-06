@@ -17,8 +17,8 @@ export const ROUTE_METADATA: Record<string, PageMeta> = {
     canonicalPath: '/',
   },
   pricing: {
-    title: 'Pricing & Pro Plans | CrestFlow',
-    description: 'Upgrade to CrestFlow Pro to unlock your Portfolio showcase, Client Requests, and uninterrupted client & UPI invoice management.',
+    title: 'Pricing Plans | CrestFlow',
+    description: 'Transparent, zero-commission pricing for freelancers. Start with a 7-day free trial, then choose CrestFlow Pro with automated invoicing and UPI QR codes.',
     canonicalPath: '/pricing',
   },
   terms: {
@@ -35,6 +35,11 @@ export const ROUTE_METADATA: Record<string, PageMeta> = {
     title: 'Cancellation & Refund Policy | CrestFlow',
     description: 'Cancellation and refund terms for CrestFlow Pro subscriptions and services.',
     canonicalPath: '/refund',
+  },
+  cookies: {
+    title: 'Cookie Policy | CrestFlow',
+    description: 'How CrestFlow uses essential session cookies and browser storage.',
+    canonicalPath: '/cookies',
   },
   contact: {
     title: 'Contact & Support | CrestFlow',

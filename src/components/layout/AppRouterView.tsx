@@ -16,11 +16,13 @@ const ReviewsTab = lazyWithRetry(() => import('../ReviewsTab'));
 const PortfolioEditorPage = lazyWithRetry(() => import('../portfolio/PortfolioEditorPage'));
 const AdminTab = lazyWithRetry(() => import('../AdminTab'));
 const ProfilePage = lazyWithRetry(() => import('../ProfilePage'));
+const PricingPage = lazyWithRetry(() => import('../subscription/PricingPage'));
 const BillingPage = lazyWithRetry(() => import('../subscription/BillingPage'));
 const PrivacyPolicyPage = lazyWithRetry(() => import('../PrivacyPolicyPage'));
 const TermsOfServicePage = lazyWithRetry(() => import('../TermsOfServicePage'));
 const ContactPage = lazyWithRetry(() => import('../ContactPage'));
 const RefundPolicyPage = lazyWithRetry(() => import('../RefundPolicyPage'));
+const CookiePolicyPage = lazyWithRetry(() => import('../CookiePolicyPage'));
 const NotFoundScreen = lazyWithRetry(() => import('../NotFoundScreen'));
 import {
   DashboardSkeleton,
@@ -103,6 +105,7 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                 {currentRoute === 'terms' && <TermsOfServicePage onNavigate={(r) => onNavigate(r)} />}
                 {currentRoute === 'contact' && <ContactPage />}
                 {currentRoute === 'refund' && <RefundPolicyPage onNavigate={(r) => onNavigate(r)} />}
+                {currentRoute === 'cookies' && <CookiePolicyPage onNavigate={(r) => onNavigate(r)} />}
 
                 {currentRoute === 'dashboard' && (
                   <DashboardTab
@@ -166,6 +169,20 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                     onNavigateToPricing={() => onNavigate('pricing')}
                     onNavigateToPortfolio={() => onNavigate('portfolio')}
                   />
+                )}
+
+                {currentRoute === 'pricing' && (
+                  <div className="flex-1 flex flex-col justify-center px-4 sm:px-8 py-10 sm:py-14">
+                    <PricingPage
+                      user={user}
+                      profile={profile}
+                      onNavigate={(r) => onNavigate(r)}
+                      onNavigateToDashboard={() => onNavigate('dashboard')}
+                      onSubscriptionActivated={async () => {
+                        await subscriptionState.refreshSubscription();
+                      }}
+                    />
+                  </div>
                 )}
 
                 {currentRoute === 'billing' && (

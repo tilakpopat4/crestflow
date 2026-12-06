@@ -1,60 +1,117 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { User } from 'firebase/auth';
+import { useReducedMotion } from 'motion/react';
 import { AppRoute } from '../../lib/router';
+import { useTheme } from '../../context/ThemeContext';
+import { StickyFooter } from '../../test-landing/StickyFooter';
+import { MonochromeFloatingHeader } from '../auth/MonochromeFloatingHeader';
+import '../../test-landing/landing-styles.css';
 import PrivacyPolicyPage from '../PrivacyPolicyPage';
 import TermsOfServicePage from '../TermsOfServicePage';
 import RefundPolicyPage from '../RefundPolicyPage';
+import CookiePolicyPage from '../CookiePolicyPage';
 import ContactPage from '../ContactPage';
-import Footer from '../Footer';
-import Logo, { BrandWordmark } from '../Logo';
+import '../auth/auth-screen.css';
 
 interface PublicPageViewProps {
   currentRoute: AppRoute;
   user: User | null;
-  onNavigate: (route: AppRoute) => void;
+  onNavigate: (route: AppRoute | string) => void;
 }
 
+/**
+ * Monochrome public supporting layout (Privacy, Terms, Refund, Cookies, Contact)
+ * matching CrestFlow Landing & Auth typography, light/dark toggle, and StickyFooter curtain reveal.
+ */
 export default function PublicPageView({
   currentRoute,
   user,
   onNavigate,
 }: PublicPageViewProps) {
+  const { isDark, toggleTheme } = useTheme();
+  const reduced = useReducedMotion();
+  const footerRef = useRef<HTMLElement>(null);
+  const [footerHeight, setFooterHeight] = useState(400);
+
+  useEffect(() => {
+    const el = footerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const sync = () => {
+      const h = Math.ceil(el.getBoundingClientRect().height);
+      if (h > 0) setFooterHeight(h);
+    };
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [currentRoute]);
+
+  const handleGoHome = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      e.preventDefault();
+      onNavigate('dashboard');
+    },
+    [onNavigate],
+  );
+
   return (
-    <div className="min-h-screen bg-bg-app text-text-primary flex flex-col justify-between">
-      {/* Public Top Header */}
-      <header className="border-b border-border-default bg-bg-surface px-4 sm:px-8 py-3 sticky top-0 z-40">
-        <div className="max-w-[1280px] mx-auto flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => onNavigate('dashboard')}
-            className="flex items-center gap-2 cursor-pointer border-0 bg-transparent"
-          >
-            <Logo className="w-7 h-7" />
-            <BrandWordmark className="h-[19px]" />
-          </button>
+    <div
+      className={`cf-auth-screen-root ${
+        isDark ? 'cf-theme-dark' : ''
+      } relative min-h-screen w-full overflow-x-clip transition-colors duration-200`}
+    >
+      <StickyFooter
+        ref={footerRef}
+        onScrollTop={handleGoHome}
+        onNavigate={(route) => onNavigate(route)}
+      />
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('dashboard')}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 transition-colors duration-150 cursor-pointer"
-            >
-              {user ? 'Open Workspace' : 'Sign In'}
-            </button>
-          </div>
+      <div
+        className="pointer-events-none relative z-10 w-full"
+        style={{ paddingBottom: `${footerHeight}px` }}
+      >
+        <div
+          style={
+            isDark
+              ? {
+                  backgroundColor: '#09090B',
+                  backgroundImage:
+                    'radial-gradient(56% 42% at 72% 18%, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.015) 48%, transparent 74%), radial-gradient(40% 38% at 22% 52%, rgba(255, 255, 255, 0.03) 0%, transparent 70%)',
+                }
+              : undefined
+          }
+          className={`pointer-events-auto relative min-h-screen w-full flex flex-col transition-colors duration-300 ${
+            isDark
+              ? 'border-b border-[#1E1E24] shadow-[0_12px_28px_-8px_rgba(0,0,0,0.45)]'
+              : 'bg-[#FFFFFF] border-b border-[#E4E4E7] shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)]'
+          }`}
+        >
+          <MonochromeFloatingHeader
+            isDark={isDark}
+            onToggleTheme={toggleTheme}
+            onGoHome={handleGoHome}
+            reduced={reduced}
+            ctaLabel={user ? 'Open Workspace' : 'Sign In'}
+            onCtaClick={() => onNavigate(user ? 'dashboard' : '/login')}
+          />
+
+          <main className="mx-auto flex-1 w-full max-w-[1040px] px-4 sm:px-8 pt-2 pb-16 sm:pb-24">
+            {currentRoute === 'privacy' && (
+              <PrivacyPolicyPage onNavigate={(r) => onNavigate(r)} dark={isDark} />
+            )}
+            {currentRoute === 'terms' && (
+              <TermsOfServicePage onNavigate={(r) => onNavigate(r)} dark={isDark} />
+            )}
+            {currentRoute === 'refund' && (
+              <RefundPolicyPage onNavigate={(r) => onNavigate(r)} dark={isDark} />
+            )}
+            {currentRoute === 'cookies' && (
+              <CookiePolicyPage onNavigate={(r) => onNavigate(r)} dark={isDark} />
+            )}
+            {currentRoute === 'contact' && <ContactPage dark={isDark} />}
+          </main>
         </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1">
-        {currentRoute === 'privacy' && <PrivacyPolicyPage onNavigate={onNavigate} />}
-        {currentRoute === 'terms' && <TermsOfServicePage onNavigate={onNavigate} />}
-        {currentRoute === 'refund' && <RefundPolicyPage onNavigate={onNavigate} />}
-        {currentRoute === 'contact' && <ContactPage />}
-      </main>
-
-      {/* Unified Footer */}
-      <Footer onNavigate={onNavigate} />
+      </div>
     </div>
   );
 }

@@ -2,105 +2,106 @@
 
 import React from 'react';
 import { TRIAL_PROMISE_COPY } from '../shared/pricing';
+import {
+  getLegalTheme,
+  LegalDocumentShell,
+  LegalGrievanceCard,
+  LegalLink,
+  LegalSection,
+  type LegalSupportingRoute,
+} from './legal/MonochromeLegalPrimitives';
 
 interface RefundPolicyPageProps {
-  onNavigate?: (route: 'privacy' | 'terms' | 'contact' | 'refund') => void;
+  onNavigate?: (route: LegalSupportingRoute) => void;
+  dark?: boolean;
+  embedded?: boolean;
 }
 
-export default function RefundPolicyPage({ onNavigate }: RefundPolicyPageProps) {
-  const handleContactLink = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault();
-    if (onNavigate) {
-      onNavigate('contact');
-      return;
-    }
-    window.history.pushState({}, '', '/contact');
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  };
+/**
+ * Monochrome editorial Cancellation & Refund Policy page for both light and reversed dark themes.
+ */
+export default function RefundPolicyPage({
+  onNavigate,
+  dark = false,
+  embedded = false,
+}: RefundPolicyPageProps) {
+  const t = getLegalTheme(dark);
 
   return (
-    <div className="w-full py-8 md:py-12 px-4 md:px-6 text-text-primary">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-2xl md:text-3xl font-bold text-text-primary tracking-tight">
-          Cancellation &amp; Refund Policy
-        </h1>
-        <p className="text-xs md:text-sm text-text-secondary mt-1.5 mb-8">
-          Last updated: November 2026 &bull; Review Status: Pending Legal Verification
+    <LegalDocumentShell
+      eyebrow="Billing · Cancellation & Refund"
+      title="Cancellation & Refund Policy"
+      subtitle="Last updated: November 2026 · Review Status: Pending Legal Verification"
+      highlights={[
+        { label: 'Free Trial', value: '7 Days · ₹0 · No Card' },
+        { label: 'Refund Window', value: '7 Calendar Days (Initial)' },
+        { label: 'Processing', value: '5–7 Business Days' },
+      ]}
+      dark={dark}
+      embedded={embedded}
+    >
+      <LegalSection index="01" title="Overview" dark={dark} first>
+        <p>
+          This Cancellation &amp; Refund Policy applies to all subscriptions and digital services offered on{' '}
+          <strong className={t.strong}>CrestFlow</strong>, operated by{' '}
+          <strong className={t.strong}>Tilak Popat Films</strong> (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
         </p>
+      </LegalSection>
 
-        <div className="space-y-6 text-sm md:text-base text-text-secondary leading-relaxed">
-          <section>
-            <h2 className="text-lg font-semibold text-text-primary mb-2.5">1. Overview</h2>
-            <p>
-              This Cancellation and Refund Policy applies to all subscriptions and digital services offered on{' '}
-              <strong className="text-text-primary">CrestFlow</strong>, operated by{' '}
-              <strong className="text-text-primary">Tilak Popat Films</strong> (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
-            </p>
-          </section>
+      <LegalSection index="02" title="Trial & Paid Plans" dark={dark}>
+        <p>New accounts can activate a single-use free trial or choose any Pro pass:</p>
+        <ul className="list-disc pl-5 space-y-1.5 tabular-figures">
+          <li><strong className={t.strong}>7-Day Free Trial:</strong> &#8377;0 ({TRIAL_PROMISE_COPY})</li>
+          <li><strong className={t.strong}>Pro Monthly:</strong> &#8377;79 per month</li>
+          <li><strong className={t.strong}>Pro Quarterly:</strong> &#8377;199 per quarter</li>
+          <li><strong className={t.strong}>Pro Yearly:</strong> &#8377;699 per year</li>
+        </ul>
+      </LegalSection>
 
-          <section>
-            <h2 className="text-lg font-semibold text-text-primary mb-2.5">
-              2. Trial &amp; Paid Plans
-            </h2>
-            <p className="mb-2">
-              New accounts can explore CrestFlow with sample data and activate a single-use trial:
-            </p>
-            <ul className="list-disc pl-5 space-y-1">
-              <li>7-Day Free Trial: &#8377;0 ({TRIAL_PROMISE_COPY})</li>
-              <li>Pro Monthly: &#8377;79 per month</li>
-              <li>Pro Quarterly: &#8377;199 per quarter</li>
-              <li>Pro Yearly: &#8377;699 per year</li>
-            </ul>
-          </section>
+      <LegalSection index="03" title="Cancellation Terms" dark={dark}>
+        <p>You may cancel auto-renewal anytime from Settings or Billing:</p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>Cancellation stops future automatic renewals immediately.</li>
+          <li>You keep full Pro access until the end of your current paid period.</li>
+          <li>After expiry, your workspace data remains readable and exportable (JSON &amp; CSV) anytime.</li>
+        </ul>
+      </LegalSection>
 
-          <section>
-            <h2 className="text-lg font-semibold text-text-primary mb-2.5">3. Cancellation Terms</h2>
-            <p className="mb-2">
-              You may cancel auto-renewal anytime from Settings or Billing:
-            </p>
-            <ul className="list-disc pl-5 space-y-1">
-              <li>Cancellation stops future automatic renewals.</li>
-              <li>You keep full Pro access until the end of your current paid period.</li>
-              <li>After expiry, all your workspace data stays readable and exportable (JSON &amp; CSV) anytime.</li>
-            </ul>
-          </section>
+      <LegalSection index="04" title="Refund Conditions" dark={dark}>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>
+            <strong className={t.strong}>7-Day Refund Window:</strong> You may request a refund within{' '}
+            <strong className={t.strong}>7 calendar days</strong> of your initial paid subscription charge.
+          </li>
+          <li>
+            <strong className={t.strong}>Duplicate Charges:</strong> Verified duplicate transactions caused by network
+            retries are refunded in full.
+          </li>
+          <li>
+            <strong className={t.strong}>Renewal Notice:</strong> Renewal charges are non-refundable once the renewal
+            cycle starts; cancel prior to the renewal date to prevent the next charge.
+          </li>
+          <li>
+            <strong className={t.strong}>Processing Timeline:</strong> Approved refunds are returned via Razorpay to the
+            original payment method within 5&ndash;7 business days.
+          </li>
+        </ul>
+      </LegalSection>
 
-          <section>
-            <h2 className="text-lg font-semibold text-text-primary mb-2.5">4. Refund Conditions</h2>
-            <ul className="list-disc pl-5 space-y-1">
-              <li>
-                <strong className="text-text-primary">7-Day Refund Window:</strong> You may request a refund within{' '}
-                <strong className="text-text-primary">7 calendar days</strong> of your initial paid subscription charge.
-              </li>
-              <li>
-                <strong className="text-text-primary">Duplicate Charges:</strong> Verified duplicate transactions caused by network retries are refunded in full.
-              </li>
-              <li>
-                <strong className="text-text-primary">Renewal Notice:</strong> Renewal charges are non-refundable once the renewal cycle starts; cancel prior to the renewal date to prevent the next charge.
-              </li>
-              <li>
-                <strong className="text-text-primary">Processing Timeline:</strong> Approved refunds are returned via Razorpay to the original payment method within 5&ndash;7 business days.
-              </li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-lg font-semibold text-text-primary mb-2.5">5. Contact</h2>
-            <p>
-              To request a refund or ask billing questions, email{' '}
-              <a href="mailto:support.crestflow@gmail.com" className="text-text-primary underline">
-                support.crestflow@gmail.com
-              </a>{' '}
-              or visit our{' '}
-              <a href="/contact" onClick={handleContactLink} className="text-text-primary underline">
-                Contact Page
-              </a>
-              .
-            </p>
-          </section>
-        </div>
-      </div>
-    </div>
+      <LegalSection index="05" title="Contact & Billing Support" dark={dark}>
+        <p>
+          To request a refund or ask billing questions, email{' '}
+          <a href="mailto:support.crestflow@gmail.com" className={`underline font-medium ${t.link}`}>
+            support.crestflow@gmail.com
+          </a>{' '}
+          or visit our{' '}
+          <LegalLink href="/contact" route="contact" onNavigate={onNavigate} dark={dark}>
+            Contact Page
+          </LegalLink>
+          .
+        </p>
+        <LegalGrievanceCard dark={dark} onNavigate={onNavigate} />
+      </LegalSection>
+    </LegalDocumentShell>
   );
 }

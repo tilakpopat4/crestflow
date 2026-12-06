@@ -1,9 +1,7 @@
 import React from 'react';
 import {
   motion,
-  useMotionValue,
   useReducedMotion,
-  useSpring,
   type Transition,
 } from 'motion/react';
 import { cn } from '@/lib/utils';
@@ -63,8 +61,7 @@ export interface FernlyMagneticButtonProps
 }
 
 /**
- * Tactile Fernly-style magnetic button strictly in black & gray matte tones,
- * zero borders, and crisp spring pointer pull.
+ * Tactile matte button in monochrome tones with zero borders and clean tap feedback.
  */
 export const FernlyMagneticButton: React.FC<FernlyMagneticButtonProps> = ({
   variant = 'primary',
@@ -72,32 +69,13 @@ export const FernlyMagneticButton: React.FC<FernlyMagneticButtonProps> = ({
   className,
   children,
   disabled,
-  onPointerMove,
-  onPointerLeave,
   ...rest
 }) => {
   const reduced = useReducedMotion();
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const x = useSpring(mx, { stiffness: 280, damping: 24, mass: 0.55 });
-  const y = useSpring(my, { stiffness: 280, damping: 24, mass: 0.55 });
 
   return (
     <motion.button
-      style={reduced || disabled ? undefined : { x, y }}
       disabled={disabled}
-      onPointerMove={(e) => {
-        onPointerMove?.(e);
-        if (reduced || disabled || e.pointerType !== 'mouse') return;
-        const rect = e.currentTarget.getBoundingClientRect();
-        mx.set((e.clientX - rect.left - rect.width / 2) * 0.18);
-        my.set((e.clientY - rect.top - rect.height / 2) * 0.22);
-      }}
-      onPointerLeave={(e) => {
-        onPointerLeave?.(e);
-        mx.set(0);
-        my.set(0);
-      }}
       whileTap={reduced || disabled ? undefined : { scale: 0.985 }}
       className={cn(
         'inline-flex min-h-[44px] sm:min-h-[42px] items-center justify-center gap-2.5 rounded-full border-0 px-5 py-2.5 text-sm font-medium select-none cursor-pointer transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
@@ -155,7 +133,7 @@ export function FernlySegmentedToggle<T extends string>({
       role="group"
       aria-label={ariaLabel}
       className={cn(
-        'relative inline-flex items-center gap-0.5 rounded-full border-0 p-1 transition-colors duration-200',
+        'relative inline-flex flex-wrap justify-center items-center gap-0.5 rounded-2xl sm:rounded-full border-0 p-1 transition-colors duration-200',
         dark ? 'bg-[#1B1B23] shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.06)]' : 'bg-[#F3F4F6]',
         className,
       )}

@@ -39,7 +39,6 @@ describe('Auth Redirection, Session Cookie & Paywall Fuzz Suite', () => {
     assert.equal(resolveUnauthenticatedRedirect('/landing', 'dashboard', 'promo'), null);
     assert.equal(resolveUnauthenticatedRedirect('/login', 'dashboard', 'auth'), null);
     assert.equal(resolveUnauthenticatedRedirect('/signup', 'dashboard', 'auth'), null);
-    assert.equal(resolveUnauthenticatedRedirect('/pricing', 'not_found', undefined), null);
     assert.equal(resolveUnauthenticatedRedirect('/privacy', 'privacy', undefined), null);
     assert.equal(resolveUnauthenticatedRedirect('/admin', 'admin', undefined), null);
     assert.equal(
@@ -49,7 +48,7 @@ describe('Auth Redirection, Session Cookie & Paywall Fuzz Suite', () => {
     assert.equal(resolveUnauthenticatedRedirect('/invoice/inv_1234', 'invoices', 'public_invoice'), null);
     assert.equal(resolveUnauthenticatedRedirect('/unknown-404-path', 'not_found', undefined), null);
 
-    // Every direct protected workspace path MUST bounce to /login when unauthenticated
+    // Every direct protected workspace/pricing path MUST bounce to /login when unauthenticated
     const protectedPaths = [
       '/dashboard',
       '/clients',
@@ -59,6 +58,7 @@ describe('Auth Redirection, Session Cookie & Paywall Fuzz Suite', () => {
       '/onboarding',
       '/portfolio',
       '/profile',
+      '/pricing',
       '/billing',
     ];
     for (const p of protectedPaths) {
@@ -173,6 +173,7 @@ describe('Auth Redirection, Session Cookie & Paywall Fuzz Suite', () => {
       '/privacy',
       '/terms',
       '/refund',
+      '/cookies',
       '/contact',
       '/admin',
       '/login',

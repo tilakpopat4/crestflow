@@ -7,10 +7,11 @@ const LEGAL_LINKS = [
   { label: 'Privacy', href: '/privacy', route: 'privacy' },
   { label: 'Terms', href: '/terms', route: 'terms' },
   { label: 'Refund Policy', href: '/refund', route: 'refund' },
-  { label: 'Cookies', href: '/terms', route: 'terms' },
+  { label: 'Cookies', href: '/cookies', route: 'cookies' },
+  { label: 'Contact', href: '/contact', route: 'contact' },
 ] as const;
 
-export type FooterPublicRoute = 'privacy' | 'terms' | 'refund' | 'contact';
+export type FooterPublicRoute = 'privacy' | 'terms' | 'refund' | 'cookies' | 'contact';
 
 interface StickyFooterProps {
   onScrollTop?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
@@ -28,7 +29,7 @@ export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({ onScro
     <footer
       ref={ref}
       aria-label="Site footer"
-      className="fixed inset-x-0 bottom-0 z-0 overflow-hidden bg-[#141417] text-[#F7F7F8]"
+      className="fixed inset-x-0 bottom-0 z-0 overflow-hidden border-t border-[#1E1E24] bg-[#141417] text-[#F7F7F8]"
     >
       {/* Subtle monochrome film-grain texture via procedural SVG fractalNoise */}
       <svg

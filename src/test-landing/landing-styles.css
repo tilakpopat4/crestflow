@@ -152,6 +152,8 @@ body:has(.lt-landing-root) {
   position: relative;
   contain: layout style;
   box-shadow: var(--lt-shadow-3d);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .lt-bubble-card::after {
@@ -165,9 +167,12 @@ body:has(.lt-landing-root) {
   transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.lt-bubble-card:hover::after,
-.lt-bubble-card:focus-within::after,
-.lt-bubble-card.lt-card-open::after {
+.lt-bubble-card:is(:hover, :focus-within, .lt-card-open) {
+  z-index: 30;
+  transform: translate3d(0, -4px, 0) scale(1.03);
+}
+
+.lt-bubble-card:is(:hover, :focus-within, .lt-card-open)::after {
   opacity: 1;
 }
 
@@ -177,63 +182,93 @@ body:has(.lt-landing-root) {
 
 .lt-card-surface {
   opacity: 0;
-  transition: opacity 220ms ease;
+  will-change: opacity;
+  transition: opacity 150ms ease-out;
 }
 
-.lt-bubble-card:hover .lt-card-surface,
-.lt-bubble-card:focus-within .lt-card-surface,
-.lt-bubble-card.lt-card-open .lt-card-surface {
-  opacity: 0;
+.lt-bubble-card:is(:hover, :focus-within, .lt-card-open) .lt-card-surface {
+  opacity: 1;
 }
 
 .lt-preview-stage {
-  will-change: opacity, filter;
-  transition: opacity 0.25s ease, filter 0.25s ease;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), opacity 140ms ease-out;
 }
 
-.lt-bubble-card:hover .lt-preview-stage,
-.lt-bubble-card:focus-within .lt-preview-stage,
-.lt-bubble-card.lt-card-open .lt-preview-stage {
+.lt-bubble-card:is(:hover, :focus-within, .lt-card-open) .lt-preview-stage {
+  transform: translate3d(0, 6px, 0) scale(0.98);
   opacity: 0;
-  filter: blur(4px);
 }
 
 .lt-reveal-sheet {
   opacity: 0;
   will-change: opacity;
-  transition: opacity 220ms ease;
+  transition: opacity 160ms ease-out;
 }
 
-.lt-bubble-card:hover .lt-reveal-sheet,
-.lt-bubble-card:focus-within .lt-reveal-sheet,
-.lt-bubble-card.lt-card-open .lt-reveal-sheet {
+.lt-bubble-card:is(:hover, :focus-within, .lt-card-open) .lt-reveal-sheet {
   opacity: 1;
+  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lt-reveal-rule {
+  transform: scaleX(0) translateZ(0);
+  transform-origin: left center;
+  transition: transform 140ms ease-out;
+}
+
+.lt-bubble-card:is(:hover, :focus-within, .lt-card-open) .lt-reveal-rule {
+  transform: scaleX(1) translateZ(0);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1) 20ms;
+}
+
+.lt-reveal-line {
+  transform: translate3d(0, 6px, 0);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: transform 130ms ease-out 0ms, opacity 110ms ease-out 0ms;
+}
+
+.lt-bubble-card:is(:hover, :focus-within, .lt-card-open) .lt-reveal-line {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1) var(--lt-delay, 0ms),
+    opacity 190ms cubic-bezier(0.16, 1, 0.3, 1) var(--lt-delay, 0ms);
+}
+
+.lt-accent-underline {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-image: linear-gradient(#111111, #111111);
+  background-repeat: no-repeat;
+  background-position: left 100%;
+  background-size: 0% 2px;
+  padding-bottom: 2px;
+  transition: background-size 130ms ease-out 0ms;
+}
+
+.lt-bubble-card:is(:hover, :focus-within, .lt-card-open) .lt-accent-underline {
+  background-size: 100% 2px;
+  transition: background-size 360ms cubic-bezier(0.16, 1, 0.3, 1) var(--lt-ul-delay, 160ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lt-marquee-track,
-  .lt-marquee-reverse,
-  .lt-beam-path,
-  .lt-ping-ring::after,
-  .lt-intro-curtain-left,
-  .lt-intro-curtain-right,
-  .lt-intro-hairline,
-  .lt-intro-wordmark,
-  .lt-intro-dummy-track,
-  .lt-intro-progress {
+  .lt-marquee-track, .lt-marquee-reverse, .lt-beam-path, .lt-ping-ring::after,
+  .lt-intro-curtain-left, .lt-intro-curtain-right, .lt-intro-hairline,
+  .lt-intro-wordmark, .lt-intro-dummy-track, .lt-intro-progress {
     animation: none !important;
   }
-  .lt-bubble-card,
-  .lt-bubble-card::after,
-  .lt-card-surface,
-  .lt-preview-stage,
-  .lt-reveal-sheet {
+  .lt-bubble-card, .lt-bubble-card::after, .lt-card-surface, .lt-preview-stage,
+  .lt-reveal-sheet, .lt-reveal-rule, .lt-reveal-line, .lt-accent-underline {
     transform: none !important;
     transition: none !important;
   }
-  .lt-bubble-card:hover .lt-reveal-sheet,
-  .lt-bubble-card:focus-within .lt-reveal-sheet,
-  .lt-bubble-card.lt-card-open .lt-reveal-sheet {
+  .lt-bubble-card:is(:hover, :focus-within, .lt-card-open) :is(.lt-reveal-sheet, .lt-reveal-line) {
     opacity: 1;
+  }
+  .lt-bubble-card:is(:hover, :focus-within, .lt-card-open) .lt-accent-underline {
+    background-size: 100% 2px;
   }
 }

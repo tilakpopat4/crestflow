@@ -41,7 +41,7 @@ export const BlurFade: React.FC<BlurFadeProps> = ({
   const ref = useRef<HTMLDivElement>(null);
   const alreadyCached = useMemo(() => hasPlayedAnimation(cacheKey), [cacheKey]);
   const [settled, setSettled] = useState(alreadyCached);
-  const inViewResult = useInView(ref, { once: true, margin: '0px' });
+  const inViewResult = useInView(ref, { once: true, margin: '120px 0px' });
   const prefersReduced = useReducedMotion();
   const isInView = !inView || inViewResult || alreadyCached;
 

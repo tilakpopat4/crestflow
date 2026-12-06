@@ -58,9 +58,13 @@ const BubbleCard: React.FC<BubbleCardProps> = ({
   return (
     <BlurFade
       delay={delay}
+      duration={0.2}
+      blur="0px"
       inView
       cacheKey={cacheKey}
-      className={`relative flex h-full w-full ${spanClass}`}
+      className={`relative z-10 flex h-full w-full hover:z-30 focus-within:z-30 ${
+        tappedOpen ? 'z-30' : ''
+      } ${spanClass}`}
     >
       <article
         ref={cardRef}
@@ -96,34 +100,38 @@ const BubbleCard: React.FC<BubbleCardProps> = ({
           <div className="relative z-20 flex min-h-0 flex-1 items-center justify-center px-7 pb-7">
             <div className="lt-preview-stage flex w-full items-center justify-center">{children}</div>
 
-            <div
-              className={`lt-reveal-sheet pointer-events-none absolute inset-0 z-20 flex flex-col justify-start overflow-y-auto px-7 pt-5 pb-7 ${
-                borderlessSurface ? 'bg-[#F3F4F6]' : 'bg-[#F7F7F8]'
-              }`}
-            >
-              <div className="space-y-2.5 max-w-[38ch]">
-                {paragraphs.map((segments, pIdx) => (
-                  <p
-                    key={pIdx}
-                    className="spectral-regular-italic text-[16px] sm:text-[17px] leading-[1.52] text-[#27272A]"
-                  >
-                    {segments.map((seg, sIdx) =>
-                      seg.highlight ? (
-                        <span
-                          key={sIdx}
-                          className="spectral-semibold-italic text-[#111111]"
-                        >
-                          {seg.text}
-                        </span>
-                      ) : (
-                        <React.Fragment key={sIdx}>{seg.text}</React.Fragment>
-                      )
-                    )}
-                  </p>
-                ))}
+            <div className="lt-reveal-sheet pointer-events-none absolute inset-0 z-20 flex flex-col justify-between overflow-y-auto px-7 pt-4 pb-7">
+              <div>
+                <div className="lt-reveal-rule mb-3.5 h-px w-full bg-[#E4E4E7]" aria-hidden="true" />
+                <div className="space-y-2.5 max-w-[38ch]">
+                  {paragraphs.map((segments, pIdx) => (
+                    <p
+                      key={pIdx}
+                      style={{ '--lt-delay': `${20 + pIdx * 45}ms` } as React.CSSProperties}
+                      className="lt-reveal-line spectral-regular-italic text-[16px] sm:text-[17px] leading-[1.52] text-[#27272A]"
+                    >
+                      {segments.map((seg, sIdx) =>
+                        seg.highlight ? (
+                          <span
+                            key={sIdx}
+                            style={{ '--lt-ul-delay': `${seg.ulDelayMs ?? 150}ms` } as React.CSSProperties}
+                            className="lt-accent-underline spectral-semibold-italic text-[#111111]"
+                          >
+                            {seg.text}
+                          </span>
+                        ) : (
+                          <React.Fragment key={sIdx}>{seg.text}</React.Fragment>
+                        )
+                      )}
+                    </p>
+                  ))}
+                </div>
               </div>
 
-              <span className="spectral-medium-italic mt-3 block max-w-[38ch] text-[14px] sm:text-[15px] text-[#52525B]">
+              <span
+                style={{ '--lt-delay': '110ms' } as React.CSSProperties}
+                className="lt-reveal-line spectral-medium-italic mt-3 block max-w-[38ch] text-[14px] sm:text-[15px] text-[#52525B]"
+              >
                 {closingNote}
               </span>
             </div>
@@ -157,7 +165,6 @@ export const BentoBubbles: React.FC<BentoBubblesProps> = ({ paused = false }) =>
       <BubbleCard
         title="Clients Management"
         spanClass="lt-tile-wide"
-        delay={0.02}
         cacheKey="lt-bubble-1"
         borderlessSurface
         paragraphs={[
@@ -180,7 +187,6 @@ export const BentoBubbles: React.FC<BentoBubblesProps> = ({ paused = false }) =>
       <BubbleCard
         title="Invoice Management"
         spanClass="lt-tile-narrow"
-        delay={0.07}
         cacheKey="lt-bubble-2"
         borderlessSurface
         paragraphs={[
@@ -204,7 +210,6 @@ export const BentoBubbles: React.FC<BentoBubblesProps> = ({ paused = false }) =>
       <BubbleCard
         title="Personalized Portfolio"
         spanClass="lt-tile-narrow"
-        delay={0.12}
         cacheKey="lt-bubble-3"
         borderlessSurface
         paragraphs={[
@@ -227,7 +232,6 @@ export const BentoBubbles: React.FC<BentoBubblesProps> = ({ paused = false }) =>
       <BubbleCard
         title="Tool Integrations"
         spanClass="lt-tile-wide"
-        delay={0.17}
         cacheKey="lt-bubble-4"
         paragraphs={[
           [

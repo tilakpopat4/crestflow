@@ -1,10 +1,15 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { FernlyMagneticButton, FernlyMatteCard } from './ui/fernly-matte';
 import PrivacyPolicyPage from './PrivacyPolicyPage';
 import TermsOfServicePage from './TermsOfServicePage';
+import RefundPolicyPage from './RefundPolicyPage';
+import CookiePolicyPage from './CookiePolicyPage';
 import ContactPage from './ContactPage';
+import './auth/auth-screen.css';
 
-export type SupportingRoute = 'privacy' | 'terms' | 'contact';
+export type SupportingRoute = 'privacy' | 'terms' | 'refund' | 'cookies' | 'contact';
 
 interface SupportingInfoModalProps {
   route: SupportingRoute | null;
@@ -13,23 +18,20 @@ interface SupportingInfoModalProps {
 }
 
 /**
- * SupportingInfoModal renders legal/support pages in a clean modal dialog.
- * Preserves page/form state underneath while enabling full document viewing.
+ * Monochrome modal dialog for viewing legal/support documents inline in light or dark mode.
  */
 export default function SupportingInfoModal({
   route,
   onClose,
   onNavigate,
 }: SupportingInfoModalProps) {
+  const { isDark } = useTheme();
+
   useEffect(() => {
     if (!route) return;
-
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key === 'Escape') onClose();
     };
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [route, onClose]);
@@ -39,6 +41,8 @@ export default function SupportingInfoModal({
   const titleMap: Record<SupportingRoute, string> = {
     privacy: 'Privacy Policy',
     terms: 'Terms of Service',
+    refund: 'Cancellation & Refund Policy',
+    cookies: 'Cookie Policy',
     contact: 'Contact Us',
   };
 
@@ -48,44 +52,76 @@ export default function SupportingInfoModal({
       aria-modal="true"
       aria-label={titleMap[route]}
       onClick={onClose}
-      className="fixed inset-0 bg-bg-app z-50 flex items-center justify-center p-3 sm:p-4 cursor-pointer select-none"
+      className={`cf-auth-screen-root ${
+        isDark ? 'cf-theme-dark bg-black/75' : 'bg-[#111111]/45'
+      } fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 backdrop-blur-xs cursor-pointer select-none`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-bg-surface-raised text-text-primary rounded-xl border border-border-default max-w-3xl w-full max-h-[90vh] md:max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150 cursor-default"
+        className="w-full max-w-3xl max-h-[90vh] md:max-h-[85vh] flex flex-col cursor-default select-text"
       >
-        {/* Header */}
-        <div className="bg-bg-surface-raised text-text-primary px-5 py-4 flex items-center justify-between border-b border-border-default shrink-0">
-          <h2 className="font-semibold text-base sm:text-lg tracking-tight text-text-primary">
-            {titleMap[route]}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-text-secondary hover:text-text-primary transition-colors p-1.5 rounded-lg hover:bg-bg-surface-raised cursor-pointer border-0 bg-transparent"
-            aria-label="Close"
+        <FernlyMatteCard
+          tone={isDark ? 'dark' : 'white'}
+          className="flex flex-col overflow-hidden max-h-[90vh] md:max-h-[85vh]"
+        >
+          <div
+            className={`px-6 py-4 flex items-center justify-between border-b shrink-0 ${
+              isDark ? 'border-[#22222C]' : 'border-[#E4E4E7]'
+            }`}
           >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+            <h2
+              className={`lt-font-hero text-[22px] font-normal tracking-tight ${
+                isDark ? 'text-[#FFFFFF]' : 'text-[#111111]'
+              }`}
+            >
+              {titleMap[route]}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              className={`p-2 rounded-full transition-colors cursor-pointer border-0 bg-transparent ${
+                isDark
+                  ? 'text-[#B4B4BE] hover:text-[#FFFFFF] hover:bg-[#1E1E27]'
+                  : 'text-[#71717A] hover:text-[#111111] hover:bg-[#F3F4F6]'
+              }`}
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
 
-        {/* Content Body */}
-        <div className="overflow-y-auto p-4 sm:p-6 flex-1 text-text-secondary">
-          {route === 'privacy' && <PrivacyPolicyPage onNavigate={onNavigate} />}
-          {route === 'terms' && <TermsOfServicePage onNavigate={onNavigate} />}
-          {route === 'contact' && <ContactPage />}
-        </div>
+          <div className="overflow-y-auto p-5 sm:p-7 flex-1">
+            {route === 'privacy' && (
+              <PrivacyPolicyPage onNavigate={(r) => onNavigate(r)} dark={isDark} embedded />
+            )}
+            {route === 'terms' && (
+              <TermsOfServicePage onNavigate={(r) => onNavigate(r)} dark={isDark} embedded />
+            )}
+            {route === 'refund' && (
+              <RefundPolicyPage onNavigate={(r) => onNavigate(r)} dark={isDark} embedded />
+            )}
+            {route === 'cookies' && (
+              <CookiePolicyPage onNavigate={(r) => onNavigate(r)} dark={isDark} embedded />
+            )}
+            {route === 'contact' && <ContactPage dark={isDark} embedded />}
+          </div>
 
-        {/* Footer */}
-        <div className="p-3 bg-bg-surface-raised border-t border-border-default flex items-center justify-end shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary text-xs font-semibold rounded-lg transition-colors cursor-pointer border-0"
+          <div
+            className={`px-6 py-3.5 border-t flex items-center justify-end shrink-0 ${
+              isDark ? 'border-[#22222C]' : 'border-[#E4E4E7]'
+            }`}
           >
-            Close
-          </button>
-        </div>
+            <FernlyMagneticButton
+              type="button"
+              variant="secondary"
+              dark={isDark}
+              onClick={onClose}
+              className="min-h-[38px] px-5 py-1.5 text-xs font-semibold"
+            >
+              Close
+            </FernlyMagneticButton>
+          </div>
+        </FernlyMatteCard>
       </div>
     </div>
   );

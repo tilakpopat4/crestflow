@@ -11,13 +11,15 @@ export type AppRoute =
   | 'onboarding'
   | 'portfolio'
   | 'profile'
+  | 'pricing'
   | 'billing'
   | 'pricing'
   | 'admin'
   | 'privacy'
   | 'terms'
-  | 'contact'
   | 'refund'
+  | 'cookies'
+  | 'contact'
   | 'not_found';
 
 export interface RouteMatch {
@@ -36,13 +38,14 @@ export const ROUTE_PATHS: Record<AppRoute, string> = {
   onboarding: '/onboarding',
   portfolio: '/portfolio',
   profile: '/profile',
-  billing: '/billing',
   pricing: '/pricing',
+  billing: '/billing',
   admin: '/admin',
   privacy: '/privacy',
   terms: '/terms',
-  contact: '/contact',
   refund: '/refund',
+  cookies: '/cookies',
+  contact: '/contact',
   not_found: '/404',
 };
 
@@ -120,13 +123,13 @@ export function resolveRoute(pathname: string, search: string = ''): RouteMatch 
     case '/settings':
       return { route: 'profile', path: '/profile', params };
 
-    case '/billing':
-    case '/subscription':
-      return { route: 'billing', path: '/billing', params };
-
     case '/pricing':
     case '/plans':
       return { route: 'pricing', path: '/pricing', params };
+
+    case '/billing':
+    case '/subscription':
+      return { route: 'billing', path: '/billing', params };
 
     case '/admin':
     case '/sitemap':
@@ -158,6 +161,10 @@ export function resolveRoute(pathname: string, search: string = ''): RouteMatch 
     case '/cancellation':
       return { route: 'refund', path: '/refund', params };
 
+    case '/cookies':
+    case '/cookie-policy':
+      return { route: 'cookies', path: '/cookies', params };
+
     case '/404':
     case '/not-found':
       return { route: 'not_found', path: '/404', params };
@@ -166,12 +173,14 @@ export function resolveRoute(pathname: string, search: string = ''): RouteMatch 
       // Fallback: check hash routes for backwards compatibility
       const hash = (typeof window !== 'undefined' ? window.location.hash : '').toLowerCase();
       if (hash.includes('admin') || hash.includes('sitemap')) return { route: 'admin', path: '/admin', params };
+      if (hash.includes('pricing') || hash.includes('plans')) return { route: 'pricing', path: '/pricing', params };
       if (hash.includes('billing') || hash.includes('subscription')) return { route: 'billing', path: '/billing', params };
       if (hash.includes('pricing') || hash.includes('plans')) return { route: 'pricing', path: '/pricing', params };
       if (hash.includes('privacy')) return { route: 'privacy', path: '/privacy', params };
       if (hash.includes('terms')) return { route: 'terms', path: '/terms', params };
       if (hash.includes('contact')) return { route: 'contact', path: '/contact', params };
       if (hash.includes('refund')) return { route: 'refund', path: '/refund', params };
+      if (hash.includes('cookie')) return { route: 'cookies', path: '/cookies', params };
       if (hash.includes('profile') || hash.includes('settings')) return { route: 'profile', path: '/profile', params };
       if (hash.includes('reviews')) return { route: 'reviews', path: '/reviews', params };
       if (hash.includes('work')) return { route: 'work', path: '/work', params };

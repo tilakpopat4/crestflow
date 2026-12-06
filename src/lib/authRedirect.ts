@@ -7,6 +7,7 @@ const PUBLIC_SUPPORTING_ROUTES = new Set<AppRoute>([
   'privacy',
   'terms',
   'refund',
+  'cookies',
   'contact',
 ]);
 
@@ -19,6 +20,7 @@ const PROTECTED_WORKSPACE_ROUTES = new Set<AppRoute>([
   'onboarding',
   'portfolio',
   'profile',
+  'pricing',
   'billing',
 ]);
 
@@ -70,8 +72,8 @@ function normalizeCleanPath(pathname: string): string {
 
 /**
  * Determines whether an unauthenticated visitor on the current URL must be redirected to `/login`.
- * Allows public landing (`/`), promo, `/login`, `/signup`, `/admin`, `/pricing`, legal pages,
- * `/404`, and tokenized public share views; blocks direct unauthenticated access to CRM workspace URLs.
+ * Allows public landing (`/`), promo, `/login`, `/signup`, `/admin`, legal pages,
+ * `/404`, and tokenized public share views; blocks direct unauthenticated access to workspace/pricing URLs.
  */
 export function resolveUnauthenticatedRedirect(
   pathname: string,

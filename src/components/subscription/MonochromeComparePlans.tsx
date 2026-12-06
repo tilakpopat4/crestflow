@@ -1,0 +1,231 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { User } from 'firebase/auth';
+import { motion, useReducedMotion } from 'motion/react';
+import { AlertCircle, Loader2, RefreshCw } from 'lucide-react';
+import '../../test-landing/landing-styles.css';
+import { UserProfile } from '../../types';
+import { AppRoute } from '../../lib/router';
+import { PaidPlanKey, PlanPricing } from '../../shared/pricing';
+import { usePricingConfig } from '../../lib/pricingConfig';
+import { useAccess } from '../../hooks/useAccess';
+import { useToast } from '../../context/ToastContext';
+import { launchPlanCheckout } from '../../lib/razorpay';
+import { FernlyMagneticButton } from '../ui/fernly-matte';
+import { getLegalTheme } from '../legal/MonochromeLegalPrimitives';
+import { PricingPlanCard } from './PricingPlanCard';
+
+export interface MonochromeComparePlansProps {
+  user?: User | null;
+  profile?: UserProfile | null;
+  dark?: boolean;
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
+  showHeader?: boolean;
+  onNavigate?: (route: AppRoute) => void;
+  onRequireAuth?: (planId?: string) => void;
+  onActivated?: () => void;
+}
+
+/**
+ * Shared monochrome Light & Dark 4-tier compare-plan showcase wired directly to
+ * 7-day trial activation and live Razorpay checkout.
+ */
+export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
+  user,
+  profile,
+  dark = false,
+  eyebrow = 'CrestFlow Pro Pricing',
+  title = 'Simple, Transparent Pricing',
+  subtitle = '',
+  showHeader = false,
+  onNavigate,
+  onRequireAuth,
+  onActivated,
+}) => {
+  const t = getLegalTheme(dark);
+  const reduced = useReducedMotion();
+  const { trialPlan, proPlans } = usePricingConfig();
+  const access = useAccess();
+  const { showToast } = useToast();
+
+  const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
+  const [activatingTimedOut, setActivatingTimedOut] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const timeoutRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+  }, []);
+
+  const orderedPlans: PlanPricing[] = [trialPlan, ...proPlans].filter(Boolean);
+  const isReturningExpired = Boolean(user && (access.isExpired || access.trialUsed));
+
+  const handleSelectPlan = async (plan: PlanPricing) => {
+    setError(null);
+
+    if (!user) {
+      if (onRequireAuth) {
+        onRequireAuth(plan.isTrial ? undefined : plan.id);
+      } else {
+        const dest = plan.isTrial ? '/signup' : `/signup?plan=${encodeURIComponent(plan.id)}`;
+        window.history.pushState({}, '', dest);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }
+      return;
+    }
+
+    if (plan.isTrial || plan.id === 'trial') {
+      setLoadingPlanId('trial');
+      const res = await access.activateTrial();
+      setLoadingPlanId(null);
+      if (!res.success) {
+        setError(res.error || 'Could not start free trial.');
+        return;
+      }
+      showToast('7-day free trial activated.', 'success');
+      onActivated?.();
+      onNavigate?.('dashboard');
+      return;
+    }
+
+    if (access.state === 'active' || access.state === 'grace') {
+      setError('You already have an active paid plan. Mid-period switching is disabled in this release.');
+      return;
+    }
+
+    setLoadingPlanId(plan.id);
+    setActivatingTimedOut(false);
+    try {
+      await launchPlanCheckout({
+        planKey: plan.id as PaidPlanKey,
+        name: profile?.name || user.displayName || 'CrestFlow Creator',
+        email: user.email || '',
+        phone: profile?.phone || '',
+        uid: user.uid,
+        onActivating: () => {
+          access.setActivatingPlan(true);
+          if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+          timeoutRef.current = window.setTimeout(() => setActivatingTimedOut(true), 10000);
+        },
+        onDismiss: () => {
+          setLoadingPlanId(null);
+          access.setActivatingPlan(false);
+        },
+        onFailure: (msg) => {
+          if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+          setLoadingPlanId(null);
+          access.setActivatingPlan(false);
+          setActivatingTimedOut(false);
+          setError(msg);
+        },
+        onSuccess: async () => {
+          if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+          await access.refreshAccess();
+          setLoadingPlanId(null);
+          access.setActivatingPlan(false);
+          setActivatingTimedOut(false);
+          showToast(`${plan.name} activated.`, 'success');
+          onActivated?.();
+          onNavigate?.('dashboard');
+        },
+      });
+    } catch (err) {
+      setLoadingPlanId(null);
+      access.setActivatingPlan(false);
+      setError(err instanceof Error ? err.message : 'Unable to start Razorpay checkout.');
+    }
+  };
+
+  return (
+    <motion.div
+      initial={reduced ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="w-full max-w-[1340px] mx-auto space-y-8 sm:space-y-10"
+    >
+      {showHeader && (
+        <div className="max-w-2xl mx-auto text-center space-y-3">
+          <span
+            className={`lt-font-sub inline-flex items-center rounded-full px-3.5 py-1 text-[11px] font-medium tracking-[0.06em] uppercase ${t.eyebrow}`}
+          >
+            {eyebrow}
+          </span>
+          <h1
+            className={`lt-font-hero text-[36px] sm:text-[48px] lg:text-[54px] font-normal leading-[1.06] tracking-[-0.02em] ${t.title}`}
+          >
+            {title}
+          </h1>
+          {subtitle && (
+            <p className={`lt-font-sub text-sm sm:text-[15.5px] leading-relaxed ${t.muted}`}>
+              {subtitle}
+            </p>
+          )}
+        </div>
+      )}
+
+      {access.activatingPlan && (
+        <div className={`max-w-md mx-auto rounded-[16px] p-5 text-center space-y-3 ${t.softCard}`}>
+          <div className={`flex items-center justify-center gap-2.5 text-sm font-semibold ${t.strong}`}>
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <span>Activating your plan...</span>
+          </div>
+          <p className={`text-xs ${t.body}`}>Confirming payment signature and syncing access.</p>
+          {activatingTimedOut && (
+            <FernlyMagneticButton
+              type="button"
+              variant="primary"
+              dark={dark}
+              onClick={async () => {
+                await access.refreshAccess();
+                if (access.canWrite) {
+                  access.setActivatingPlan(false);
+                  onNavigate?.('dashboard');
+                }
+              }}
+              className="min-h-[38px] px-4 py-1.5 text-xs font-semibold"
+            >
+              <RefreshCw className="size-3.5" aria-hidden="true" />
+              <span>Refresh status</span>
+            </FernlyMagneticButton>
+          )}
+        </div>
+      )}
+
+      {error && (
+        <div
+          role="alert"
+          className={`max-w-xl mx-auto rounded-[14px] px-4 py-3 flex items-start gap-2.5 text-xs font-medium ${t.softCard}`}
+        >
+          <AlertCircle className={`size-4 shrink-0 mt-0.5 ${t.strong}`} aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
+        {orderedPlans.map((plan) => {
+          const isTrial = Boolean(plan.isTrial || plan.id === 'trial');
+          const isCurrent = Boolean(
+            user &&
+              ((isTrial && access.state === 'trialing') ||
+                (!isTrial && access.state === 'active' && access.billingCycle === plan.id)),
+          );
+          const trialDisabled = isTrial && (isReturningExpired || access.state === 'active');
+
+          return (
+            <PricingPlanCard
+              key={plan.id}
+              plan={plan}
+              dark={dark}
+              isCurrentPlan={isCurrent}
+              trialDisabled={trialDisabled}
+              isLoading={loadingPlanId === plan.id}
+              isAnyLoading={Boolean(loadingPlanId)}
+              onSelect={(selected) => void handleSelectPlan(selected)}
+            />
+          );
+        })}
+      </div>
+    </motion.div>
+  );
+};

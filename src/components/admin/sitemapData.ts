@@ -14,6 +14,16 @@ export interface SitemapPageItem {
 export const SITEMAP_PAGES: SitemapPageItem[] = [
   // 1. Public Marketing & Legal Pages
   {
+    id: 'pricing',
+    name: 'Pricing & Membership Plans',
+    path: '/pricing',
+    samplePath: '/pricing',
+    category: 'public',
+    description: 'Compare 7-day free trial and CrestFlow Pro plans with direct Razorpay checkout.',
+    accessLevel: 'Public',
+    inXmlSitemap: true,
+  },
+  {
     id: 'billing',
     name: 'Subscription Billing & Checkout',
     path: '/billing',
@@ -60,6 +70,16 @@ export const SITEMAP_PAGES: SitemapPageItem[] = [
     samplePath: '/refund',
     category: 'public',
     description: 'Razorpay subscription cancellation rules and payment refund policies.',
+    accessLevel: 'Public',
+    inXmlSitemap: true,
+  },
+  {
+    id: 'cookies',
+    name: 'Cookie Policy',
+    path: '/cookies',
+    samplePath: '/cookies',
+    category: 'public',
+    description: 'Essential session cookie and local browser storage disclosures.',
     accessLevel: 'Public',
     inXmlSitemap: true,
   },

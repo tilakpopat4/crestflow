@@ -1,6 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { CheckCircle2 } from 'lucide-react';
+import { FernlyMagneticButton } from './ui/fernly-matte';
+import {
+  getLegalTheme,
+  LegalDocumentShell,
+  LegalGrievanceCard,
+} from './legal/MonochromeLegalPrimitives';
 
-export default function ContactPage() {
+interface ContactPageProps {
+  dark?: boolean;
+  embedded?: boolean;
+}
+
+/**
+ * Monochrome editorial Contact & Grievance page with matte inputs, Turnstile support, and API/mailto fallback.
+ */
+export default function ContactPage({ dark = false, embedded = false }: ContactPageProps) {
+  const t = getLegalTheme(dark);
   const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -21,6 +37,7 @@ export default function ContactPage() {
         widgetRef.current.innerHTML = '';
         (window as any).turnstile.render(widgetRef.current, {
           sitekey: siteKey,
+          theme: dark ? 'dark' : 'light',
           callback: (tok: string) => setTurnstileToken(tok),
         });
       }
@@ -37,26 +54,20 @@ export default function ContactPage() {
     return () => {
       mounted = false;
     };
-  }, [siteKey]);
+  }, [siteKey, dark]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors: { [key: string]: string } = {};
 
-    if (!name.trim()) {
-      newErrors.name = 'Please provide your name.';
-    }
+    if (!name.trim()) newErrors.name = 'Please provide your name.';
     if (!email.trim()) {
       newErrors.email = 'Please provide your email address.';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       newErrors.email = 'Please provide a valid email address.';
     }
-    if (!subject.trim()) {
-      newErrors.subject = 'Please enter a subject.';
-    }
-    if (!message.trim()) {
-      newErrors.message = 'Please enter your message.';
-    }
+    if (!subject.trim()) newErrors.subject = 'Please enter a subject.';
+    if (!message.trim()) newErrors.message = 'Please enter your message.';
     if (siteKey && !turnstileToken) {
       newErrors.turnstile = 'Please complete the human verification check.';
     }
@@ -98,7 +109,7 @@ export default function ContactPage() {
       const supportEmail = 'support.crestflow@gmail.com';
       const emailSubject = encodeURIComponent(`[CrestFlow Contact] ${subject.trim()}`);
       const emailBody = encodeURIComponent(
-        `Name: ${name.trim()}\nEmail: ${email.trim()}\n\nMessage:\n${message.trim()}`
+        `Name: ${name.trim()}\nEmail: ${email.trim()}\n\nMessage:\n${message.trim()}`,
       );
       window.location.href = `mailto:${supportEmail}?subject=${emailSubject}&body=${emailBody}`;
       setSubmitError('Message forwarded to your mail client.');
@@ -107,191 +118,144 @@ export default function ContactPage() {
     }
   };
 
-  return (
-    <div className="w-full py-8 md:py-12 px-4 md:px-6">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-2xl md:text-3xl font-bold text-text-primary tracking-tight">
-          Contact Us
-        </h1>
-        <p className="text-sm text-text-secondary mt-1 mb-8">
-          Have a question, feedback, or need support with CrestFlow? Get in touch with our team.
-        </p>
+  const formContent = (
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="contact-name" className={`text-xs font-medium ${t.label}`}>
+          Name
+        </label>
+        <input
+          id="contact-name"
+          type="text"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
+          }}
+          placeholder="Your full name"
+          aria-invalid={Boolean(errors.name)}
+          className="cf-matte-input h-11 w-full rounded-[12px] px-3.5 text-sm"
+        />
+        {errors.name && <p className={`text-xs font-medium ${t.strong}`}>{errors.name}</p>}
+      </div>
 
-        <div className="space-y-8">
-          {/* Contact Form */}
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            <div>
-              <label
-                htmlFor="contact-name"
-                className="block text-sm font-medium text-text-secondary mb-1.5"
-              >
-                Name
-              </label>
-              <input
-                id="contact-name"
-                type="text"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
-                }}
-                placeholder="Your full name"
-                className="w-full p-3 bg-bg-surface text-text-primary border border-border-default rounded-xl focus:border-border-default outline-none text-sm placeholder:text-text-secondary dark:placeholder:text-text-secondary"
-              />
-              {errors.name && (
-                <p className="text-xs text-accent-critical-critical mt-1">{errors.name}</p>
-              )}
-            </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="contact-email" className={`text-xs font-medium ${t.label}`}>
+          Email
+        </label>
+        <input
+          id="contact-email"
+          type="email"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+          }}
+          placeholder="name@example.com"
+          aria-invalid={Boolean(errors.email)}
+          className="cf-matte-input h-11 w-full rounded-[12px] px-3.5 text-sm"
+        />
+        {errors.email && <p className={`text-xs font-medium ${t.strong}`}>{errors.email}</p>}
+      </div>
 
-            <div>
-              <label
-                htmlFor="contact-email"
-                className="block text-sm font-medium text-text-secondary mb-1.5"
-              >
-                Email
-              </label>
-              <input
-                id="contact-email"
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
-                }}
-                placeholder="name@example.com"
-                className="w-full p-3 bg-bg-surface text-text-primary border border-border-default rounded-xl focus:border-border-default outline-none text-sm placeholder:text-text-secondary dark:placeholder:text-text-secondary"
-              />
-              {errors.email && (
-                <p className="text-xs text-accent-critical-critical mt-1">{errors.email}</p>
-              )}
-            </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="contact-subject" className={`text-xs font-medium ${t.label}`}>
+          Subject
+        </label>
+        <input
+          id="contact-subject"
+          type="text"
+          value={subject}
+          onChange={(e) => {
+            setSubject(e.target.value);
+            if (errors.subject) setErrors((prev) => ({ ...prev, subject: '' }));
+          }}
+          placeholder="How can we help?"
+          aria-invalid={Boolean(errors.subject)}
+          className="cf-matte-input h-11 w-full rounded-[12px] px-3.5 text-sm"
+        />
+        {errors.subject && <p className={`text-xs font-medium ${t.strong}`}>{errors.subject}</p>}
+      </div>
 
-            <div>
-              <label
-                htmlFor="contact-subject"
-                className="block text-sm font-medium text-text-secondary mb-1.5"
-              >
-                Subject
-              </label>
-              <input
-                id="contact-subject"
-                type="text"
-                value={subject}
-                onChange={(e) => {
-                  setSubject(e.target.value);
-                  if (errors.subject) setErrors((prev) => ({ ...prev, subject: '' }));
-                }}
-                placeholder="How can we help?"
-                className="w-full p-3 bg-bg-surface text-text-primary border border-border-default rounded-xl focus:border-border-default outline-none text-sm placeholder:text-text-secondary dark:placeholder:text-text-secondary"
-              />
-              {errors.subject && (
-                <p className="text-xs text-accent-critical-critical mt-1">{errors.subject}</p>
-              )}
-            </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="contact-message" className={`text-xs font-medium ${t.label}`}>
+          Message
+        </label>
+        <textarea
+          id="contact-message"
+          rows={5}
+          value={message}
+          onChange={(e) => {
+            setMessage(e.target.value);
+            if (errors.message) setErrors((prev) => ({ ...prev, message: '' }));
+          }}
+          placeholder="Describe your question or issue in detail..."
+          aria-invalid={Boolean(errors.message)}
+          className="cf-matte-input w-full rounded-[12px] px-3.5 py-3 text-sm resize-y"
+        />
+        {errors.message && <p className={`text-xs font-medium ${t.strong}`}>{errors.message}</p>}
+      </div>
 
-            <div>
-              <label
-                htmlFor="contact-message"
-                className="block text-sm font-medium text-text-secondary mb-1.5"
-              >
-                Message
-              </label>
-              <textarea
-                id="contact-message"
-                rows={5}
-                value={message}
-                onChange={(e) => {
-                  setMessage(e.target.value);
-                  if (errors.message) setErrors((prev) => ({ ...prev, message: '' }));
-                }}
-                placeholder="Describe your question or issue in detail..."
-                className="w-full p-3 bg-bg-surface text-text-primary border border-border-default rounded-xl focus:border-border-default outline-none text-sm placeholder:text-text-secondary dark:placeholder:text-text-secondary"
-              />
-              {errors.message && (
-                <p className="text-xs text-accent-critical-critical mt-1">{errors.message}</p>
-              )}
-            </div>
-
-            {isSubmitted && (
-              <div className="p-4 bg-bg-surface border border-border-default rounded-lg text-sm text-text-primary">
-                <span className="font-semibold block mb-1">Message Sent</span>
-                Thank you for contacting CrestFlow. We have sent a confirmation email to your inbox — our team will contact you within 48 hours.
-              </div>
-            )}
-
-            {submitError && !isSubmitted && (
-              <div className="p-3 bg-bg-surface border border-border-default rounded-lg text-xs text-text-secondary">
-                {submitError}
-              </div>
-            )}
-
-            {siteKey && (
-              <div>
-                <div ref={widgetRef} />
-                {errors.turnstile && (
-                  <p className="text-xs text-accent-critical-critical mt-1">{errors.turnstile}</p>
-                )}
-              </div>
-            )}
-
-            <div>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="bg-btn-critical-bg hover:bg-btn-critical-bg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg text-text-primary font-medium px-5 py-2.5 rounded-lg text-sm transition-colors border-none cursor-pointer"
-              >
-                {isSubmitting ? 'Sending...' : 'Send Message'}
-              </button>
-            </div>
-          </form>
-
-          {/* Plain Text Details */}
-          <div className="pt-6 border-t border-border-default space-y-4 text-xs text-text-secondary">
-            <div>
-              <span className="font-semibold text-text-secondary block mb-0.5">
-                Product &amp; Company
-              </span>
-              <p className="text-text-primary font-medium">CrestFlow</p>
-              <p className="text-text-secondary">Operated by Tilak Popat Films</p>
-            </div>
-
-            <div>
-              <span className="font-semibold text-text-secondary block mb-0.5">
-                Contact &amp; Support Email
-              </span>
-              <a
-                href="mailto:support.crestflow@gmail.com"
-                className="text-text-primary underline font-medium"
-              >
-                support.crestflow@gmail.com
-              </a>
-            </div>
-
-            <div>
-              <span className="font-semibold text-text-secondary block mb-0.5">
-                Response Time
-              </span>
-              <p className="text-text-primary">24-48 working hours</p>
-            </div>
-
-            <div>
-              <span className="font-semibold text-text-secondary block mb-0.5">
-                Address
-              </span>
-              <p className="text-text-primary">Uvarsad, Gandhinagar, Gujarat, INDIA.</p>
-            </div>
-
-            <div>
-              <span className="font-semibold text-text-secondary block mb-0.5">
-                Grievance Redressal
-              </span>
-              <p className="text-text-secondary">
-                There is no separate Grievance Officer; all inquiries and grievances are handled directly by the Founder: <strong className="text-text-primary">Tilak Popat</strong>.
-              </p>
-            </div>
+      {isSubmitted && (
+        <div className={`rounded-[14px] p-4 text-xs sm:text-sm flex items-start gap-2.5 ${t.softCard}`}>
+          <CheckCircle2 className={`size-4 shrink-0 mt-0.5 ${t.strong}`} aria-hidden="true" />
+          <div>
+            <span className={`font-semibold block mb-0.5 ${t.strong}`}>Message Sent</span>
+            <p className={t.body}>
+              Thank you for contacting CrestFlow. Our team will respond within 24–48 working hours.
+            </p>
           </div>
         </div>
+      )}
+
+      {submitError && !isSubmitted && (
+        <div className={`rounded-[14px] p-3.5 text-xs ${t.softCard}`}>
+          <span className={t.body}>{submitError}</span>
+        </div>
+      )}
+
+      {siteKey && (
+        <div>
+          <div ref={widgetRef} />
+          {errors.turnstile && <p className={`text-xs font-medium mt-1 ${t.strong}`}>{errors.turnstile}</p>}
+        </div>
+      )}
+
+      <div className="pt-1">
+        <FernlyMagneticButton
+          type="submit"
+          variant="primary"
+          dark={dark}
+          disabled={isSubmitting}
+          className="w-full sm:w-auto px-7 text-sm font-semibold"
+        >
+          {isSubmitting ? 'Sending...' : 'Send Message'}
+        </FernlyMagneticButton>
       </div>
-    </div>
+    </form>
+  );
+
+  const infoPanel = <LegalGrievanceCard dark={dark} singleColumn={!embedded} hideContactLink />;
+
+  return (
+    <LegalDocumentShell
+      eyebrow="Support · Contact Us"
+      title="Contact Us"
+      subtitle="Have a question, billing inquiry, or feedback on CrestFlow? Send a direct note to our team."
+      dark={dark}
+      embedded={embedded}
+    >
+      {embedded ? (
+        <div className="space-y-6">
+          {formContent}
+          {infoPanel}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-7">{formContent}</div>
+          <div className="lg:col-span-5">{infoPanel}</div>
+        </div>
+      )}
+    </LegalDocumentShell>
   );
 }
