@@ -3,6 +3,7 @@ import { Copy, Check, QrCode, BarChart3, MessageCircle } from 'lucide-react';
 import { User } from 'firebase/auth';
 import QRCode from 'qrcode';
 import { PortfolioWeeklyStatsBucket } from '../../types/portfolio';
+import { safeReadJson } from '../../lib/safeJson';
 
 interface PortfolioSharePanelProps {
   user: User;
@@ -31,9 +32,9 @@ export const PortfolioSharePanel: React.FC<PortfolioSharePanelProps> = ({
     let active = true;
     user.getIdToken()
       .then((tok) => fetch('/api/portfolio/stats', { headers: { Authorization: `Bearer ${tok}` } }))
-      .then((r) => r.json())
-      .then((j: { success?: boolean; buckets?: PortfolioWeeklyStatsBucket[] }) => {
-        if (active && j.success && Array.isArray(j.buckets)) setBuckets(j.buckets);
+      .then((r) => (r.ok ? safeReadJson<{ success?: boolean; buckets?: PortfolioWeeklyStatsBucket[] }>(r) : null))
+      .then((j) => {
+        if (active && j?.success && Array.isArray(j.buckets)) setBuckets(j.buckets);
       })
       .catch(() => {});
     return () => {

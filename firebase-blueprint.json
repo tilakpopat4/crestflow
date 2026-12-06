@@ -5,8 +5,8 @@
       "description": "Client details managed by video editor",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
         "name": { "type": "string", "maxLength": 200 },
         "company": { "type": "string", "maxLength": 200 },
         "email": { "type": "string", "maxLength": 200 },
@@ -22,10 +22,11 @@
       "description": "Invoice generated for clients",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
         "invoiceNumber": { "type": "string", "maxLength": 100 },
         "clientName": { "type": "string", "maxLength": 200 },
+        "clientEmail": { "type": "string", "maxLength": 200 },
         "totalAmount": { "type": "number" },
         "status": { "type": "string", "maxLength": 50 }
       },
@@ -36,10 +37,11 @@
       "description": "Video project or work log item",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
         "title": { "type": "string", "maxLength": 300 },
-        "status": { "type": "string", "maxLength": 50 }
+        "status": { "type": "string", "maxLength": 50 },
+        "clientEmail": { "type": "string", "maxLength": 200 }
       },
       "required": ["id", "userId", "title"]
     },
@@ -48,10 +50,13 @@
       "description": "Editor profile details",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "username": { "type": "string", "maxLength": 100 },
         "name": { "type": "string", "maxLength": 200 },
-        "email": { "type": "string", "maxLength": 200 }
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "upiId": { "type": "string", "maxLength": 100 }
       },
       "required": ["id", "userId"]
     },
@@ -60,12 +65,135 @@
       "description": "Sticky notes or memo items",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
         "title": { "type": "string", "maxLength": 300 },
         "content": { "type": "string", "maxLength": 5000 }
       },
       "required": ["id", "userId"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Client review submitted for a freelancer",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 200 },
+        "rating": { "type": "number" },
+        "feedbackText": { "type": "string", "maxLength": 2000 },
+        "isApproved": { "type": "boolean" }
+      },
+      "required": ["id", "userId", "clientName", "rating", "isApproved"]
+    },
+    "ServiceRequest": {
+      "title": "ServiceRequest",
+      "description": "Inbound lead or onboarding project request",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 200 },
+        "projectDetails": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["id", "userId", "clientName", "projectDetails"]
+    },
+    "Entitlement": {
+      "title": "Entitlement",
+      "description": "Server-authoritative user subscription entitlement",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["none", "trialing", "active", "grace", "expired", "suspended"] },
+        "plan": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["userId", "status", "plan"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized platform administrator account",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "name": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "superadmin"] },
+        "addedBy": { "type": "string", "maxLength": 200 },
+        "addedAt": { "type": "number" }
+      },
+      "required": ["email", "role"]
+    },
+    "SubscriptionWhitelist": {
+      "title": "SubscriptionWhitelist",
+      "description": "VIP email granted subscription bypass by admin",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Blocked user UID denied platform access",
+      "type": "object",
+      "properties": {
+        "blockedAt": { "type": "number" }
+      },
+      "required": ["blockedAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Append-only record of executed administrative actions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "action": {
+          "type": "string",
+          "enum": [
+            "whitelist_add",
+            "whitelist_bulk_add",
+            "whitelist_remove",
+            "user_block",
+            "user_unblock",
+            "admin_add",
+            "admin_remove",
+            "task_create",
+            "task_update",
+            "task_delete",
+            "ai_toggle",
+            "subscription_grant",
+            "subscription_revoke"
+          ]
+        },
+        "target": { "type": "string", "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["success", "partial", "failed"] },
+        "affectedCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "action", "target", "details", "actorUid", "actorEmail", "status", "affectedCount", "createdAt"]
+    },
+    "AdminTask": {
+      "title": "AdminTask",
+      "description": "Persistent operational follow-up task in the Admin Ops Queue",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["access", "billing", "moderation", "content", "ops"] },
+        "priority": { "type": "string", "enum": ["low", "normal", "urgent"] },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "completed"] },
+        "targetEmail": { "type": "string", "maxLength": 200 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdByEmail": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "notes", "category", "priority", "status", "targetEmail", "createdByUid", "createdByEmail", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -88,6 +216,38 @@
     "notes/{noteId}": {
       "schema": { "$ref": "#/entities/Note" },
       "description": "Notes owned by user"
+    },
+    "reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Client testimonials and ratings"
+    },
+    "serviceRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ServiceRequest" },
+      "description": "Client onboarding requests"
+    },
+    "entitlements/{userId}": {
+      "schema": { "$ref": "#/entities/Entitlement" },
+      "description": "Server-written subscription entitlements"
+    },
+    "admin_users/{email}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts"
+    },
+    "subscription_whitelist/{email}": {
+      "schema": { "$ref": "#/entities/SubscriptionWhitelist" },
+      "description": "Admin-approved VIP whitelist entries"
+    },
+    "blocked_users/{userId}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "Blocked user UIDs"
+    },
+    "admin_audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Append-only audit trail of admin executions"
+    },
+    "admin_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/AdminTask" },
+      "description": "Operational follow-up tasks tracked by admins"
     }
   }
 }

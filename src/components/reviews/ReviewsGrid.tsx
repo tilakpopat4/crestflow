@@ -50,8 +50,8 @@ export const ReviewsGrid: React.FC<ReviewsGridProps> = ({
                         key={star}
                         className={`w-4 h-4 ${
                           star <= review.rating
-                            ? 'text-text-primary fill-text-primary'
-                            : 'text-border-default fill-none'
+                            ? 'text-[#F59E0B] fill-[#F59E0B]'
+                            : 'text-[#F59E0B]/35 fill-none'
                         }`}
                       />
                     ))}

@@ -208,7 +208,12 @@ function AppWorkspace({
       benefit: 'Choose a CrestFlow Pro plan for uninterrupted client & UPI invoice management.',
     });
 
-  const sidebarTab = currentRoute === 'invoices' ? 'invoice' : currentRoute;
+  const sidebarTab =
+    currentRoute === 'invoices'
+      ? 'invoice'
+      : currentRoute === 'onboarding'
+      ? 'portfolio'
+      : currentRoute;
 
   return (
     <div className="flex flex-col md:flex-row h-[100dvh] max-h-[100dvh] w-full bg-bg-app text-text-primary overflow-hidden font-sans relative">
@@ -217,6 +222,10 @@ function AppWorkspace({
       <Sidebar
         activeTab={isSupportingRoute ? ('' as any) : sidebarTab}
         setActiveTab={(tab) => {
+          if ((tab === 'portfolio' || tab === 'onboarding') && !access.isPaidSubscriber) {
+            access.requirePaidPlan('portfolio_premium');
+            return;
+          }
           const target = tab === 'invoice' ? 'invoices' : (tab as AppRoute);
           navigate(target);
         }}
@@ -235,6 +244,10 @@ function AppWorkspace({
           user={user}
           activeTab={isSupportingRoute ? ('' as any) : sidebarTab}
           setActiveTab={(tab, query) => {
+            if ((tab === 'portfolio' || tab === 'onboarding') && !access.isPaidSubscriber) {
+              access.requirePaidPlan('portfolio_premium');
+              return;
+            }
             if (query !== undefined) setGlobalSearchQuery(query);
             const target = tab === 'invoice' ? 'invoices' : (tab as AppRoute);
             navigate(target);

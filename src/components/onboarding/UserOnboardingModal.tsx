@@ -160,7 +160,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                     type="button"
                     onClick={() => setTitle(spec)}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-medium border cursor-pointer ${
-                      title === spec ? 'bg-btn-critical-bg border-input-border-error text-text-primary' : 'bg-bg-surface-raised border-border-default text-text-secondary hover:text-text-primary'
+                      title === spec ? 'bg-btn-primary-bg border-btn-primary-bg text-btn-primary-fg' : 'bg-bg-surface-raised border-border-default text-text-secondary hover:text-text-primary'
                     }`}
                   >
                     {spec}

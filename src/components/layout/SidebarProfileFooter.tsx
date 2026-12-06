@@ -110,13 +110,6 @@ export const SidebarProfileFooter: React.FC<SidebarProfileFooterProps> = ({
           )}
         </div>
       </div>
-
-      {!isIconOnly && (
-        <div className="pt-2 border-t border-border-default text-[11px] leading-snug text-text-secondary">
-          <p>© 2026 Built in India</p>
-          <p className="mt-0.5 opacity-80">Version 1.1.0</p>
-        </div>
-      )}
     </div>
   );
 };

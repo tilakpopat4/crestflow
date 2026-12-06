@@ -111,6 +111,9 @@ export async function handlePublicPortfolioSubmit(request: Request, env: Env, ra
   const targetUid = String(pubRaw.userId);
   const ent = await getEntitlementFromFirestore(creds, targetUid).catch(() => null);
   const effective = resolveEffectiveStatus(ent);
+  if (effective === 'trialing' || effective === 'none' || ent?.plan === 'pro_trial' || ent?.billingCycle === 'trial') {
+    return jsonResponse({ error: 'Portfolio not available' }, 404, request, env);
+  }
   let requestStatus: 'pending' | 'waiting' = 'pending';
   if (effective === 'suspended') {
     return jsonResponse({ error: 'Not accepting new requests right now.', code: 'REQUESTS_PAUSED' }, 403, request, env);

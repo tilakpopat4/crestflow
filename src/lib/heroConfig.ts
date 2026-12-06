@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { auth } from '../firebase';
+import { safeReadJson } from './safeJson';
 
 export interface HeroBenefit {
   id: string;
@@ -247,7 +248,7 @@ export function useHeroConfig() {
     try {
       const res = await fetch('/api/hero-config', { cache: 'no-store' });
       if (res.ok) {
-        const payload = (await res.json()) as { config?: Partial<HeroConfig> | null };
+        const payload = await safeReadJson<{ config?: Partial<HeroConfig> | null }>(res);
         if (payload?.config) {
           const merged = mergeHeroConfig(payload.config);
           setConfig(merged);

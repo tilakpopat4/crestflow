@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../firebase';
-import { collection, onSnapshot, doc, setDoc, deleteDoc } from 'firebase/firestore';
+import { collection, onSnapshot, doc, setDoc, deleteDoc, limit, query } from 'firebase/firestore';
 import { ShieldPlus, Trash2, Shield, Lock } from 'lucide-react';
 import { SUPER_ADMIN_EMAIL } from '../../lib/adminConfig';
+import { handleFirestoreError, OperationType } from '../../lib/firestoreError';
+import { logAdminAudit } from '../../lib/adminExecutionService';
 
 export interface AdminUserRecord {
   email: string;
@@ -32,7 +34,7 @@ export default function AdminUsersManager({ currentUserEmail }: AdminUsersManage
   useEffect(() => {
     setLoading(true);
     const unsub = onSnapshot(
-      collection(db, 'admin_users'),
+      query(collection(db, 'admin_users'), limit(100)),
       (snapshot) => {
         const items: AdminUserRecord[] = [];
         snapshot.forEach((d) => {
@@ -53,7 +55,11 @@ export default function AdminUsersManager({ currentUserEmail }: AdminUsersManage
         setLoading(false);
       },
       (err) => {
-        console.warn('Error fetching admin_users collection:', err);
+        try {
+          handleFirestoreError(err, OperationType.LIST, 'admin_users');
+        } catch (wrapped) {
+          console.warn('Error fetching admin_users collection:', wrapped);
+        }
         setLoading(false);
       }
     );
@@ -64,13 +70,7 @@ export default function AdminUsersManager({ currentUserEmail }: AdminUsersManage
   const handleAddAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanEmail = newEmail.trim().toLowerCase();
-    if (!cleanEmail || !cleanEmail.includes('@')) {
-      alert('Please enter a valid Google email address.');
-      return;
-    }
-
-    if (cleanEmail === SUPER_ADMIN_EMAIL) {
-      alert(`${SUPER_ADMIN_EMAIL} is already the permanent Super Admin.`);
+    if (!cleanEmail || !cleanEmail.includes('@') || cleanEmail === SUPER_ADMIN_EMAIL) {
       setNewEmail('');
       setNewName('');
       return;
@@ -78,37 +78,49 @@ export default function AdminUsersManager({ currentUserEmail }: AdminUsersManage
 
     setIsSubmitting(true);
     try {
+      const displayName = newName.trim().slice(0, 200) || 'Admin User';
       await setDoc(doc(db, 'admin_users', cleanEmail), {
         email: cleanEmail,
-        name: newName.trim() || 'Admin User',
+        name: displayName,
         role: 'admin',
         addedBy: currentUserEmail || SUPER_ADMIN_EMAIL,
         addedAt: Date.now(),
       });
+      await logAdminAudit({
+        action: 'admin_add',
+        target: cleanEmail,
+        details: `Granted admin access (${displayName})`,
+      }).catch(() => {});
       setNewEmail('');
       setNewName('');
     } catch (err: any) {
-      alert(`Error adding admin: ${err.message || err}`);
+      try {
+        handleFirestoreError(err, OperationType.WRITE, `admin_users/${cleanEmail}`);
+      } catch (wrapped) {
+        console.error(wrapped);
+      }
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleRevokeAdmin = async (email: string) => {
-    if (email === SUPER_ADMIN_EMAIL) {
-      alert('The Super Admin account cannot be removed.');
-      return;
-    }
-
-    if (!window.confirm(`Revoke administrator privileges for ${email}?`)) {
-      return;
-    }
+    if (email === SUPER_ADMIN_EMAIL) return;
 
     setActionLoading(email);
     try {
       await deleteDoc(doc(db, 'admin_users', email));
+      await logAdminAudit({
+        action: 'admin_remove',
+        target: email,
+        details: 'Revoked administrator access',
+      }).catch(() => {});
     } catch (err: any) {
-      alert(`Error revoking admin: ${err.message || err}`);
+      try {
+        handleFirestoreError(err, OperationType.DELETE, `admin_users/${email}`);
+      } catch (wrapped) {
+        console.error(wrapped);
+      }
     } finally {
       setActionLoading(null);
     }

@@ -1,5 +1,10 @@
 import { User } from 'firebase/auth';
+import { doc, getDoc, serverTimestamp, Timestamp, writeBatch } from 'firebase/firestore';
+import { db } from '../firebase';
+import { TRIAL_DURATION_DAYS } from '../shared/pricing';
 import { EntitlementSnapshot, normalizeEntitlementPayload, writeCachedEntitlement } from './accessState';
+import { handleFirestoreError, OperationType } from './firestoreError';
+import { safeReadJson } from './safeJson';
 
 export interface ServerAccessSyncResult {
   snapshot: EntitlementSnapshot;
@@ -18,7 +23,8 @@ export async function fetchServerEntitlement(user: User): Promise<ServerAccessSy
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!res.ok) return null;
-    const data = (await res.json()) as Record<string, unknown>;
+    const data = await safeReadJson<Record<string, unknown>>(res);
+    if (!data) return null;
     const serverMs = typeof data.serverNow === 'string' ? Date.parse(data.serverNow) : NaN;
     const clockOffsetMs = Number.isFinite(serverMs) ? serverMs - Date.now() : null;
     const snapshot = normalizeEntitlementPayload(data, user.uid);
@@ -31,6 +37,85 @@ export async function fetchServerEntitlement(user: User): Promise<ServerAccessSy
     };
   } catch {
     return null;
+  }
+}
+
+/**
+ * Atomically activates a one-time 7-day Pro free trial directly in Firestore
+ * by committing `entitlements/{uid}` and `trialClaims/{uid}` in a single batch.
+ */
+async function activateTrialDirectInFirestore(
+  user: User,
+): Promise<{ ok: true; snapshot: EntitlementSnapshot } | { ok: false; error: string }> {
+  const uid = user.uid;
+  const entRef = doc(db, 'entitlements', uid);
+  const claimRef = doc(db, 'trialClaims', uid);
+
+  try {
+    const existingSnap = await getDoc(entRef);
+    if (existingSnap.exists()) {
+      const existingData = existingSnap.data() as Record<string, unknown>;
+      const existingNorm = normalizeEntitlementPayload(existingData, uid);
+      if (
+        (existingNorm.status === 'active' || existingNorm.status === 'trialing' || existingNorm.status === 'grace') &&
+        existingNorm.validUntilMs &&
+        existingNorm.validUntilMs > Date.now()
+      ) {
+        writeCachedEntitlement(uid, existingNorm);
+        return { ok: true, snapshot: existingNorm };
+      }
+      if (existingNorm.trialUsed) {
+        return { ok: false, error: 'Free trial already claimed for this account.' };
+      }
+    }
+
+    const nowMs = Date.now();
+    const validUntilMs = nowMs + TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000;
+
+    const batch = writeBatch(db);
+    batch.set(entRef, {
+      userId: uid,
+      status: 'trialing',
+      plan: 'pro_trial',
+      billingCycle: 'trial',
+      validUntil: Timestamp.fromMillis(validUntilMs),
+      trialStartedAt: serverTimestamp(),
+      trialUsed: true,
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(claimRef, {
+      claimedByUid: uid,
+      claimedAt: serverTimestamp(),
+    });
+    await batch.commit();
+
+    const snapshot = normalizeEntitlementPayload(
+      {
+        userId: uid,
+        status: 'trialing',
+        plan: 'pro_trial',
+        billingCycle: 'trial',
+        validUntil: new Date(validUntilMs).toISOString(),
+        trialStartedAt: new Date(nowMs).toISOString(),
+        trialUsed: true,
+      },
+      uid,
+    );
+    writeCachedEntitlement(uid, snapshot);
+    return { ok: true, snapshot };
+  } catch (err) {
+    try {
+      handleFirestoreError(err, OperationType.WRITE, `entitlements/${uid}`);
+    } catch {
+      const rawMsg = err instanceof Error ? err.message : String(err);
+      if (rawMsg.toLowerCase().includes('permission')) {
+        return {
+          ok: false,
+          error: 'Free trial is unavailable (already claimed or email verification required).',
+        };
+      }
+      return { ok: false, error: 'Could not activate free trial right now. Please try again.' };
+    }
   }
 }
 
@@ -47,19 +132,20 @@ export async function postActivateTrial(
       },
       body: JSON.stringify({}),
     });
-    const data = (await res.json()) as Record<string, unknown>;
-    if (!res.ok) {
-      return { ok: false, error: String(data.error || 'Could not start free trial.') };
+    const data = await safeReadJson<Record<string, unknown>>(res);
+    if (res.ok && data) {
+      const snapshot = normalizeEntitlementPayload(data, user.uid);
+      writeCachedEntitlement(user.uid, snapshot);
+      return { ok: true, snapshot };
     }
-    const snapshot = normalizeEntitlementPayload(data, user.uid);
-    writeCachedEntitlement(user.uid, snapshot);
-    return { ok: true, snapshot };
-  } catch (err) {
-    return {
-      ok: false,
-      error: err instanceof Error ? err.message : 'Network error starting trial.',
-    };
+    if (data?.error) {
+      return { ok: false, error: String(data.error) };
+    }
+  } catch {
+    // Fall through to direct atomic Firestore trial activation
   }
+
+  return activateTrialDirectInFirestore(user);
 }
 
 export async function postCancelSubscription(user: User): Promise<void> {
@@ -72,8 +158,8 @@ export async function postCancelSubscription(user: User): Promise<void> {
     },
     body: JSON.stringify({}),
   });
-  const data = (await res.json().catch(() => ({}))) as { error?: string };
+  const data = await safeReadJson<{ error?: string }>(res);
   if (!res.ok) {
-    throw new Error(data.error || 'Failed to cancel subscription.');
+    throw new Error(data?.error || 'Failed to cancel subscription.');
   }
 }

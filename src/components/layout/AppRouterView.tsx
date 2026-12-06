@@ -13,7 +13,6 @@ const ClientsTab = lazyWithRetry(() => import('../ClientsTab'));
 const InvoiceTab = lazyWithRetry(() => import('../InvoiceTab'));
 const WorkLogTab: React.ComponentType<any> = lazyWithRetry(() => import('../WorkLogTab'), m => ({ default: m.WorkLogTab }));
 const ReviewsTab = lazyWithRetry(() => import('../ReviewsTab'));
-const ClientOnboardingTab = lazyWithRetry(() => import('../ClientOnboardingTab'));
 const PortfolioEditorPage = lazyWithRetry(() => import('../portfolio/PortfolioEditorPage'));
 const AdminTab = lazyWithRetry(() => import('../AdminTab'));
 const ProfilePage = lazyWithRetry(() => import('../ProfilePage'));
@@ -30,7 +29,8 @@ import {
   WorkLogSkeleton,
   ReviewsSkeleton,
   ProfileSkeleton,
-  BillingSkeleton
+  BillingSkeleton,
+  PortfolioEditorSkeleton,
 } from '../skeletons';
 
 const getRouteSkeleton = (route: AppRoute) => {
@@ -43,6 +43,9 @@ const getRouteSkeleton = (route: AppRoute) => {
       return <WorkLogSkeleton />;
     case 'reviews':
       return <ReviewsSkeleton />;
+    case 'portfolio':
+    case 'onboarding':
+      return <PortfolioEditorSkeleton />;
     case 'profile':
       return <ProfileSkeleton />;
     case 'billing':
@@ -143,18 +146,13 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
 
                 {currentRoute === 'reviews' && <ReviewsTab user={user} profile={profile} />}
 
-                {currentRoute === 'onboarding' && (
-                  <ClientOnboardingTab
+                {(currentRoute === 'portfolio' || currentRoute === 'onboarding') && (
+                  <PortfolioEditorPage
                     user={user}
                     profile={profile}
+                    initialSubTab={currentRoute === 'onboarding' ? 'requests' : 'portfolio'}
                     onNavigateToClients={() => onNavigate('clients')}
-                    onNavigateToProfile={() => onNavigate('profile')}
-                    onSaveProfile={onSaveProfile}
                   />
-                )}
-
-                {currentRoute === 'portfolio' && (
-                  <PortfolioEditorPage user={user} profile={profile} />
                 )}
 
                 {currentRoute === 'profile' && (

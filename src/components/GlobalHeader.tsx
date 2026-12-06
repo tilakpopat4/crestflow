@@ -4,7 +4,7 @@ import { User } from 'firebase/auth';
 import { useFirestore } from '../hooks/useFirestore';
 import { Client, WorkItem, Invoice, UserProfile } from '../types';
 import { Tab } from '../App';
-import Logo, { BrandWordmark } from './Logo';
+import Logo, { BrandWordmark, BrandProLogo } from './Logo';
 import { calculateWorkJourney } from '../lib/anniversary';
 import { SubscriptionState } from '../hooks/useSubscription';
 import { useAccess } from '../hooks/useAccess';
@@ -13,7 +13,6 @@ import { useGlobalHeaderSearch } from '../hooks/useGlobalHeaderSearch';
 import NotificationBellPopover from './notifications/NotificationBellPopover';
 import GlobalSearchDropdown from './header/GlobalSearchDropdown';
 import JourneyStatusPopover from './header/JourneyStatusPopover';
-import AccessStatusBadgeButton from './header/AccessStatusBadgeButton';
 
 interface GlobalHeaderProps {
   user: User | null;
@@ -42,7 +41,6 @@ export default function GlobalHeader({
   onEditProfile,
   onOpenAnniversaryModal,
   onLogout,
-  onOpenSubscriptionModal,
   isSidebarCollapsed = false,
   onToggleSidebar,
 }: GlobalHeaderProps) {
@@ -72,16 +70,17 @@ export default function GlobalHeader({
     <header className="sticky top-0 z-30 bg-bg-app border-b border-border-default px-3 pt-[max(env(safe-area-inset-top),0.625rem)] pb-2.5 md:px-8 md:py-3 transition-colors duration-150">
       <div className="max-w-[1280px] mx-auto flex flex-wrap md:flex-nowrap items-center justify-between gap-2 md:gap-4">
         <div className="flex items-center gap-2 md:hidden shrink-0">
-          <Logo className="w-7 h-7" />
-          <span className="inline-flex items-baseline gap-1.5">
-            <BrandWordmark className="h-[18px]" />
-            <span className="sr-only">CrestFlow</span>
-            {(access.state === 'active' || access.state === 'grace') && (
-              <span className="font-mono px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-[0.1em] uppercase rounded-[4px] bg-text-primary text-bg-app shrink-0">
-                PRO
+          {access.state === 'active' || access.state === 'grace' || access.isLifetime ? (
+            <BrandProLogo className="h-[24px]" />
+          ) : (
+            <>
+              <Logo className="w-7 h-7" />
+              <span className="inline-flex items-baseline gap-1.5">
+                <BrandWordmark className="h-[18px]" />
+                <span className="sr-only">CrestFlow</span>
               </span>
-            )}
-          </span>
+            </>
+          )}
         </div>
 
         {onToggleSidebar && (
@@ -167,8 +166,6 @@ export default function GlobalHeader({
             onOpenAnniversaryModal={onOpenAnniversaryModal}
             menuRef={search.journeyMenuRef}
           />
-
-          <AccessStatusBadgeButton onOpenSubscriptionModal={onOpenSubscriptionModal} />
 
           <div className="flex md:hidden items-center gap-1.5 shrink-0">
             {onEditProfile && (

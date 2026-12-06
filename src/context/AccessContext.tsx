@@ -25,6 +25,7 @@ export interface AccessContextValue {
   state: AccessState;
   rawStatus: EntitlementSnapshot['status'];
   canWrite: boolean;
+  isPaidSubscriber: boolean;
   isLoading: boolean;
   isExploring: boolean;
   isExpired: boolean;
@@ -49,24 +50,25 @@ export interface AccessContextValue {
   openUpgradeSheet: (ctx?: { action: string; benefit?: string }) => void;
   closeUpgradeSheet: () => void;
   requireAccess: (action: string, benefit?: string) => boolean;
+  requirePaidPlan: (action: string, benefit?: string) => boolean;
   activateTrial: () => Promise<{ success: boolean; error?: string }>;
   refreshAccess: () => Promise<void>;
   cancelSubscription: () => Promise<void>;
 }
 
 const DEFAULT_LOADING = {
-  state: 'loading' as AccessState, canWrite: false, isExploring: false, isExpired: false, isLifetime: false, daysLeft: 0, trialDay: 0,
+  state: 'loading' as AccessState, canWrite: false, isPaidSubscriber: false, isExploring: false, isExpired: false, isLifetime: false, daysLeft: 0, trialDay: 0,
 };
 const DEFAULT_NONE = {
-  state: 'none' as AccessState, canWrite: false, isExploring: false, isExpired: false, isLifetime: false, daysLeft: 0, trialDay: 0,
+  state: 'none' as AccessState, canWrite: false, isPaidSubscriber: false, isExploring: false, isExpired: false, isLifetime: false, daysLeft: 0, trialDay: 0,
 };
 const SAFE_FALLBACK_ACCESS: AccessContextValue = {
-  user: null, state: 'none', rawStatus: 'none', canWrite: false, isLoading: false, isExploring: false, isExpired: false, isLifetime: false,
+  user: null, state: 'none', rawStatus: 'none', canWrite: false, isPaidSubscriber: false, isLoading: false, isExploring: false, isExpired: false, isLifetime: false,
   plan: 'none', billingCycle: null, checkoutMode: null, validUntil: null, graceUntil: null, trialStartedAt: null,
   daysLeft: 0, trialDay: 0, trialUsed: false, cancelAtPeriodEnd: false, recurringPlansConfigured: false,
   activatingPlan: false, setActivatingPlan: () => {}, justStartedTrial: false, clearJustStartedTrial: () => {},
   upgradeSheetOpen: false, upgradeContext: null, openUpgradeSheet: () => {}, closeUpgradeSheet: () => {},
-  requireAccess: () => false, activateTrial: async () => ({ success: false, error: 'Sign in required' }),
+  requireAccess: () => false, requirePaidPlan: () => false, activateTrial: async () => ({ success: false, error: 'Sign in required' }),
   refreshAccess: async () => {}, cancelSubscription: async () => {},
 };
 
@@ -240,6 +242,20 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
     [effective.state, effective.canWrite, openUpgradeSheet],
   );
 
+  const requirePaidPlan = useCallback(
+    (action: string, benefit?: string): boolean => {
+      if (effective.state === 'loading') return false;
+      if (effective.isPaidSubscriber) return true;
+      trackAccessEvent('upgrade_sheet_opened', { action, paidOnly: true });
+      openUpgradeSheet({
+        action,
+        benefit: resolveUpgradeBenefit(action, benefit),
+      });
+      return false;
+    },
+    [effective.state, effective.isPaidSubscriber, openUpgradeSheet],
+  );
+
   const activateTrial = useCallback(async (): Promise<{ success: boolean; error?: string }> => {
     if (!user) return { success: false, error: 'Please sign in first.' };
     const result = await postActivateTrial(user);
@@ -265,6 +281,7 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
   const value: AccessContextValue = useMemo(
     () => ({
       user, state: effective.state, rawStatus: snapshot?.status || 'none', canWrite: effective.canWrite,
+      isPaidSubscriber: effective.isPaidSubscriber,
       isLoading: effective.state === 'loading', isExploring: effective.isExploring, isExpired: effective.isExpired,
       isLifetime: effective.isLifetime, plan: snapshot?.plan || 'none', billingCycle: snapshot?.billingCycle || null,
       checkoutMode: snapshot?.checkoutMode || null,
@@ -275,12 +292,12 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
       cancelAtPeriodEnd: Boolean(snapshot?.cancelAtPeriodEnd), recurringPlansConfigured,
       activatingPlan, setActivatingPlan, justStartedTrial, clearJustStartedTrial: () => setJustStartedTrial(false),
       upgradeSheetOpen, upgradeContext, openUpgradeSheet, closeUpgradeSheet,
-      requireAccess, activateTrial, refreshAccess, cancelSubscription,
+      requireAccess, requirePaidPlan, activateTrial, refreshAccess, cancelSubscription,
     }),
     [
       user, effective, snapshot, recurringPlansConfigured, activatingPlan, justStartedTrial,
       upgradeSheetOpen, upgradeContext, openUpgradeSheet, closeUpgradeSheet, requireAccess,
-      activateTrial, refreshAccess, cancelSubscription,
+      requirePaidPlan, activateTrial, refreshAccess, cancelSubscription,
     ],
   );
 

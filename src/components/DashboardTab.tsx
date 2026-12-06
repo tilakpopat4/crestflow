@@ -17,7 +17,6 @@ import StickyNotesWidget from './StickyNotesWidget';
 import PaymentDateModal from './PaymentDateModal';
 import AISummarizer from './AISummarizer';
 import { calculateWorkJourney } from '../lib/anniversary';
-import GettingStartedCard from './GettingStartedCard';
 import RevenueComparisonChart from './dashboard/RevenueComparisonChart';
 import DashboardRecentInvoices from './dashboard/DashboardRecentInvoices';
 import DashboardMilestoneBanner from './dashboard/DashboardMilestoneBanner';
@@ -217,11 +216,6 @@ export default function DashboardTab({
       <TrialProgressCard
         invoicedAmount={trialInvoicedTotal}
         deliverablesCount={workItems.length}
-      />
-
-      <GettingStartedCard
-        userId={user?.uid} profile={profile} clients={clients} invoices={invoices} workItems={workItems}
-        onEditProfile={onEditProfile} onNavigateToClients={onNavigateToClients} onNavigateToWork={onNavigateToWork} onNavigateToInvoices={onNavigateToInvoices}
       />
 
       {/* Metric Cards: Top Financial Pulse Hero */}

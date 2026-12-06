@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Lock } from 'lucide-react';
 import { PublicPortfolioProfile } from '../../types/portfolio';
+import { safeReadJson } from '../../lib/safeJson';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
 
 interface PortfolioHireSectionProps {
@@ -104,9 +105,9 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
           turnstileToken,
         }),
       });
-      const json = (await res.json()) as { success?: boolean; error?: string };
-      if (!res.ok || !json.success) {
-        setErrorMsg(json.error || 'Could not submit your request. Please check your details.');
+      const json = await safeReadJson<{ success?: boolean; error?: string }>(res);
+      if (!res.ok || !json?.success) {
+        setErrorMsg(json?.error || 'Could not submit your request. Please check your details.');
       } else {
         setSubmitted(true);
       }

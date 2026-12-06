@@ -1,8 +1,7 @@
 import { Env } from '../types';
-import { jsonResponse, getBearerToken } from './subscription';
-import { verifyFirebaseIdToken } from '../auth';
+import { jsonResponse } from './subscription';
 import { parseServiceAccount, getGoogleAccessToken, fromFirestoreValue, toFirestoreValue } from '../firestore';
-import { getEntitlementFromFirestore, resolveEffectiveStatus } from '../entitlements';
+import { getEntitlementFromFirestore, requirePaidSubscription, resolveEffectiveStatus } from '../entitlements';
 import { INACTIVE_REQUEST_PAUSE_DAYS } from '../../src/shared/pricing';
 import { parsePortfolioMediaUrl } from '../../src/shared/portfolioEmbeds';
 import { validatePortfolioUsername } from '../../src/shared/portfolioValidation';
@@ -188,6 +187,9 @@ export async function handleGetPublicPortfolio(request: Request, env: Env, rawPo
   let acceptingRequests = true;
   let expiryGraceActive = false;
   const effective = resolveEffectiveStatus(ent);
+  if (effective === 'trialing' || effective === 'none' || ent?.plan === 'pro_trial' || ent?.billingCycle === 'trial') {
+    return jsonResponse({ error: 'Portfolio not found' }, 404, request, env);
+  }
   if (effective === 'suspended') acceptingRequests = false;
   else if (effective === 'expired' && ent?.validUntil) {
     const expiredMs = Date.now() - new Date(ent.validUntil).getTime();
@@ -207,9 +209,8 @@ export async function handleGetPublicPortfolio(request: Request, env: Env, rawPo
  * Authenticated endpoint that resolves embed metadata & fetches thumbnails at SAVE time.
  */
 export async function handleFetchPortfolioWorkMetadata(request: Request, env: Env): Promise<Response> {
-  const token = getBearerToken(request);
-  const user = token ? await verifyFirebaseIdToken(token, env.FIREBASE_PROJECT_ID || 'crestflow-14f4b') : null;
-  if (!user) return jsonResponse({ error: 'Unauthorized' }, 401, request, env);
+  const gate = await requirePaidSubscription(request, env);
+  if (!gate.ok) return gate.response;
 
   const body = (await request.json().catch(() => ({}))) as { mediaUrl?: string };
   const parsed = parsePortfolioMediaUrl(String(body.mediaUrl || ''));
@@ -248,13 +249,12 @@ export async function handleFetchPortfolioWorkMetadata(request: Request, env: En
  * Owner-only weekly views & submissions summary.
  */
 export async function handleGetPortfolioStats(request: Request, env: Env): Promise<Response> {
-  const idToken = getBearerToken(request);
-  const user = idToken ? await verifyFirebaseIdToken(idToken, env.FIREBASE_PROJECT_ID || 'crestflow-14f4b') : null;
-  if (!user) return jsonResponse({ error: 'Unauthorized' }, 401, request, env);
+  const gate = await requirePaidSubscription(request, env);
+  if (!gate.ok) return gate.response;
 
-  const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
+  const creds = gate.creds;
   const token = await getGoogleAccessToken(creds);
-  const url = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents/portfolioStats/${encodeURIComponent(user.uid)}`;
+  const url = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents/portfolioStats/${encodeURIComponent(gate.user.uid)}`;
   const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) return jsonResponse({ success: true, buckets: [] }, 200, request, env);
   const doc = (await res.json()) as { fields?: Record<string, any> };

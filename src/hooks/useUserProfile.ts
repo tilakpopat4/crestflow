@@ -9,6 +9,7 @@ import { doc, onSnapshot, setDoc, deleteField } from 'firebase/firestore';
 import { db } from '../firebase';
 import { safeStringify, sanitizePayload } from './useFirestore';
 import { UserProfile, UserProfilePrivate } from '../types';
+import { safeReadJson } from '../lib/safeJson';
 
 /**
  * Hook for managing the authenticated user's profile and private settings.
@@ -87,8 +88,10 @@ export function useUserProfile(user: User | null) {
                   'Content-Type': 'application/json',
                 },
               })
-                .then((r) => r.json())
-                .then(() => localStorage.setItem(welcomeKey, 'true'))
+                .then((r) => (r.ok ? safeReadJson(r) : null))
+                .then((resData) => {
+                  if (resData) localStorage.setItem(welcomeKey, 'true');
+                })
                 .catch((err) => console.warn('Welcome email dispatch error:', err));
             }).catch(() => {});
           }

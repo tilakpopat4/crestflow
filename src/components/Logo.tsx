@@ -33,30 +33,64 @@ interface BrandWordmarkProps {
 }
 
 /**
- * Single inline SVG CrestFlow editorial wordmark (with raised "o") inheriting currentColor.
+ * Official CrestFlow brand wordmark tinted dynamically via currentColor (--logo-color)
+ * so it renders crisp black on light surfaces and white on dark surfaces.
  */
 export const BrandWordmark: React.FC<BrandWordmarkProps> = ({ className = 'h-5' }) => {
   return (
-    <svg
-      viewBox="0 0 184 38"
-      fill="none"
+    <span
       role="img"
       aria-label="CrestFlow"
-      className={`logo ${className} w-auto shrink-0 select-none`}
+      className={`logo inline-block relative align-middle shrink-0 select-none ${className}`}
+      style={{ aspectRatio: '782 / 145' }}
     >
-      <text
-        x="0"
-        y="30"
-        fill="currentColor"
-        fontFamily='"DM Serif Display", Georgia, serif'
-        fontSize="34"
-        fontWeight="400"
-        letterSpacing="-0.015em"
-      >
-        CrestFl
-        <tspan dy="-8" fontSize="22">o</tspan>
-        <tspan dy="8">w</tspan>
-      </text>
-    </svg>
+      <img
+        src="/brand/crestflow-wordmark.png"
+        alt=""
+        aria-hidden="true"
+        className="h-full w-auto opacity-0 pointer-events-none select-none block"
+        draggable={false}
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 bg-current"
+        style={{
+          WebkitMaskImage: "url('/brand/crestflow-wordmark.png')",
+          maskImage: "url('/brand/crestflow-wordmark.png')",
+          WebkitMaskRepeat: 'no-repeat',
+          maskRepeat: 'no-repeat',
+          WebkitMaskSize: '100% 100%',
+          maskSize: '100% 100%',
+        }}
+      />
+    </span>
+  );
+};
+
+/**
+ * Official CrestFlow Pro combined brand lockup (icon + wordmark + PRO badge),
+ * cropped cleanly from the provided brand asset and blended onto light surfaces.
+ */
+export const BrandProLogo: React.FC<BrandWordmarkProps> = ({ className = 'h-7' }) => {
+  return (
+    <span
+      role="img"
+      aria-label="CrestFlow Pro"
+      className={`inline-block relative overflow-hidden align-middle shrink-0 select-none ${className}`}
+      style={{ aspectRatio: '905 / 158' }}
+    >
+      <img
+        src="/assets/aistudio/cgndg_051ed949.png"
+        alt="CrestFlow Pro"
+        draggable={false}
+        className="absolute max-w-none max-h-none pointer-events-none select-none mix-blend-multiply"
+        style={{
+          width: '110.4972%',
+          height: '632.9114%',
+          left: '-7.1823%',
+          top: '-244.9367%',
+        }}
+      />
+    </span>
   );
 };

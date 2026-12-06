@@ -204,10 +204,12 @@ describe('POST /api/activate-trial Master Verification Suite', () => {
     assert.equal(expired.daysLeft, 0);
   });
 
-  it('7. AccessStatusBadgeButton renders Trial countdown in GlobalHeader', () => {
+  it('7. AccessStatusBadgeButton renders Trial countdown in ProfilePage instead of GlobalHeader', () => {
     const badgeSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/header/AccessStatusBadgeButton.tsx'), 'utf8');
+    const profileSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/ProfilePage.tsx'), 'utf8');
     const headerSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/GlobalHeader.tsx'), 'utf8');
-    assert.ok(headerSrc.includes('AccessStatusBadgeButton'));
+    assert.ok(profileSrc.includes('AccessStatusBadgeButton'));
+    assert.ok(!headerSrc.includes('AccessStatusBadgeButton'));
     assert.match(badgeSrc, /Trial: \$\{access\.daysLeft\}/);
   });
 });

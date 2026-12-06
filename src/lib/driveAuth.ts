@@ -1,4 +1,5 @@
 import { auth } from '../firebase';
+import { safeReadJson } from './safeJson';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import {
   DEFAULT_TOKEN_TTL_MS,
@@ -64,7 +65,7 @@ export async function checkDriveConnectionStatus(): Promise<DriveConnectionStatu
   try {
     const res = await fetch('/api/drive/status', { headers });
     if (!res.ok) throw new Error(`Status ${res.status}`);
-    const data = (await res.json()) as Partial<DriveConnectionStatus>;
+    const data = (await safeReadJson<Partial<DriveConnectionStatus>>(res)) || {};
     const status: DriveConnectionStatus = {
       connected: Boolean(data.connected || local?.connected),
       permanent: Boolean(data.permanent),
@@ -106,13 +107,14 @@ export async function fetchServerDriveToken(forceRefresh = false): Promise<strin
     const url = forceRefresh ? '/api/drive/token?force=1' : '/api/drive/token';
     const res = await fetch(url, { headers });
     if (!res.ok) return null;
-    const data = (await res.json()) as {
+    const data = await safeReadJson<{
       permanent?: boolean;
       revoked?: boolean;
       accessToken?: string | null;
       expiresAt?: number;
       email?: string | null;
-    };
+    }>(res);
+    if (!data) return null;
 
     if (data.revoked) {
       clearDriveCache();

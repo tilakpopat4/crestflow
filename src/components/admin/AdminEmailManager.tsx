@@ -6,6 +6,7 @@ import AdminEmailHistoryTable from './AdminEmailHistoryTable';
 import AdminCampaignPlannerModal from './AdminCampaignPlannerModal';
 import AdminAutomatedTriggersTable from './AdminAutomatedTriggersTable';
 import { AdminUserUnified } from '../../hooks/useAdminUsersAndHistory';
+import { safeReadJson } from '../../lib/safeJson';
 
 interface AdminEmailManagerProps {
   users?: AdminUserUnified[];
@@ -35,10 +36,10 @@ export default function AdminEmailManager({ users = [] }: AdminEmailManagerProps
     auth.currentUser?.getIdToken().then((token) => {
       if (!token) return;
       fetch('/api/admin/gmail/config', { headers: { Authorization: `Bearer ${token}` } })
-        .then((r) => r.json())
+        .then((r) => (r.ok ? safeReadJson<{ isConnected?: boolean; clientId?: string }>(r) : null))
         .then((d) => {
-          if (d.isConnected) setIsGmailConnected(true);
-          if (d.clientId) setClientId(d.clientId);
+          if (d?.isConnected) setIsGmailConnected(true);
+          if (d?.clientId) setClientId(d.clientId);
         })
         .catch(() => {});
     });
@@ -87,9 +88,9 @@ export default function AdminEmailManager({ users = [] }: AdminEmailManagerProps
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ clientId, clientSecret, refreshToken }),
       });
-      const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save configuration');
-      setIsGmailConnected(data.isConnected);
+      const data = await safeReadJson<{ success?: boolean; isConnected?: boolean; error?: string }>(res);
+      if (!res.ok || !data?.success) throw new Error(data?.error || 'Mailer API is unavailable in this preview environment.');
+      setIsGmailConnected(Boolean(data.isConnected));
       setConfigFeedback('Gmail API credentials saved successfully.');
       setIsConfigOpen(false);
     } catch (err: any) {

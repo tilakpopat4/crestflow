@@ -30,8 +30,8 @@ export const ReviewsStatsCard: React.FC<ReviewsStatsCardProps> = ({
               key={star}
               className={`w-4 h-4 ${
                 star <= Math.round(averageRating)
-                  ? 'text-text-primary fill-text-primary'
-                  : 'text-border-default fill-none'
+                  ? 'text-[#F59E0B] fill-[#F59E0B]'
+                  : 'text-[#F59E0B]/35 fill-none'
               }`}
             />
           ))}
@@ -49,7 +49,7 @@ export const ReviewsStatsCard: React.FC<ReviewsStatsCardProps> = ({
           return (
             <div key={rating} className="flex items-center text-xs gap-3">
               <span className="w-3 font-semibold text-text-secondary font-mono tabular-nums">{rating}</span>
-              <Star className="w-3.5 h-3.5 text-text-primary fill-text-primary shrink-0" />
+              <Star className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B] shrink-0" />
               <div className="flex-1 bg-bg-surface h-2 rounded-full overflow-hidden">
                 <div
                   className="bg-bg-surface-raised h-full rounded-full transition-all duration-300"

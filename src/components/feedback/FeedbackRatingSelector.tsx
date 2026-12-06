@@ -52,8 +52,8 @@ export const FeedbackRatingSelector: React.FC<FeedbackRatingSelectorProps> = ({
               <Star
                 className={`w-9 h-9 transition-colors ${
                   isLit
-                    ? 'text-text-primary fill-text-primary'
-                    : 'text-text-secondary fill-none hover:text-text-primary'
+                    ? 'text-[#F59E0B] fill-[#F59E0B]'
+                    : 'text-[#F59E0B]/40 fill-none hover:text-[#F59E0B]'
                 }`}
               />
             </button>

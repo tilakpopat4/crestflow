@@ -55,7 +55,7 @@ export const FeedbackSuccessCard: React.FC<FeedbackSuccessCardProps> = ({
                 <Star
                   key={star}
                   className={`w-4 h-4 ${
-                    star <= rating ? 'text-text-primary fill-text-primary' : 'text-text-primary'
+                    star <= rating ? 'text-[#F59E0B] fill-[#F59E0B]' : 'text-[#F59E0B]/35 fill-none'
                   }`}
                 />
               ))}

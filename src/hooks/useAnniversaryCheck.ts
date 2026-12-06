@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { User } from 'firebase/auth';
+import { safeReadJson } from '../lib/safeJson';
 import { calculateWorkJourney, isAnniversaryDismissed, dismissAnniversary } from '../lib/anniversary';
 
 // Module-level in-memory lock to block concurrent dispatches in the same browser session
@@ -38,7 +39,7 @@ export function useAnniversaryCheck(user: User | null, freelanceStartDate?: stri
               durationFormatted: stats.formattedDuration,
             }),
           })
-            .then((r) => r.json())
+            .then((r) => (r.ok ? safeReadJson(r) : null))
             .catch((err) => {
               console.warn('Milestone notification dispatch error:', err);
             });

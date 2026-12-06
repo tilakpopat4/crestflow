@@ -41,6 +41,7 @@ export const ACTION_BENEFIT_COPY: Record<string, string> = {
   send_invoice: 'Send this invoice with an offline UPI QR directly via Gmail.',
   share_invoice: 'Create a private token-protected payment link for your client.',
   publish_portal: 'Publish your public onboarding portal and accept new client briefs.',
+  portfolio_premium: 'Portfolio is an exclusive CrestFlow Pro feature for paid subscribers and is not included in the 7-day free trial.',
   ai_summary: 'Summarize deliverables and draft client status notes with AI.',
   manage_onboarding: 'Convert incoming onboarding leads directly into active clients.',
   manage_reviews: 'Approve and feature verified client testimonials on your portal.',
@@ -128,6 +129,7 @@ export function resolveAccessFromSnapshot(
 ): {
   state: EntitlementStatus;
   canWrite: boolean;
+  isPaidSubscriber: boolean;
   isExploring: boolean;
   isExpired: boolean;
   isLifetime: boolean;
@@ -141,6 +143,7 @@ export function resolveAccessFromSnapshot(
     return {
       state: 'suspended',
       canWrite: false,
+      isPaidSubscriber: false,
       isExploring: false,
       isExpired: true,
       isLifetime: false,
@@ -153,6 +156,7 @@ export function resolveAccessFromSnapshot(
     return {
       state: 'none',
       canWrite: false,
+      isPaidSubscriber: false,
       isExploring: true,
       isExpired: false,
       isLifetime: false,
@@ -165,6 +169,7 @@ export function resolveAccessFromSnapshot(
     return {
       state: 'expired',
       canWrite: false,
+      isPaidSubscriber: false,
       isExploring: false,
       isExpired: true,
       isLifetime: false,
@@ -178,6 +183,7 @@ export function resolveAccessFromSnapshot(
     return {
       state: 'expired',
       canWrite: false,
+      isPaidSubscriber: false,
       isExploring: false,
       isExpired: true,
       isLifetime: false,
@@ -192,10 +198,16 @@ export function resolveAccessFromSnapshot(
     raw === 'trialing' && snapshot.trialStartedAtMs
       ? Math.min(7, Math.max(1, Math.floor(Math.max(0, nowMs - snapshot.trialStartedAtMs) / DAY_MS) + 1))
       : 0;
+  const isPaidSubscriber =
+    isLifetime ||
+    ((raw === 'active' || raw === 'grace') &&
+      snapshot.plan !== 'pro_trial' &&
+      snapshot.billingCycle !== 'trial');
 
   return {
     state: raw,
     canWrite: true,
+    isPaidSubscriber,
     isExploring: false,
     isExpired: false,
     isLifetime,

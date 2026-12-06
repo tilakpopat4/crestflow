@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { PublicPortfolioResponse } from '../../types/portfolio';
 import { resolveAccessibleAccent, THEME_PRESET_TOKENS } from '../../shared/portfolioContrast';
+import { buildPortfolioServiceTabs, normalizeServiceKey } from '../../shared/portfolioServiceTabs';
 import { PortfolioHero } from './PortfolioHero';
 import { PortfolioWorksSection } from './PortfolioWorksSection';
 import { PortfolioWorkLightbox } from './PortfolioWorkLightbox';
@@ -18,6 +19,21 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, 
   const reduced = useReducedMotion();
   const tokens = THEME_PRESET_TOKENS.studio_dark;
   const { accent, onAccent } = resolveAccessibleAccent('#E1002D', 'studio_dark');
+
+  const serviceTabs = useMemo(
+    () => buildPortfolioServiceTabs(profile.services || [], works),
+    [profile.services, works],
+  );
+  const [selectedServiceKey, setSelectedServiceKey] = useState<string>('');
+  const activeServiceTab = useMemo(
+    () => serviceTabs.find((t) => t.key === selectedServiceKey) || serviceTabs[0] || null,
+    [serviceTabs, selectedServiceKey],
+  );
+  const clickableServiceKeys = useMemo(
+    () => new Set(serviceTabs.map((t) => t.key)),
+    [serviceTabs],
+  );
+  const lightboxWorks = activeServiceTab ? activeServiceTab.works : works;
 
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
@@ -73,6 +89,12 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, 
           accent={accent}
           onAccent={onAccent}
           onScrollTo={scrollToSection}
+          clickableServiceKeys={clickableServiceKeys}
+          onSelectService={(serviceName) => {
+            setSelectedServiceKey(normalizeServiceKey(serviceName));
+            setLightboxIdx(null);
+            scrollToSection('work');
+          }}
         />
 
         {profile.aboutText && profile.aboutText.trim() !== profile.bio.trim() && (
@@ -88,6 +110,12 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, 
 
         <PortfolioWorksSection
           works={works}
+          serviceTabs={serviceTabs}
+          activeServiceKey={activeServiceTab?.key || ''}
+          onSelectServiceTab={(key) => {
+            setSelectedServiceKey(key);
+            setLightboxIdx(null);
+          }}
           testimonials={testimonials}
           showWorks={profile.showWorks !== false}
           showTestimonials={profile.showTestimonials !== false}
@@ -143,7 +171,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, 
 
       {lightboxIdx !== null && (
         <PortfolioWorkLightbox
-          works={works}
+          works={lightboxWorks}
           activeIndex={lightboxIdx}
           tokens={tokens}
           accent={accent}

@@ -217,9 +217,24 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
             <textarea rows={2} placeholder="e.g. 20+ campaigns delivered" value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} className={inputCls} />
           </div>
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-text-secondary">Services</label>
+            <label className="block text-xs font-semibold text-text-secondary">Services (creates tabs for your sample works)</label>
             <div className="flex flex-wrap gap-2">
-              <input type="text" placeholder="Service name" value={svcName} onChange={(e) => setSvcName(e.target.value)} className={`${inputCls} sm:w-52`} />
+              <input
+                type="text"
+                placeholder="Service name (e.g. Reels Editing)"
+                value={svcName}
+                onChange={(e) => setSvcName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter') return;
+                  e.preventDefault();
+                  if (!svcName.trim()) return;
+                  const item: PortfolioServiceItem = { id: crypto.randomUUID(), name: sanitizePlainText(svcName, 60), startingPriceInr: svcRate ? Number(svcRate) : undefined };
+                  setForm({ ...form, services: [...form.services, item] });
+                  setSvcName('');
+                  setSvcRate('');
+                }}
+                className={`${inputCls} sm:w-52`}
+              />
               <input type="number" placeholder="Starting ₹ (optional)" value={svcRate} onChange={(e) => setSvcRate(e.target.value)} className={`${inputCls} sm:w-44`} />
               <button
                 type="button"
@@ -257,17 +272,7 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
             <h2 className="text-lg font-bold text-text-primary">4. Sample Works &amp; Visibility</h2>
             <p className="text-xs text-text-secondary mt-0.5">Add sample work links now or skip and add them anytime later.</p>
           </div>
-          <PortfolioWorksManager user={user} works={works} workLogItems={workLogItems} onSaveWork={onSaveWork} onDeleteWork={onDeleteWork} onReorderWorks={onReorderWorks} />
-          <div className="flex flex-wrap gap-4 pt-2 text-xs text-text-secondary">
-            <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={form.searchIndexable} onChange={(e) => setForm({ ...form, searchIndexable: e.target.checked })} />
-              Allow search engines to index (noindex when off)
-            </label>
-            <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={form.showContactButton} onChange={(e) => setForm({ ...form, showContactButton: e.target.checked, publicContactEmail: e.target.checked ? defaultContactEmail : '' })} />
-              Show direct contact button
-            </label>
-          </div>
+          <PortfolioWorksManager user={user} services={form.services} works={works} workLogItems={workLogItems} onSaveWork={onSaveWork} onDeleteWork={onDeleteWork} onReorderWorks={onReorderWorks} />
         </div>
       )}
 
@@ -297,7 +302,7 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
             type="button"
             disabled={saving}
             onClick={() => void onFinish()}
-            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-btn-critical-bg text-btn-critical-fg text-xs font-bold border-0 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
+            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold border-0 cursor-pointer transition-colors disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
           >
             <Check size={14} />
             <span>{saving ? 'Saving...' : 'Save & Finish Portfolio'}</span>

@@ -45,7 +45,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             {...props}
           />
           <svg
-            className={`pointer-events-none col-start-1 row-start-1 size-3.5 self-center justify-self-center stroke-text-on-light ${
+            className={`pointer-events-none col-start-1 row-start-1 size-3.5 self-center justify-self-center stroke-text-on-accent ${
               isMarkVisible ? 'block' : 'hidden group-has-checked/box:block group-has-indeterminate/box:block'
             }`}
             viewBox="0 0 14 14"

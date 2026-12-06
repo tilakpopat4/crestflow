@@ -51,6 +51,20 @@ export function isEntitledRecord(
 }
 
 /**
+ * Checks whether an entitlement record belongs to an active paid subscription buyer (strictly excluding 7-day trials).
+ */
+export function isPaidSubscriberRecord(
+  entitlement: Partial<EntitlementRecord> | null | undefined,
+  nowMs = Date.now()
+): boolean {
+  if (!entitlement) return false;
+  const effective = resolveEffectiveStatus(entitlement, nowMs);
+  if (effective !== 'active' && effective !== 'grace') return false;
+  if (entitlement.plan === 'pro_trial' || entitlement.billingCycle === 'trial') return false;
+  return true;
+}
+
+/**
  * Reads `entitlements/{uid}` from Firestore.
  */
 export async function getEntitlementFromFirestore(
@@ -301,4 +315,37 @@ export async function requireEntitlement(request: Request, env: Env, nowMs = Dat
   }
 
   return { ok: true, user, creds, entitlement: ent, effectiveStatus };
+}
+
+/**
+ * Verifies bearer token and active PAID subscription for premium-only Worker endpoints (e.g. Portfolio).
+ * Strictly blocks 7-day free trial users with HTTP 403 PAID_SUBSCRIPTION_REQUIRED.
+ */
+export async function requirePaidSubscription(
+  request: Request,
+  env: Env,
+  nowMs = Date.now()
+): Promise<EntitlementGateResult> {
+  const gate = await requireEntitlement(request, env, nowMs);
+  if (!gate.ok) return gate;
+
+  if (!isPaidSubscriberRecord(gate.entitlement, nowMs)) {
+    return {
+      ok: false,
+      user: gate.user,
+      creds: gate.creds,
+      entitlement: gate.entitlement,
+      effectiveStatus: gate.effectiveStatus,
+      response: errJson(
+        {
+          code: 'PAID_SUBSCRIPTION_REQUIRED',
+          status: gate.effectiveStatus,
+          error: 'Portfolio is a premium feature exclusive to paid CrestFlow Pro subscribers and is not available during the 7-day free trial.',
+        },
+        403
+      ),
+    };
+  }
+
+  return gate;
 }

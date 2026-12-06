@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { auth } from '../firebase';
 import { HeroConfig } from '../lib/heroConfig';
+import { safeReadJson } from '../lib/safeJson';
 
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 const MAX_POSTER_BYTES = 5 * 1024 * 1024;
@@ -124,8 +125,8 @@ export function useAdminLandingMedia({ draft, setDraft }: UseAdminLandingMediaPr
         headers: { Authorization: `Bearer ${token}` },
         body: formData,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to upload poster.');
+      const data = await safeReadJson<{ posterUrl?: string; error?: string }>(res);
+      if (!res.ok || !data) throw new Error(data?.error || 'Media upload API is unavailable in this preview environment.');
       setDraft((prev) => ({ ...prev, posterUrl: data.posterUrl || '/api/media/landing-poster' }));
       setStatusMessage('Poster frame uploaded and saved.');
     } catch (err: any) {

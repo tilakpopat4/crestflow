@@ -5,6 +5,7 @@ import { PublicPortfolioProfile } from '../../types/portfolio';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
 import { formatYearsActive } from '../../shared/portfolioValidation';
 import { sanitizeExternalHttpsUrl } from '../../shared/portfolioEmbeds';
+import { normalizeServiceKey } from '../../shared/portfolioServiceTabs';
 
 interface PortfolioHeroProps {
   profile: PublicPortfolioProfile;
@@ -12,6 +13,8 @@ interface PortfolioHeroProps {
   accent: string;
   onAccent: string;
   onScrollTo: (id: 'work' | 'hire') => void;
+  clickableServiceKeys?: Set<string>;
+  onSelectService?: (serviceName: string) => void;
 }
 
 const AVAILABILITY_LABELS: Record<PublicPortfolioProfile['availability'], { label: string; dot: string }> = {
@@ -26,6 +29,8 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
   accent,
   onAccent,
   onScrollTo,
+  clickableServiceKeys,
+  onSelectService,
 }) => {
   const reduced = useReducedMotion();
   const yearsText = formatYearsActive(profile.freelanceStartDate);
@@ -99,21 +104,46 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
 
         {profile.services.length > 0 && (
           <div className="flex flex-wrap gap-2" aria-label="Services">
-            {profile.services.map((svc, idx) => (
-              <motion.span
-                key={svc.id || idx}
-                initial={reduced ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.03, 0.2) }}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium"
-                style={{ backgroundColor: tokens.raised }}
-              >
-                {svc.name}
-                {typeof svc.startingPriceInr === 'number' && svc.startingPriceInr > 0
-                  ? ` • Starting from ₹${svc.startingPriceInr.toLocaleString('en-IN')}`
-                  : ''}
-              </motion.span>
-            ))}
+            {profile.services.map((svc, idx) => {
+              const hasSamples = Boolean(
+                onSelectService && clickableServiceKeys?.has(normalizeServiceKey(svc.name)),
+              );
+              const labelText = `${svc.name}${
+                typeof svc.startingPriceInr === 'number' && svc.startingPriceInr > 0
+                  ? ` · Starting from ₹${svc.startingPriceInr.toLocaleString('en-IN')}`
+                  : ''
+              }`;
+
+              if (hasSamples && onSelectService) {
+                return (
+                  <motion.button
+                    key={svc.id || idx}
+                    type="button"
+                    onClick={() => onSelectService(svc.name)}
+                    initial={reduced ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.03, 0.2) }}
+                    className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap"
+                    style={{ backgroundColor: tokens.raised, borderColor: tokens.border, color: tokens.text }}
+                  >
+                    {labelText}
+                  </motion.button>
+                );
+              }
+
+              return (
+                <motion.span
+                  key={svc.id || idx}
+                  initial={reduced ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.03, 0.2) }}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap"
+                  style={{ backgroundColor: tokens.raised, color: tokens.text }}
+                >
+                  {labelText}
+                </motion.span>
+              );
+            })}
           </div>
         )}
 

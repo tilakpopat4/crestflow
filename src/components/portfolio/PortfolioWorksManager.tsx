@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Star, Trash2, CheckCircle2, FileDown, GripVertical } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { WorkItem } from '../../types';
-import { PortfolioMediaType, PortfolioWorkItem } from '../../types/portfolio';
+import { PortfolioMediaType, PortfolioServiceItem, PortfolioWorkItem } from '../../types/portfolio';
 import { parsePortfolioMediaUrl } from '../../shared/portfolioEmbeds';
 import { sanitizePlainText } from '../../shared/portfolioValidation';
+import { getAvailableServiceOptions, normalizeServiceKey } from '../../shared/portfolioServiceTabs';
+import { safeReadJson } from '../../lib/safeJson';
 import { MediaKindOverride, probeDriveIsImage, resolveAutoPortrait, resolveWorkMediaChoice } from './portfolioMediaHelpers';
 
 interface PortfolioWorksManagerProps {
   user: User;
+  services: PortfolioServiceItem[];
   works: PortfolioWorkItem[];
   workLogItems: WorkItem[];
   onSaveWork: (item: PortfolioWorkItem) => Promise<void>;
@@ -18,15 +21,17 @@ interface PortfolioWorksManagerProps {
 
 export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
   user,
+  services,
   works,
   workLogItems,
   onSaveWork,
   onDeleteWork,
   onReorderWorks,
 }) => {
+  const defaultServiceName = services[0]?.name?.trim() || '';
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('Video Editing');
+  const [category, setCategory] = useState(defaultServiceName);
   const [year, setYear] = useState(String(new Date().getFullYear()));
   const [clientLabel, setClientLabel] = useState('');
   const [description, setDescription] = useState('');
@@ -42,11 +47,24 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
 
   const featuredCount = works.filter((w) => w.featured && w.id !== editingId).length;
   const workLogWithLinks = workLogItems.filter((w) => Boolean(w.videoUrl?.trim()));
+  const listedServiceOptions = useMemo(() => getAvailableServiceOptions(services), [services]);
+  const serviceSelectOptions = useMemo(
+    () => getAvailableServiceOptions(services, editingId ? category : undefined),
+    [services, editingId, category],
+  );
+
+  useEffect(() => {
+    if (editingId || listedServiceOptions.length === 0) return;
+    const matched = listedServiceOptions.some((opt) => normalizeServiceKey(opt) === normalizeServiceKey(category));
+    if (!matched) {
+      setCategory(listedServiceOptions[0]);
+    }
+  }, [editingId, listedServiceOptions, category]);
 
   const resetForm = () => {
     setEditingId(null);
     setTitle('');
-    setCategory('Video Editing');
+    setCategory(listedServiceOptions[0] || '');
     setYear(String(new Date().getFullYear()));
     setClientLabel('');
     setDescription('');
@@ -61,7 +79,10 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
   const handleEdit = (item: PortfolioWorkItem) => {
     setEditingId(item.id);
     setTitle(item.title);
-    setCategory(item.category);
+    const matchedListed = listedServiceOptions.find(
+      (opt) => normalizeServiceKey(opt) === normalizeServiceKey(item.category),
+    );
+    setCategory(matchedListed || item.category);
     setYear(item.year);
     setClientLabel(item.clientLabel || '');
     setDescription(item.description);
@@ -76,7 +97,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
   const handlePreFillFromWorkLog = (w: WorkItem) => {
     setEditingId(null);
     setTitle(sanitizePlainText(w.description || 'Project Sample', 140));
-    setCategory('Work Sample');
+    setCategory(listedServiceOptions[0] || 'Work Sample');
     setYear(w.date ? String(new Date(w.date).getFullYear()) : String(new Date().getFullYear()));
     setClientLabel('');
     setDescription(sanitizePlainText(w.description || '', 240));
@@ -113,7 +134,9 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ mediaUrl: parsed.mediaUrl }),
       });
-      if (metaRes.ok) meta = (await metaRes.json()) as { thumbnailUrl?: string; mediaType?: PortfolioMediaType; embedUrl?: string };
+      if (metaRes.ok) {
+        meta = (await safeReadJson<{ thumbnailUrl?: string; mediaType?: PortfolioMediaType; embedUrl?: string }>(metaRes)) || undefined;
+      }
       let resolved = resolveWorkMediaChoice(parsed, mediaKind, meta);
       if (mediaKind === 'auto' && resolved.mediaType === 'drive' && (await probeDriveIsImage(parsed.mediaUrl))) {
         resolved = resolveWorkMediaChoice(parsed, 'image', meta);
@@ -201,27 +224,38 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
       <form onSubmit={handleSubmit} className="p-4 rounded-xl bg-bg-app border border-border-default space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input type="text" required placeholder="Project title *" value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} />
-          <input type="text" placeholder="Category (e.g. Reels, Motion)" value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} />
+          {serviceSelectOptions.length > 0 ? (
+            <select
+              aria-label="Service"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className={`${inputCls} cursor-pointer`}
+            >
+              {serviceSelectOptions.map((svcName) => (
+                <option key={svcName} value={svcName}>
+                  {svcName}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              type="text"
+              placeholder="Service (list services first for tabs)"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className={inputCls}
+            />
+          )}
           <input type="text" placeholder="Year (e.g. 2026)" value={year} onChange={(e) => setYear(e.target.value)} className={inputCls} />
           <input type="text" placeholder="Client label (or Confidential client)" value={clientLabel} onChange={(e) => setClientLabel(e.target.value)} className={inputCls} />
         </div>
+        {listedServiceOptions.length === 0 && (
+          <p className="text-xs text-text-secondary">
+            Tip: Add your services to organize portfolio samples into separate tabs per service.
+          </p>
+        )}
         <input type="url" required placeholder="YouTube, Vimeo, Google Drive preview, or HTTPS image URL *" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className={inputCls} />
         <input type="text" maxLength={240} placeholder="One-line description" value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls} />
-
-        <div className="flex flex-wrap items-center gap-4 text-xs text-text-secondary">
-          <label className="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
-            Featured (max 3)
-          </label>
-          <label className="inline-flex items-center gap-1.5">
-            <span>Format:</span>
-            <select aria-label="Media format" value={mediaKind} onChange={(e) => setMediaKind(e.target.value as MediaKindOverride)} className="px-2 py-1 rounded bg-bg-surface-raised border border-border-default text-xs text-text-primary cursor-pointer">
-              <option value="auto">Auto-detect</option>
-              <option value="video">Video</option>
-              <option value="image">Image / Poster</option>
-            </select>
-          </label>
-        </div>
 
         {fromWorkLog && (
           <label className="flex items-start gap-2 p-2.5 rounded-lg bg-bg-surface-raised border border-border-default text-xs text-text-primary cursor-pointer">
@@ -233,7 +267,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
         {error && <p className="text-xs text-accent-critical-critical">{error}</p>}
 
         <div className="flex items-center gap-2">
-          <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary border-0 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg">
+          <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 cursor-pointer transition-colors disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg">
             {editingId ? <CheckCircle2 size={14} /> : <Plus size={14} />}
             {saving ? 'Saving...' : editingId ? 'Update Work' : 'Add Work'}
           </button>
@@ -266,7 +300,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-text-primary truncate">{w.title}</span>
-                  {w.featured && <Star size={12} className="text-text-primary shrink-0" />}
+                  {w.featured && <Star size={12} className="text-[#F59E0B] fill-[#F59E0B] shrink-0" />}
                 </div>
                 <p className="text-xs text-text-secondary truncate">{w.category} • {w.mediaType}</p>
               </div>

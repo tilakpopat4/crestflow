@@ -23,7 +23,8 @@ export function UpgradeSheet() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const timeoutRef = useRef<number | null>(null);
 
-  const canStartTrial = access.state === 'none' && !access.trialUsed;
+  const isPaidOnlyFeature = access.upgradeContext?.action === 'portfolio_premium';
+  const canStartTrial = access.state === 'none' && !access.trialUsed && !isPaidOnlyFeature;
   const activePlanObj = PRO_PLANS.find((p) => p.id === selectedPlan) || PRO_PLANS[2];
   const checkoutModePreview = access.recurringPlansConfigured ? 'subscription' : 'order';
   const disclosureCopy = getPlanDisclosureText(activePlanObj, checkoutModePreview);

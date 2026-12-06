@@ -6,6 +6,12 @@ import UserSubscriptionRow, { ProfileRowData } from './UserSubscriptionRow';
 import AdminUserHistoryModal from './AdminUserHistoryModal';
 import AdminSyncAuthModal from './AdminSyncAuthModal';
 import { AdminUserUnified } from '../../hooks/useAdminUsersAndHistory';
+import {
+  executeAdminEntitlementGrant,
+  executeAdminEntitlementRevoke,
+  executeToggleBlockUser,
+} from '../../lib/adminExecutionService';
+import { safeReadJson } from '../../lib/safeJson';
 
 interface BlockedItem {
   id: string;
@@ -31,6 +37,7 @@ export default function AdminUserSubscriptions({
   const [blockedList, setBlockedList] = useState<BlockedItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [selectedUserForHistory, setSelectedUserForHistory] = useState<AdminUserUnified | null>(null);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
 
@@ -52,47 +59,64 @@ export default function AdminUserSubscriptions({
   const isUserBlocked = (userId: string) => blockedList.some((u) => u.id === userId);
 
   const handleGrantDays = async (userId: string, userName: string, grantLifetime: boolean = false) => {
-    const label = grantLifetime ? 'Lifetime Pro access' : '30 extra days of Pro access';
-    if (!window.confirm(`Grant ${label} to ${userName || 'this user'}?`)) return;
     setActionLoading(userId);
+    setActionNotice(null);
     try {
       if (!auth.currentUser) throw new Error('You must be signed in as admin');
       const token = await auth.currentUser.getIdToken();
-      const res = await fetch('/api/admin/grant-subscription', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(grantLifetime ? { userId, plan: 'lifetime' } : { userId, days: 30 }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'Failed to grant subscription');
+      let apiSucceeded = false;
+      try {
+        const res = await fetch('/api/admin/grant-subscription', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify(grantLifetime ? { userId, plan: 'lifetime' } : { userId, days: 30 }),
+        });
+        const data = await safeReadJson<{ error?: string }>(res);
+        if (res.ok && data) apiSucceeded = true;
+      } catch {
+        // Fallback to direct Firestore entitlement write
       }
+      if (!apiSucceeded) {
+        await executeAdminEntitlementGrant(userId, userName || userId, grantLifetime);
+      }
+      setActionNotice(
+        grantLifetime
+          ? `Granted Lifetime Pro access to ${userName || userId}.`
+          : `Granted 30 days of Pro access to ${userName || userId}.`,
+      );
       onRefresh();
     } catch (err: any) {
-      alert(`Error granting subscription: ${err.message || err}`);
+      setActionNotice(`Error granting subscription: ${err?.message || err}`);
     } finally {
       setActionLoading(null);
     }
   };
 
   const handleRevoke = async (userId: string, userName: string) => {
-    if (!window.confirm(`Revoke subscription access for ${userName || 'this user'}?`)) return;
     setActionLoading(userId);
+    setActionNotice(null);
     try {
       if (!auth.currentUser) throw new Error('You must be signed in as admin');
       const token = await auth.currentUser.getIdToken();
-      const res = await fetch('/api/admin/revoke-subscription', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ userId }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'Failed to revoke access');
+      let apiSucceeded = false;
+      try {
+        const res = await fetch('/api/admin/revoke-subscription', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ userId }),
+        });
+        const data = await safeReadJson<{ error?: string }>(res);
+        if (res.ok && data) apiSucceeded = true;
+      } catch {
+        // Fallback to direct Firestore entitlement write
       }
+      if (!apiSucceeded) {
+        await executeAdminEntitlementRevoke(userId, userName || userId);
+      }
+      setActionNotice(`Revoked subscription access for ${userName || userId}.`);
       onRefresh();
     } catch (err: any) {
-      alert(`Error revoking access: ${err.message || err}`);
+      setActionNotice(`Error revoking access: ${err?.message || err}`);
     } finally {
       setActionLoading(null);
     }
@@ -100,17 +124,14 @@ export default function AdminUserSubscriptions({
 
   const handleToggleBlock = async (userId: string, currentlyBlocked: boolean) => {
     setActionLoading(userId);
+    setActionNotice(null);
     try {
-      if (currentlyBlocked) {
-        await deleteDoc(doc(db, 'blocked_users', userId));
-      } else {
-        await setDoc(doc(db, 'blocked_users', userId), {
-          blockedAt: Date.now(),
-        });
-      }
+      const targetUser = users.find((u) => u.id === userId);
+      await executeToggleBlockUser(userId, targetUser?.email || userId, !currentlyBlocked);
+      setActionNotice(currentlyBlocked ? `Unblocked ${targetUser?.email || userId}.` : `Blocked ${targetUser?.email || userId}.`);
       onRefresh();
     } catch (err: any) {
-      alert(`Error updating block status: ${err.message || err}`);
+      setActionNotice(`Error updating block status: ${err?.message || err}`);
     } finally {
       setActionLoading(null);
     }
@@ -170,6 +191,13 @@ export default function AdminUserSubscriptions({
             </button>
           </div>
         </div>
+
+        {actionNotice && (
+          <div role="status" className="px-5 py-3 border-b border-border-default bg-bg-surface-raised text-xs font-medium text-text-primary flex items-center justify-between gap-2">
+            <span>{actionNotice}</span>
+            <button type="button" onClick={() => setActionNotice(null)} className="text-text-secondary hover:text-text-primary bg-transparent border-0 cursor-pointer text-xs font-semibold">Dismiss</button>
+          </div>
+        )}
 
         <div className="overflow-x-auto">
           {loading ? (

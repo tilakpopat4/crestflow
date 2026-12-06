@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { auth } from '../firebase';
+import { safeReadJson } from './safeJson';
 
 export interface FooterLink {
   id: string;
@@ -29,7 +30,7 @@ export interface FooterConfig {
 export const DEFAULT_FOOTER_CONFIG: FooterConfig = {
   brandName: 'CrestFlow',
   tagline: 'Freelancing client manager',
-  copyrightText: '© 2026 CrestFlow. Built in India by Tilak Popat.',
+  copyrightText: '© 2026 CrestFlow. Built in India.',
   versionText: '1.1.0',
   primaryLinks: [
     { id: 'prod', name: 'Product', url: '/', route: 'dashboard' },
@@ -67,7 +68,10 @@ export function mergeFooterConfig(raw?: Partial<FooterConfig> | null): FooterCon
     ...raw,
     brandName: typeof raw.brandName === 'string' && raw.brandName.trim() ? raw.brandName.trim() : DEFAULT_FOOTER_CONFIG.brandName,
     tagline: typeof raw.tagline === 'string' ? raw.tagline : DEFAULT_FOOTER_CONFIG.tagline,
-    copyrightText: typeof raw.copyrightText === 'string' && raw.copyrightText.trim() ? raw.copyrightText.trim() : DEFAULT_FOOTER_CONFIG.copyrightText,
+    copyrightText:
+      typeof raw.copyrightText === 'string' && raw.copyrightText.trim()
+        ? raw.copyrightText.replace(/\s+by\s+Tilak\s+Popat/gi, '').trim()
+        : DEFAULT_FOOTER_CONFIG.copyrightText,
     versionText: typeof raw.versionText === 'string' && raw.versionText.trim() ? raw.versionText.trim() : DEFAULT_FOOTER_CONFIG.versionText,
     primaryLinks: Array.isArray(raw.primaryLinks)
       ? raw.primaryLinks.map((l) => ({
@@ -168,7 +172,7 @@ export function useFooterConfig() {
     try {
       const res = await fetch('/api/footer-config', { cache: 'no-store' });
       if (res.ok) {
-        const payload = (await res.json()) as { config?: Partial<FooterConfig> | null };
+        const payload = await safeReadJson<{ config?: Partial<FooterConfig> | null }>(res);
         if (payload?.config) {
           const merged = mergeFooterConfig(payload.config);
           setConfig(merged);

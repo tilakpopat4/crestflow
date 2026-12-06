@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { User } from 'firebase/auth';
 import { Client, Invoice, WorkItem } from '../types';
+import { safeReadJson } from '../lib/safeJson';
 import { getPaymentStatusInfo } from '../lib/paymentUtils';
 
 /**
@@ -47,8 +48,10 @@ export function usePaymentDueNotifier(
               }),
             }),
           })
-            .then((res) => res.json())
-            .then(() => localStorage.setItem(storageKey, 'true'))
+            .then((res) => (res.ok ? safeReadJson(res) : null))
+            .then((resData) => {
+              if (resData) localStorage.setItem(storageKey, 'true');
+            })
             .catch((err) => console.warn('Payment due notification dispatch error:', err));
         })
         .catch(() => {});

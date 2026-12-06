@@ -5,9 +5,12 @@ service cloud.firestore {
     // Default-deny catch-all rule
     match /{document=**} { allow read, write: if false; }
 
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
     function isSignedIn() { return request.auth != null && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid)); }
     function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
     function isValidId(id) { return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$'); }
+    function isValidEmailDocId(id) { return id is string && id.size() >= 3 && id.size() <= 200 && id == id.lower() && id.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'); }
 
     function isAdmin() {
       return isSignedIn() && (
@@ -24,13 +27,59 @@ service cloud.firestore {
         && request.auth.token.email != null && request.auth.token.email == clientEmail;
     }
 
-    // Server-written authoritative entitlement check; missing entitlement doc = denied.
+    // Server-written or verified one-time trial entitlement check; missing entitlement doc = denied.
     function entitled(uid) {
       return isSignedIn() && request.auth.uid == uid
         && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid))
         && exists(/databases/$(database)/documents/entitlements/$(uid))
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.status in ['trialing', 'active', 'grace']
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time;
+    }
+
+    // Paid-only subscription check (strictly denies 7-day free trial users from claiming premium features like Portfolio).
+    function paidSubscriber(uid) {
+      return isSignedIn() && request.auth.uid == uid
+        && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/entitlements/$(uid))
+        && get(/databases/$(database)/documents/entitlements/$(uid)).data.status in ['active', 'grace']
+        && get(/databases/$(database)/documents/entitlements/$(uid)).data.plan != 'pro_trial'
+        && (!('billingCycle' in get(/databases/$(database)/documents/entitlements/$(uid)).data)
+          || get(/databases/$(database)/documents/entitlements/$(uid)).data.billingCycle != 'trial')
+        && (
+          get(/databases/$(database)/documents/entitlements/$(uid)).data.plan == 'lifetime'
+          || (
+            get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil is timestamp
+            && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time
+          )
+        );
+    }
+
+    function isValidSelfTrialCreate(data, userId) {
+      return data.keys().hasAll(['userId', 'status', 'plan', 'billingCycle', 'validUntil', 'trialStartedAt', 'trialUsed', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'status', 'plan', 'billingCycle', 'validUntil', 'trialStartedAt', 'trialUsed', 'updatedAt'])
+        && data.userId is string && data.userId == userId && data.userId == request.auth.uid
+        && data.status == 'trialing'
+        && data.plan == 'pro_trial'
+        && data.billingCycle == 'trial'
+        && data.trialUsed == true
+        && data.trialStartedAt == request.time
+        && data.updatedAt == request.time
+        && data.validUntil is timestamp
+        && data.validUntil > request.time
+        && data.validUntil <= request.time + duration.value(8, 'd');
+    }
+
+    function isValidAdminEntitlement(data, userId) {
+      return data.keys().hasAll(['userId', 'status', 'plan', 'validUntil', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'status', 'plan', 'billingCycle', 'validUntil', 'trialStartedAt', 'trialUsed', 'updatedAt'])
+        && data.userId is string && data.userId == userId && isValidId(data.userId)
+        && data.status in ['none', 'trialing', 'active', 'grace', 'expired', 'suspended']
+        && data.plan is string && data.plan.size() >= 1 && data.plan.size() <= 64
+        && (!('billingCycle' in data) || (data.billingCycle is string && data.billingCycle.size() <= 32))
+        && (data.validUntil == null || data.validUntil is timestamp)
+        && (!('trialStartedAt' in data) || data.trialStartedAt == null || data.trialStartedAt is timestamp)
+        && (!('trialUsed' in data) || data.trialUsed is bool)
+        && data.updatedAt == request.time;
     }
 
     function isValidClient(data) {
@@ -73,7 +122,7 @@ service cloud.firestore {
         && (!('freelanceStartDate' in data) || (data.freelanceStartDate is string && data.freelanceStartDate.size() <= 50))
         && (!('workExperienceBio' in data) || (data.workExperienceBio is string && data.workExperienceBio.size() <= 5000))
         && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 250000))
-        && (!('sampleWorks' in data) || (data.sampleWorks is list))
+        && (!('sampleWorks' in data) || (data.sampleWorks is list && data.sampleWorks.size() <= 20))
         && (!('isPublicProfile' in data) || (data.isPublicProfile is bool))
         && (!('gettingStartedDismissed' in data) || (data.gettingStartedDismissed is bool))
         && (!('createdAt' in data) || (data.createdAt is number || data.createdAt is int))
@@ -126,17 +175,119 @@ service cloud.firestore {
         && data.status in ['draft', 'published'] && data.featured is bool;
     }
 
-    // 0. Server-written entitlements, anti-abuse trial claims & token-scoped invoice shares
-    match /entitlements/{userId} { allow read: if isOwner(userId) || isAdmin(); allow write: if false; }
-    match /trialClaims/{claimId} { allow read, write: if false; }
+    function isValidPortfolioLink(data) {
+      return data.keys().hasAll(['handle', 'userId', 'updatedAt'])
+        && data.keys().hasOnly(['handle', 'userId', 'updatedAt'])
+        && data.handle is string && data.handle.size() >= 3 && data.handle.size() <= 30 && isValidId(data.handle)
+        && data.userId is string && data.userId == request.auth.uid
+        && (data.updatedAt is number || data.updatedAt is int);
+    }
+
+    function isValidAdminAuditLog(data, logId) {
+      return data.keys().hasAll(['id', 'action', 'target', 'details', 'actorUid', 'actorEmail', 'status', 'affectedCount', 'createdAt'])
+        && data.keys().hasOnly(['id', 'action', 'target', 'details', 'actorUid', 'actorEmail', 'status', 'affectedCount', 'createdAt'])
+        && data.id is string && data.id == logId && isValidId(data.id)
+        && data.action in [
+          'whitelist_add', 'whitelist_bulk_add', 'whitelist_remove',
+          'user_block', 'user_unblock', 'admin_add', 'admin_remove',
+          'task_create', 'task_update', 'task_delete', 'ai_toggle',
+          'subscription_grant', 'subscription_revoke'
+        ]
+        && data.target is string && data.target.size() >= 1 && data.target.size() <= 200
+        && data.details is string && data.details.size() >= 1 && data.details.size() <= 1000
+        && data.actorUid is string && data.actorUid == request.auth.uid && data.actorUid.size() <= 128
+        && data.actorEmail is string && data.actorEmail.size() >= 3 && data.actorEmail.size() <= 200
+        && data.status in ['success', 'partial', 'failed']
+        && data.affectedCount is int && data.affectedCount >= 0 && data.affectedCount <= 1000
+        && data.createdAt == request.time;
+    }
+
+    function isValidAdminTask(data, taskId) {
+      return data.keys().hasAll(['id', 'title', 'notes', 'category', 'priority', 'status', 'targetEmail', 'createdByUid', 'createdByEmail', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'notes', 'category', 'priority', 'status', 'targetEmail', 'createdByUid', 'createdByEmail', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == taskId && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.notes is string && data.notes.size() <= 1000
+        && data.category in ['access', 'billing', 'moderation', 'content', 'ops']
+        && data.priority in ['low', 'normal', 'urgent']
+        && data.status in ['pending', 'in_progress', 'completed']
+        && data.targetEmail is string && data.targetEmail.size() <= 200
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.createdByEmail is string && data.createdByEmail.size() >= 3 && data.createdByEmail.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidWhitelistDoc(data, email) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'reason', 'createdAt'])
+        && data.email is string && data.email == email && data.email.size() <= 200
+        && (!('reason' in data) || (data.reason is string && data.reason.size() <= 300))
+        && (data.createdAt is number || data.createdAt is int);
+    }
+
+    function isValidAdminUserDoc(data, email) {
+      return data.keys().hasAll(['email', 'role'])
+        && data.keys().hasOnly(['email', 'name', 'role', 'addedBy', 'addedAt'])
+        && data.email is string && data.email == email && data.email.size() <= 200
+        && data.role in ['admin', 'superadmin']
+        && (!('name' in data) || (data.name is string && data.name.size() <= 200))
+        && (!('addedBy' in data) || (data.addedBy is string && data.addedBy.size() <= 200))
+        && (!('addedAt' in data) || (data.addedAt is number || data.addedAt is int));
+    }
+
+    function isValidBlockedUserDoc(data) {
+      return data.keys().hasOnly(['blockedAt', 'blocked', 'reason'])
+        && (!('blockedAt' in data) || (data.blockedAt is number || data.blockedAt is int))
+        && (!('blocked' in data) || data.blocked is bool)
+        && (!('reason' in data) || (data.reason is string && data.reason.size() <= 300));
+    }
+
+    // 0. Authoritative entitlements (one-time 7-day trial atomic claim + admin management), anti-abuse trial claims & token-scoped invoice shares
+    match /entitlements/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if (
+        isSignedIn() && isValidId(userId) && isOwner(userId)
+        && request.auth.token.email_verified == true
+        && isValidSelfTrialCreate(incoming(), userId)
+        && !exists(/databases/$(database)/documents/trialClaims/$(userId))
+        && existsAfter(/databases/$(database)/documents/trialClaims/$(userId))
+      ) || (
+        isSignedIn() && isValidId(userId) && isValidAdminEntitlement(incoming(), userId) && isAdmin()
+      );
+      allow update: if (
+        isSignedIn() && isValidId(userId) && isOwner(userId)
+        && request.auth.token.email_verified == true
+        && existing().status == 'none'
+        && (!('trialUsed' in existing()) || existing().trialUsed == false)
+        && isValidSelfTrialCreate(incoming(), userId)
+        && !exists(/databases/$(database)/documents/trialClaims/$(userId))
+        && existsAfter(/databases/$(database)/documents/trialClaims/$(userId))
+      ) || (
+        isSignedIn() && isValidId(userId) && isValidAdminEntitlement(incoming(), userId) && isAdmin()
+      );
+      allow delete: if false;
+    }
+    match /trialClaims/{claimId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn() && isValidId(claimId) && claimId == request.auth.uid
+        && request.auth.token.email_verified == true
+        && incoming().keys().hasAll(['claimedByUid', 'claimedAt'])
+        && incoming().keys().hasOnly(['claimedByUid', 'claimedAt'])
+        && incoming().claimedByUid == request.auth.uid
+        && incoming().claimedAt == request.time
+        && existsAfter(/databases/$(database)/documents/entitlements/$(request.auth.uid));
+      allow update, delete: if false;
+    }
     match /invoice_shares/{invoiceId} { allow read, write: if false; }
 
     // 1. Clients & 1c. GST Invoice Counters
     match /clients/{clientId} {
       allow read: if isOwner(resource.data.userId) || (('email' in resource.data) && isClient(resource.data.email)) || isAdmin();
-      allow delete: if isOwner(resource.data.userId) && entitled(request.auth.uid);
-      allow create: if isOwner(request.resource.data.userId) && entitled(request.auth.uid) && isValidId(clientId) && isValidClient(request.resource.data);
-      allow update: if isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && entitled(request.auth.uid) && isValidClient(request.resource.data);
+      allow delete: if isOwner(resource.data.userId) && isValidId(clientId) && entitled(request.auth.uid);
+      allow create: if isOwner(request.resource.data.userId) && isValidId(clientId) && isValidClient(request.resource.data) && entitled(request.auth.uid);
+      allow update: if isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && isValidId(clientId) && isValidClient(request.resource.data) && entitled(request.auth.uid);
     }
     match /gst_counters/{counterId} {
       allow read: if isSignedIn() && counterId.matches('^' + request.auth.uid + '_.*');
@@ -146,10 +297,10 @@ service cloud.firestore {
     // 2. Invoices (issued/cancelled GST invoices are immutable except safe status/payment fields)
     match /invoices/{invoiceId} {
       allow read: if isOwner(resource.data.userId) || (('clientEmail' in resource.data) && isClient(resource.data.clientEmail)) || isAdmin();
-      allow delete: if isOwner(resource.data.userId) && entitled(request.auth.uid) && (!('lifecycleStatus' in resource.data) || resource.data.lifecycleStatus == 'draft');
-      allow create: if isOwner(request.resource.data.userId) && entitled(request.auth.uid) && isValidId(invoiceId)
-        && isValidInvoice(request.resource.data) && (!('lifecycleStatus' in request.resource.data) || request.resource.data.lifecycleStatus == 'draft');
-      allow update: if isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && entitled(request.auth.uid) && isValidInvoice(request.resource.data)
+      allow delete: if isOwner(resource.data.userId) && isValidId(invoiceId) && entitled(request.auth.uid) && (!('lifecycleStatus' in resource.data) || resource.data.lifecycleStatus == 'draft');
+      allow create: if isOwner(request.resource.data.userId) && isValidId(invoiceId)
+        && isValidInvoice(request.resource.data) && (!('lifecycleStatus' in request.resource.data) || request.resource.data.lifecycleStatus == 'draft') && entitled(request.auth.uid);
+      allow update: if isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && isValidId(invoiceId) && isValidInvoice(request.resource.data) && entitled(request.auth.uid)
         && (!('lifecycleStatus' in resource.data) || resource.data.lifecycleStatus == 'draft'
           || (resource.data.lifecycleStatus == 'issued' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'lastPaymentDate', 'paymentClaim', 'shareEnabled'])));
     }
@@ -157,10 +308,10 @@ service cloud.firestore {
     // 3. Work Items
     match /workItems/{workItemId} {
       allow read: if isOwner(resource.data.userId) || (('clientEmail' in resource.data) && isClient(resource.data.clientEmail)) || isAdmin();
-      allow delete: if isOwner(resource.data.userId) && entitled(request.auth.uid);
-      allow create: if isOwner(request.resource.data.userId) && entitled(request.auth.uid) && isValidId(workItemId) && isValidWorkItem(request.resource.data);
-      allow update: if (isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && entitled(request.auth.uid) && isValidWorkItem(request.resource.data))
-        || (('clientEmail' in resource.data) && isClient(resource.data.clientEmail)
+      allow delete: if isOwner(resource.data.userId) && isValidId(workItemId) && entitled(request.auth.uid);
+      allow create: if isOwner(request.resource.data.userId) && isValidId(workItemId) && isValidWorkItem(request.resource.data) && entitled(request.auth.uid);
+      allow update: if (isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && isValidId(workItemId) && isValidWorkItem(request.resource.data) && entitled(request.auth.uid))
+        || (isValidId(workItemId) && ('clientEmail' in resource.data) && isClient(resource.data.clientEmail)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approvalStatus', 'comments', 'revisionCount', 'approvedAt', 'updatedAt'])
           && (!('approvalStatus' in request.resource.data) || request.resource.data.approvalStatus in ['pending_review', 'approved', 'changes_requested'])
           && (!('revisionCount' in request.resource.data) || request.resource.data.revisionCount is int));
@@ -182,47 +333,69 @@ service cloud.firestore {
 
     // 4b. Legacy Public Profiles, 4c. Public Portfolio Profiles & Works, 4d. Portfolio Stats
     match /public_profiles/{profileId} {
-      allow read: if true;
-      allow write: if entitled(request.auth.uid) && (request.auth.uid == profileId
+      allow get: if isValidId(profileId);
+      allow list: if resource != null && resource.data.userId is string && resource.data.userId.size() > 0;
+      allow write: if isValidId(profileId) && entitled(request.auth.uid) && (request.auth.uid == profileId
         || (resource != null && 'userId' in resource.data && resource.data.userId == request.auth.uid)
         || (request.resource != null && 'userId' in request.resource.data && request.resource.data.userId == request.auth.uid));
     }
     match /publicProfiles/{username} {
-      allow read: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
-      allow create, update: if isSignedIn() && isOwner(request.resource.data.userId) && entitled(request.auth.uid)
-        && isValidPublicPortfolio(request.resource.data) && (resource == null || resource.data.userId == request.auth.uid);
-      allow delete: if isOwner(resource.data.userId) && entitled(request.auth.uid);
+      allow get: if isValidId(username) && (
+        (resource != null && resource.data.isPublished == true) ||
+        (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid) && paidSubscriber(request.auth.uid)) ||
+        isAdmin()
+      );
+      allow list: if (isSignedIn() && resource != null && resource.data.userId == request.auth.uid && paidSubscriber(request.auth.uid)) || isAdmin();
+      allow create, update: if isSignedIn() && isValidId(username) && isOwner(request.resource.data.userId) && isValidPublicPortfolio(request.resource.data) && paidSubscriber(request.auth.uid)
+        && (resource == null || resource.data.userId == request.auth.uid);
+      allow delete: if isOwner(resource.data.userId) && isValidId(username) && paidSubscriber(request.auth.uid);
       match /works/{workId} {
-        allow read: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
-        allow create, update: if isSignedIn() && isOwner(request.resource.data.userId) && entitled(request.auth.uid)
-          && isValidPortfolioWork(request.resource.data) && (resource == null || resource.data.userId == request.auth.uid);
-        allow delete: if isOwner(resource.data.userId) && entitled(request.auth.uid);
+        allow get: if isValidId(username) && isValidId(workId) && (
+          (resource != null && resource.data.status == 'published' && get(/databases/$(database)/documents/publicProfiles/$(username)).data.isPublished == true) ||
+          (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid) && paidSubscriber(request.auth.uid)) ||
+          isAdmin()
+        );
+        allow list: if isValidId(username) && (
+          (resource != null && resource.data.status == 'published' && get(/databases/$(database)/documents/publicProfiles/$(username)).data.isPublished == true) ||
+          (isSignedIn() && resource != null && resource.data.userId == request.auth.uid && paidSubscriber(request.auth.uid)) ||
+          isAdmin()
+        );
+        allow create, update: if isSignedIn() && isValidId(username) && isOwner(request.resource.data.userId) && isValidId(workId) && isValidPortfolioWork(request.resource.data) && paidSubscriber(request.auth.uid)
+          && (resource == null || resource.data.userId == request.auth.uid);
+        allow delete: if isOwner(resource.data.userId) && isValidId(username) && isValidId(workId) && paidSubscriber(request.auth.uid);
       }
     }
-    match /portfolioStats/{userId} { allow read: if isOwner(userId) || isAdmin(); allow write: if false; }
-    match /portfolioLinks/{linkId} { allow read, write: if false; }
+    match /portfolioStats/{userId} { allow read: if (isOwner(userId) && isValidId(userId) && paidSubscriber(userId)) || isAdmin(); allow write: if false; }
+    match /portfolioLinks/{linkId} {
+      allow get: if isValidId(linkId);
+      allow list: if false;
+      allow create, update: if isSignedIn() && isValidId(linkId) && isValidPortfolioLink(incoming()) && paidSubscriber(request.auth.uid)
+        && (resource == null || resource.data.userId == request.auth.uid)
+        && existsAfter(/databases/$(database)/documents/publicProfiles/$(incoming().handle));
+      allow delete: if false;
+    }
 
     // 5. Notes
     match /notes/{noteId} {
       allow read: if isOwner(resource.data.userId) || isAdmin();
-      allow delete: if isOwner(resource.data.userId) && entitled(request.auth.uid);
-      allow create: if isOwner(request.resource.data.userId) && entitled(request.auth.uid) && isValidId(noteId) && isValidNote(request.resource.data);
-      allow update: if isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && entitled(request.auth.uid) && isValidNote(request.resource.data);
+      allow delete: if isOwner(resource.data.userId) && isValidId(noteId) && entitled(request.auth.uid);
+      allow create: if isOwner(request.resource.data.userId) && isValidId(noteId) && isValidNote(request.resource.data) && entitled(request.auth.uid);
+      allow update: if isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && isValidId(noteId) && isValidNote(request.resource.data) && entitled(request.auth.uid);
     }
 
     // 6. Reviews
     match /reviews/{reviewId} {
       allow read: if (('isApproved' in resource.data) && resource.data.isApproved == true)
         || isOwner(resource.data.userId) || (resource != null && 'reviewerUid' in resource.data && resource.data.reviewerUid == request.auth.uid) || isAdmin();
-      allow delete: if isOwner(resource.data.userId) && entitled(request.auth.uid);
+      allow delete: if isOwner(resource.data.userId) && isValidId(reviewId) && entitled(request.auth.uid);
       allow create: if isSignedIn() && isValidId(reviewId)
         && request.resource.data.keys().hasOnly(['id', 'userId', 'clientId', 'clientName', 'projectName', 'rating', 'feedbackText', 'createdAt', 'isApproved', 'reviewerUid', 'reviewerEmail'])
         && request.resource.data.isApproved == false && request.resource.data.userId is string && request.resource.data.userId != request.auth.uid
         && (!('reviewerUid' in request.resource.data) || request.resource.data.reviewerUid == request.auth.uid)
-        && request.resource.data.clientName is string && request.resource.data.rating is int
+        && request.resource.data.clientName is string && request.resource.data.clientName.size() <= 200 && request.resource.data.rating is int
         && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
         && request.resource.data.feedbackText is string && request.resource.data.feedbackText.size() <= 2000;
-      allow update: if isOwner(resource.data.userId) && entitled(request.auth.uid)
+      allow update: if isOwner(resource.data.userId) && isValidId(reviewId) && entitled(request.auth.uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isApproved']) && request.resource.data.isApproved is bool;
     }
 
@@ -230,7 +403,8 @@ service cloud.firestore {
     match /serviceRequests/{requestId} {
       allow create: if isSignedIn() && isValidId(requestId)
         && request.resource.data.keys().hasOnly(['id', 'userId', 'clientName', 'contactName', 'contactPhone', 'contactEmail', 'projectDetails', 'instagram', 'proposedRate', 'status', 'createdAt', 'submittedByUid', 'submittedByEmail', 'serviceType', 'budgetRange', 'timeline', 'referenceLinks', 'consentGiven'])
-        && request.resource.data.userId is string && request.resource.data.clientName is string
+        && request.resource.data.userId is string && request.resource.data.userId.size() <= 128
+        && request.resource.data.clientName is string && request.resource.data.clientName.size() <= 200
         && request.resource.data.projectDetails is string && request.resource.data.projectDetails.size() <= 2000
         && (!('submittedByUid' in request.resource.data) || request.resource.data.submittedByUid == request.auth.uid)
         && (!('serviceType' in request.resource.data) || (request.resource.data.serviceType is string && request.resource.data.serviceType.size() <= 120))
@@ -239,12 +413,18 @@ service cloud.firestore {
         && (!('referenceLinks' in request.resource.data) || (request.resource.data.referenceLinks is list && request.resource.data.referenceLinks.size() <= 10) || (request.resource.data.referenceLinks is string && request.resource.data.referenceLinks.size() <= 2000))
         && (!('consentGiven' in request.resource.data) || request.resource.data.consentGiven is bool);
       allow read: if isOwner(resource.data.userId) || (resource != null && 'submittedByUid' in resource.data && resource.data.submittedByUid == request.auth.uid) || isAdmin();
-      allow update, delete: if isOwner(resource.data.userId) && entitled(request.auth.uid);
+      allow update, delete: if isOwner(resource.data.userId) && isValidId(requestId) && entitled(request.auth.uid);
     }
 
     // 8. Blocked Users, 9. Connection Diagnostics, 10. System Settings
-    match /blocked_users/{userId} { allow get: if request.auth != null && (request.auth.uid == userId || isAdmin()); allow list, write: if isAdmin(); }
-    match /_connection_test/{docId} { allow read: if isSignedIn(); allow write: if false; }
+    match /blocked_users/{userId} {
+      allow get: if request.auth != null && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isSignedIn() && isValidId(userId) && isValidBlockedUserDoc(incoming()) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(userId) && isAdmin();
+    }
+    match /_connection_test/{docId} { allow get: if isSignedIn() && isValidId(docId); allow list, write: if false; }
+    match /test/{docId} { allow get: if isSignedIn() && isValidId(docId); allow list, write: if false; }
     match /platform_settings/{settingId} { allow read, write: if false; }
     match /system_settings/{settingId} {
       allow read, write: if false;
@@ -259,8 +439,45 @@ service cloud.firestore {
     match /webhook_events/{eventId} { allow read, write: if false; }
     match /processed_events/{eventId} { allow read, write: if false; }
 
-    // 12. Admin Users & Whitelist
-    match /subscription_whitelist/{email} { allow read, write: if isAdmin(); }
-    match /admin_users/{email} { allow read, write: if isAdmin(); }
+    // 12. Admin Users, Whitelist, Audit Logs, and Operational Tasks
+    match /subscription_whitelist/{email} {
+      allow get: if isSignedIn() && isValidEmailDocId(email) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isSignedIn() && isValidEmailDocId(email) && isValidWhitelistDoc(incoming(), email) && isAdmin();
+      allow delete: if isSignedIn() && isValidEmailDocId(email) && isAdmin();
+    }
+    match /admin_users/{email} {
+      allow get: if isSignedIn() && isValidEmailDocId(email) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isSignedIn() && isValidEmailDocId(email) && isValidAdminUserDoc(incoming(), email) && isAdmin();
+      allow delete: if isSignedIn() && isValidEmailDocId(email) && isAdmin();
+    }
+    match /admin_audit_logs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(logId) && isValidAdminAuditLog(incoming(), logId) && isAdmin();
+      allow update, delete: if false;
+    }
+    match /admin_tasks/{taskId} {
+      allow get: if isSignedIn() && isValidId(taskId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(taskId)
+        && isValidAdminTask(incoming(), taskId)
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn() && isValidId(taskId)
+        && isValidAdminTask(incoming(), taskId)
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdByEmail == existing().createdByEmail
+        && incoming().createdAt == existing().createdAt
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'priority', 'updatedAt'])
+        )
+        && isAdmin();
+      allow delete: if isSignedIn() && isValidId(taskId) && isAdmin();
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { db, auth } from '../firebase';
-import { collection, onSnapshot, getDocs, query, where } from 'firebase/firestore';
+import { collection, onSnapshot, getDocs, query, where, limit } from 'firebase/firestore';
+import { handleFirestoreError, OperationType } from '../lib/firestoreError';
 
 export interface AdminUserUnified {
   id: string; // User UID
@@ -77,17 +78,17 @@ export function useAdminUsersAndHistory(isAdmin: boolean) {
       let clientsSnap: any = null;
       let workSnap: any = null;
 
-      try { profilesSnap = await getDocs(collection(db, 'profiles')); } catch (e) { console.warn('profiles err:', e); }
-      try { subsSnap = await getDocs(collection(db, 'subscriptions')); } catch (e) { console.warn('subs err:', e); }
-      try { entSnap = await getDocs(collection(db, 'entitlements')); } catch (e) { console.warn('entitlements err:', e); }
-      try { invoicesSnap = await getDocs(collection(db, 'invoices')); } catch {
-        if (curr?.uid) invoicesSnap = await getDocs(query(collection(db, 'invoices'), where('userId', '==', curr.uid))).catch(() => null);
+      try { profilesSnap = await getDocs(query(collection(db, 'profiles'), limit(200))); } catch (e) { console.warn('profiles err:', e); }
+      try { subsSnap = await getDocs(query(collection(db, 'subscriptions'), limit(200))); } catch (e) { console.warn('subs err:', e); }
+      try { entSnap = await getDocs(query(collection(db, 'entitlements'), limit(200))); } catch (e) { console.warn('entitlements err:', e); }
+      try { invoicesSnap = await getDocs(query(collection(db, 'invoices'), limit(300))); } catch {
+        if (curr?.uid) invoicesSnap = await getDocs(query(collection(db, 'invoices'), where('userId', '==', curr.uid), limit(100))).catch(() => null);
       }
-      try { clientsSnap = await getDocs(collection(db, 'clients')); } catch {
-        if (curr?.uid) clientsSnap = await getDocs(query(collection(db, 'clients'), where('userId', '==', curr.uid))).catch(() => null);
+      try { clientsSnap = await getDocs(query(collection(db, 'clients'), limit(300))); } catch {
+        if (curr?.uid) clientsSnap = await getDocs(query(collection(db, 'clients'), where('userId', '==', curr.uid), limit(100))).catch(() => null);
       }
-      try { workSnap = await getDocs(collection(db, 'workItems')); } catch {
-        if (curr?.uid) workSnap = await getDocs(query(collection(db, 'workItems'), where('userId', '==', curr.uid))).catch(() => null);
+      try { workSnap = await getDocs(query(collection(db, 'workItems'), limit(300))); } catch {
+        if (curr?.uid) workSnap = await getDocs(query(collection(db, 'workItems'), where('userId', '==', curr.uid), limit(100))).catch(() => null);
       }
 
       const userMap = new Map<string, Partial<AdminUserUnified>>();
@@ -276,11 +277,17 @@ export function useAdminUsersAndHistory(isAdmin: boolean) {
   useEffect(() => {
     if (!isAdmin) return;
     const unsub = onSnapshot(
-      collection(db, 'profiles'),
+      query(collection(db, 'profiles'), limit(200)),
       () => {
         fetchAllData();
       },
-      (err) => console.warn('Profiles onSnapshot error in admin hook:', err)
+      (err) => {
+        try {
+          handleFirestoreError(err, OperationType.LIST, 'profiles');
+        } catch (wrapped) {
+          console.warn('Profiles onSnapshot error in admin hook:', wrapped);
+        }
+      }
     );
     return () => unsub();
   }, [isAdmin, fetchAllData]);

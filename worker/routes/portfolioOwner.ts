@@ -1,7 +1,6 @@
 import { Env } from '../types';
-import { jsonResponse, getBearerToken } from './subscription';
-import { verifyFirebaseIdToken } from '../auth';
-import { requireEntitlement } from '../entitlements';
+import { jsonResponse } from './subscription';
+import { requirePaidSubscription } from '../entitlements';
 import { fromFirestoreValue, getGoogleAccessToken, parseServiceAccount, setFirestoreDoc } from '../firestore';
 import { parsePortfolioMediaUrl, isAllowedImageUrl } from '../../src/shared/portfolioEmbeds';
 import { sanitizePlainText, validatePortfolioUsername } from '../../src/shared/portfolioValidation';
@@ -9,14 +8,14 @@ import { resolveAccessibleAccent } from '../../src/shared/portfolioContrast';
 import { PortfolioWorkItem, PublicPortfolioProfile } from '../../src/types/portfolio';
 
 export async function handleGetOwnerPortfolio(request: Request, env: Env, url: URL): Promise<Response> {
-  const token = getBearerToken(request);
-  const user = token ? await verifyFirebaseIdToken(token, env.FIREBASE_PROJECT_ID || 'crestflow-14f4b') : null;
-  if (!user) return jsonResponse({ error: 'Unauthorized' }, 401, request, env);
+  const gate = await requirePaidSubscription(request, env);
+  if (!gate.ok) return gate.response;
+  const user = gate.user;
 
   const check = validatePortfolioUsername(url.searchParams.get('handle') || '');
   if (!check.valid) return jsonResponse({ error: check.error || 'Invalid handle' }, 400, request, env);
 
-  const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
+  const creds = gate.creds;
   const saToken = await getGoogleAccessToken(creds);
   const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
 
@@ -62,7 +61,7 @@ export async function handleGetOwnerPortfolio(request: Request, env: Env, url: U
 }
 
 export async function handleSaveOwnerPortfolio(request: Request, env: Env): Promise<Response> {
-  const gate = await requireEntitlement(request, env);
+  const gate = await requirePaidSubscription(request, env);
   if (!gate.ok) return gate.response;
 
   const body = (await request.json().catch(() => ({}))) as Partial<PublicPortfolioProfile>;
@@ -133,7 +132,7 @@ export async function handleSaveOwnerPortfolio(request: Request, env: Env): Prom
 }
 
 export async function handleSaveOwnerWork(request: Request, env: Env): Promise<Response> {
-  const gate = await requireEntitlement(request, env);
+  const gate = await requirePaidSubscription(request, env);
   if (!gate.ok) return gate.response;
 
   const body = (await request.json().catch(() => ({}))) as { handle?: string; work?: Partial<PortfolioWorkItem> };
@@ -173,7 +172,7 @@ export async function handleSaveOwnerWork(request: Request, env: Env): Promise<R
 }
 
 export async function handleDeleteOwnerWork(request: Request, env: Env, url: URL, workId: string): Promise<Response> {
-  const gate = await requireEntitlement(request, env);
+  const gate = await requirePaidSubscription(request, env);
   if (!gate.ok) return gate.response;
 
   const check = validatePortfolioUsername(url.searchParams.get('handle') || '');

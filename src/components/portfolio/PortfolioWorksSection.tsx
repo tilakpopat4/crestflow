@@ -3,11 +3,15 @@ import { motion, useReducedMotion } from 'motion/react';
 import { Play, Star, Film } from 'lucide-react';
 import { PortfolioTestimonial, PortfolioWorkItem } from '../../types/portfolio';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
+import { PortfolioServiceTab } from '../../shared/portfolioServiceTabs';
 import { packPortfolioWorks } from './portfolioLayoutPacker';
 import { probeDriveIsImage, withAutoplay } from './portfolioMediaHelpers';
 
 interface PortfolioWorksSectionProps {
   works: PortfolioWorkItem[];
+  serviceTabs: PortfolioServiceTab[];
+  activeServiceKey: string;
+  onSelectServiceTab: (key: string) => void;
   testimonials: PortfolioTestimonial[];
   showWorks: boolean;
   showTestimonials: boolean;
@@ -20,6 +24,9 @@ interface PortfolioWorksSectionProps {
 
 export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
   works,
+  serviceTabs,
+  activeServiceKey,
+  onSelectServiceTab,
   testimonials,
   showWorks,
   showTestimonials,
@@ -30,7 +37,6 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
   onSelectWork,
 }) => {
   const reduced = useReducedMotion();
-  const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [playingWorkIds, setPlayingWorkIds] = useState<Record<string, boolean>>({});
   const [detectedPortraits, setDetectedPortraits] = useState<Record<string, boolean>>({});
   const [detectedImages, setDetectedImages] = useState<Record<string, boolean>>({});
@@ -49,22 +55,17 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
     };
   }, [works]);
 
-  const categories = useMemo(() => {
-    const set = new Set<string>();
-    for (const w of works) if (w.category?.trim()) set.add(w.category.trim());
-    return Array.from(set);
-  }, [works]);
-
-  const activeCategory = categories.includes(selectedCategory) ? selectedCategory : (categories[0] || '');
+  const activeTab = useMemo(
+    () => serviceTabs.find((tab) => tab.key === activeServiceKey) || serviceTabs[0] || null,
+    [serviceTabs, activeServiceKey],
+  );
 
   const filtered = useMemo(() => {
-    const list = !activeCategory
-      ? works
-      : works.filter((w) => w.category?.trim() === activeCategory);
+    const list = activeTab ? activeTab.works : works;
     return [...list]
       .map((w) => (detectedPortraits[w.id] && !w.isPortrait ? { ...w, isPortrait: true } : w))
       .sort((a, b) => a.order - b.order);
-  }, [works, activeCategory, detectedPortraits]);
+  }, [works, activeTab, detectedPortraits]);
 
   const layoutBlocks = useMemo(() => packPortfolioWorks(filtered), [filtered]);
 
@@ -135,7 +136,8 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
               if (item.embedUrl) {
                 setPlayingWorkIds((prev) => ({ ...prev, [item.id]: true }));
               } else {
-                onSelectWork(works.findIndex((w) => w.id === item.id), e.currentTarget);
+                const targetIdx = filtered.findIndex((w) => w.id === item.id);
+                onSelectWork(targetIdx >= 0 ? targetIdx : 0, e.currentTarget);
               }
             }}
             className="relative w-full h-full cursor-pointer block text-left border-0 bg-transparent p-0"
@@ -171,24 +173,32 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                 Click any project to watch or inspect in full view.
               </p>
             </div>
-            {categories.length > 1 && (
-              <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter works by category">
-                {categories.map((cat) => {
-                  const active = activeCategory === cat;
+            {serviceTabs.length > 0 && (
+              <div
+                className="inline-flex items-center gap-1 p-1 rounded-lg border overflow-x-auto max-w-full"
+                style={{ backgroundColor: tokens.surface, borderColor: tokens.border }}
+                role="tablist"
+                aria-label="Filter work samples by service"
+              >
+                {serviceTabs.map((tab) => {
+                  const active = activeTab?.key === tab.key;
                   return (
                     <button
-                      key={cat}
+                      key={tab.key}
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      onClick={() => setSelectedCategory(cat)}
-                      className="px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                      onClick={() => onSelectServiceTab(tab.key)}
+                      className="px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                       style={{
-                        backgroundColor: active ? accent : tokens.surface,
-                        color: active ? onAccent : tokens.text,
+                        backgroundColor: active ? accent : 'transparent',
+                        color: active ? onAccent : tokens.muted,
                       }}
                     >
-                      {cat}
+                      {tab.label}{' '}
+                      <span className="font-mono tabular-nums text-[11px] opacity-80">
+                        ({tab.works.length})
+                      </span>
                     </button>
                   );
                 })}
@@ -269,7 +279,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
               <blockquote key={t.id} className="rounded-xl p-5 border space-y-3" style={{ backgroundColor: tokens.surface, borderColor: tokens.border }}>
                 <div className="flex items-center gap-1" aria-label={`${t.rating} out of 5 stars`}>
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} size={13} fill={i < t.rating ? accent : 'none'} style={{ color: i < t.rating ? accent : tokens.border }} aria-hidden="true" />
+                    <Star key={i} size={13} fill={i < t.rating ? '#F59E0B' : 'none'} style={{ color: i < t.rating ? '#F59E0B' : 'rgba(245, 158, 11, 0.35)' }} aria-hidden="true" />
                   ))}
                 </div>
                 <p className="text-sm leading-relaxed">“{t.feedbackText}”</p>

@@ -1,6 +1,7 @@
 import { UserProfile } from '../types';
 import { db } from '../firebase';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
+import { safeReadJson } from './safeJson';
 
 export interface PublicProfileLookupResult {
   profile: UserProfile;
@@ -26,13 +27,13 @@ export async function lookupPublicProfileWithStatus(
   try {
     const apiRes = await fetch(`/api/public-profile?handle=${encodeURIComponent(rawIdent)}`);
     if (apiRes.ok) {
-      const json = (await apiRes.json()) as {
+      const json = await safeReadJson<{
         success?: boolean;
         profile?: UserProfile;
         acceptingRequests?: boolean;
         stats?: { clientsCount?: number };
-      };
-      if (json.success && json.profile) {
+      }>(apiRes);
+      if (json?.success && json.profile) {
         return {
           profile: json.profile,
           acceptingRequests: json.acceptingRequests !== false,

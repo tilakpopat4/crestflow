@@ -3,7 +3,6 @@ import { User as FirebaseUser } from 'firebase/auth';
 import { UserProfile } from '../types';
 import { SubscriptionState } from '../hooks/useSubscription';
 import { useAccess } from '../hooks/useAccess';
-import { useAdminAuth } from '../hooks/useAdminAuth';
 import ProfileNavSidebar, { SettingsSectionId } from './profile/ProfileNavSidebar';
 import ProfilePublicSection from './profile/ProfilePublicSection';
 import ProfileInvoicingSection from './profile/ProfileInvoicingSection';
@@ -11,11 +10,11 @@ import { ProfileGstSection } from './profile/ProfileGstSection';
 import ProfilePreferencesCard from './profile/ProfilePreferencesCard';
 import ProfileSubscriptionSection from './profile/ProfileSubscriptionSection';
 import ProfileDangerSection from './profile/ProfileDangerSection';
-import AdminHeroManager from './admin/AdminHeroManager';
 import { getUserHandle, cleanUsername } from '../lib/userHandle';
 import { isValidUpiId } from '../lib/upiQr';
 import { ProfileSkeleton } from './skeletons';
 import { useAiSummarizerConfig } from '../lib/aiConfig';
+import AccessStatusBadgeButton from './header/AccessStatusBadgeButton';
 
 interface ProfilePageProps {
   user: FirebaseUser;
@@ -39,7 +38,6 @@ export default function ProfilePage({
   onOpenSubscriptionModal,
 }: ProfilePageProps) {
   const { isEnabled: isAiEnabled } = useAiSummarizerConfig();
-  const { isAdmin } = useAdminAuth(user);
   const access = useAccess();
 
   // Live form state
@@ -221,11 +219,14 @@ export default function ProfilePage({
 
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 w-full min-w-0 flex-1">
-      <div className="pb-2">
-        <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">Settings</h1>
-        <p className="mt-1 text-xs sm:text-sm text-text-secondary">
-          Profile, payouts, and plan.
-        </p>
+      <div className="pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">Settings</h1>
+          <p className="mt-1 text-xs sm:text-sm text-text-secondary">
+            Profile, payouts, and plan.
+          </p>
+        </div>
+        <AccessStatusBadgeButton onOpenSubscriptionModal={onOpenSubscriptionModal} />
       </div>
 
       {error && (
@@ -240,7 +241,6 @@ export default function ProfilePage({
           activeSection={activeSection}
           onSelectSection={handleSelectNav}
           hasSubscription={Boolean(subscriptionState?.isSubscriptionFeatureEnabled)}
-          isAdmin={isAdmin}
         />
 
         <div className="min-w-0 space-y-8">
@@ -270,9 +270,6 @@ export default function ProfilePage({
           )}
           {subscriptionState && (
             <ProfileSubscriptionSection subscriptionState={subscriptionState} onOpenSubscriptionModal={onOpenSubscriptionModal} />
-          )}
-          {isAdmin && (
-            <section id="section-landing" className="pt-8 space-y-4"><AdminHeroManager /></section>
           )}
           <ProfileDangerSection user={user} />
         </div>

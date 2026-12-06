@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../firebase';
-import { collection, onSnapshot, doc, setDoc, deleteDoc } from 'firebase/firestore';
+import { collection, onSnapshot, doc, setDoc, deleteDoc, limit, query } from 'firebase/firestore';
 import { UserPlus, Trash2, RefreshCw } from 'lucide-react';
+import { handleFirestoreError, OperationType } from '../../lib/firestoreError';
+import { logAdminAudit } from '../../lib/adminExecutionService';
 
 interface WhitelistRow {
   id: string;
@@ -26,7 +28,7 @@ export default function AdminWhitelistManager() {
   useEffect(() => {
     setLoading(true);
     const unsub = onSnapshot(
-      collection(db, 'subscription_whitelist'),
+      query(collection(db, 'subscription_whitelist'), limit(200)),
       (snapshot) => {
         const items: WhitelistRow[] = [];
         snapshot.forEach((d) => {
@@ -43,7 +45,11 @@ export default function AdminWhitelistManager() {
         setLoading(false);
       },
       (err) => {
-        console.warn('Error loading whitelist:', err);
+        try {
+          handleFirestoreError(err, OperationType.LIST, 'subscription_whitelist');
+        } catch (wrapped) {
+          console.warn('Error loading whitelist:', wrapped);
+        }
         setLoading(false);
       }
     );
@@ -58,28 +64,45 @@ export default function AdminWhitelistManager() {
 
     setIsSubmitting(true);
     try {
+      const reason = newReason.trim().slice(0, 300) || 'Approved by Admin';
       await setDoc(doc(db, 'subscription_whitelist', cleanEmail), {
         email: cleanEmail,
-        reason: newReason.trim() || 'Approved by Admin',
+        reason,
         createdAt: Date.now()
       });
+      await logAdminAudit({
+        action: 'whitelist_add',
+        target: cleanEmail,
+        details: reason,
+      }).catch(() => {});
       setNewEmail('');
       setNewReason('');
     } catch (err: any) {
-      alert(`Error adding email: ${err.message || err}`);
+      try {
+        handleFirestoreError(err, OperationType.WRITE, `subscription_whitelist/${cleanEmail}`);
+      } catch (wrapped) {
+        console.error(wrapped);
+      }
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleRemove = async (id: string, email: string) => {
-    if (!window.confirm(`Revoke VIP free access for ${email}?`)) return;
-
     setActionLoading(id);
     try {
       await deleteDoc(doc(db, 'subscription_whitelist', id));
+      await logAdminAudit({
+        action: 'whitelist_remove',
+        target: email,
+        details: 'Revoked VIP whitelist access',
+      }).catch(() => {});
     } catch (err: any) {
-      alert(`Error removing email: ${err.message || err}`);
+      try {
+        handleFirestoreError(err, OperationType.DELETE, `subscription_whitelist/${id}`);
+      } catch (wrapped) {
+        console.error(wrapped);
+      }
     } finally {
       setActionLoading(null);
     }

@@ -65,7 +65,7 @@ export const ReviewsToolbar: React.FC<ReviewsToolbarProps> = ({
             }`}
           >
             <span className="font-mono tabular-nums">{r}</span>
-            <Star className="w-3 h-3 fill-text-primary text-text-primary shrink-0" />
+            <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B] shrink-0" />
           </button>
         ))}
       </div>

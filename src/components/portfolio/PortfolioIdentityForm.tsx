@@ -54,8 +54,23 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
       <textarea rows={2} placeholder="Highlights (one per line, e.g. 20+ campaigns delivered)" value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} className={inputCls} />
 
       <div className="space-y-2">
+        <label className="block text-xs font-semibold text-text-secondary">Services (creates tabs for your sample works)</label>
         <div className="flex flex-wrap gap-2">
-          <input type="text" placeholder="Service name" value={svcName} onChange={(e) => setSvcName(e.target.value)} className={`${inputCls} sm:w-48`} />
+          <input
+            type="text"
+            placeholder="Service name (e.g. Reels Editing)"
+            value={svcName}
+            onChange={(e) => setSvcName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              if (!svcName.trim()) return;
+              const item: PortfolioServiceItem = { id: crypto.randomUUID(), name: sanitizePlainText(svcName, 60), startingPriceInr: svcRate ? Number(svcRate) : undefined };
+              setForm({ ...form, services: [...form.services, item] });
+              setSvcName(''); setSvcRate('');
+            }}
+            className={`${inputCls} sm:w-48`}
+          />
           <input type="number" placeholder="Starting ₹ (optional)" value={svcRate} onChange={(e) => setSvcRate(e.target.value)} className={`${inputCls} sm:w-40`} />
           <button type="button" onClick={() => {
             if (!svcName.trim()) return;

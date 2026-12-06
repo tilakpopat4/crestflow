@@ -1,5 +1,6 @@
 import { auth, googleProvider } from '../firebase';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { safeReadJson } from './safeJson';
 
 let cachedGmailAccessToken: string | null = null;
 
@@ -172,8 +173,8 @@ export async function sendEmailWithPdfAttachment(params: SendEmailParams): Promi
       throw new Error(errData?.error?.message || `Gmail API error (${response.status})`);
     }
 
-    const resJson = await response.json();
-    return { success: true, id: resJson.id };
+    const resJson = await safeReadJson<{ id?: string }>(response);
+    return { success: true, id: resJson?.id };
   } catch (error: any) {
     console.error("Gmail send error:", error);
     return { success: false, error: error?.message || String(error) };

@@ -8,28 +8,52 @@ import { computePortfolioCompleteness, sanitizePlainText, validatePortfolioUsern
 import { isAllowedImageUrl, sanitizeExternalHttpsUrl } from '../../shared/portfolioEmbeds';
 import { useAccess } from '../../hooks/useAccess';
 import { useFirestore } from '../../hooks/useFirestore';
+import { usePortfolioRequests } from '../../hooks/usePortfolioRequests';
 import { getUserHandle } from '../../lib/userHandle';
 import { SITE_URL } from '../../lib/siteConfig';
+import { deleteOwnerWork, loadOwnerPortfolio, saveOwnerPortfolio, saveOwnerWork } from '../../lib/portfolioApi';
 import { SAMPLE_WORK_ITEMS } from '../../data/sampleWorkspaceData';
 import { PortfolioIdentityForm } from './PortfolioIdentityForm';
 import { PortfolioWorksManager } from './PortfolioWorksManager';
 import { PortfolioSetupWizard } from './PortfolioSetupWizard';
 import { PortfolioDetailsSummary } from './PortfolioDetailsSummary';
+import { PortfolioProGate } from './PortfolioProGate';
+import { PortfolioRequestsPanel } from './PortfolioRequestsPanel';
 import { PortfolioEditorSkeleton } from '../skeletons';
+
+export type PortfolioSubTab = 'portfolio' | 'requests';
 
 interface PortfolioEditorPageProps {
   user: User;
   profile: UserProfile | null;
+  initialSubTab?: PortfolioSubTab;
+  onNavigateToClients?: () => void;
 }
 
 type PortfolioViewMode = 'wizard' | 'summary' | 'edit';
 
-export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPageProps) {
+export default function PortfolioEditorPage({
+  user,
+  profile,
+  initialSubTab = 'portfolio',
+  onNavigateToClients,
+}: PortfolioEditorPageProps) {
   const access = useAccess();
+  const isPaidSubscriber = access.isPaidSubscriber;
   const isExploring = access.state === 'none';
+  const [activeSubTab, setActiveSubTab] = useState<PortfolioSubTab>(initialSubTab);
   const handle = useMemo(() => getUserHandle(profile, user), [profile, user]);
-  const { data: fsWorkLogItems } = useFirestore<WorkItem>('workItems', !isExploring ? user.uid : undefined);
+  const { data: fsWorkLogItems } = useFirestore<WorkItem>('workItems', isPaidSubscriber ? user.uid : undefined);
   const workLogItems = isExploring ? SAMPLE_WORK_ITEMS : fsWorkLogItems;
+  const requests = usePortfolioRequests({
+    userId: user.uid,
+    enabled: isPaidSubscriber,
+    onNavigateToClients,
+  });
+
+  useEffect(() => {
+    setActiveSubTab(initialSubTab);
+  }, [initialSubTab]);
 
   const [form, setForm] = useState<PublicPortfolioProfile>(() => ({
     userId: user.uid, username: handle, isPublished: false, searchIndexable: false,
@@ -53,25 +77,23 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
-    if (!handle || isExploring) {
+    if (!handle || !isPaidSubscriber) {
       setLoadingProfile(false);
       return;
     }
     let active = true;
-    user.getIdToken()
-      .then((tok) => fetch(`/api/portfolio/me?handle=${encodeURIComponent(handle)}`, { headers: { Authorization: `Bearer ${tok}` } }))
-      .then((r) => r.json())
-      .then((j: { success?: boolean; profile?: PublicPortfolioProfile | null; works?: PortfolioWorkItem[] }) => {
-        if (!active || !j.success) return;
-        if (j.profile) {
-          setForm((prev) => ({ ...prev, ...j.profile, username: handle, userId: user.uid }));
-          setSkillsText((j.profile.skills || []).join(', '));
-          setHighlightsText((j.profile.highlights || []).join('\n'));
+    loadOwnerPortfolio(user, handle)
+      .then((res) => {
+        if (!active) return;
+        if (res.profile) {
+          setForm((prev) => ({ ...prev, ...res.profile, username: handle, userId: user.uid }));
+          setSkillsText((res.profile.skills || []).join(', '));
+          setHighlightsText((res.profile.highlights || []).join('\n'));
           setViewMode('summary');
         } else {
           setViewMode('wizard');
         }
-        if (Array.isArray(j.works)) setWorks(j.works);
+        setWorks(res.works);
       })
       .catch(() => { })
       .finally(() => {
@@ -80,7 +102,7 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
     return () => {
       active = false;
     };
-  }, [handle, user, isExploring]);
+  }, [handle, user, isPaidSubscriber]);
 
   const { accent } = resolveAccessibleAccent('#E1002D', 'studio_dark');
   const completeness = computePortfolioCompleteness({
@@ -94,7 +116,7 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
   });
 
   const saveProfileDoc = async (overrides?: Partial<PublicPortfolioProfile>): Promise<boolean> => {
-    if (!access.requireAccess('publish_portal', 'Upgrade or start a trial to save your public portfolio.')) return false;
+    if (!access.requirePaidPlan('portfolio_premium')) return false;
     const uCheck = validatePortfolioUsername(handle);
     if (!uCheck.valid) {
       setMsg(uCheck.error || 'Invalid username.');
@@ -130,15 +152,8 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
         },
         updatedAt: Date.now(),
       };
-      const tok = await user.getIdToken();
-      const res = await fetch('/api/portfolio/me', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(next),
-      });
-      const json = (await res.json()) as { success?: boolean; profile?: PublicPortfolioProfile; error?: string };
-      if (!res.ok || !json.success) throw new Error(json.error || 'Save failed.');
-      setForm(json.profile || next);
+      const saved = await saveOwnerPortfolio(user, uCheck.handle, next);
+      setForm(saved);
       setMsg('Portfolio saved.');
       setViewMode('summary');
       return true;
@@ -151,43 +166,26 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
   };
 
   const handleSaveWork = async (item: PortfolioWorkItem) => {
-    if (!access.requireAccess('publish_portal', 'Activate a plan to save portfolio works.')) return;
-    const tok = await user.getIdToken();
-    const res = await fetch('/api/portfolio/works', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ handle, work: item }),
-    });
-    const json = (await res.json()) as { success?: boolean; work?: PortfolioWorkItem; error?: string };
-    if (!res.ok || !json.success) throw new Error(json.error || 'Failed to save work item.');
-    const saved = json.work || item;
+    if (!access.requirePaidPlan('portfolio_premium')) return;
+    const saved = await saveOwnerWork(user, handle, item);
     setWorks((prev) => [...prev.filter((w) => w.id !== saved.id), saved].sort((a, b) => a.order - b.order));
   };
 
   const handleDeleteWork = async (id: string) => {
-    if (!access.requireAccess('publish_portal', 'Activate a plan to delete portfolio works.')) return;
-    const tok = await user.getIdToken();
-    const res = await fetch(`/api/portfolio/works/${encodeURIComponent(id)}?handle=${encodeURIComponent(handle)}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${tok}` },
-    });
-    if (!res.ok) throw new Error('Failed to delete work item.');
+    if (!access.requirePaidPlan('portfolio_premium')) return;
+    await deleteOwnerWork(user, handle, id);
     setWorks((prev) => prev.filter((w) => w.id !== id));
   };
 
   const handleReorderWorks = async (next: PortfolioWorkItem[]) => {
+    if (!access.requirePaidPlan('portfolio_premium')) return;
     setWorks(next);
-    const tok = await user.getIdToken();
-    await Promise.all(
-      next.map((w) =>
-        fetch('/api/portfolio/works', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ handle, work: w }),
-        }),
-      ),
-    );
+    await Promise.all(next.map((w) => saveOwnerWork(user, handle, w)));
   };
+
+  if (!isPaidSubscriber) {
+    return <PortfolioProGate />;
+  }
 
   const portfolioUrl = form.portfolioId ? `${SITE_URL}/portfolio/${form.portfolioId}` : '';
   const inputCls = 'w-full px-3 py-2 bg-input-bg border border-input-border focus:border-input-border-focus rounded-lg text-sm text-input-fg placeholder:text-input-placeholder';
@@ -198,12 +196,54 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Portfolio</h1>
           <p className="text-sm text-text-secondary">
-            {form.portfolioId ? `Private share link: /portfolio/${form.portfolioId}` : 'Build your portfolio step by step to generate a private share link'}
+            {activeSubTab === 'requests'
+              ? 'Incoming client inquiries submitted through your portfolio'
+              : form.portfolioId
+              ? `Private share link: /portfolio/${form.portfolioId}`
+              : 'Build your portfolio step by step to generate a private share link'}
           </p>
         </div>
 
-        {viewMode === 'summary' && (
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            role="tablist"
+            aria-label="Portfolio sections"
+            className="inline-flex items-center gap-1 p-1 rounded-lg bg-bg-surface border border-border-default"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSubTab === 'portfolio'}
+              onClick={() => setActiveSubTab('portfolio')}
+              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer border-0 ${
+                activeSubTab === 'portfolio'
+                  ? 'bg-bg-surface-raised text-text-primary'
+                  : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
+              }`}
+            >
+              Portfolio
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSubTab === 'requests'}
+              onClick={() => setActiveSubTab('requests')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer border-0 ${
+                activeSubTab === 'requests'
+                  ? 'bg-bg-surface-raised text-text-primary'
+                  : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
+              }`}
+            >
+              <span>Requests</span>
+              {requests.pendingCount > 0 && (
+                <span className="font-mono tabular-nums text-[11px] opacity-80">
+                  ({requests.pendingCount})
+                </span>
+              )}
+            </button>
+          </div>
+
+          {activeSubTab === 'portfolio' && viewMode === 'summary' && (
             <button
               type="button"
               onClick={() => void saveProfileDoc({ isPublished: !form.isPublished })}
@@ -213,33 +253,44 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
               {form.isPublished ? <Globe size={14} className="text-text-primary" /> : <Lock size={14} className="text-text-primary" />}
               {form.isPublished ? 'Published (Unpublish)' : 'Unpublished (Publish)'}
             </button>
-          </div>
-        )}
+          )}
 
-        {viewMode === 'edit' && (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setViewMode('summary')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer"
-            >
-              <X size={14} /> Cancel
-            </button>
-            <button
-              type="button"
-              onClick={() => void saveProfileDoc()}
-              disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-btn-critical-bg text-btn-critical-fg border-0 cursor-pointer"
-            >
-              <Save size={14} /> {saving ? 'Saving...' : 'Save Changes'}
-            </button>
-          </div>
-        )}
+          {activeSubTab === 'portfolio' && viewMode === 'edit' && (
+            <>
+              <button
+                type="button"
+                onClick={() => setViewMode('summary')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer"
+              >
+                <X size={14} /> Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void saveProfileDoc()}
+                disabled={saving}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-btn-critical-bg text-btn-critical-fg border-0 cursor-pointer"
+              >
+                <Save size={14} /> {saving ? 'Saving...' : 'Save Changes'}
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
-      {msg && <p className="text-xs font-medium text-text-primary">{msg}</p>}
+      {activeSubTab === 'portfolio' && msg && (
+        <p className="text-xs font-medium text-text-primary">{msg}</p>
+      )}
 
-      {loadingProfile ? (
+      {activeSubTab === 'requests' ? (
+        <PortfolioRequestsPanel
+          serviceRequests={requests.serviceRequests}
+          loading={requests.loading}
+          onAccept={requests.handleAcceptRequest}
+          onDecline={requests.handleDeclineRequest}
+          onRestore={requests.handleRestoreRequest}
+          onNavigateToClients={onNavigateToClients}
+        />
+      ) : loadingProfile ? (
         <PortfolioEditorSkeleton />
       ) : viewMode === 'wizard' ? (
         <PortfolioSetupWizard
@@ -284,6 +335,7 @@ export default function PortfolioEditorPage({ user, profile }: PortfolioEditorPa
           <div className="p-5 rounded-xl bg-bg-surface border border-border-default">
             <PortfolioWorksManager
               user={user}
+              services={form.services}
               works={works}
               workLogItems={workLogItems}
               onSaveWork={handleSaveWork}

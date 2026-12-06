@@ -1,3 +1,5 @@
+import { safeReadJson } from './safeJson';
+
 let cachedWorkLogsFolderId: string | null = null;
 
 /**
@@ -27,8 +29,8 @@ export async function getOrCreateWorkLogsFolder(token: string): Promise<string> 
     });
 
     if (searchRes.ok) {
-      const data = (await searchRes.json()) as { files?: Array<{ id: string; name: string }> };
-      if (data.files && data.files.length > 0 && data.files[0]?.id) {
+      const data = await safeReadJson<{ files?: Array<{ id: string; name: string }> }>(searchRes);
+      if (data?.files && data.files.length > 0 && data.files[0]?.id) {
         cachedWorkLogsFolderId = data.files[0].id;
         return cachedWorkLogsFolderId;
       }
@@ -55,7 +57,10 @@ export async function getOrCreateWorkLogsFolder(token: string): Promise<string> 
     throw new Error(`Failed to create 'Work Logs' folder on Google Drive: ${errText || createRes.statusText}`);
   }
 
-  const folderData = (await createRes.json()) as { id: string };
+  const folderData = await safeReadJson<{ id?: string }>(createRes);
+  if (!folderData?.id) {
+    throw new Error("Google Drive returned an empty folder response while creating 'Work Logs'.");
+  }
   cachedWorkLogsFolderId = folderData.id;
   return cachedWorkLogsFolderId;
 }

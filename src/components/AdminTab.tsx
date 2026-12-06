@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { db, auth, googleProvider } from '../firebase';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, limit, query } from 'firebase/firestore';
 import { signInWithPopup, signOut, User } from 'firebase/auth';
-import { Users, UserCheck, ShieldCheck, RefreshCw, ArrowLeft, LogOut, Mail, History, Globe, Compass, CreditCard, LayoutTemplate } from 'lucide-react';
+import { Users, UserCheck, ShieldCheck, RefreshCw, ArrowLeft, LogOut, Mail, History, Globe, Compass, CreditCard, LayoutTemplate, Zap } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import AdminQuickExecute from './admin/AdminQuickExecute';
 import AdminWhitelistManager from './admin/AdminWhitelistManager';
 import AdminUserSubscriptions from './admin/AdminUserSubscriptions';
 import AdminUsersManager from './admin/AdminUsersManager';
@@ -18,8 +19,10 @@ import { useSubscriptionConfig } from '../lib/subscriptionConfig';
 import { useAiSummarizerConfig } from '../lib/aiConfig';
 import { useAdminAuth } from '../hooks/useAdminAuth';
 import { useAdminUsersAndHistory } from '../hooks/useAdminUsersAndHistory';
+import { logAdminAudit } from '../lib/adminExecutionService';
+import { handleFirestoreError, OperationType } from '../lib/firestoreError';
 
-type AdminSection = 'subscriptions' | 'plans' | 'hero' | 'history' | 'whitelist' | 'admins' | 'email' | 'footer' | 'sitemap';
+type AdminSection = 'execute' | 'subscriptions' | 'plans' | 'hero' | 'history' | 'whitelist' | 'admins' | 'email' | 'footer' | 'sitemap';
 
 interface AdminTabProps {
   user?: User | null;
@@ -37,7 +40,8 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
   const [togglingSubscription, setTogglingSubscription] = useState(false);
   const { isEnabled: isAiEnabled, setEnabled: setAiEnabled } = useAiSummarizerConfig();
   const [togglingAi, setTogglingAi] = useState(false);
-  const [activeSection, setActiveSection] = useState<AdminSection>('subscriptions');
+  const [activeSection, setActiveSection] = useState<AdminSection>('execute');
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   const { users, stats: unifiedStats, loading: loadingUnified, refresh: refreshUnified } =
@@ -47,10 +51,14 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
   const fetchWhitelistStats = async () => {
     if (!isAdmin) return;
     try {
-      const wlSnap = await getDocs(collection(db, 'subscription_whitelist'));
+      const wlSnap = await getDocs(query(collection(db, 'subscription_whitelist'), limit(200)));
       setWhitelistCount(wlSnap.size);
     } catch (err) {
-      console.warn('Error fetching Firestore whitelist stats:', err);
+      try {
+        handleFirestoreError(err, OperationType.LIST, 'subscription_whitelist');
+      } catch (wrapped) {
+        console.warn('Error fetching Firestore whitelist stats:', wrapped);
+      }
     }
   };
 
@@ -61,14 +69,21 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
   const handleToggleSubscription = async (newVal: boolean) => {
     setTogglingSubscription(true);
     try { await setSubscriptionEnabled(newVal); }
-    catch (err) { console.error('Failed to toggle subscription:', err); alert('Failed to update subscription status. Please try again.'); }
+    catch (err) { console.error('Failed to toggle subscription:', err); setStatusMessage('Failed to update subscription status.'); }
     finally { setTogglingSubscription(false); }
   };
 
   const handleToggleAi = async (newVal: boolean) => {
     setTogglingAi(true);
-    try { await setAiEnabled(newVal); }
-    catch (err) { console.error('Failed to toggle AI summarizer:', err); alert('Failed to update AI summarizer status. Please try again.'); }
+    try {
+      await setAiEnabled(newVal);
+      await logAdminAudit({
+        action: 'ai_toggle',
+        target: 'ai_config',
+        details: `Set AI Summarizer to ${newVal ? 'ON' : 'OFF'}`,
+      }).catch(() => {});
+    }
+    catch (err) { console.error('Failed to toggle AI summarizer:', err); setStatusMessage('Failed to update AI summarizer status.'); }
     finally { setTogglingAi(false); }
   };
 
@@ -76,7 +91,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
 
   const handleSwitchAccount = async () => {
     try { await signOut(auth); await signInWithPopup(auth, googleProvider); }
-    catch (err: any) { if (err?.code !== 'auth/popup-closed-by-user') alert(`Sign in error: ${err.message}`); }
+    catch (err: any) { if (err?.code !== 'auth/popup-closed-by-user') setStatusMessage(`Sign in error: ${err?.message || 'Unable to sign in.'}`); }
   };
 
   const handleSignOut = async () => {
@@ -89,6 +104,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
   }
 
   const navItems = [
+    { id: 'execute' as const, label: 'Quick Execute', icon: Zap },
     { id: 'subscriptions' as const, label: 'User Subscriptions', icon: Users },
     { id: 'plans' as const, label: 'Plans & Wall', icon: CreditCard },
     { id: 'hero' as const, label: 'Hero & Landing', icon: LayoutTemplate },
@@ -139,6 +155,13 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
           </button>
         </div>
       </div>
+
+      {statusMessage && (
+        <div role="status" className="px-4 py-3 rounded-xl bg-bg-surface border border-input-border-error text-xs font-medium text-accent-critical flex items-center justify-between gap-2">
+          <span>{statusMessage}</span>
+          <button type="button" onClick={() => setStatusMessage(null)} className="text-text-secondary hover:text-text-primary bg-transparent border-0 cursor-pointer text-xs font-semibold">Dismiss</button>
+        </div>
+      )}
 
       {/* Platform Feature Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -275,6 +298,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
             exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
             transition={{ duration: 0.16, ease: [0.25, 1, 0.5, 1] }}
           >
+            {activeSection === 'execute' && <AdminQuickExecute users={users} onRefresh={handleRefreshAll} />}
             {activeSection === 'subscriptions' && <AdminUserSubscriptions users={users} loading={loadingUnified} onRefresh={refreshUnified} />}
             {activeSection === 'plans' && <AdminPricingManager />}
             {activeSection === 'hero' && <AdminHeroManager />}
