@@ -53,10 +53,9 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
           className="space-y-3 min-w-0"
         >
           <span
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium"
+            className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
             style={{ backgroundColor: tokens.raised, color: tokens.text }}
           >
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: avail.dot }} aria-hidden="true" />
             {avail.label}
           </span>
           <h1
