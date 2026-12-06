@@ -127,13 +127,13 @@ export const FooterStickerIcons: React.FC = () => {
           }
           whileTap={reduced ? undefined : { scale: 0.96 }}
           transition={STICKER_SPRING}
-          className={`group relative flex h-[72px] w-[72px] sm:h-[78px] sm:w-[78px] items-center justify-center rounded-[16px] border-[2.5px] border-[#FAF6E8] bg-[#1A1A20] shadow-[0_12px_26px_-6px_rgba(0,0,0,0.55)] transition-colors duration-150 hover:bg-[#24242B] focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAF6E8] ${
+          className={`group relative flex h-[4.5rem] w-[4.5rem] sm:h-[4.875rem] sm:w-[4.875rem] items-center justify-center rounded-[1rem] border-[2.5px] border-[#FAF6E8] bg-[#1A1A20] shadow-[0_12px_26px_-6px_rgba(0,0,0,0.55)] transition-colors duration-150 hover:bg-[#24242B] focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAF6E8] ${
             idx > 0 ? '-ml-2.5 sm:-ml-3' : ''
           }`}
           style={{ willChange: 'transform', zIndex: idx + 1 }}
         >
           {item.icon}
-          <span className="lt-font-sub pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#3F3F46] bg-[#141417] px-2 py-0.5 text-[10.5px] font-medium text-[#FAF6E8] opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100">
+          <span className="lt-font-sub pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#3F3F46] bg-[#141417] px-2 py-0.5 text-[0.65625rem] font-medium text-[#FAF6E8] opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100">
             {item.label}
           </span>
         </motion.a>

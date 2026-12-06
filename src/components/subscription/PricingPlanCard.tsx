@@ -122,7 +122,7 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
       onClick={() => {
         if (!isDisabled) onSelect(plan);
       }}
-      className={`group relative flex h-full min-h-[372px] flex-col justify-between overflow-hidden rounded-[18px] border p-6 xl:p-7 transition-colors duration-200 ${
+      className={`group relative flex h-full min-h-[23.25rem] flex-col justify-between overflow-hidden rounded-[1.125rem] border p-6 xl:p-7 transition-colors duration-200 ${
         isDisabled ? 'cursor-default' : 'cursor-pointer'
       } ${getCardSurfaceClass(plan, dark)}`}
       style={{
@@ -133,7 +133,7 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
 
       <div className="relative z-10 flex items-start justify-between gap-3">
         <span
-          className={`lt-font-sub inline-flex items-center rounded-full px-3 py-1 text-[11px] font-medium tracking-wide ${getBadgeClass(
+          className={`lt-font-other inline-flex items-center rounded-full px-3 py-1 text-[0.6875rem] tracking-wide ${getBadgeClass(
             isBest,
             isTrial,
             dark,
@@ -150,14 +150,14 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
       </div>
 
       <div className="relative z-10 mt-9 mb-auto">
-        <div className="lt-font-hero text-[46px] leading-[1.04] tracking-[-0.02em] tabular-nums">
+        <div className="lt-font-number text-[2.875rem]">
           ₹{plan.price}/
         </div>
-        <div className="lt-font-hero mt-1 text-[31px] leading-[1.1] tracking-[-0.02em]">
+        <div className="lt-font-other mt-1 text-[1.9375rem]">
           {plan.interval}
         </div>
         <p
-          className={`lt-font-sub mt-5 min-h-[45px] text-[13.5px] leading-[1.58] ${
+          className={`lt-font-inside mt-5 min-h-[2.8125rem] text-[0.84375rem] leading-[1.58] ${
             isBest || dark ? 'text-[#D4D4D8]' : 'text-[#3F3F46]'
           }`}
         >
@@ -180,7 +180,7 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
             e.stopPropagation();
             if (!isDisabled) onSelect(plan);
           }}
-          className={`lt-font-sub flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-[12px] font-semibold tracking-[0.04em] transition-colors ${getCtaClass(
+          className={`lt-font-other flex h-11 w-full items-center justify-center gap-2 rounded-[0.625rem] text-[0.75rem] tracking-[0.04em] transition-colors ${getCtaClass(
             isBest,
             isCurrentPlan,
             dark,

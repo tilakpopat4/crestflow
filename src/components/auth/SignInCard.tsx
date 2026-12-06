@@ -99,12 +99,12 @@ export const SignInCard: React.FC<SignInCardProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[430px] mx-auto">
+    <div className="w-full max-w-[26.875rem] mx-auto">
       <FernlyMatteCard tone={t.cardTone} className="p-6 sm:p-8 text-left">
         <div className="flex items-center justify-between gap-2.5 mb-6">
           <div className="logo flex items-center gap-2 shrink-0 select-none">
-            <Logo className="h-[21px] sm:h-[25px] w-auto" />
-            <BrandWordmark className="h-[21px] sm:h-[25px]" />
+            <Logo className="h-[1.3125rem] sm:h-[1.5625rem] w-auto" />
+            <BrandWordmark className="h-[1.3125rem] sm:h-[1.5625rem]" />
           </div>
 
           {!isAdminRoute && (
@@ -128,7 +128,7 @@ export const SignInCard: React.FC<SignInCardProps> = ({
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="mb-5"
           >
-            <h1 className={`text-[24px] font-semibold tracking-[-0.025em] ${t.title}`}>
+            <h1 className={`text-[1.5rem] font-semibold tracking-[-0.025em] ${t.title}`}>
               {isAdminRoute
                 ? 'Admin Portal'
                 : authMode === 'signup'
@@ -152,7 +152,7 @@ export const SignInCard: React.FC<SignInCardProps> = ({
               initial={reduced ? false : { opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? undefined : { opacity: 0, y: -4 }}
-              className={`mb-4 flex items-start gap-2 rounded-[10px] p-3 ${t.alert}`}
+              className={`mb-4 flex items-start gap-2 rounded-[0.625rem] p-3 ${t.alert}`}
             >
               <AlertCircle className={`size-4 shrink-0 mt-0.5 ${t.alertIcon}`} aria-hidden="true" />
               <span className="text-xs font-medium leading-snug">{formError}</span>
@@ -180,7 +180,7 @@ export const SignInCard: React.FC<SignInCardProps> = ({
           <>
             <div className="my-5 flex items-center gap-3" aria-hidden="true">
               <div className={`h-px flex-1 ${t.dividerLine}`} />
-              <span className={`text-[11px] font-medium uppercase tracking-[0.12em] select-none ${t.dividerText}`}>
+              <span className={`text-[0.6875rem] font-medium uppercase tracking-[0.12em] select-none ${t.dividerText}`}>
                 OR
               </span>
               <div className={`h-px flex-1 ${t.dividerLine}`} />
@@ -211,7 +211,7 @@ export const SignInCard: React.FC<SignInCardProps> = ({
                       }}
                       placeholder="e.g. Rohan Deshmukh"
                       aria-invalid={errorField === 'name'}
-                      className="cf-matte-input h-11 w-full rounded-[12px] px-3.5 text-sm"
+                      className="cf-matte-input h-11 w-full rounded-[0.75rem] px-3.5 text-sm"
                     />
                   </motion.div>
                 )}
@@ -232,7 +232,7 @@ export const SignInCard: React.FC<SignInCardProps> = ({
                   }}
                   placeholder="you@creativestudio.com"
                   aria-invalid={errorField === 'email'}
-                  className="cf-matte-input h-11 w-full rounded-[12px] px-3.5 text-sm"
+                  className="cf-matte-input h-11 w-full rounded-[0.75rem] px-3.5 text-sm"
                 />
               </div>
 
@@ -254,7 +254,7 @@ export const SignInCard: React.FC<SignInCardProps> = ({
                 variant="primary"
                 dark={dark}
                 disabled={isSubmitting || isSigningIn}
-                className="mt-1.5 w-full text-[14.5px]"
+                className="mt-1.5 w-full text-[0.90625rem]"
               >
                 {isSubmitting
                   ? 'Please wait...'

@@ -75,12 +75,12 @@ const BubbleCard: React.FC<BubbleCardProps> = ({
           setTappedOpen(false);
           e.currentTarget.blur();
         }}
-        className={`lt-bubble-card group relative flex min-h-[420px] h-full w-full cursor-pointer rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F3F46] ${
+        className={`lt-bubble-card group relative flex min-h-[24.5rem] h-full w-full cursor-pointer rounded-[0.875rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F3F46] ${
           tappedOpen ? 'lt-card-open' : ''
         }`}
       >
         <div
-          className={`relative flex h-full w-full flex-col overflow-hidden rounded-[14px] ${
+          className={`relative flex h-full w-full flex-col overflow-hidden rounded-[0.875rem] ${
             borderlessSurface
               ? 'bg-[#F3F4F6]'
               : 'border border-[#E4E4E7] bg-gradient-to-b from-[#FFFFFF] via-[#F7F7F8] to-[#ECECEF] transition-colors duration-200 group-hover:border-[#D4D4D8]'
@@ -92,7 +92,7 @@ const BubbleCard: React.FC<BubbleCardProps> = ({
             aria-hidden="true"
           />
 
-          <h2 className="lt-font-sub relative z-20 flex-none px-7 pt-7 text-left text-[24px] sm:text-[26px] lg:text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#3F3F46]">
+          <h2 className="lt-font-sub relative z-20 flex-none px-7 pt-7 text-left text-[1.5rem] sm:text-[1.625rem] lg:text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.025em] text-[#3F3F46]">
             {title}
           </h2>
 
@@ -103,12 +103,12 @@ const BubbleCard: React.FC<BubbleCardProps> = ({
             <div className="lt-reveal-sheet pointer-events-none absolute inset-0 z-20 flex flex-col justify-between overflow-y-auto px-7 pt-4 pb-7">
               <div>
                 <div className="lt-reveal-rule mb-3.5 h-px w-full bg-[#E4E4E7]" aria-hidden="true" />
-                <div className="space-y-2.5 max-w-[38ch]">
+                <div className="space-y-2.5 max-w-[40ch]">
                   {paragraphs.map((segments, pIdx) => (
                     <p
                       key={pIdx}
                       style={{ '--lt-delay': `${20 + pIdx * 45}ms` } as React.CSSProperties}
-                      className="lt-reveal-line spectral-regular-italic text-[16px] sm:text-[17px] leading-[1.52] text-[#27272A]"
+                      className="lt-reveal-line spectral-regular-italic text-[1rem] sm:text-[1.0625rem] leading-[1.52] text-[#27272A]"
                     >
                       {segments.map((seg, sIdx) =>
                         seg.highlight ? (
@@ -130,7 +130,7 @@ const BubbleCard: React.FC<BubbleCardProps> = ({
 
               <span
                 style={{ '--lt-delay': '110ms' } as React.CSSProperties}
-                className="lt-reveal-line spectral-medium-italic mt-3 block max-w-[38ch] text-[14px] sm:text-[15px] text-[#52525B]"
+                className="lt-reveal-line spectral-medium-italic mt-3 block max-w-[40ch] text-[0.875rem] sm:text-[0.9375rem] text-[#52525B]"
               >
                 {closingNote}
               </span>

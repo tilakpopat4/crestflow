@@ -48,7 +48,7 @@ export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({ onScro
         <rect width="100%" height="100%" filter={`url(#${grainId})`} />
       </svg>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1600px] px-6 sm:px-10 lg:px-12">
+      <div className="relative z-10 mx-auto w-full max-w-[78.75rem] px-6 sm:px-10 lg:px-12">
         {/* Top Row: Crisp CrestFlow Brand Lockup on Left, Team RGB dev Mascot on Right */}
         <div className="flex flex-col justify-between gap-6 border-b border-[#27272A] py-7 sm:flex-row sm:items-center">
           <div className="flex flex-1 flex-col justify-between gap-4">
@@ -68,18 +68,18 @@ export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({ onScro
                     className="h-8 sm:h-9 w-auto select-none object-contain"
                   />
                 </a>
-                <span className="lt-font-sub inline-flex items-center gap-1 rounded-full bg-[#1B1B20] px-3 py-1 text-[11.5px] text-[#D4D4D8]">
+                <span className="lt-font-sub inline-flex items-center gap-1 rounded-full bg-[#1B1B20] px-3 py-1 text-[0.71875rem] text-[#D4D4D8]">
                   Built by <span className="font-semibold text-[#FFFFFF]">Team RGB dev</span>
                 </span>
               </div>
 
-              <p className="lt-font-sub mt-3 max-w-[540px] text-[13px] leading-[1.55] text-[#A1A1AA]">
+              <p className="lt-font-sub mt-3 max-w-[33.75rem] text-[0.8125rem] leading-[1.55] text-[#A1A1AA]">
                 End-to-end client workspace for solo video editors &amp; creators — unified briefs,
                 cut approvals, and zero-commission UPI invoicing.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#27272A]/80 pt-3.5 text-[12px] text-[#A1A1AA] lt-font-sub">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#27272A]/80 pt-3.5 text-[0.75rem] text-[#A1A1AA] lt-font-sub">
               <span>© 2026 CrestFlow · Version 1.1.0</span>
               {LEGAL_LINKS.map((link) => (
                 <a
@@ -90,7 +90,7 @@ export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({ onScro
                     e.preventDefault();
                     onNavigate(link.route);
                   }}
-                  className="transition-colors duration-150 hover:text-[#FFFFFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAF6E8]"
+                  className="text-[#A1A1AA] transition-colors duration-150 hover:text-[#FFFFFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAF6E8]"
                 >
                   {link.label}
                 </a>
@@ -105,10 +105,10 @@ export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({ onScro
         <div className="flex flex-wrap items-center justify-between gap-5 py-5">
           <FooterStickerIcons />
 
-          <div className="lt-font-sub flex flex-wrap items-center gap-4 text-[12px] text-[#A1A1AA]">
+          <div className="lt-font-sub flex flex-wrap items-center gap-4 text-[0.75rem] text-[#A1A1AA]">
             <a
               href="mailto:support.crestflow@gmail.com"
-              className="transition-colors duration-150 hover:text-[#FFFFFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAF6E8]"
+              className="text-[#A1A1AA] transition-colors duration-150 hover:text-[#FFFFFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAF6E8]"
             >
               support.crestflow@gmail.com
             </a>

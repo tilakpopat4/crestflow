@@ -106,7 +106,7 @@ export const AccessPaywallGate: React.FC<AccessPaywallGateProps> = ({
             onCtaClick={() => void onLogout()}
           />
 
-          <main className="mx-auto flex-1 w-full max-w-[1340px] px-4 sm:px-8 flex flex-col justify-center pt-6 pb-16 sm:py-16">
+          <main className="mx-auto flex-1 w-full max-w-[94vw] px-4 sm:px-8 flex flex-col justify-center pt-6 pb-16 sm:py-16">
             <MonochromeComparePlans
               user={user}
               profile={profile}

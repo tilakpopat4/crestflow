@@ -19,7 +19,7 @@ export const TeamRgbMascot: React.FC = () => {
     <motion.div
       initial="rest"
       whileHover={reduced ? undefined : 'hover'}
-      className="relative flex min-h-[174px] w-full shrink-0 flex-col items-center justify-center overflow-hidden rounded-[12px] border border-[#E6DFC5]/35 bg-[#FAF6E8] px-4 py-4 text-[#111111] sm:w-[214px]"
+      className="relative flex min-h-[10.875rem] w-full shrink-0 flex-col items-center justify-center overflow-hidden rounded-[0.75rem] border border-[#E6DFC5]/35 bg-[#FAF6E8] px-4 py-4 text-[#111111] sm:w-[13.375rem]"
     >
       {/* Subtle monochrome corner hairline framing matching CrestFlow card grammar */}
       <svg
@@ -38,7 +38,7 @@ export const TeamRgbMascot: React.FC = () => {
       {/* Matte three-cell R / G / B pentagon cluster */}
       <svg
         viewBox="24 26 172 146"
-        className="relative z-10 h-[96px] w-[112px] overflow-visible"
+        className="relative z-10 h-[6rem] w-[7rem] overflow-visible"
         role="img"
         aria-label="Team RGB dev three-cell mascot"
       >
@@ -76,7 +76,7 @@ export const TeamRgbMascot: React.FC = () => {
         />
       </svg>
 
-      <span className="lt-font-sub relative z-10 mt-2.5 text-[16px] font-bold tracking-[0.14em] text-[#111111]">
+      <span className="lt-font-sub relative z-10 mt-2.5 text-[1rem] font-bold tracking-[0.14em] text-[#111111]">
         RGB dev
       </span>
     </motion.div>

@@ -133,14 +133,14 @@ export const PricingZoomModal: React.FC<PricingZoomModalProps> = ({ payload, onC
           boxShadow: '0 32px 64px -16px rgba(0, 0, 0, 0.42)',
           willChange: 'transform, opacity',
         }}
-        className={`relative z-10 w-full max-w-[460px] overflow-hidden rounded-[20px] border p-7 sm:p-8 ${surfaceClass}`}
+        className={`relative z-10 w-full max-w-[28.75rem] overflow-hidden rounded-[1.25rem] border p-7 sm:p-8 ${surfaceClass}`}
       >
         <BgComponent />
 
         <div className="relative z-10">
           <div className="flex items-start justify-between gap-4">
             <span
-              className={`lt-font-sub inline-flex items-center rounded-full px-3 py-1 text-[12px] font-medium ${
+              className={`lt-font-other inline-flex items-center rounded-full px-3 py-1 text-[0.75rem] ${
                 isDark
                   ? 'border border-[#FFFFFF]/20 bg-[#FFFFFF]/15 text-[#FFFFFF]'
                   : plan.isTrial
@@ -166,15 +166,15 @@ export const PricingZoomModal: React.FC<PricingZoomModalProps> = ({ payload, onC
           </div>
 
           <div className="mt-5">
-            <div className="lt-font-hero text-[48px] leading-[1.04] tracking-[-0.02em] tabular-nums">
+            <div className="lt-font-number text-[3rem]">
               ₹{plan.price}/
             </div>
-            <div className="lt-font-hero mt-1 text-[34px] leading-[1.1] tracking-[-0.02em]">
+            <div className="lt-font-other mt-1 text-[2.125rem]">
               {plan.interval}
             </div>
           </div>
 
-          <p className={`lt-font-sub mt-4 text-[14.5px] leading-[1.55] ${isDark ? 'text-[#FFFFFF]/80' : 'text-[#52525B]'}`}>
+          <p className={`lt-font-inside mt-4 text-[0.90625rem] leading-[1.55] ${isDark ? 'text-[#FFFFFF]/80' : 'text-[#52525B]'}`}>
             {plan.description}{' '}
             <span className={`spectral-semibold-italic ${isDark ? 'text-[#FFFFFF]' : 'text-[#111111]'}`}>
               ({plan.dailyEquivalent})
@@ -185,7 +185,7 @@ export const PricingZoomModal: React.FC<PricingZoomModalProps> = ({ payload, onC
             {plan.features.map((feature) => (
               <li
                 key={feature}
-                className={`lt-font-sub flex items-start gap-2.5 text-[13.5px] leading-[1.45] ${
+                className={`lt-font-inside flex items-start gap-2.5 text-[0.84375rem] leading-[1.45] ${
                   isDark ? 'text-[#FFFFFF]/90' : 'text-[#27272A]'
                 }`}
               >
@@ -210,7 +210,7 @@ export const PricingZoomModal: React.FC<PricingZoomModalProps> = ({ payload, onC
                 onClose();
                 onStartTrial(plan.id);
               }}
-              className={`lt-font-sub flex h-12 w-full items-center justify-center rounded-[10px] text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] ${
+              className={`lt-font-other flex h-12 w-full items-center justify-center rounded-[0.625rem] text-[0.8125rem] uppercase tracking-[0.08em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] ${
                 isDark
                   ? 'border border-[#3F3F46] bg-[#27272A] text-[#F4F4F5] hover:bg-[#3F3F46]'
                   : 'bg-[#111111] text-[#FFFFFF] hover:bg-[#27272A]'

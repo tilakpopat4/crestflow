@@ -99,16 +99,16 @@ export const LegalDocumentShell: React.FC<{
       initial={reduced ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className={embedded ? 'w-full' : 'w-full max-w-[920px] mx-auto'}
+      className={embedded ? 'w-full' : 'w-full max-w-[57.5rem] mx-auto'}
     >
       <div className={embedded ? 'mb-6' : 'mb-8 sm:mb-10'}>
         <span
-          className={`lt-font-sub inline-flex items-center rounded-full px-3.5 py-1 text-[11px] font-medium tracking-[0.06em] uppercase ${t.eyebrow}`}
+          className={`lt-font-sub inline-flex items-center rounded-full px-3.5 py-1 text-[0.6875rem] font-medium tracking-[0.06em] uppercase ${t.eyebrow}`}
         >
           {eyebrow}
         </span>
         <h1
-          className={`lt-font-hero mt-4 text-[34px] sm:text-[46px] lg:text-[52px] font-normal leading-[1.06] tracking-[-0.02em] ${t.title}`}
+          className={`lt-font-hero mt-4 text-[2.125rem] sm:text-[2.875rem] lg:text-[3.25rem] font-normal leading-[1.06] tracking-[-0.02em] ${t.title}`}
         >
           {title}
         </h1>
@@ -119,8 +119,8 @@ export const LegalDocumentShell: React.FC<{
         {highlights && highlights.length > 0 && (
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
             {highlights.map((item) => (
-              <div key={item.label} className={`rounded-[16px] px-4 py-3.5 ${t.softCard}`}>
-                <p className={`text-[11px] font-medium uppercase tracking-[0.08em] ${t.muted}`}>
+              <div key={item.label} className={`rounded-[1rem] px-4 py-3.5 ${t.softCard}`}>
+                <p className={`text-[0.6875rem] font-medium uppercase tracking-[0.08em] ${t.muted}`}>
                   {item.label}
                 </p>
                 <p className={`mt-1 text-sm font-semibold ${t.strong}`}>{item.value}</p>
@@ -154,15 +154,15 @@ export const LegalSection: React.FC<{
     <section className={first ? '' : `pt-6 border-t ${t.divider}`}>
       <div className="flex items-start gap-3 mb-2.5">
         <span
-          className={`lt-font-sub mt-0.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-figures shrink-0 ${t.badgeIndex}`}
+          className={`lt-font-sub mt-0.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[0.6875rem] font-semibold tabular-figures shrink-0 ${t.badgeIndex}`}
         >
           {index}
         </span>
-        <h2 className={`lt-font-hero text-[22px] sm:text-[25px] font-normal leading-tight tracking-[-0.01em] ${t.heading}`}>
+        <h2 className={`lt-font-hero text-[1.375rem] sm:text-[1.5625rem] font-normal leading-tight tracking-[-0.01em] ${t.heading}`}>
           {title}
         </h2>
       </div>
-      <div className={`pl-9 text-sm sm:text-[15px] leading-[1.7] ${t.body} space-y-2.5`}>
+      <div className={`pl-9 text-sm sm:text-[0.9375rem] leading-[1.7] ${t.body} space-y-2.5`}>
         {children}
       </div>
     </section>
@@ -178,19 +178,19 @@ export const LegalGrievanceCard: React.FC<{
   const t = getLegalTheme(dark);
 
   return (
-    <div className={`rounded-[16px] p-5 mt-3 space-y-3 ${t.softCard}`}>
+    <div className={`rounded-[1rem] p-5 mt-3 space-y-3 ${t.softCard}`}>
       <div className={`grid grid-cols-1 ${singleColumn ? '' : 'sm:grid-cols-2'} gap-3 text-xs sm:text-sm`}>
         <div className="flex items-start gap-2.5">
           <ShieldCheck className={`size-4 shrink-0 mt-0.5 ${t.strong}`} aria-hidden="true" />
           <div>
-            <p className={`text-[11px] uppercase tracking-[0.06em] ${t.muted}`}>Operator</p>
+            <p className={`text-[0.6875rem] uppercase tracking-[0.06em] ${t.muted}`}>Operator</p>
             <p className={`font-semibold ${t.strong}`}>CrestFlow · Tilak Popat Films</p>
           </div>
         </div>
         <div className="flex items-start gap-2.5">
           <Mail className={`size-4 shrink-0 mt-0.5 ${t.strong}`} aria-hidden="true" />
           <div>
-            <p className={`text-[11px] uppercase tracking-[0.06em] ${t.muted}`}>Support Email</p>
+            <p className={`text-[0.6875rem] uppercase tracking-[0.06em] ${t.muted}`}>Support Email</p>
             <a
               href="mailto:support.crestflow@gmail.com"
               className={`font-semibold underline underline-offset-4 ${t.link}`}
@@ -202,14 +202,14 @@ export const LegalGrievanceCard: React.FC<{
         <div className="flex items-start gap-2.5">
           <MapPin className={`size-4 shrink-0 mt-0.5 ${t.strong}`} aria-hidden="true" />
           <div>
-            <p className={`text-[11px] uppercase tracking-[0.06em] ${t.muted}`}>Registered Address</p>
+            <p className={`text-[0.6875rem] uppercase tracking-[0.06em] ${t.muted}`}>Registered Address</p>
             <p className={`font-medium ${t.strong}`}>Uvarsad, Gandhinagar, Gujarat, INDIA</p>
           </div>
         </div>
         <div className="flex items-start gap-2.5">
           <Clock className={`size-4 shrink-0 mt-0.5 ${t.strong}`} aria-hidden="true" />
           <div>
-            <p className={`text-[11px] uppercase tracking-[0.06em] ${t.muted}`}>Response Time</p>
+            <p className={`text-[0.6875rem] uppercase tracking-[0.06em] ${t.muted}`}>Response Time</p>
             <p className={`font-medium ${t.strong}`}>24–48 working hours</p>
           </div>
         </div>

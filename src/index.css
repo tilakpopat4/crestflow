@@ -277,7 +277,6 @@
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
 ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
-
 table { min-width: 100%; }
 .overflow-x-auto { -webkit-overflow-scrolling: touch; }
 .scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
@@ -285,3 +284,13 @@ table { min-width: 100%; }
 .overflow-y-auto { overscroll-behavior-y: contain; }
 .content-auto { content-visibility: auto; contain-intrinsic-size: 1px 300px; }
 .contain-paint { contain: paint; }
+
+:root { interpolate-size: allow-keywords; }
+
+@media (min-width: 1024px) and (max-height: 880px) { html:has(.lt-landing-page, .cf-auth-screen-root, .cf-legal-prose) { font-size: 14.5px; } }
+@media (min-width: 1024px) and (max-height: 760px) { html:has(.lt-landing-page, .cf-auth-screen-root, .cf-legal-prose) { font-size: 13px; } }
+@media (min-width: 1860px) and (min-height: 920px) { html:has(.lt-landing-page, .cf-auth-screen-root, .cf-legal-prose) { font-size: 17.5px; } }
+@media (min-width: 2200px) and (min-height: 1100px) { html:has(.lt-landing-page, .cf-auth-screen-root, .cf-legal-prose) { font-size: 20.5px; } }
+@media (min-width: 2480px) and (min-height: 1240px) { html:has(.lt-landing-page, .cf-auth-screen-root, .cf-legal-prose) { font-size: 23.5px; } }
+@media (min-width: 3000px) and (min-height: 1550px) { html:has(.lt-landing-page, .cf-auth-screen-root, .cf-legal-prose) { font-size: 28px; } }
+@media (min-width: 3600px) and (min-height: 1850px) { html:has(.lt-landing-page, .cf-auth-screen-root, .cf-legal-prose) { font-size: 34px; } }

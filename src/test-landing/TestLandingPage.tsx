@@ -151,11 +151,11 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
         <div
           id="smooth-content"
           ref={pageRef}
-          className="relative min-h-screen w-full text-[#111111] selection:bg-[#111111] selection:text-[#FFFFFF]"
+          className="lt-landing-page relative min-h-screen w-full text-[#111111] selection:bg-[#111111] selection:text-[#FFFFFF]"
         >
           <div className="pointer-events-auto relative bg-[#FFFFFF] shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)]">
       {/* Minimal top bar with dark Crestflow mark framed inside Aceternity HoverBorderGradient */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[120px]">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[7.5rem]">
         <div className="flex h-full w-full items-center px-3 sm:px-5">
           <HoverBorderGradient
             as="a"
@@ -163,7 +163,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
             onClick={handleScrollTop}
             aria-label="Crestflow home"
             containerClassName="pointer-events-auto rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
-            className="flex h-[68px] w-[98px] sm:h-[76px] sm:w-[114px] items-center justify-center bg-[#FFFFFF] px-5 py-3"
+            className="flex h-[4.25rem] w-[6.125rem] sm:h-[4.75rem] sm:w-[7.125rem] items-center justify-center bg-[#FFFFFF] px-5 py-3"
           >
             <img
               src={crestflowLogoBlackUrl}
@@ -172,7 +172,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
               height={99}
               loading="eager"
               decoding="async"
-              className="h-9 sm:h-[42px] w-auto object-contain select-none transition-transform duration-300 ease-out"
+              className="h-9 sm:h-[2.625rem] w-auto object-contain select-none transition-transform duration-300 ease-out"
             />
           </HoverBorderGradient>
         </div>
@@ -182,12 +182,12 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
       <div className="flex w-full flex-col lg:min-h-screen lg:justify-center">
         <main
           id="top"
-          className="mx-auto flex w-full max-w-[1600px] flex-1 min-h-0 px-6 pt-32 pb-10 sm:px-10 lg:px-12 lg:py-12"
+          className="mx-auto flex w-full max-w-[92rem] flex-1 min-h-0 px-6 pt-32 pb-10 sm:px-10 lg:px-12 lg:py-12"
         >
-          <div className="grid w-full grid-cols-1 items-center gap-12 lg:h-full lg:grid-cols-12 lg:gap-8">
+          <div className="grid w-full grid-cols-1 items-center gap-12 lg:h-full lg:grid-cols-[minmax(0,4.5fr)_minmax(0,7.5fr)] lg:gap-8">
             {/* Left Hero Copy */}
-            <div className="lg:col-span-5 flex items-center">
-              <h1 className="lt-font-hero text-[44px] leading-[1.08] tracking-[-0.02em] text-[#111111] sm:text-[56px] lg:text-[64px]">
+            <div className="flex items-center">
+              <h1 className="lt-font-hero text-[2.75rem] leading-[1.08] tracking-[-0.02em] text-[#111111] sm:text-[3.5rem] lg:text-[4rem]">
                 <span className="block">Meet Crestflow</span>
                 <span className="block">For those who</span>
                 <span className="block">strive for</span>
@@ -209,7 +209,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
             </div>
 
             {/* Right 2-column Animated Bubble Grid */}
-            <div className="lg:col-span-7 lg:h-full lg:min-h-0">
+            <div className="lg:h-full lg:min-h-0">
               <BentoBubbles paused={introBlocking} />
             </div>
           </div>
@@ -219,10 +219,10 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
       {/* Section 2: Compact TrueFocus "For Creators By Creators" band tucked right under the floor line */}
       <section
         aria-label="For Creators By Creators"
-        className="mx-auto w-full max-w-[1600px] bg-[#FFFFFF] px-6 sm:px-10 lg:px-12"
+        className="mx-auto w-full max-w-[78.75rem] bg-[#FFFFFF] px-6 sm:px-10 lg:px-12"
       >
         <div className="flex flex-col items-center justify-center pt-24 pb-16 text-center sm:pt-28 sm:pb-20 lg:pt-36 lg:pb-24">
-          <p className="lt-sec2-reveal mb-5 text-[12px] sm:text-[13px] font-medium uppercase tracking-[0.22em] text-[#717173] lt-font-sub">
+          <p className="lt-sec2-reveal mb-5 text-[0.75rem] sm:text-[0.8125rem] font-medium uppercase tracking-[0.22em] text-[#717173] lt-font-sub">
             Built with love
           </p>
 
@@ -236,7 +236,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
               reticlePaddingX={14}
               reticlePaddingY={5}
               cycleIntervalMs={2400}
-              wordClassName="lt-font-hero text-[44px] sm:text-[64px] lg:text-[78px] font-normal leading-[1.15] tracking-[-0.02em] text-[#111111]"
+              wordClassName="lt-font-hero text-[2.75rem] sm:text-[4rem] lg:text-[4.875rem] font-normal leading-[1.15] tracking-[-0.02em] text-[#111111]"
             />
           </div>
 
@@ -250,7 +250,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
               reticlePaddingX={10}
               reticlePaddingY={4}
               cycleIntervalMs={3100}
-              wordClassName="lt-font-sub text-[20px] sm:text-[25px] lg:text-[28px] font-normal leading-[1.4] tracking-[-0.01em] text-[#52525B]"
+              wordClassName="lt-font-sub text-[1.25rem] sm:text-[1.5625rem] lg:text-[1.75rem] font-normal leading-[1.4] tracking-[-0.01em] text-[#52525B]"
             />
           </div>
         </div>

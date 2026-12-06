@@ -142,22 +142,22 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
       initial={reduced ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full max-w-[1340px] mx-auto space-y-8 sm:space-y-10"
+      className="w-full max-w-[76.25rem] mx-auto space-y-8 sm:space-y-10"
     >
       {showHeader && (
         <div className="max-w-2xl mx-auto text-center space-y-3">
           <span
-            className={`lt-font-sub inline-flex items-center rounded-full px-3.5 py-1 text-[11px] font-medium tracking-[0.06em] uppercase ${t.eyebrow}`}
+            className={`lt-font-sub inline-flex items-center rounded-full px-3.5 py-1 text-[0.6875rem] font-medium tracking-[0.06em] uppercase ${t.eyebrow}`}
           >
             {eyebrow}
           </span>
           <h1
-            className={`lt-font-hero text-[36px] sm:text-[48px] lg:text-[54px] font-normal leading-[1.06] tracking-[-0.02em] ${t.title}`}
+            className={`lt-font-hero text-[2.25rem] sm:text-[3rem] lg:text-[3.375rem] font-normal leading-[1.06] tracking-[-0.02em] ${t.title}`}
           >
             {title}
           </h1>
           {subtitle && (
-            <p className={`lt-font-sub text-sm sm:text-[15.5px] leading-relaxed ${t.muted}`}>
+            <p className={`lt-font-sub text-sm sm:text-[0.96875rem] leading-relaxed ${t.muted}`}>
               {subtitle}
             </p>
           )}
@@ -165,7 +165,7 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
       )}
 
       {access.activatingPlan && (
-        <div className={`max-w-md mx-auto rounded-[16px] p-5 text-center space-y-3 ${t.softCard}`}>
+        <div className={`max-w-md mx-auto rounded-[1rem] p-5 text-center space-y-3 ${t.softCard}`}>
           <div className={`flex items-center justify-center gap-2.5 text-sm font-semibold ${t.strong}`}>
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             <span>Activating your plan...</span>
@@ -183,7 +183,7 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
                   onNavigate?.('dashboard');
                 }
               }}
-              className="min-h-[38px] px-4 py-1.5 text-xs font-semibold"
+              className="min-h-[2.375rem] px-4 py-1.5 text-xs font-semibold"
             >
               <RefreshCw className="size-3.5" aria-hidden="true" />
               <span>Refresh status</span>
@@ -195,7 +195,7 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
       {error && (
         <div
           role="alert"
-          className={`max-w-xl mx-auto rounded-[14px] px-4 py-3 flex items-start gap-2.5 text-xs font-medium ${t.softCard}`}
+          className={`max-w-xl mx-auto rounded-[0.875rem] px-4 py-3 flex items-start gap-2.5 text-xs font-medium ${t.softCard}`}
         >
           <AlertCircle className={`size-4 shrink-0 mt-0.5 ${t.strong}`} aria-hidden="true" />
           <span>{error}</span>

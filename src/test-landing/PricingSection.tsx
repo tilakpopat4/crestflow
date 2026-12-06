@@ -92,7 +92,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
       id="pricing"
       ref={sectionRef}
       aria-label="Pricing plans"
-      className="mx-auto w-full max-w-[1340px] bg-[#FFFFFF] px-6 pt-6 pb-20 sm:px-10 sm:pt-10 sm:pb-24"
+      className="mx-auto w-full max-w-[76.25rem] bg-[#FFFFFF] px-6 pt-6 pb-20 sm:px-10 sm:pt-10 sm:pb-24"
     >
       {/* 4 side-by-side pricing cards sharing identical height & shape */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -140,7 +140,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
                     openFromElement(plan, cardRefs.current[plan.id]);
                   }
                 }}
-                className={`group relative flex h-full min-h-[372px] cursor-pointer flex-col justify-between overflow-hidden rounded-[18px] border p-6 xl:p-7 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] ${surfaceClass} ${
+                className={`group relative flex h-full min-h-[23.25rem] cursor-pointer flex-col justify-between overflow-hidden rounded-[1.125rem] border p-6 xl:p-7 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] ${surfaceClass} ${
                   isPersisted
                     ? isDark
                       ? 'border-[#3F3F46]'
@@ -165,7 +165,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
                 <div className="relative z-10">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`lt-font-sub inline-flex items-center rounded-full px-3 py-1 text-[11px] font-medium ${
+                      className={`lt-font-other inline-flex items-center rounded-full px-3 py-1 text-[0.6875rem] ${
                         isDark
                           ? 'border border-[#FFFFFF]/20 bg-[#FFFFFF]/15 text-[#FFFFFF]'
                           : isTrial
@@ -192,16 +192,16 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
                     transition={CARD_SPRING}
                     className="mt-6 origin-top-left"
                   >
-                    <div className="lt-font-hero text-[46px] leading-[1.04] tracking-[-0.02em] tabular-nums">
+                    <div className="lt-font-number text-[2.875rem]">
                       ₹{plan.price}/
                     </div>
-                    <div className="lt-font-hero mt-1 text-[31px] leading-[1.1] tracking-[-0.02em]">
+                    <div className="lt-font-other mt-1 text-[1.9375rem]">
                       {plan.interval}
                     </div>
                   </motion.div>
 
                   <p
-                    className={`lt-font-sub mt-5 min-h-[45px] text-[13.5px] leading-[1.58] ${
+                    className={`lt-font-inside mt-5 min-h-[2.8125rem] text-[0.84375rem] leading-[1.58] ${
                       isDark ? 'text-[#FFFFFF]/80' : 'text-[#52525B]'
                     }`}
                   >
@@ -219,7 +219,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
                 {/* Consistent high-contrast rectangular CTA across all 4 cards */}
                 <div className="relative z-20 mt-7 pt-2">
                   <span
-                    className={`lt-font-sub flex h-11 w-full items-center justify-center rounded-[10px] text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors duration-200 ${
+                    className={`lt-font-other flex h-11 w-full items-center justify-center rounded-[0.625rem] text-[0.75rem] uppercase tracking-[0.08em] transition-colors duration-200 ${
                       isDark
                         ? 'border border-[#3F3F46] bg-[#27272A] text-[#F4F4F5] group-hover:bg-[#3F3F46]'
                         : 'bg-[#111111] text-[#FFFFFF] group-hover:bg-[#27272A]'
@@ -242,7 +242,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
             const target = ALL_DISPLAY_PLANS.find((p) => p.id === persistedId) ?? ALL_DISPLAY_PLANS[3];
             openFromElement(target, cardRefs.current[target.id]);
           }}
-          className="lt-font-sub inline-flex h-11 min-w-[164px] cursor-pointer items-center justify-center rounded-[10px] bg-[#111111] px-6 text-[14px] font-semibold text-[#FFFFFF] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#27272A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+          className="lt-font-other inline-flex h-11 min-w-[10.25rem] cursor-pointer items-center justify-center rounded-[0.625rem] bg-[#111111] px-6 text-[0.875rem] text-[#FFFFFF] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#27272A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
           style={{ boxShadow: 'var(--lt-shadow-sm)' }}
         >
           Choose Plan
@@ -254,7 +254,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
             e.preventDefault();
             onSignIn();
           }}
-          className="lt-font-sub inline-flex h-11 min-w-[164px] items-center justify-center rounded-[10px] border border-[#D4D4D8] bg-[#FAF9F4] px-6 text-[14px] font-semibold text-[#111111] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111111] hover:bg-[#FFFFFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+          className="lt-font-other inline-flex h-11 min-w-[10.25rem] items-center justify-center rounded-[0.625rem] border border-[#D4D4D8] bg-[#FAF9F4] px-6 text-[0.875rem] text-[#111111] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111111] hover:bg-[#FFFFFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
           style={{ boxShadow: 'var(--lt-shadow-sm)' }}
         >
           Sign In

@@ -49,7 +49,7 @@ export const SignInCardFooter: React.FC<SignInCardFooterProps> = ({
         <button
           type="button"
           onClick={() => onSwitchMode(authMode === 'signup' ? 'signin' : 'signup')}
-          className={`ml-0.5 rounded-[8px] border-0 bg-transparent p-0 text-xs font-semibold underline underline-offset-4 transition-colors cursor-pointer focus-visible:outline-2 ${theme.btnLink}`}
+          className={`ml-0.5 rounded-[0.5rem] border-0 bg-transparent p-0 text-xs font-semibold underline underline-offset-4 transition-colors cursor-pointer focus-visible:outline-2 ${theme.btnLink}`}
         >
           {authMode === 'signup' ? 'Sign in' : 'Create one free'}
         </button>
@@ -116,13 +116,13 @@ export const PasswordInputField: React.FC<PasswordInputFieldProps> = ({
         onChange={(e) => onChange(e.target.value)}
         placeholder="••••••••"
         aria-invalid={hasError}
-        className="cf-matte-input h-11 w-full rounded-[12px] pl-3.5 pr-11 text-sm"
+        className="cf-matte-input h-11 w-full rounded-[0.75rem] pl-3.5 pr-11 text-sm"
       />
       <button
         type="button"
         aria-label={showPassword ? 'Hide password' : 'Show password'}
         onClick={onToggleShow}
-        className={`absolute right-2.5 top-1/2 -translate-y-1/2 rounded-[8px] border-0 bg-transparent p-1.5 transition-colors cursor-pointer focus-visible:outline-2 ${eyeBtnClass}`}
+        className={`absolute right-2.5 top-1/2 -translate-y-1/2 rounded-[0.5rem] border-0 bg-transparent p-1.5 transition-colors cursor-pointer focus-visible:outline-2 ${eyeBtnClass}`}
       >
         {showPassword ? (
           <EyeOff className="size-4" strokeWidth={1.75} aria-hidden="true" />

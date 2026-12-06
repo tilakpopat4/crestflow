@@ -111,7 +111,7 @@ const HeroBotanicalBranch: React.FC<{ dark: boolean }> = ({ dark }) => {
     <svg
       viewBox="0 0 176 196"
       aria-hidden="true"
-      className={`h-[200px] w-[178px] sm:h-[268px] sm:w-[238px] xl:h-[316px] xl:w-[282px] shrink-0 select-none overflow-visible ${
+      className={`h-[12.5rem] w-[11.125rem] sm:h-[16.75rem] sm:w-[14.875rem] xl:h-[19.75rem] xl:w-[17.625rem] shrink-0 select-none overflow-visible ${
         reduced ? '' : 'cf-breeze-trunk'
       }`}
       style={{ transformOrigin: '70px 196px' }}
@@ -187,16 +187,16 @@ export const OrganisedHeroLead: React.FC<{ dark?: boolean }> = ({ dark = false }
     >
       <HeroBotanicalBranch dark={dark} />
 
-      <div className="sm:-ml-12 xl:-ml-14 max-w-[490px] text-center sm:text-left">
+      <div className="sm:-ml-12 xl:-ml-14 max-w-[30.625rem] text-center sm:text-left">
         <h2
-          className={`lt-font-hero text-[34px] sm:text-[42px] xl:text-[46px] font-normal leading-[1.06] tracking-[-0.02em] transition-colors duration-300 ${
+          className={`lt-font-hero text-[2.125rem] sm:text-[2.625rem] xl:text-[2.875rem] font-normal leading-[1.06] tracking-[-0.02em] transition-colors duration-300 ${
             dark ? 'text-[#FFFFFF]' : 'text-[#111111]'
           }`}
         >
           Get Ready to Be Organised
         </h2>
         <p
-          className={`lt-font-sub mt-2.5 text-[15px] sm:text-[16.5px] font-normal leading-[1.58] tracking-[-0.01em] transition-colors duration-300 ${
+          className={`lt-font-sub mt-2.5 text-[0.9375rem] sm:text-[1.03125rem] font-normal leading-[1.58] tracking-[-0.01em] transition-colors duration-300 ${
             dark ? 'text-[#B4B4BE]' : 'text-[#52525B]'
           }`}
         >

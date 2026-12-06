@@ -43,13 +43,13 @@ export const ClientsManagementPreview: React.FC = () => {
         {cards.map((client) => (
           <figure
             key={client.id}
-            className="min-w-0 rounded-[14px] bg-[#FFFFFF] p-3"
+            className="min-w-0 rounded-[0.875rem] bg-[#FFFFFF] p-3"
           >
             <div className="flex items-center gap-2">
-              <span className="lt-font-sub flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#F3F4F6] text-[10.5px] font-semibold text-[#52525B]">
+              <span className="lt-font-other flex h-7 w-7 shrink-0 items-center justify-center rounded-[0.5rem] bg-[#F3F4F6] text-[0.65625rem] text-[#52525B]">
                 {client.initials}
               </span>
-              <span className="lt-font-sub text-[11.5px] font-medium leading-tight text-[#27272A]">
+              <span className="lt-font-inside text-[0.71875rem] leading-tight text-[#27272A]">
                 {client.name}
               </span>
             </div>
@@ -59,7 +59,7 @@ export const ClientsManagementPreview: React.FC = () => {
                 style={{ transform: `scaleX(${client.progress})` }}
               />
             </div>
-            <span className="lt-font-sub mt-2 block truncate text-[10.5px] text-[#71717A]">
+            <span className="lt-font-inside mt-2 block truncate text-[0.65625rem] text-[#71717A]">
               {client.sub}
             </span>
           </figure>
@@ -71,7 +71,7 @@ export const ClientsManagementPreview: React.FC = () => {
         {chips.map((chip) => (
           <span
             key={chip.label}
-            className={`lt-font-sub shrink-0 rounded-full px-3 py-1 text-[10.5px] font-medium whitespace-nowrap ${
+            className={`lt-font-other shrink-0 rounded-full px-3 py-1 text-[0.65625rem] whitespace-nowrap ${
               chip.hatched
                 ? 'lt-hatch-gray text-[#52525B]'
                 : 'bg-[#FFFFFF] text-[#52525B]'
@@ -129,7 +129,7 @@ export const InvoiceManagementPreview: React.FC = () => {
                 ease: [0.22, 1, 0.36, 1],
                 layout: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
               }}
-              className="flex items-center justify-between rounded-[12px] bg-[#FFFFFF] px-3 py-2"
+              className="flex items-center justify-between rounded-[0.75rem] bg-[#FFFFFF] px-3 py-2"
               style={{ willChange: 'transform, opacity' }}
             >
               <div className="flex items-center gap-2 min-w-0">
@@ -144,20 +144,20 @@ export const InvoiceManagementPreview: React.FC = () => {
                   )}
                 </span>
                 <div className="min-w-0">
-                  <span className="lt-font-sub block truncate text-[11px] font-semibold text-[#27272A]">
+                  <span className="lt-font-inside block truncate text-[0.6875rem] text-[#27272A]">
                     {inv.code}
                   </span>
-                  <span className="lt-font-sub block truncate text-[9.5px] text-[#71717A]">
+                  <span className="lt-font-inside block truncate text-[0.59375rem] text-[#71717A]">
                     {inv.client}
                   </span>
                 </div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="lt-font-sub text-[11px] font-medium tabular-nums text-[#3F3F46]">
+                <span className="lt-font-number text-[0.6875rem] text-[#3F3F46]">
                   INR {inv.amount}
                 </span>
                 <span
-                  className={`lt-font-sub rounded-[7px] px-1.5 py-0.5 text-[9.5px] font-medium ${
+                  className={`lt-font-other rounded-[0.4375rem] px-1.5 py-0.5 text-[0.59375rem] ${
                     inv.paid
                       ? 'bg-[#F3F4F6] text-[#52525B]'
                       : 'lt-hatch-gray text-[#52525B]'

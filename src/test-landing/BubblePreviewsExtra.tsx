@@ -54,10 +54,10 @@ export const PersonalizedPortfolioPreview: React.FC = () => {
 
   return (
     <div ref={containerRef} className="relative flex w-full items-center justify-center">
-      <div className="w-full rounded-[14px] bg-[#FFFFFF] p-3">
+      <div className="w-full rounded-[0.875rem] bg-[#FFFFFF] p-3">
         {/* Top bar: handle + Corbel sliding Segmented pill */}
         <div className="mb-2.5 flex items-center justify-between gap-2 pb-1.5">
-          <span className="lt-font-sub truncate text-[11px] font-medium text-[#71717A]">
+          <span className="lt-font-inside truncate text-[0.6875rem] text-[#71717A]">
             crestflow.space/@rohan
           </span>
 
@@ -72,14 +72,14 @@ export const PersonalizedPortfolioPreview: React.FC = () => {
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             />
             <span
-              className={`lt-font-sub relative z-10 px-2 py-0.5 text-center text-[10px] font-medium transition-colors ${
+              className={`lt-font-other relative z-10 px-2 py-0.5 text-center text-[0.625rem] transition-colors ${
                 activeTab === 'Intake' ? 'text-[#27272A]' : 'text-[#71717A]'
               }`}
             >
               Intake
             </span>
             <span
-              className={`lt-font-sub relative z-10 px-2 py-0.5 text-center text-[10px] font-medium transition-colors ${
+              className={`lt-font-other relative z-10 px-2 py-0.5 text-center text-[0.625rem] transition-colors ${
                 activeTab === 'Samples' ? 'text-[#27272A]' : 'text-[#71717A]'
               }`}
             >
@@ -95,24 +95,24 @@ export const PersonalizedPortfolioPreview: React.FC = () => {
             return (
               <div
                 key={reel.title}
-                className={`rounded-[10px] px-2.5 py-1.5 transition-colors duration-300 ${
+                className={`rounded-[0.625rem] px-2.5 py-1.5 transition-colors duration-300 ${
                   active ? 'bg-[#F3F4F6]' : 'bg-[#FAFAFA]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] transition-colors duration-300 ${
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[0.375rem] transition-colors duration-300 ${
                         active ? 'bg-[#FFFFFF] text-[#27272A]' : 'bg-[#F3F4F6] text-[#71717A]'
                       }`}
                     >
                       <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
                     </span>
-                    <span className="lt-font-sub truncate text-[12px] font-medium text-[#27272A]">
+                    <span className="lt-font-inside truncate text-[0.75rem] text-[#27272A]">
                       {reel.title}
                     </span>
                   </div>
-                  <span className="lt-font-sub shrink-0 text-[11px] tabular-nums text-[#71717A]">
+                  <span className="lt-font-number shrink-0 text-[0.6875rem] text-[#71717A]">
                     {reel.duration}
                   </span>
                 </div>
@@ -139,7 +139,7 @@ export const PersonalizedPortfolioPreview: React.FC = () => {
               />
             ))}
           </div>
-          <span className="lt-font-sub inline-flex items-center gap-1 rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-medium text-[#52525B]">
+          <span className="lt-font-other inline-flex items-center gap-1 rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[0.625rem] text-[#52525B]">
             <Star className="h-2.5 w-2.5 fill-[#71717A] text-[#71717A]" aria-hidden="true" />
             4.9 · 12 reviews
           </span>
@@ -173,11 +173,11 @@ export const ToolIntegrationsPreview: React.FC = () => {
       aria-hidden="true"
       className="relative flex w-full items-center justify-center"
     >
-      <div className="relative flex h-[164px] w-full items-center justify-between">
+      <div className="relative flex h-[10.25rem] w-full items-center justify-between">
         <svg
           viewBox="0 0 200 164"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-y-0 left-12 right-[130px] h-full w-[calc(100%-178px)]"
+          className="pointer-events-none absolute inset-y-0 left-12 right-[8.125rem] h-full w-[calc(100%-11.125rem)]"
           fill="none"
         >
           {BEAM_PATHS.map((d, idx) => (
@@ -198,13 +198,13 @@ export const ToolIntegrationsPreview: React.FC = () => {
 
         <CrestFlowHubMark className="h-12 w-12" />
 
-        <div className="relative z-10 flex h-full w-[130px] flex-col justify-between">
+        <div className="relative z-10 flex h-full w-[8.125rem] flex-col justify-between">
           {INTEGRATIONS.map(({ iconSrc, label }, idx) => {
             const lit = idx === pulseIdx;
             return (
               <div
                 key={label}
-                className={`flex h-[34px] w-full items-center gap-2 rounded-full border-0 px-2.5 transition-colors duration-300 ${
+                className={`flex h-[2.125rem] w-full items-center gap-2 rounded-full border-0 px-2.5 transition-colors duration-300 ${
                   lit ? 'bg-[#F4F4F5]' : 'bg-[#FFFFFF]'
                 }`}
                 style={{ boxShadow: 'var(--lt-shadow-sm)' }}
@@ -225,7 +225,7 @@ export const ToolIntegrationsPreview: React.FC = () => {
                     }`}
                   />
                 </span>
-                <span className="lt-font-sub text-[10.5px] font-medium whitespace-nowrap text-[#3F3F46]">
+                <span className="lt-font-inside text-[0.65625rem] whitespace-nowrap text-[#3F3F46]">
                   {label}
                 </span>
               </div>

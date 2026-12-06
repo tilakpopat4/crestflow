@@ -32,7 +32,7 @@ const DarkFloatingLogoPill: React.FC<{
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       aria-label="Back to CrestFlow overview"
-      className="pointer-events-auto relative inline-flex h-[68px] w-[98px] sm:h-[76px] sm:w-[114px] items-center justify-center rounded-full p-[1px] bg-white/[0.08] transition-all duration-300 hover:shadow-[0_0_28px_-4px_rgba(255,255,255,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+      className="pointer-events-auto relative inline-flex h-[4.25rem] w-[6.125rem] sm:h-[4.75rem] sm:w-[7.125rem] items-center justify-center rounded-full p-[1px] bg-white/[0.08] transition-all duration-300 hover:shadow-[0_0_28px_-4px_rgba(255,255,255,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
     >
       <motion.span
         aria-hidden="true"
@@ -45,7 +45,7 @@ const DarkFloatingLogoPill: React.FC<{
         transition={reduced ? { duration: 0 } : { duration: 0.75, ease: 'linear' }}
       />
       <span className="relative z-10 flex h-full w-full items-center justify-center rounded-full bg-[#131318] px-5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-        <Logo className="h-9 sm:h-[42px] w-auto" />
+        <Logo className="h-9 sm:h-[2.625rem] w-auto" />
       </span>
     </a>
   );
@@ -76,7 +76,7 @@ export const MonochromeFloatingHeader: React.FC<MonochromeFloatingHeaderProps> =
 }) => {
   return (
     <header
-      className={`pointer-events-none z-30 h-[96px] sm:h-[112px] w-full shrink-0 ${
+      className={`pointer-events-none z-30 h-[6rem] sm:h-[7rem] w-full shrink-0 ${
         positioning === 'overlay'
           ? 'absolute inset-x-0 top-0'
           : 'sticky top-0'
@@ -92,9 +92,9 @@ export const MonochromeFloatingHeader: React.FC<MonochromeFloatingHeaderProps> =
             onClick={onGoHome}
             aria-label="Back to CrestFlow overview"
             containerClassName="pointer-events-auto rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
-            className="flex h-[68px] w-[98px] sm:h-[76px] sm:w-[114px] items-center justify-center bg-[#FFFFFF] px-5 py-3"
+            className="flex h-[4.25rem] w-[6.125rem] sm:h-[4.75rem] sm:w-[7.125rem] items-center justify-center bg-[#FFFFFF] px-5 py-3"
           >
-            <Logo className="h-9 sm:h-[42px] w-auto" />
+            <Logo className="h-9 sm:h-[2.625rem] w-auto" />
           </HoverBorderGradient>
         )}
 
@@ -123,7 +123,7 @@ export const MonochromeFloatingHeader: React.FC<MonochromeFloatingHeaderProps> =
               variant="primary"
               dark={isDark}
               onClick={onCtaClick}
-              className="min-h-[40px] h-10 px-4 sm:px-5 py-0 text-xs font-semibold"
+              className="min-h-[2.5rem] h-10 px-4 sm:px-5 py-0 text-xs font-semibold"
             >
               {ctaLabel}
             </FernlyMagneticButton>

@@ -128,7 +128,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
             positioning="overlay"
           />
 
-          <main className="mx-auto flex flex-1 w-full max-w-[1440px] items-center justify-center px-5 pt-28 pb-12 sm:px-10 lg:px-14 lg:py-16">
+          <main className="mx-auto flex flex-1 w-full max-w-[76.25rem] items-center justify-center px-5 pt-28 pb-12 sm:px-10 lg:px-14 lg:py-16">
             <motion.div
               initial={reduced ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
