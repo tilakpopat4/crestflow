@@ -174,7 +174,12 @@ export default function GoogleDriveUploadModal({
   };
 
   const isPopupBlocked = Boolean(error && error.toLowerCase().includes('popup'));
-  const isApiDisabled = Boolean(error && (error.includes('Google Drive API has not been used') || error.includes('SERVICE_DISABLED')));
+  const isApiDisabled = Boolean(
+    error &&
+      (error.includes('Google Drive API has not been used') ||
+        error.includes('SERVICE_DISABLED') ||
+        error.includes('accessNotConfigured'))
+  );
 
   return (
     <div

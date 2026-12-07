@@ -136,18 +136,34 @@ export async function uploadFileToGoogleDrive(
 
   let initResponse = await initiateResumableUpload(file, token, folderId);
 
-  if (initResponse.status === 401) {
-    console.warn('Google Drive token expired. Refreshing silently...');
-    const silentRefreshed = await fetchServerDriveToken(true);
-    token = silentRefreshed || (await acquireDriveAccessToken(true));
-    if (!folderId) {
-      folderId = await getOrCreateWorkLogsFolder(token).catch(() => undefined);
-    }
+  // Recover from stale/trashed "Work Logs" folder ID (404 File not found)
+  if (initResponse.status === 404 && folderId) {
+    clearWorkLogsFolderCache();
+    folderId = await getOrCreateWorkLogsFolder(token).catch(() => undefined);
     initResponse = await initiateResumableUpload(file, token, folderId);
   }
 
+  // Recover from expired token (401) or missing drive.file scope (403 insufficient scope)
+  let preReadErrText: string | null = null;
+  if (initResponse.status === 401 || initResponse.status === 403) {
+    const peekText = initResponse.status === 403 ? await initResponse.text().catch(() => '') : '';
+    const isScopeOrAuthErr =
+      initResponse.status === 401 ||
+      /insufficient|ACCESS_TOKEN_SCOPE_INSUFFICIENT|UNAUTHENTICATED|invalid_token/i.test(peekText);
+
+    if (isScopeOrAuthErr) {
+      clearWorkLogsFolderCache();
+      const silentRefreshed = initResponse.status === 401 ? await fetchServerDriveToken(true) : null;
+      token = silentRefreshed || (await acquireDriveAccessToken(true));
+      folderId = await getOrCreateWorkLogsFolder(token).catch(() => undefined);
+      initResponse = await initiateResumableUpload(file, token, folderId);
+    } else {
+      preReadErrText = peekText;
+    }
+  }
+
   if (!initResponse.ok) {
-    const errText = await initResponse.text().catch(() => '');
+    const errText = preReadErrText !== null ? preReadErrText : await initResponse.text().catch(() => '');
     let cleanMessage = `Failed to initiate Google Drive upload session (${initResponse.status})`;
     try {
       const parsed = JSON.parse(errText);
@@ -185,7 +201,14 @@ export async function uploadFileToGoogleDrive(
           reject(new Error('Failed to parse Google Drive upload response'));
         }
       } else {
-        reject(new Error(`Drive upload failed with status ${xhr.status}: ${xhr.responseText}`));
+        let detail = xhr.responseText;
+        try {
+          const parsed = JSON.parse(xhr.responseText);
+          if (parsed?.error?.message) detail = parsed.error.message;
+        } catch {
+          // Keep raw response text
+        }
+        reject(new Error(`Drive upload failed (${xhr.status}): ${detail || 'Unexpected response'}`));
       }
     };
 

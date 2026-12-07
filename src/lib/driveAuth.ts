@@ -1,6 +1,6 @@
 import { auth } from '../firebase';
 import { safeReadJson } from './safeJson';
-import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { signInWithPopup, reauthenticateWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import {
   DEFAULT_TOKEN_TTL_MS,
   readDriveCache,
@@ -10,6 +10,7 @@ import {
   getDriveAccessToken,
   hasPersistedDriveConnection,
 } from './driveStorage';
+import { clearWorkLogsFolderCache } from './driveFolder';
 import { requestGisDriveAuthCode } from './driveGis';
 
 export {
@@ -163,6 +164,7 @@ export async function disconnectGoogleDrive(): Promise<void> {
   }
   lastServerStatus = null;
   clearDriveCache();
+  clearWorkLogsFolderCache();
 }
 
 /**
@@ -200,16 +202,38 @@ async function requestDriveOfflineCode(clientId: string, hintEmail?: string | nu
 /**
  * Authorizes Google Drive via Firebase GoogleAuthProvider (drive.file scope only, with login_hint).
  */
-async function requestDriveFirebaseToken(): Promise<string> {
+async function requestDriveFirebaseToken(forceConsent = false): Promise<string> {
   try {
     const driveProvider = new GoogleAuthProvider();
     driveProvider.addScope(DRIVE_FILE_SCOPE);
     const hintEmail = readDriveCache()?.email || auth.currentUser?.email;
-    if (hintEmail) {
-      driveProvider.setCustomParameters({ login_hint: hintEmail });
+    const customParams: Record<string, string> = {};
+    if (hintEmail) customParams.login_hint = hintEmail;
+    if (forceConsent) customParams.prompt = 'consent';
+    if (Object.keys(customParams).length > 0) {
+      driveProvider.setCustomParameters(customParams);
     }
 
-    const result = await signInWithPopup(auth, driveProvider);
+    const currentUser = auth.currentUser;
+    const isGoogleUser = Boolean(
+      currentUser?.providerData?.some((p) => p.providerId === 'google.com')
+    );
+
+    let result;
+    if (currentUser && isGoogleUser) {
+      try {
+        result = await reauthenticateWithPopup(currentUser, driveProvider);
+      } catch (reauthErr: any) {
+        if (reauthErr?.code === 'auth/user-mismatch') {
+          result = await signInWithPopup(auth, driveProvider);
+        } else {
+          throw reauthErr;
+        }
+      }
+    } else {
+      result = await signInWithPopup(auth, driveProvider);
+    }
+
     const credential = GoogleAuthProvider.credentialFromResult(result);
     const token = credential?.accessToken;
     if (!token) {
@@ -222,16 +246,27 @@ async function requestDriveFirebaseToken(): Promise<string> {
     void saveDriveSessionToServer(token, expiresAt, email);
     return token;
   } catch (err: any) {
-    if (err?.code === 'auth/popup-blocked' || err?.message?.includes('popup')) {
+    const code = String(err?.code || '');
+    const msg = String(err?.message || '');
+    if (code === 'auth/unauthorized-domain' || msg.includes('auth/unauthorized-domain')) {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+      throw new Error(
+        `Google Drive authorization is not enabled for "${host}". Open CrestFlow on https://crestflow.space or add "${host}" under Firebase Authentication → Authorized domains.`
+      );
+    }
+    if (code === 'auth/popup-blocked' || msg.toLowerCase().includes('popup')) {
       const isIframe = typeof window !== 'undefined' && window.self !== window.top;
       throw new Error(
         isIframe
-          ? 'Google OAuth popup was blocked because this app is running in an embedded preview iframe. Please open the app in a new browser tab to connect Google Drive.'
-          : 'Google OAuth popup was blocked by your browser. Please allow popups for this site (look for the popup-blocked icon in your browser address bar) and try again.'
+          ? 'Google OAuth popup was blocked inside the embedded preview. Open CrestFlow in a standalone browser tab to connect Google Drive.'
+          : 'Google OAuth popup was blocked by your browser. Allow popups for this site in your address bar and try again.'
       );
     }
-    if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
       throw new Error('Google sign-in popup was closed before completion. Please try again.');
+    }
+    if (code === 'auth/account-exists-with-different-credential') {
+      throw new Error('This Google account uses a different sign-in method. Sign in with Google first, then connect Google Drive.');
     }
     throw err;
   }
@@ -249,7 +284,7 @@ export async function acquireDriveAccessToken(forcePrompt = false): Promise<stri
     if (serverToken) return serverToken;
   }
 
-  const status = lastServerStatus || (await checkDriveConnectionStatus());
+  const status = lastServerStatus?.oauthClientId ? lastServerStatus : await checkDriveConnectionStatus();
   if (status.supportsOfflineRefresh && status.oauthClientId) {
     try {
       return await requestDriveOfflineCode(status.oauthClientId, status.email || auth.currentUser?.email);
@@ -259,5 +294,5 @@ export async function acquireDriveAccessToken(forcePrompt = false): Promise<stri
     }
   }
 
-  return await requestDriveFirebaseToken();
+  return await requestDriveFirebaseToken(forcePrompt);
 }
