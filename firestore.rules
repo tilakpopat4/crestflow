@@ -19,7 +19,7 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid))
         && exists(/databases/$(database)/documents/entitlements/$(uid))
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.status in ['trialing', 'active', 'grace']
-        && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time;
+        && (get(/databases/$(database)/documents/entitlements/$(uid)).data.plan == 'lifetime' || (get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil is timestamp && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time));
     }
 
     function paidSubscriber(uid) {
@@ -89,7 +89,7 @@ service cloud.firestore {
         && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 250000))
         && ((!('sampleWorks' in data) || (data.sampleWorks is list)) && (!('sampleWorks' in data) || data.sampleWorks.size() <= 20))
         && (!('isPublicProfile' in data) || (data.isPublicProfile is bool)) && (!('gettingStartedDismissed' in data) || (data.gettingStartedDismissed is bool))
-        && (!('createdAt' in data) || (data.createdAt is number || data.createdAt is int)) && (!('updatedAt' in data) || (data.updatedAt is number || data.updatedAt is int));
+        && (!('createdAt' in data) || (data.createdAt is number || data.createdAt is int || data.createdAt is timestamp)) && (!('updatedAt' in data) || (data.updatedAt is number || data.updatedAt is int || data.updatedAt is timestamp));
     }
 
     function isValidNote(data) {
@@ -200,7 +200,7 @@ service cloud.firestore {
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['username', 'sampleWorks']) || entitled(profileId));
       allow delete: if isOwner(profileId);
       match /private/drive { allow read, write: if false; }
-      match /private/{docId} { allow read: if docId != 'drive' && isOwner(profileId); allow write: if docId != 'drive' && isOwner(profileId) && entitled(profileId); }
+      match /private/{docId} { allow read: if docId != 'drive' && isOwner(profileId); allow write: if docId != 'drive' && isOwner(profileId) && (docId == 'settings' || entitled(profileId)); }
     }
     match /public_profiles/{profileId} {
       allow read: if true;

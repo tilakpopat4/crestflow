@@ -98,11 +98,6 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-text-secondary">Logo URL (Optional)</label>
-            <input type="url" value={formData.logoUrl} onChange={(e) => update('logoUrl', e.target.value)} className={inputCls} placeholder="https://example.com/logo.png" />
-          </div>
-
-          <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-text-secondary">Instagram (Optional)</label>
             <input type="text" value={formData.instagram} onChange={(e) => update('instagram', e.target.value)} className={inputCls} placeholder="@username or link" />
           </div>
@@ -279,7 +274,7 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
             </button>
             <button
               type="submit"
-              className="bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary px-5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer border-0"
+              className="bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg px-5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer border-0"
             >
               {isEditing ? 'Save Changes' : 'Save Client Profile'}
             </button>

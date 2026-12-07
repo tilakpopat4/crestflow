@@ -53,7 +53,7 @@ export const ProfileInvoicingSection: React.FC<ProfileInvoicingSectionProps> = (
           <div className="sm:col-span-2">
             <div className="mb-1.5 flex items-baseline justify-between gap-2">
               <label htmlFor="invoicing-upi" className="block text-xs font-semibold text-text-primary">
-                UPI ID / VPA <span className="text-accent-critical-critical">*</span>
+                UPI ID / VPA <span className="text-accent-critical">*</span>
               </label>
               <span className="text-[11px] font-medium text-text-primary">Required for invoices</span>
             </div>
@@ -69,7 +69,7 @@ export const ProfileInvoicingSection: React.FC<ProfileInvoicingSectionProps> = (
               } placeholder:text-text-secondary outline-none transition-colors`}
             />
             {upiError ? (
-              <p className="mt-1 text-xs text-accent-critical-critical font-medium">{upiError}</p>
+              <p className="mt-1 text-xs text-accent-critical font-medium">{upiError}</p>
             ) : (
               <p className="mt-1 text-[11px] text-text-secondary">
                 Printed as a scannable payment QR code on every PDF and shareable client invoice.
@@ -121,7 +121,7 @@ export const ProfileInvoicingSection: React.FC<ProfileInvoicingSectionProps> = (
               </span>
             ) : isDirty ? (
               <span className="inline-flex items-center gap-1.5 text-text-primary font-medium">
-                <span className="size-1.5 rounded-full bg-bg-surface-raised" />
+                <span className="size-1.5 rounded-full bg-text-primary" />
                 <span>Unsaved changes</span>
               </span>
             ) : (
@@ -144,7 +144,7 @@ export const ProfileInvoicingSection: React.FC<ProfileInvoicingSectionProps> = (
             type="button"
             disabled={isSaving || !isDirty}
             onClick={onSave}
-            className="inline-flex h-9 items-center justify-center rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg text-text-primary px-4 text-xs font-semibold cursor-pointer"
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg px-4 text-xs font-semibold cursor-pointer border-0 transition-colors duration-120"
           >
             {isSaving ? 'Saving...' : 'Save'}
           </button>

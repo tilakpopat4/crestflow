@@ -10,6 +10,7 @@ import { db } from '../firebase';
 import { safeStringify, sanitizePayload } from './useFirestore';
 import { UserProfile, UserProfilePrivate } from '../types';
 import { safeReadJson } from '../lib/safeJson';
+import { buildFirestoreProfileUpdate } from '../lib/profilePayload';
 
 /**
  * Hook for managing the authenticated user's profile and private settings.
@@ -161,7 +162,13 @@ export function useUserProfile(user: User | null) {
   const handleSaveProfile = async (updatedProfile: UserProfile) => {
     if (!user) return;
 
+    const prevCached = cachedProfile;
+    const prevFirestore = firestoreProfile;
+    const prevPrivate = privateSettings;
+    const baseProfile = firestoreProfile || cachedProfile;
+
     const profileWithMeta: UserProfile = {
+      ...(baseProfile || {}),
       ...updatedProfile,
       id: user.uid,
       userId: user.uid,
@@ -170,7 +177,10 @@ export function useUserProfile(user: User | null) {
       ...(user.email && !updatedProfile.email ? { email: user.email } : {}),
     };
 
-    // 1. Immediately update cache & local state for instant feedback
+    const { geminiApiKey, accountNumber, ifscCode, bankName, ...publicFields } = profileWithMeta;
+    const profileDocData = buildFirestoreProfileUpdate(publicFields, user.uid, firestoreProfile);
+
+    // 1. Optimistically update cache & local state for instant feedback
     setCachedProfile(profileWithMeta);
     setFirestoreProfile(profileWithMeta);
     try {
@@ -178,36 +188,18 @@ export function useUserProfile(user: User | null) {
       localStorage.setItem(`crestflow_profile_completed_${user.uid}`, 'true');
     } catch {}
 
-    const { geminiApiKey, accountNumber, ifscCode, bankName, ...publicFields } = profileWithMeta;
-
     // 2. Save public fields to root profiles document with merge: true
-    // Using merge: true prevents deleting protected subscription fields
     const profileRef = doc(db, 'profiles', user.uid);
-    const sanitizedPublic = sanitizePayload({
-      ...publicFields,
-      userId: user.uid,
-      isPublicProfile: true,
-    });
-
-    const profileDocData: Record<string, any> = { ...sanitizedPublic };
-    if (profileDocData.username === rawProfile?.username) {
-      delete profileDocData.username;
+    try {
+      await setDoc(profileRef, profileDocData, { merge: true });
+    } catch (err) {
+      setCachedProfile(prevCached);
+      setFirestoreProfile(prevFirestore);
+      try {
+        if (prevCached) localStorage.setItem(`crestflow_profile_${user.uid}`, safeStringify(prevCached));
+      } catch {}
+      throw err;
     }
-    if (
-      profileWithMeta.sampleWorks === undefined ||
-      safeStringify(profileWithMeta.sampleWorks) === safeStringify(rawProfile?.sampleWorks)
-    ) {
-      delete profileDocData.sampleWorks;
-    } else {
-      profileDocData.sampleWorks = sanitizePayload(profileWithMeta.sampleWorks);
-    }
-    if (profileWithMeta.freelanceStartDate && profileWithMeta.freelanceStartDate.trim()) {
-      profileDocData.freelanceStartDate = profileWithMeta.freelanceStartDate.trim();
-    } else if (rawProfile?.freelanceStartDate) {
-      profileDocData.freelanceStartDate = deleteField();
-    }
-
-    await setDoc(profileRef, sanitizePayload(profileDocData), { merge: true });
 
     // 2b. Sync sanitized public fields to public_profiles collection for client onboarding intake
     const publicProfileDoc: Record<string, any> = sanitizePayload({
@@ -251,11 +243,9 @@ export function useUserProfile(user: User | null) {
       localStorage.setItem(`crestflow_private_${user.uid}`, safeStringify(newPrivateSettings));
     } catch {}
 
-    // 4. Save private settings document only when private fields changed (protected by entitled() rules)
+    // 4. Save private settings document only when private fields changed
     const privateSettingsRef = doc(db, 'profiles', user.uid, 'private', 'settings');
-    const privateDocData: Record<string, any> = {
-      updatedAt: Date.now(),
-    };
+    const privateDocData: Record<string, any> = { updatedAt: Date.now() };
 
     let hasPrivateDiff = false;
     const privateFields: [string, string | undefined, string | undefined][] = [
@@ -265,7 +255,8 @@ export function useUserProfile(user: User | null) {
       ['bankName', bankName, privateSettings?.bankName],
     ];
     for (const [key, val, prev] of privateFields) {
-      const normalized = val?.trim() || '';
+      if (val === undefined) continue;
+      const normalized = val.trim();
       const prevNorm = prev?.trim() || '';
       if (normalized && normalized !== prevNorm) {
         privateDocData[key] = normalized;
@@ -277,7 +268,15 @@ export function useUserProfile(user: User | null) {
     }
 
     if (hasPrivateDiff) {
-      await setDoc(privateSettingsRef, sanitizePayload(privateDocData), { merge: true });
+      try {
+        await setDoc(privateSettingsRef, sanitizePayload(privateDocData), { merge: true });
+      } catch (err) {
+        setPrivateSettings(prevPrivate);
+        try {
+          if (prevPrivate) localStorage.setItem(`crestflow_private_${user.uid}`, safeStringify(prevPrivate));
+        } catch {}
+        throw err;
+      }
     }
   };
 

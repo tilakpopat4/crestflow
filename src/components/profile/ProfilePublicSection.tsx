@@ -242,7 +242,7 @@ export const ProfilePublicSection: React.FC<ProfilePublicSectionProps> = ({
               </span>
             ) : isDirty ? (
               <span className="inline-flex items-center gap-1.5 text-text-secondary font-medium">
-                <span className="size-1.5 rounded-full bg-btn-critical-bg" />
+                <span className="size-1.5 rounded-full bg-text-primary" />
                 <span>Unsaved changes</span>
               </span>
             ) : (
@@ -255,7 +255,7 @@ export const ProfilePublicSection: React.FC<ProfilePublicSectionProps> = ({
               type="button"
               disabled={isSaving}
               onClick={onDiscard}
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border-0 px-3.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer transition-colors duration-120"
+              className="inline-flex h-9 items-center justify-center rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default px-3.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer transition-colors duration-120"
             >
               Discard
             </button>
@@ -265,7 +265,7 @@ export const ProfilePublicSection: React.FC<ProfilePublicSectionProps> = ({
             type="button"
             disabled={isSaving || !isDirty}
             onClick={onSave}
-            className="inline-flex h-9 items-center justify-center rounded-lg bg-btn-critical-bg hover:bg-btn-critical-bg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg text-text-primary px-4 text-xs font-semibold cursor-pointer border-0 transition-colors duration-120"
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg px-4 text-xs font-semibold cursor-pointer border-0 transition-colors duration-120"
           >
             {isSaving ? 'Saving...' : 'Save'}
           </button>

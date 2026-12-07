@@ -224,13 +224,13 @@ export const ClientCard: React.FC<ClientCardProps> = ({
       {/* Bottom Action Row */}
       <div className="flex items-center gap-2 pt-1 w-full min-w-0">
         <Button
-          variant="secondary"
+          variant="primary"
           size="sm"
           onClick={() => onSelect(client.id)}
-          className="flex-1 font-semibold justify-between h-9 px-3 bg-bg-surface hover:bg-btn-secondary-hover"
+          className="flex-1 font-semibold justify-between h-9 px-3 bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg"
         >
           <span className="truncate">{client.isClosed ? 'View History' : 'Open Dashboard'}</span>
-          <ChevronRight size={14} className="shrink-0 text-text-secondary" />
+          <ChevronRight size={14} className="shrink-0 text-btn-primary-fg" />
         </Button>
 
         <Button

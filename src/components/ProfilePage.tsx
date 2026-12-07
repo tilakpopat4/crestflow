@@ -10,12 +10,19 @@ import { ProfileGstSection } from './profile/ProfileGstSection';
 import ProfilePreferencesCard from './profile/ProfilePreferencesCard';
 import ProfileSubscriptionSection from './profile/ProfileSubscriptionSection';
 import ProfileDangerSection from './profile/ProfileDangerSection';
-import { getUserHandle, cleanUsername } from '../lib/userHandle';
+import { getUserHandle, cleanUsername, isValidUsername } from '../lib/userHandle';
 import { isValidUpiId } from '../lib/upiQr';
 import { ProfileSkeleton } from './skeletons';
 import { useAiSummarizerConfig } from '../lib/aiConfig';
 import { syncPortfolioAvatar } from '../lib/portfolioApi';
 import AccessStatusBadgeButton from './header/AccessStatusBadgeButton';
+import { useToast } from '../context/ToastContext';
+import {
+  ProfileFormSnapshot,
+  buildProfileSectionPayload,
+  formatProfileSaveError,
+  toProfileSnapshot,
+} from '../lib/profilePayload';
 
 interface ProfilePageProps {
   user: FirebaseUser;
@@ -27,6 +34,12 @@ interface ProfilePageProps {
   onNavigateToPortfolio?: () => void;
 }
 
+const EMPTY_SNAPSHOT: ProfileFormSnapshot = {
+  name: '', username: '', phone: '', upiId: '',
+  professionalTitle: 'Freelancer', servicesDescription: 'Freelance Services',
+  geminiApiKey: '', freelanceStartDate: '', workExperienceBio: '', photoURL: '',
+};
+
 /**
  * Account & Creator Settings Page with responsive sidebar navigation and per-section save flows.
  */
@@ -35,75 +48,57 @@ export default function ProfilePage({
 }: ProfilePageProps) {
   const { isEnabled: isAiEnabled } = useAiSummarizerConfig();
   const access = useAccess();
+  const { showToast } = useToast();
 
-  const [name, setName] = useState(''); const [username, setUsername] = useState('');
-  const [phone, setPhone] = useState(''); const [upiId, setUpiId] = useState('');
-  const [professionalTitle, setProfessionalTitle] = useState('Freelancer');
-  const [servicesDescription, setServicesDescription] = useState('Freelance Services');
-  const [geminiApiKey, setGeminiApiKey] = useState(''); const [freelanceStartDate, setFreelanceStartDate] = useState('');
-  const [workExperienceBio, setWorkExperienceBio] = useState(''); const [photoURL, setPhotoURL] = useState('');
-  const [savedSnapshot, setSavedSnapshot] = useState({
-    name: '', username: '', phone: '', upiId: '',
-    professionalTitle: 'Freelancer', servicesDescription: 'Freelance Services',
-    geminiApiKey: '', freelanceStartDate: '', workExperienceBio: '', photoURL: '',
-  });
+  const [form, setForm] = useState<ProfileFormSnapshot>(EMPTY_SNAPSHOT);
+  const [savedSnapshot, setSavedSnapshot] = useState<ProfileFormSnapshot>(EMPTY_SNAPSHOT);
   const [activeSection, setActiveSection] = useState<SettingsSectionId>('profile');
   const [isSaving, setIsSaving] = useState(false); const [isPhotoSaving, setIsPhotoSaving] = useState(false);
   const [savedSection, setSavedSection] = useState<SettingsSectionId | null>(null);
-  const [error, setError] = useState('');
-  const [upiError, setUpiError] = useState('');
+  const [error, setError] = useState(''); const [upiError, setUpiError] = useState('');
 
   const isInitializedRef = useRef(false);
   const hasLoadedInitialKeyRef = useRef(false);
+  const setField = <K extends keyof ProfileFormSnapshot>(key: K, val: ProfileFormSnapshot[K]) =>
+    setForm((prev) => ({ ...prev, [key]: val }));
 
   useEffect(() => {
     if (!isInitializedRef.current) {
       if (profile) {
-        const initial = {
-          name: profile.name || user.displayName || '',
-          username: profile.username || getUserHandle(profile, user),
-          phone: profile.phone || '',
-          upiId: profile.upiId || '',
-          professionalTitle: profile.professionalTitle || 'Freelancer',
-          servicesDescription: profile.servicesDescription || 'Freelance Services',
-          geminiApiKey: profile.geminiApiKey || '',
-          freelanceStartDate: profile.freelanceStartDate || '',
-          workExperienceBio: profile.workExperienceBio || '',
-          photoURL: profile.photoURL || '',
-        };
-        setName(initial.name); setUsername(initial.username); setPhone(initial.phone); setUpiId(initial.upiId);
-        setProfessionalTitle(initial.professionalTitle); setServicesDescription(initial.servicesDescription);
-        setGeminiApiKey(initial.geminiApiKey); setFreelanceStartDate(initial.freelanceStartDate);
-        setWorkExperienceBio(initial.workExperienceBio); setPhotoURL(initial.photoURL); setSavedSnapshot(initial);
+        const initial = toProfileSnapshot(profile, user.displayName, getUserHandle(profile, user));
+        setForm(initial); setSavedSnapshot(initial);
         isInitializedRef.current = true;
         if (profile.geminiApiKey) hasLoadedInitialKeyRef.current = true;
       } else if (user) {
-        const defaultName = user.displayName || '';
-        const defaultHandle = getUserHandle(null, user);
-        setName(defaultName); setUsername(defaultHandle);
-        setSavedSnapshot((prev) => ({ ...prev, name: defaultName, username: defaultHandle }));
+        const defaults = { name: user.displayName || '', username: getUserHandle(null, user) };
+        setForm((prev) => ({ ...prev, ...defaults }));
+        setSavedSnapshot((prev) => ({ ...prev, ...defaults }));
       }
-    } else {
-      if (profile?.freelanceStartDate !== undefined && freelanceStartDate === savedSnapshot.freelanceStartDate && profile.freelanceStartDate !== savedSnapshot.freelanceStartDate) {
-        setFreelanceStartDate(profile.freelanceStartDate || '');
-        setSavedSnapshot((prev) => ({ ...prev, freelanceStartDate: profile.freelanceStartDate || '' }));
-      }
-      if (!hasLoadedInitialKeyRef.current && profile?.geminiApiKey) {
-        setGeminiApiKey(profile.geminiApiKey);
-        setSavedSnapshot((prev) => ({ ...prev, geminiApiKey: profile.geminiApiKey! }));
-        hasLoadedInitialKeyRef.current = true;
+      return;
+    }
+    if (!profile) return;
+    const incoming = toProfileSnapshot(profile, user.displayName, getUserHandle(profile, user));
+    const keys = Object.keys(incoming) as (keyof ProfileFormSnapshot)[];
+    const nextForm = { ...form }; const nextSnap = { ...savedSnapshot };
+    let changed = false;
+    for (const k of keys) {
+      const canSyncKey = k === 'geminiApiKey'
+        ? !hasLoadedInitialKeyRef.current || form[k] === savedSnapshot[k]
+        : form[k] === savedSnapshot[k];
+      if (canSyncKey && incoming[k] !== savedSnapshot[k]) {
+        nextForm[k] = incoming[k]; nextSnap[k] = incoming[k]; changed = true;
+        if (k === 'geminiApiKey' && incoming[k]) hasLoadedInitialKeyRef.current = true;
       }
     }
+    if (changed) { setForm(nextForm); setSavedSnapshot(nextSnap); }
   }, [profile, user]);
 
-  // Dirty state checks per section
-  const isProfileDirty = name !== savedSnapshot.name || username !== savedSnapshot.username || professionalTitle !== savedSnapshot.professionalTitle || freelanceStartDate !== savedSnapshot.freelanceStartDate || workExperienceBio !== savedSnapshot.workExperienceBio || photoURL !== savedSnapshot.photoURL;
-  const isInvoicingDirty = upiId !== savedSnapshot.upiId || phone !== savedSnapshot.phone || servicesDescription !== savedSnapshot.servicesDescription;
-  const isAiDirty = geminiApiKey !== savedSnapshot.geminiApiKey;
+  const isProfileDirty = form.name !== savedSnapshot.name || form.username !== savedSnapshot.username || form.professionalTitle !== savedSnapshot.professionalTitle || form.freelanceStartDate !== savedSnapshot.freelanceStartDate || form.workExperienceBio !== savedSnapshot.workExperienceBio || form.photoURL !== savedSnapshot.photoURL;
+  const isInvoicingDirty = form.upiId !== savedSnapshot.upiId || form.phone !== savedSnapshot.phone || form.servicesDescription !== savedSnapshot.servicesDescription;
+  const isAiDirty = form.geminiApiKey !== savedSnapshot.geminiApiKey;
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (window.location.hash === '#invoicing') {
+    if (typeof window !== 'undefined' && window.location.hash === '#invoicing') {
       setActiveSection('invoicing');
       window.setTimeout(() => {
         document.getElementById('section-invoicing')?.scrollIntoView({ behavior: 'smooth' });
@@ -113,39 +108,30 @@ export default function ProfilePage({
   }, []);
 
   const handleDiscardProfile = () => {
-    setName(savedSnapshot.name); setUsername(savedSnapshot.username); setProfessionalTitle(savedSnapshot.professionalTitle);
-    setFreelanceStartDate(savedSnapshot.freelanceStartDate); setWorkExperienceBio(savedSnapshot.workExperienceBio); setPhotoURL(savedSnapshot.photoURL);
+    setForm((p) => ({ ...p, name: savedSnapshot.name, username: savedSnapshot.username, professionalTitle: savedSnapshot.professionalTitle, freelanceStartDate: savedSnapshot.freelanceStartDate, workExperienceBio: savedSnapshot.workExperienceBio, photoURL: savedSnapshot.photoURL }));
     if (error) setError('');
   };
-  const handleDiscardInvoicing = () => { setUpiId(savedSnapshot.upiId); setPhone(savedSnapshot.phone); setServicesDescription(savedSnapshot.servicesDescription); setUpiError(''); if (error) setError(''); };
-  const handleDiscardAi = () => { setGeminiApiKey(savedSnapshot.geminiApiKey); if (error) setError(''); };
-
-  const buildProfilePayload = (overrides: Record<string, string> = {}) => {
-    const cleanHandle = cleanUsername(username) || getUserHandle(profile, user);
-    const snapshot = {
-      name: name.trim() || user.displayName || 'Creator', username: cleanHandle, phone: phone.trim(), upiId: upiId.trim(),
-      professionalTitle: professionalTitle.trim() || 'Freelancer', servicesDescription: servicesDescription.trim() || 'Freelance Services',
-      geminiApiKey: geminiApiKey.trim(), freelanceStartDate: freelanceStartDate.trim(),
-      workExperienceBio: workExperienceBio.trim(), photoURL: photoURL.trim(), ...overrides,
-    };
-    const payload: Record<string, any> = {
-      ...(profile || {}), ...snapshot, id: user.uid, isPublicProfile: true,
-      createdAt: profile?.createdAt || Date.now(), photoURL: snapshot.photoURL || user.photoURL || '',
-    };
-    for (const k of ['geminiApiKey', 'freelanceStartDate', 'workExperienceBio']) {
-      if (!payload[k]) delete payload[k];
-    }
-    return { cleanHandle, snapshot, payload: payload as UserProfile };
+  const handleDiscardInvoicing = () => {
+    setForm((p) => ({ ...p, upiId: savedSnapshot.upiId, phone: savedSnapshot.phone, servicesDescription: savedSnapshot.servicesDescription }));
+    setUpiError(''); if (error) setError('');
   };
+  const handleDiscardAi = () => { setField('geminiApiKey', savedSnapshot.geminiApiKey); if (error) setError(''); };
 
-  // Save handler
   const handleSaveSection = async (section: SettingsSectionId) => {
-    const trimmedUpi = upiId.trim();
+    const trimmedUpi = form.upiId.trim();
+    const cleanHandle = cleanUsername(form.username) || getUserHandle(profile, user);
 
-    if (section === 'profile' && !access.canWrite && cleanUsername(username) !== cleanUsername(savedSnapshot.username)) {
-      setUsername(savedSnapshot.username);
-      access.requireAccess('publish_portal', 'Activate a plan to update your public handle.');
-      return;
+    if (section === 'profile') {
+      const handleChanged = cleanUsername(form.username) !== cleanUsername(savedSnapshot.username);
+      if (handleChanged && !access.canWrite) {
+        setField('username', savedSnapshot.username);
+        access.requireAccess('publish_portal', 'Activate a plan to update your public handle.');
+        return;
+      }
+      if (handleChanged && !isValidUsername(cleanHandle)) {
+        setError('Handle must be 3–30 letters, numbers, hyphens, or underscores (no reserved words).');
+        return;
+      }
     }
 
     if (section === 'invoicing') {
@@ -156,26 +142,20 @@ export default function ProfilePage({
         document.getElementById('invoicing-upi')?.focus();
         return;
       }
-      if (trimmedUpi !== savedSnapshot.upiId) {
-        if (!window.confirm(`Payments from your clients will go to this ID: ${trimmedUpi}. Is this correct?`)) return;
-      }
     }
 
-    setUpiError('');
-    setError('');
-    setIsSaving(true);
-    setSavedSection(null);
-
+    setUpiError(''); setError(''); setIsSaving(true); setSavedSection(null);
     try {
-      const { cleanHandle, snapshot, payload } = buildProfilePayload();
+      const { snapshot, payload } = buildProfileSectionPayload(section, form, savedSnapshot, user.uid, user.displayName, user.photoURL, cleanHandle);
       await onSave(payload);
       if (section === 'profile') void syncPortfolioAvatar(user, cleanHandle, payload.photoURL || '');
-      setSavedSnapshot(snapshot);
-      setSavedSection(section);
+      setSavedSnapshot(snapshot); setSavedSection(section);
+      showToast(section === 'invoicing' ? `Payout details saved (${trimmedUpi}).` : section === 'ai' ? 'AI preferences saved.' : 'Profile changes saved.', 'success');
       setTimeout(() => setSavedSection(null), 3000);
     } catch (err: any) {
       console.error('Failed to save profile settings:', err);
-      setError(err?.message || 'Failed to save changes. Please try again.');
+      const friendlyMsg = formatProfileSaveError(err);
+      setError(friendlyMsg); showToast(friendlyMsg, 'error');
     } finally {
       setIsSaving(false);
     }
@@ -183,34 +163,38 @@ export default function ProfilePage({
 
   const handleAutoSaveStartDate = async (newDate: string) => {
     const trimmed = newDate.trim();
-    setFreelanceStartDate(trimmed);
+    if (trimmed === savedSnapshot.freelanceStartDate) return;
+    const prevDate = savedSnapshot.freelanceStartDate;
+    setField('freelanceStartDate', trimmed);
     try {
-      const { payload } = buildProfilePayload({ freelanceStartDate: trimmed });
+      const cleanHandle = cleanUsername(form.username) || getUserHandle(profile, user);
+      const { payload } = buildProfileSectionPayload('profile', form, savedSnapshot, user.uid, user.displayName, user.photoURL, cleanHandle, { freelanceStartDate: trimmed });
       await onSave(payload);
       setSavedSnapshot((prev) => ({ ...prev, freelanceStartDate: trimmed }));
-      setSavedSection('profile');
-      setTimeout(() => setSavedSection(null), 3000);
-    } catch (err) {
-      console.warn('Auto-save start date error:', err);
+      setSavedSection('profile'); setTimeout(() => setSavedSection(null), 3000);
+    } catch (err: any) {
+      setField('freelanceStartDate', prevDate);
+      const friendlyMsg = formatProfileSaveError(err);
+      setError(friendlyMsg); showToast(friendlyMsg, 'error');
     }
   };
 
   const handleAutoSavePhoto = async (nextPhotoInput: string) => {
     const resolvedPhoto = nextPhotoInput.trim() || user.photoURL || '';
-    const previousPhoto = photoURL;
-    setPhotoURL(resolvedPhoto);
-    setIsPhotoSaving(true);
-    setError('');
+    const previousPhoto = form.photoURL;
+    setField('photoURL', resolvedPhoto); setIsPhotoSaving(true); setError('');
     try {
-      const { cleanHandle, payload } = buildProfilePayload({ photoURL: resolvedPhoto });
+      const cleanHandle = cleanUsername(form.username) || getUserHandle(profile, user);
+      const { payload } = buildProfileSectionPayload('profile', form, savedSnapshot, user.uid, user.displayName, user.photoURL, cleanHandle, { photoURL: resolvedPhoto });
       await onSave(payload);
       await syncPortfolioAvatar(user, cleanHandle, resolvedPhoto);
       setSavedSnapshot((prev) => ({ ...prev, photoURL: resolvedPhoto }));
-      setSavedSection('profile');
+      setSavedSection('profile'); showToast('Profile photo updated.', 'success');
       setTimeout(() => setSavedSection(null), 3000);
     } catch (err: any) {
-      setPhotoURL(previousPhoto);
-      setError(err?.message || 'Failed to save profile photo. Please try again.');
+      setField('photoURL', previousPhoto);
+      const friendlyMsg = formatProfileSaveError(err);
+      setError(friendlyMsg); showToast(friendlyMsg, 'error');
     } finally {
       setIsPhotoSaving(false);
     }
@@ -252,27 +236,29 @@ export default function ProfilePage({
 
         <div className="min-w-0 space-y-8">
           <ProfilePublicSection
-            user={user} name={name} setName={setName} username={username} setUsername={setUsername}
-            professionalTitle={professionalTitle} setProfessionalTitle={setProfessionalTitle}
-            bio={workExperienceBio} setBio={setWorkExperienceBio}
-            freelanceStartDate={freelanceStartDate} setFreelanceStartDate={setFreelanceStartDate}
-            onAutoSaveDate={handleAutoSaveStartDate} photoURL={photoURL} onPhotoChange={handleAutoSavePhoto}
+            user={user} name={form.name} setName={(v) => setField('name', v)}
+            username={form.username} setUsername={(v) => setField('username', v)}
+            professionalTitle={form.professionalTitle} setProfessionalTitle={(v) => setField('professionalTitle', v)}
+            bio={form.workExperienceBio} setBio={(v) => setField('workExperienceBio', v)}
+            freelanceStartDate={form.freelanceStartDate} setFreelanceStartDate={(v) => setField('freelanceStartDate', v)}
+            onAutoSaveDate={handleAutoSaveStartDate} photoURL={form.photoURL} onPhotoChange={handleAutoSavePhoto}
             isPhotoSaving={isPhotoSaving} canEditUsername={access.canWrite} isSaving={isSaving}
             isSaved={savedSection === 'profile'} isDirty={isProfileDirty}
             onSave={() => handleSaveSection('profile')} onDiscard={handleDiscardProfile}
             onNavigateToPortfolio={onNavigateToPortfolio} onNavigateToPricing={onNavigateToPricing}
           />
           <ProfileInvoicingSection
-            userId={user.uid} handle={cleanUsername(username) || getUserHandle(profile, user)}
-            upiId={upiId} setUpiId={setUpiId} upiError={upiError} phone={phone} setPhone={setPhone}
-            servicesDescription={servicesDescription} setServicesDescription={setServicesDescription}
+            userId={user.uid} handle={cleanUsername(form.username) || getUserHandle(profile, user)}
+            upiId={form.upiId} setUpiId={(v) => setField('upiId', v)} upiError={upiError}
+            phone={form.phone} setPhone={(v) => setField('phone', v)}
+            servicesDescription={form.servicesDescription} setServicesDescription={(v) => setField('servicesDescription', v)}
             isSaving={isSaving} isSaved={savedSection === 'invoicing'} isDirty={isInvoicingDirty}
             onSave={() => handleSaveSection('invoicing')} onDiscard={handleDiscardInvoicing}
           />
           <ProfileGstSection user={user} privateSettings={profile} />
           {isAiEnabled && (
             <ProfilePreferencesCard
-              geminiApiKey={geminiApiKey} setGeminiApiKey={setGeminiApiKey}
+              geminiApiKey={form.geminiApiKey} setGeminiApiKey={(v) => setField('geminiApiKey', v)}
               isSaving={isSaving} isSaved={savedSection === 'ai'} isDirty={isAiDirty}
               onSave={() => handleSaveSection('ai')} onDiscard={handleDiscardAi}
             />

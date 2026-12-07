@@ -304,7 +304,7 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
             type="button"
             disabled={isSaving}
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-btn-critical-bg hover:bg-btn-critical-bg px-4 py-2 text-xs font-semibold text-text-primary cursor-pointer border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover px-4 py-2 text-xs font-semibold text-btn-primary-fg cursor-pointer border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg transition-colors duration-120"
           >
             {savedOk && <Check size={14} />}
             <span>{isSaving ? 'Saving...' : savedOk ? 'Saved' : 'Save GST details'}</span>
