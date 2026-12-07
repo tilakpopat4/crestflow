@@ -17,3 +17,6 @@ client_secret*.json
 .agent/
 scripts/out/
 .wrangler/
+.testmuai/
+tests/e2e/output-*/
+*.verdicts/

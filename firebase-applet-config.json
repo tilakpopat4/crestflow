@@ -1,12 +1,12 @@
 {
-  "projectId": "gen-lang-client-0510777303",
-  "appId": "1:521759239139:web:cb170748315744323f0ed6",
-  "apiKey": "AIzaSyChdcAiC6eDCMHxJLAtPwaNEG9q6_15cwc",
-  "authDomain": "gen-lang-client-0510777303.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-crestflow-fea1568c-7cfd-418d-b5fb-ecee88ed02b5",
-  "storageBucket": "gen-lang-client-0510777303.firebasestorage.app",
-  "messagingSenderId": "521759239139",
-  "measurementId": "",
-  "oAuthClientId": "521759239139-ogllr6hnl3tluerhuj5u5l43ei7q3mmh.apps.googleusercontent.com",
+  "projectId": "crestflow-92e2b",
+  "appId": "1:917602376159:web:9154bba8235630ff798c6a",
+  "apiKey": "AIzaSyBEN7rH5LuqXPeLlwhE9IoKHMXVpaCUmUE",
+  "authDomain": "crestflow-92e2b.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "crestflow-92e2b.firebasestorage.app",
+  "messagingSenderId": "917602376159",
+  "measurementId": "G-DXNXYY8WTX",
+  "oAuthClientId": "",
   "recaptchaSiteKey": ""
 }

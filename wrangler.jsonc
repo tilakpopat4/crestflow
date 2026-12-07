@@ -43,5 +43,31 @@
 		"crons": [
 			"0 0 * * *"
 		]
+	},
+	"env": {
+		"beta": {
+			"name": "crestflow-beta",
+			"kv_namespaces": [
+				{
+					"binding": "RATE_LIMIT_KV",
+					"id": "8affd835ff784b9c9b1b23124c00d406",
+					"remote": true
+				},
+				{
+					"binding": "RELEASES_KV",
+					"id": "efef5525e6ed4e63a6cfcc33ec45fdea",
+					"remote": true
+				}
+			],
+			"vars": {
+				"BASE_URL": "https://crestflow-beta.tilakpopat2007.workers.dev",
+				"RESEND_FROM_EMAIL": "CrestFlow <onboarding@resend.dev>",
+				"EMAILJS_SERVICE_ID": "service_u6nm96l",
+				"EMAILJS_TEMPLATE_ID": "template_g3ojhpa",
+				"EMAILJS_PUBLIC_KEY": "MY75lMNsMx8rYRLa4",
+				"VITE_HERO_VIDEO_MP4": "https://n0ohengfxq.ufs.sh/f/5eQObb6EGfZURJzJcIAi9haOpYM4NLEoy2zs3KJtPI1DB6xn",
+				"VITE_TURNSTILE_SITE_KEY": "0x4AAAAAAGbjDhEWSKUXnhtk"
+			}
+		}
 	}
 }
