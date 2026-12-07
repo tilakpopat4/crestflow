@@ -154,16 +154,16 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
           className="lt-landing-page relative min-h-screen w-full text-[#111111] selection:bg-[#111111] selection:text-[#FFFFFF]"
         >
           <div className="pointer-events-auto relative bg-[#FFFFFF] shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)]">
-      {/* Minimal top bar with dark CrestFlow mark only */}
+      {/* Minimal top bar with dark CrestFlow mark pinned to the top-left corner */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[7.5rem]">
-        <div className="mx-auto flex h-full w-full max-w-[92rem] items-center px-4 sm:px-8 lg:px-12">
+        <div className="flex h-full w-full items-center px-3 sm:px-5">
           <HoverBorderGradient
             as="a"
             href="#top"
             onClick={handleScrollTop}
             aria-label="CrestFlow home"
             containerClassName="pointer-events-auto rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
-            className="flex h-[3.75rem] w-[5.25rem] sm:h-[4.25rem] sm:w-[6rem] items-center justify-center bg-[#FFFFFF] px-4 py-2.5"
+            className="flex h-[4.25rem] w-[6.125rem] sm:h-[4.75rem] sm:w-[7.125rem] items-center justify-center bg-[#FFFFFF] px-5 py-3"
           >
             <img
               src={crestflowLogoBlackUrl}
@@ -172,7 +172,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
               height={99}
               loading="eager"
               decoding="async"
-              className="h-8 sm:h-9 w-auto object-contain select-none transition-transform duration-300 ease-out"
+              className="h-9 sm:h-[2.625rem] w-auto object-contain select-none transition-transform duration-300 ease-out"
             />
           </HoverBorderGradient>
         </div>
