@@ -4,6 +4,7 @@ import {
   fetchFreelancerPublicMeta,
   injectPersonalizedOnboardingMeta,
 } from './onboardingMeta';
+import { injectPublicRouteHtml } from './publicSeoHtml';
 
 const CSP_REPORT_ONLY_DEFAULT = false;
 
@@ -51,6 +52,8 @@ export function isKnownAppRoute(pathname: string): boolean {
     '/refund',
     '/refund-policy',
     '/cancellation',
+    '/cookies',
+    '/cookie-policy',
     '/login',
     '/signin',
     '/signup',
@@ -173,24 +176,31 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
     }
 
     const cleanPath = url.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-    const publicSupportingRoutes = new Set(['/pricing', '/terms', '/privacy', '/refund', '/contact']);
-    if (publicSupportingRoutes.has(cleanPath)) {
+    const publicEnrichedRoutes = new Set([
+      '/',
+      '/landing',
+      '/promo',
+      '/pricing',
+      '/terms',
+      '/terms-of-service',
+      '/privacy',
+      '/privacy-policy',
+      '/refund',
+      '/refund-policy',
+      '/cookies',
+      '/cookie-policy',
+      '/contact',
+    ]);
+    if (publicEnrichedRoutes.has(cleanPath)) {
       try {
         const rawHtml = await response.text();
-        const fullCanonical = `https://crestflow.space${cleanPath}`;
-        const updatedHtml = rawHtml
-          .replace(
-            '<link rel="canonical" href="https://crestflow.space/" />',
-            `<link rel="canonical" href="${fullCanonical}" />`
-          )
-          .replace(
-            '<meta property="og:url" content="https://crestflow.space/" />',
-            `<meta property="og:url" content="${fullCanonical}" />`
-          );
-        headers.set('Content-Type', 'text/html; charset=utf-8');
-        return new Response(updatedHtml, { status: 200, statusText: 'OK', headers });
+        const enrichedHtml = injectPublicRouteHtml(rawHtml, cleanPath, env.BASE_URL || 'https://crestflow.space');
+        if (enrichedHtml) {
+          headers.set('Content-Type', 'text/html; charset=utf-8');
+          return new Response(enrichedHtml, { status: 200, statusText: 'OK', headers });
+        }
       } catch (err) {
-        console.warn('[handleStaticAsset] Canonical injection failed:', err);
+        console.warn('[handleStaticAsset] Public HTML enrichment failed:', err);
       }
     }
 

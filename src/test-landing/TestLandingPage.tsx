@@ -161,13 +161,13 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
             as="a"
             href="#top"
             onClick={handleScrollTop}
-            aria-label="Crestflow home"
+            aria-label="CrestFlow home"
             containerClassName="pointer-events-auto rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
             className="flex h-[4.25rem] w-[6.125rem] sm:h-[4.75rem] sm:w-[7.125rem] items-center justify-center bg-[#FFFFFF] px-5 py-3"
           >
             <img
               src={crestflowLogoBlackUrl}
-              alt="Crestflow logo"
+              alt="CrestFlow logo"
               width={155}
               height={99}
               loading="eager"
@@ -188,7 +188,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
             {/* Left Hero Copy */}
             <div className="flex items-center">
               <h1 className="lt-font-hero text-[2.75rem] leading-[1.08] tracking-[-0.02em] text-[#111111] sm:text-[3.5rem] lg:text-[4rem]">
-                <span className="block">Meet Crestflow</span>
+                <span className="block">Meet CrestFlow</span>
                 <span className="block">For those who</span>
                 <span className="block">strive for</span>
                 <span className="block">

@@ -24,6 +24,11 @@ export function shouldShowIntro(): boolean {
   if (typeof window === 'undefined') return false;
   const params = new URLSearchParams(window.location.search);
   if (params.get('intro') === '1') return true;
+  if (typeof navigator !== 'undefined') {
+    if (navigator.webdriver) return false;
+    const ua = navigator.userAgent || '';
+    if (/Googlebot|Google-InspectionTool|HeadlessChrome|Lighthouse|bot|crawler|spider/i.test(ua)) return false;
+  }
   return !hasPlayedAnimation(INTRO_CACHE_KEY);
 }
 
@@ -103,7 +108,7 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({ onPartStart, onComplet
   return (
     <div
       role="status"
-      aria-label="Loading Crestflow"
+      aria-label="Loading CrestFlow"
       style={{ contain: 'strict' }}
       className={`fixed inset-0 z-50 overflow-hidden ${stateClass}`}
     >

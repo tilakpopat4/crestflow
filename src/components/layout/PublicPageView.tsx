@@ -49,9 +49,9 @@ export default function PublicPageView({
   const handleGoHome = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
       e.preventDefault();
-      onNavigate('dashboard');
+      onNavigate(user ? 'dashboard' : '/');
     },
-    [onNavigate],
+    [onNavigate, user],
   );
 
   return (

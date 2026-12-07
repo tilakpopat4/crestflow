@@ -16,7 +16,7 @@ import { useAppRouter } from './hooks/useAppRouter';
 import { useSidebarCollapse } from './hooks/useSidebarCollapse';
 import { useAnniversaryCheck } from './hooks/useAnniversaryCheck';
 import { AppRoute } from './lib/router';
-import { isPublicSupportingRoute, resolveAuthCardModeFromPath, resolveAuthenticatedView, resolveUnauthenticatedRedirect } from './lib/authRedirect';
+import { hasAuthSessionCookie, isPublicSupportingRoute, resolveAuthCardModeFromPath, resolveAuthenticatedView, resolveUnauthenticatedRedirect } from './lib/authRedirect';
 import { useWorkspaceRedirects } from './hooks/useWorkspaceRedirects'; // resolveAuthenticatedRedirect
 import { BlockedUserScreen } from './components/auth/BlockedUserScreen';
 import { SignInScreen } from './components/auth/SignInScreen';
@@ -113,21 +113,20 @@ function AppWorkspace({
     );
   }
 
-  // Flicker-free initialization: never render a paywall or partial screen while auth or access resolves
-  if (authLoading || (user && (profilesLoading || access.isLoading))) {
-    return <WorkspaceShellSkeleton />;
-  }
-
   if (isPublicSupportingRoute(currentRoute)) {
     return (
       <Suspense fallback={<ViewLoadingFallback />}>
-        <PublicPageView
-          currentRoute={currentRoute}
-          user={user}
-          onNavigate={(r) => navigate(r)}
-        />
+        <PublicPageView currentRoute={currentRoute} user={user} onNavigate={(r) => navigate(r)} />
       </Suspense>
     );
+  }
+
+  const isPublicHomeVisit =
+    !user && !hasAuthSessionCookie() && currentRoute !== 'admin' && (rawPathname === '/' || rawPathname === '' || isSpecialMode === 'promo');
+
+  // Flicker-free initialization for signed-in users without blocking public homepage or legal pages
+  if ((authLoading && !isPublicHomeVisit) || (user && (profilesLoading || access.isLoading))) {
+    return <WorkspaceShellSkeleton />;
   }
 
   if (!user) {

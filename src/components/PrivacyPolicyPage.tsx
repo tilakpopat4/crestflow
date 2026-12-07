@@ -1,5 +1,3 @@
-/* Draft: review with a qualified legal professional before publishing. */
-
 import React from 'react';
 import {
   getLegalTheme,
@@ -30,9 +28,9 @@ export default function PrivacyPolicyPage({
     <LegalDocumentShell
       eyebrow="Legal · Privacy Policy"
       title="Privacy Policy"
-      subtitle="Last updated: October 2026 · Review Status: Pending Legal Verification"
+      subtitle="Effective & Last Updated: December 2026 · Operator: Tilak Popat Films"
       highlights={[
-        { label: 'Compliance', value: 'IT Act 2000 & DPDP 2023' },
+        { label: 'Google APIs', value: 'Limited Use Compliant' },
         { label: 'Card Data', value: 'Never Stored on Servers' },
         { label: 'Deletion SLA', value: 'Within 30 Business Days' },
       ]}
@@ -42,9 +40,10 @@ export default function PrivacyPolicyPage({
       <LegalSection index="01" title="Overview" dark={dark} first>
         <p>
           This Privacy Policy explains how <strong className={t.strong}>Tilak Popat Films</strong> (&quot;we&quot;,
-          &quot;us&quot;, or &quot;our&quot;) collects, uses, and safeguards information when you use our product, the{' '}
-          <strong className={t.strong}>CrestFlow</strong> platform (&quot;Service&quot;). For details on browser
-          cookies and local storage keys, see our{' '}
+          &quot;us&quot;, or &quot;our&quot;) collects, uses, stores, protects, and deletes information when you use{' '}
+          <strong className={t.strong}>CrestFlow</strong> (<span className="font-mono">https://crestflow.space</span>),
+          our end-to-end freelancer CRM, deliverable tracking, client portal, and direct UPI invoicing platform
+          (&quot;Service&quot;). For details on essential browser cookies and local storage keys, see our{' '}
           <LegalLink href="/cookies" route="cookies" onNavigate={onNavigate} dark={dark}>
             Cookie Policy
           </LegalLink>
@@ -53,67 +52,135 @@ export default function PrivacyPolicyPage({
       </LegalSection>
 
       <LegalSection index="02" title="Data We Collect" dark={dark}>
-        <p>We collect information strictly necessary to provide freelance workflow and invoicing services:</p>
+        <p>We collect only the information strictly necessary to provide freelance CRM and invoicing workflows:</p>
         <ul className="list-disc pl-5 space-y-1.5">
           <li>
-            <strong className={t.strong}>Account Identity:</strong> Google or email account profile information (email,
-            full name, profile picture) during authentication.
+            <strong className={t.strong}>Account Identity:</strong> Google or email account profile information (email
+            address, full name, and profile photo) provided during authentication.
           </li>
           <li>
-            <strong className={t.strong}>Freelancer Profile:</strong> Professional title, business bio, portfolio links,
-            and freelance start date.
+            <strong className={t.strong}>Freelancer Profile &amp; Portfolio:</strong> Optional professional title,
+            business bio, portfolio showcase links, and freelance start date entered by you.
           </li>
           <li>
-            <strong className={t.strong}>Invoicing &amp; Payout Rails:</strong> Personal UPI ID (VPA) and optional bank
-            account details entered by you to render on your client invoices.
+            <strong className={t.strong}>Invoicing &amp; Payout Rails:</strong> Personal or business UPI ID (VPA),
+            optional GSTIN/billing address, and optional bank account details entered by you solely to render on your
+            client invoices.
           </li>
           <li>
-            <strong className={t.strong}>Workflow Entities:</strong> Client contact details, work item logs, deliverables,
-            and invoice line items.
+            <strong className={t.strong}>Workflow Entities:</strong> Client contact details, deliverable work logs,
+            invoice line items, and payment statuses that you create inside your workspace.
           </li>
         </ul>
       </LegalSection>
 
-      <LegalSection index="03" title="How Your Information Is Used" dark={dark}>
-        <p>Collected information is used solely to operate the core platform:</p>
-        <ul className="list-disc pl-5 space-y-1.5">
-          <li>Generating professional invoices with dynamic UPI QR codes for direct zero-commission client payment.</li>
-          <li>Hosting token-scoped client review portals and portfolio share links for deliverable review and sign-off.</li>
-          <li>Automating invoice scheduling and delivery via authorized integrations when configured by you.</li>
-          <li>Processing Pro subscription orders and verified webhooks via Razorpay.</li>
-        </ul>
-      </LegalSection>
-
-      <LegalSection index="04" title="Payment Processing via Razorpay" dark={dark}>
+      <LegalSection index="03" title="Google API Services User Data Policy & Limited Use" dark={dark}>
         <p>
-          Subscription payments for CrestFlow Pro are processed through Razorpay. We do not process, receive, or store
-          your credit card numbers, CVVs, or net banking passwords. Transaction data is secured under Razorpay&apos;s
-          PCI-DSS compliant payment gateway standards.
+          <strong className={t.strong}>
+            CrestFlow&apos;s use and transfer to any other app of information received from Google APIs will adhere to
+            the{' '}
+            <a
+              href="https://developers.google.com/terms/api-services-user-data-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+            >
+              Google API Services User Data Policy
+            </a>
+            , including the Limited Use requirements.
+          </strong>
+        </p>
+        <p>
+          Google Workspace integrations in CrestFlow are optional and strictly user-initiated. We request only the
+          narrowest OAuth scopes needed for each feature:
+        </p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>
+            <strong className={t.strong}>Google Sign-In (openid, email, profile):</strong> Used solely to authenticate
+            your account, identify your workspace, and pre-fill your name, email address, and profile avatar.
+          </li>
+          <li>
+            <strong className={t.strong}>Google Drive (https://www.googleapis.com/auth/drive.file):</strong> Used only
+            when you explicitly upload a client deliverable video or preview asset from CrestFlow to your own Google
+            Drive and generate a shareable view link. Because <span className="font-mono">drive.file</span> is scoped
+            exclusively to files created or opened by CrestFlow, we never browse, read, index, or modify any other
+            files in your Google Drive.
+          </li>
+          <li>
+            <strong className={t.strong}>
+              Gmail (https://www.googleapis.com/auth/gmail.send &amp; https://www.googleapis.com/auth/gmail.compose):
+            </strong>{' '}
+            Used exclusively when you explicitly choose to compose or send a generated PDF invoice or payment reminder
+            to your client from your own Gmail address. CrestFlow never reads your Gmail inbox, never accesses incoming
+            messages, and never sends unsolicited or automated marketing emails.
+          </li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection index="04" title="How Information Is Used & Google APIs Compliance" dark={dark}>
+        <p>Collected information is used exclusively to deliver user-requested workspace functionality:</p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>Generating professional PDF invoices with dynamic UPI QR codes for direct zero-commission client payouts.</li>
+          <li>Hosting token-scoped client invoice links and optional published portfolio pages configured by you.</li>
+          <li>Executing user-initiated Google Drive deliverable uploads and Gmail invoice sends strictly at your direction.</li>
+          <li>Processing CrestFlow Pro subscription orders and verified webhooks via Razorpay.</li>
+          <li>
+            <strong className={t.strong}>No Sale, No Advertising, No AI Training, No AI NCII:</strong> We never sell
+            personal or Google user data, never share it with advertisers or data brokers, and never use Google
+            Workspace data to develop, improve, or train generalized AI or machine learning models. CrestFlow strictly
+            complies with the{' '}
+            <a
+              href="https://developers.google.com/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+            >
+              Google APIs Terms of Service
+            </a>{' '}
+            and does not provide image generation or use Google APIs for AI-generated non-consensual intimate imagery
+            (AI NCII).
+          </li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection index="05" title="Data Protection, Storage & Razorpay Payments" dark={dark}>
+        <p>
+          Workspace records are stored in Google Cloud / Firebase Firestore with strict per-user access rules,
+          protected via HTTPS/TLS encryption in transit and encryption at rest. Short-lived Google OAuth access tokens
+          are used solely to complete your requested Drive or Gmail action and are never shared with third parties.
+          Subscription payments for CrestFlow Pro are processed through Razorpay under PCI-DSS security standards; we
+          never receive or store your credit card numbers, CVVs, or banking passwords.
         </p>
       </LegalSection>
 
-      <LegalSection index="05" title="Data Retention and Deletion" dark={dark}>
+      <LegalSection index="06" title="Data Retention, Deletion & Revoking Access" dark={dark}>
         <p>
-          Your account data and workspace records are retained as long as your account remains active. Upon deletion in
-          Settings or written request, your profile and workspace records are purged from active databases within 30
-          business days, except where retention is legally mandated under Indian accounting and financial compliance laws.
+          Your account data and workspace records are retained only while your account remains active. Upon in-app
+          account deletion in Profile Settings or written request to{' '}
+          <a href="mailto:support.crestflow@gmail.com" className="underline">
+            support.crestflow@gmail.com
+          </a>
+          , your profile and workspace records are purged from active databases within 30 business days, except where
+          retention is legally mandated under Indian accounting and financial compliance laws. You can revoke
+          CrestFlow&apos;s Google Drive, Gmail, or Sign-In permissions at any time via{' '}
+          <a
+            href="https://myaccount.google.com/permissions"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            Google Account Permissions
+          </a>
+          .
         </p>
       </LegalSection>
 
-      <LegalSection index="06" title="User Rights and Controls" dark={dark}>
-        <p>As a CrestFlow user, you maintain full control over your information:</p>
-        <ul className="list-disc pl-5 space-y-1.5">
-          <li>You may update or remove client, invoice, or UPI details directly within your dashboard at any time.</li>
-          <li>You may revoke Google permissions via your Google Security account settings.</li>
-          <li>You may export your workspace (JSON &amp; CSV) or request deletion directly from Settings or support.</li>
-        </ul>
-      </LegalSection>
-
-      <LegalSection index="07" title="Governing Law (India)" dark={dark}>
+      <LegalSection index="07" title="User Rights & Governing Law (India)" dark={dark}>
         <p>
-          This Privacy Policy is governed by the laws of India, including the Information Technology Act, 2000 and the
-          Digital Personal Data Protection Act, 2023. Disputes shall be subject to the exclusive jurisdiction of courts
-          located in <strong className={t.strong}>Gandhinagar, Gujarat</strong>, India.
+          You maintain full control over your information and may view, update, export (JSON &amp; CSV), or delete your
+          workspace data at any time. This Privacy Policy is governed by the laws of India, including the Information
+          Technology Act, 2000 and the Digital Personal Data Protection Act, 2023. Disputes shall be subject to the
+          exclusive jurisdiction of courts located in <strong className={t.strong}>Gandhinagar, Gujarat</strong>, India.
         </p>
       </LegalSection>
 

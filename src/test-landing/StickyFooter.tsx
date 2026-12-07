@@ -74,8 +74,7 @@ export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({ onScro
               </div>
 
               <p className="lt-font-sub mt-3 max-w-[33.75rem] text-[0.8125rem] leading-[1.55] text-[#A1A1AA]">
-                End-to-end client workspace for solo video editors &amp; creators — unified briefs,
-                cut approvals, and zero-commission UPI invoicing.
+                CrestFlow is an end-to-end freelancer CRM and invoicing workspace for solo video editors &amp; creators — manage clients, track deliverables with optional Google Drive uploads, send PDF invoices via Gmail, and collect zero-commission UPI payouts.
               </p>
             </div>
 

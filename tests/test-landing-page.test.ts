@@ -19,7 +19,7 @@ describe('CrestFlow First Landing Page Integration Suite', () => {
   it('2. TestLandingPage preserves hero copy, FallingLetter N, TrueFocus, Pricing, and StickyFooter', () => {
     const page = fs.readFileSync(path.join(ROOT, 'src/test-landing/TestLandingPage.tsx'), 'utf-8');
     assert.ok(page.includes('lt-landing-root'), 'Must scope styling via lt-landing-root');
-    assert.ok(page.includes('Meet Crestflow'), 'Must render Meet Crestflow');
+    assert.ok(page.includes('Meet CrestFlow'), 'Must render exact Meet CrestFlow brand casing');
     assert.ok(page.includes('Imperfecti'), 'Must render Imperfection + FallingLetter N');
     assert.ok(page.includes('<FallingLetter'), 'Must render FallingLetter component');
     assert.ok(page.includes('character="N"'), 'Must configure FallingLetter with N');
