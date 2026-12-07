@@ -143,19 +143,13 @@ export default function PrivacyPolicyPage({
         </ul>
       </LegalSection>
 
-      <LegalSection index="05" title="Data Protection, Human Access Restrictions & Razorpay Payments" dark={dark}>
+      <LegalSection index="05" title="Data Storage, Security & Razorpay Payments" dark={dark}>
         <p>
           Workspace records are stored in Google Cloud / Firebase Firestore with strict per-user access control rules,
-          protected via HTTPS/TLS encryption in transit and AES-256 encryption at rest. Short-lived Google OAuth access
-          tokens are handled ephemerally solely to complete your requested Drive upload or Gmail send and are never
-          shared with third parties.
-        </p>
-        <p>
-          <strong className={t.strong}>Human Access Restriction:</strong> CrestFlow personnel do not read, inspect, or
-          access your Google Drive files or Gmail messages except with your affirmative written consent for support
-          troubleshooting, or where strictly required for security, abuse prevention, or compliance with applicable
-          law. Subscription payments for CrestFlow Pro are processed exclusively through Razorpay under PCI-DSS
-          security standards; we never receive or store your credit card numbers, CVVs, or banking passwords.
+          encrypted in transit via HTTPS/TLS and at rest. Short-lived Google OAuth access tokens used for user-initiated
+          Drive uploads or Gmail sends are never shared with third parties. Subscription payments for CrestFlow Pro are
+          processed exclusively through Razorpay under PCI-DSS security standards; we never receive or store your credit
+          card numbers, CVVs, or banking passwords.
         </p>
       </LegalSection>
 

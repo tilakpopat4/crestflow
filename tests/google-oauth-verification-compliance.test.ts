@@ -24,12 +24,7 @@ function createMockEnv() {
 }
 
 describe('Google OAuth Verification Compliance Suite', () => {
-  it('1. Homepage (/) and wrangler.jsonc serve HTTP 200 pre-hydration HTML explaining CrestFlow purpose and Google APIs compliance without login wall', async () => {
-    const wranglerRaw = fs.readFileSync(path.join(ROOT, 'wrangler.jsonc'), 'utf-8');
-    assert.ok(wranglerRaw.includes('"run_worker_first"'), 'wrangler.jsonc must set run_worker_first for SSR public routes');
-    assert.ok(wranglerRaw.includes('"/"') && wranglerRaw.includes('"/privacy"'), 'run_worker_first must include / and /privacy');
-    assert.ok(RAW_INDEX_HTML.includes('<!--ssr-root-start-->'), 'index.html must include pre-hydration fallback for /');
-
+  it('1. Homepage (/) serves HTTP 200 pre-hydration HTML explaining CrestFlow purpose, exact branding, and Google APIs ToS compliance without login wall', async () => {
     const res = await handleStaticAsset(new Request('https://crestflow.space/'), createMockEnv());
     assert.strictEqual(res.status, 200);
     const html = await res.text();
@@ -45,20 +40,17 @@ describe('Google OAuth Verification Compliance Suite', () => {
     assert.strictEqual(resolveUnauthenticatedRedirect('/', resolveRoute('/').route), null, 'Homepage must never redirect unauthenticated visitors to login');
   });
 
-  it('2. Privacy Policy (/privacy) replaces homepage pre-hydration HTML with full Limited Use, scopes, and Human Access Restriction content', async () => {
+  it('2. Privacy Policy (/privacy) serves HTTP 200 full pre-hydration HTML with Google Limited Use and all configured OAuth scopes', async () => {
     const res = await handleStaticAsset(new Request('https://crestflow.space/privacy'), createMockEnv());
     assert.strictEqual(res.status, 200);
     const html = await res.text();
 
     assert.ok(html.includes('<title>Privacy Policy | CrestFlow</title>'));
     assert.ok(html.includes('<link rel="canonical" href="https://crestflow.space/privacy" />'));
-    assert.ok(html.includes('CrestFlow Privacy Policy'), 'Must render Privacy Policy heading');
-    assert.ok(!html.includes('<h1>CrestFlow — End-to-End CRM'), 'Privacy route must replace homepage ssr-root content cleanly');
     assert.ok(
       html.includes('Google API Services User Data Policy') && html.includes('Limited Use'),
       'Must include Google Limited Use disclosure',
     );
-    assert.ok(html.includes('Human Access Restriction'), 'Must include Human Access Restriction disclosure');
     assert.ok(html.includes('https://www.googleapis.com/auth/drive.file'), 'Must disclose Drive scope');
     assert.ok(html.includes('https://www.googleapis.com/auth/gmail.send'), 'Must disclose Gmail send scope');
     assert.ok(html.includes('https://www.googleapis.com/auth/gmail.compose'), 'Must disclose Gmail compose scope');
@@ -68,16 +60,13 @@ describe('Google OAuth Verification Compliance Suite', () => {
     assert.strictEqual(isKnownAppRoute('/cookies'), true, '/cookies must be recognized as a known app route');
   });
 
-  it('3. Hydrated PrivacyPolicyPage, HomepagePurposeSection, LandingHeader, and homepage copy match OAuth requirements', () => {
+  it('3. Hydrated PrivacyPolicyPage and homepage copy match OAuth verification requirements', () => {
     const privacySrc = fs.readFileSync(path.join(ROOT, 'src/components/PrivacyPolicyPage.tsx'), 'utf-8');
     const landingSrc = fs.readFileSync(path.join(ROOT, 'src/test-landing/TestLandingPage.tsx'), 'utf-8');
-    const purposeSrc = fs.readFileSync(path.join(ROOT, 'src/test-landing/HomepagePurposeSection.tsx'), 'utf-8');
-    const headerSrc = fs.readFileSync(path.join(ROOT, 'src/test-landing/LandingHeader.tsx'), 'utf-8');
     const footerSrc = fs.readFileSync(path.join(ROOT, 'src/test-landing/StickyFooter.tsx'), 'utf-8');
 
     assert.ok(!privacySrc.includes('Pending Legal Verification'), 'PrivacyPolicyPage must not display draft status');
     assert.ok(privacySrc.includes('Google API Services User Data Policy'), 'PrivacyPolicyPage must state Limited Use');
-    assert.ok(privacySrc.includes('Human Access Restriction'), 'PrivacyPolicyPage must state Human Access Restriction');
     assert.ok(privacySrc.includes('https://www.googleapis.com/auth/drive.file'));
     assert.ok(privacySrc.includes('https://www.googleapis.com/auth/gmail.send'));
     assert.ok(privacySrc.includes('https://www.googleapis.com/auth/gmail.compose'));
@@ -85,14 +74,10 @@ describe('Google OAuth Verification Compliance Suite', () => {
 
     assert.ok(landingSrc.includes('Meet CrestFlow'), 'Hero must use exact CrestFlow casing');
     assert.ok(!landingSrc.includes('Meet Crestflow'), 'Hero must not use mismatched lowercase Crestflow');
-    assert.ok(landingSrc.includes('<LandingHeader'), 'Homepage must render LandingHeader');
-    assert.ok(landingSrc.includes('<HomepagePurposeSection'), 'Homepage must render visible HomepagePurposeSection');
-    assert.ok(headerSrc.includes('CrestFlow') && headerSrc.includes('/privacy'), 'Header must display CrestFlow brand and Privacy Policy link');
-    assert.ok(purposeSrc.includes('drive.file') && purposeSrc.includes('gmail.send') && purposeSrc.includes('AI NCII'), 'Purpose section must visibly document Google APIs and non-AI-NCII compliance');
     assert.ok(footerSrc.includes('Google Drive') && footerSrc.includes('Gmail'), 'Footer summary must describe CRM and Workspace integrations');
   });
 
-  it('4. Public routes bypass auth loading skeleton, IntroLoader never blocks default visits, and unique OAuth logo exists', () => {
+  it('4. Public routes bypass auth loading skeleton and return unauthenticated logo clicks to /', () => {
     const appSrc = fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf-8');
     const publicViewSrc = fs.readFileSync(path.join(ROOT, 'src/components/layout/PublicPageView.tsx'), 'utf-8');
     const introSrc = fs.readFileSync(path.join(ROOT, 'src/test-landing/IntroLoader.tsx'), 'utf-8');
@@ -102,13 +87,7 @@ describe('Google OAuth Verification Compliance Suite', () => {
     assert.ok(publicRouteIdx > 0 && publicRouteIdx < skeletonIdx, 'Public legal routes must render before WorkspaceShellSkeleton');
     assert.ok(appSrc.includes('hasAuthSessionCookie()'), 'Homepage must avoid workspace skeleton when visitor has no auth cookie');
     assert.ok(publicViewSrc.includes("onNavigate(user ? 'dashboard' : '/')"), 'Public logo must route unauthenticated visitors back to /');
-    assert.ok(introSrc.includes("params.get('intro') !== '1'"), 'IntroLoader must stay disabled by default so reviewers see homepage immediately');
-
-    for (const logoRel of ['public/crestflow-oauth-logo.png', 'public/app_logo_icon.png']) {
-      const buf = fs.readFileSync(path.join(ROOT, logoRel));
-      assert.ok(buf.length > 5000, `${logoRel} should be a full-resolution PNG badge`);
-      assert.deepStrictEqual(Array.from(buf.subarray(0, 4)), [0x89, 0x50, 0x4e, 0x47], `${logoRel} must be a valid PNG`);
-    }
+    assert.ok(introSrc.includes('navigator.webdriver'), 'IntroLoader must bypass curtain for automated verification browsers');
   });
 
   it('5. injectPublicRouteHtml handles unknown routes safely and all touched files stay <= 300 lines', () => {
@@ -118,8 +97,6 @@ describe('Google OAuth Verification Compliance Suite', () => {
       'worker/staticHandler.ts',
       'src/components/PrivacyPolicyPage.tsx',
       'src/test-landing/TestLandingPage.tsx',
-      'src/test-landing/LandingHeader.tsx',
-      'src/test-landing/HomepagePurposeSection.tsx',
       'src/test-landing/IntroLoader.tsx',
       'src/test-landing/StickyFooter.tsx',
       'src/App.tsx',

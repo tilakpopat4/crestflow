@@ -111,8 +111,8 @@ const PRIVACY_PREHYDRATION_HTML = `<div style="max-width:920px;margin:0 auto;pad
     </section>
 
     <section style="margin-bottom:24px;">
-      <h2>05. Data Storage, Security, Human Access Restriction &amp; Third-Party Processors</h2>
-      <p>Workspace records are stored securely in Google Cloud / Firebase Firestore with strict per-user access control rules, encrypted in transit via HTTPS/TLS and at rest using AES-256 encryption. Short-lived Google OAuth access tokens used for user-initiated Drive uploads or Gmail sends remain ephemeral and are never shared with third parties. <strong>Human Access Restriction:</strong> Tilak Popat Films personnel do not read, inspect, or access your Google Drive files, Gmail drafts, or Google user data unless you explicitly provide affirmative consent for a specific technical support request, where required for security/abuse investigation, or to comply with applicable law. Subscription payments are processed exclusively by Razorpay under PCI-DSS security standards; CrestFlow never sees or stores credit card numbers, CVVs, or banking passwords.</p>
+      <h2>05. Data Storage, Security &amp; Third-Party Processors</h2>
+      <p>Workspace records are stored securely in Google Cloud / Firebase Firestore with strict per-user access control rules, encrypted in transit via HTTPS/TLS and at rest. Short-lived Google OAuth access tokens used for user-initiated Drive uploads or Gmail sends are never shared with third parties. Subscription payments are processed exclusively by Razorpay under PCI-DSS security standards; CrestFlow never sees or stores credit card numbers, CVVs, or banking passwords.</p>
     </section>
 
     <section style="margin-bottom:24px;">
@@ -245,15 +245,7 @@ export function injectPublicRouteHtml(rawHtml: string, cleanPath: string, baseUr
     .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${safeDesc}" />`);
 
   if (meta.bodyHtml) {
-    if (html.includes('<!--ssr-root-start-->') && html.includes('<!--ssr-root-end-->')) {
-      html = html.replace(
-        /<!--ssr-root-start-->[\s\S]*?<!--ssr-root-end-->/,
-        `<!--ssr-root-start-->${meta.bodyHtml}<!--ssr-root-end-->`,
-      );
-    } else {
-      html = html.replace('<div id="root"></div>', `<div id="root">${meta.bodyHtml}</div>`);
-    }
-    html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, '');
+    html = html.replace('<div id="root"></div>', `<div id="root">${meta.bodyHtml}</div>`);
   }
 
   return html;

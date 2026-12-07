@@ -3,11 +3,11 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import './landing-styles.css';
+import crestflowLogoBlackUrl from './crestflow-logo-black.png';
 import { BentoBubbles } from './BentoBubbles';
 import { FallingLetter } from './FallingLetter';
+import { HoverBorderGradient } from './HoverBorderGradient';
 import { IntroLoader, shouldShowIntro } from './IntroLoader';
-import { HomepagePurposeSection } from './HomepagePurposeSection';
-import { LandingHeader } from './LandingHeader';
 import { PricingSection, type PricingZoomPayload } from './PricingSection';
 import { PricingZoomModal } from './PricingZoomModal';
 import { StickyFooter, type FooterPublicRoute } from './StickyFooter';
@@ -154,8 +154,29 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
           className="lt-landing-page relative min-h-screen w-full text-[#111111] selection:bg-[#111111] selection:text-[#FFFFFF]"
         >
           <div className="pointer-events-auto relative bg-[#FFFFFF] shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)]">
-      {/* Minimal top bar with dark CrestFlow mark, exact app name, and direct public links */}
-      <LandingHeader onScrollTop={handleScrollTop} onNavigate={onNavigate} onSignIn={onSignIn} />
+      {/* Minimal top bar with dark CrestFlow mark only */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[7.5rem]">
+        <div className="mx-auto flex h-full w-full max-w-[92rem] items-center px-4 sm:px-8 lg:px-12">
+          <HoverBorderGradient
+            as="a"
+            href="#top"
+            onClick={handleScrollTop}
+            aria-label="CrestFlow home"
+            containerClassName="pointer-events-auto rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+            className="flex h-[3.75rem] w-[5.25rem] sm:h-[4.25rem] sm:w-[6rem] items-center justify-center bg-[#FFFFFF] px-4 py-2.5"
+          >
+            <img
+              src={crestflowLogoBlackUrl}
+              alt="CrestFlow"
+              width={155}
+              height={99}
+              loading="eager"
+              decoding="async"
+              className="h-8 sm:h-9 w-auto object-contain select-none transition-transform duration-300 ease-out"
+            />
+          </HoverBorderGradient>
+        </div>
+      </header>
 
       {/* First screen: Hero + 4 Bento Bubbles */}
       <div className="flex w-full flex-col lg:min-h-screen lg:justify-center">
@@ -185,11 +206,6 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
                   />
                 </span>
               </h1>
-              <p className="lt-font-sub mt-5 max-w-[27rem] text-[0.9375rem] leading-[1.62] text-[#52525B]">
-                <strong className="font-semibold text-[#111111]">CrestFlow</strong> is an end-to-end freelancer CRM,
-                deliverable tracker, and zero-commission UPI invoicing workspace — with optional Google Drive uploads
-                and Gmail invoice delivery.
-              </p>
             </div>
 
             {/* Right 2-column Animated Bubble Grid */}
@@ -239,9 +255,6 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
           </div>
         </div>
       </section>
-
-      {/* Section 2.5: Visible Product Purpose, Google APIs & Limited Use Overview */}
-      <HomepagePurposeSection onNavigate={onNavigate} />
 
       {/* Section 3: Monochrome off-white/black/white Pricing with GSAP click-to-zoom */}
       <PricingSection onZoomPlan={setZoomPayload} onSignIn={onSignIn} />
