@@ -207,6 +207,7 @@ export default function ClientsTab({
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
         userId={user?.uid}
+        existingClients={clients}
         onImportSuccess={() => {
           setIsImportModalOpen(false);
           setSearchQuery('');

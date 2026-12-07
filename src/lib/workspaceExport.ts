@@ -1,5 +1,6 @@
 import { Client, Invoice, UserProfile, WorkItem } from '../types';
 import { formatInvoiceNumber } from './invoiceUtils';
+import { formatIsoCsvDate, formatReadableCsvDate, TimestampLike } from './csvDateUtils';
 
 function escapeCsvCell(value: unknown): string {
   const raw = value === null || value === undefined ? '' : String(value);
@@ -16,18 +17,11 @@ function toCsv(headers: string[], rows: unknown[][]): string {
   return [headerLine, ...bodyLines].join('\r\n');
 }
 
-function formatReadableDate(ts?: number): string {
-  if (!ts || !Number.isFinite(ts)) return '';
-  return new Date(ts).toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-}
-
-function formatIsoDate(ts?: number): string {
-  if (!ts || !Number.isFinite(ts)) return '';
-  return new Date(ts).toISOString();
+function getRecordCreatedAt(record: unknown): TimestampLike {
+  if (record && typeof record === 'object' && 'createdAt' in record) {
+    return (record as { createdAt?: TimestampLike }).createdAt;
+  }
+  return undefined;
 }
 
 export interface WorkspaceExportInput {
@@ -79,7 +73,7 @@ export function buildWorkspaceBackupJson(input: WorkspaceExportInput): string {
 }
 
 /**
- * Exports clients list as RFC-4180 CSV with INR rate columns and status.
+ * Exports clients list as RFC-4180 CSV with INR rate columns, dates, and status.
  */
 export function buildClientsCsv(clients: Client[]): string {
   const headers = [
@@ -94,6 +88,8 @@ export function buildClientsCsv(clients: Client[]): string {
     'Status',
     'Created Date',
     'Created ISO',
+    'Last Payment Date',
+    'Last Payment Date ISO',
   ];
   const rows = clients.map((c) => [
     c.id,
@@ -105,14 +101,16 @@ export function buildClientsCsv(clients: Client[]): string {
     Number(c.monthlyRetainerAmount) || 0,
     c.currency || 'INR',
     c.isClosed ? 'Closed' : 'Active',
-    formatReadableDate(c.createdAt),
-    formatIsoDate(c.createdAt),
+    formatReadableCsvDate(c.createdAt as TimestampLike),
+    formatIsoCsvDate(c.createdAt as TimestampLike),
+    formatReadableCsvDate(c.lastPaymentDate as TimestampLike),
+    formatIsoCsvDate(c.lastPaymentDate as TimestampLike),
   ]);
   return toCsv(headers, rows);
 }
 
 /**
- * Exports work items as CSV with client name, INR amounts, dates, and status.
+ * Exports work items as CSV with client identity, INR amounts, Date + Date ISO, and deliverable metadata.
  */
 export function buildWorkItemsCsv(workItems: WorkItem[], clients: Client[]): string {
   const clientMap = new Map(clients.map((c) => [c.id, c.name]));
@@ -120,6 +118,7 @@ export function buildWorkItemsCsv(workItems: WorkItem[], clients: Client[]): str
     'Work Item ID',
     'Date',
     'Date ISO',
+    'Client ID',
     'Client Name',
     'Sub-Client',
     'Deliverable',
@@ -129,14 +128,17 @@ export function buildWorkItemsCsv(workItems: WorkItem[], clients: Client[]): str
     'Status',
     'Approval Status',
     'Invoice ID',
+    'Video Link',
   ];
   const rows = workItems.map((w) => {
     const qty = Number(w.quantity) || 1;
     const rate = Number(w.rate) || 0;
+    const fallbackCreatedAt = getRecordCreatedAt(w);
     return [
       w.id,
-      formatReadableDate(w.date),
-      formatIsoDate(w.date),
+      formatReadableCsvDate(w.date as TimestampLike, fallbackCreatedAt),
+      formatIsoCsvDate(w.date as TimestampLike, fallbackCreatedAt),
+      w.clientId,
       clientMap.get(w.clientId) || w.clientId,
       w.subClientName || '',
       w.description,
@@ -146,13 +148,14 @@ export function buildWorkItemsCsv(workItems: WorkItem[], clients: Client[]): str
       w.status,
       w.approvalStatus || '',
       w.invoiceId || '',
+      w.videoUrl || '',
     ];
   });
   return toCsv(headers, rows);
 }
 
 /**
- * Exports invoices as CSV with INR totals, dates, status, and client details.
+ * Exports invoices as CSV with INR totals, Date + Date ISO, status, and client details.
  */
 export function buildInvoicesCsv(invoices: Invoice[], clients: Client[]): string {
   const clientMap = new Map(clients.map((c) => [c.id, c.currency || 'INR']));
@@ -161,27 +164,34 @@ export function buildInvoicesCsv(invoices: Invoice[], clients: Client[]): string
     'Invoice Number',
     'Date',
     'Date ISO',
+    'Client ID',
     'Client Name',
     'Client Email',
     'Currency',
     'Total Amount (INR)',
     'Status',
     'Paid Date',
+    'Paid Date ISO',
     'Payee UPI ID',
   ];
-  const rows = invoices.map((inv) => [
-    inv.id,
-    formatInvoiceNumber(inv, invoices),
-    formatReadableDate(inv.date),
-    formatIsoDate(inv.date),
-    inv.clientName,
-    inv.clientEmail || '',
-    clientMap.get(inv.clientId) || 'INR',
-    Number(inv.totalAmount) || 0,
-    inv.status,
-    formatReadableDate(inv.lastPaymentDate),
-    inv.payeeUpiId || '',
-  ]);
+  const rows = invoices.map((inv) => {
+    const fallbackCreatedAt = getRecordCreatedAt(inv);
+    return [
+      inv.id,
+      formatInvoiceNumber(inv, invoices),
+      formatReadableCsvDate(inv.date as TimestampLike, fallbackCreatedAt),
+      formatIsoCsvDate(inv.date as TimestampLike, fallbackCreatedAt),
+      inv.clientId,
+      inv.clientName,
+      inv.clientEmail || '',
+      clientMap.get(inv.clientId) || 'INR',
+      Number(inv.totalAmount) || 0,
+      inv.status,
+      formatReadableCsvDate(inv.lastPaymentDate as TimestampLike),
+      formatIsoCsvDate(inv.lastPaymentDate as TimestampLike),
+      inv.payeeUpiId || '',
+    ];
+  });
   return toCsv(headers, rows);
 }
 
