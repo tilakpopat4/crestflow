@@ -182,10 +182,10 @@ describe('GitHub Actions CI/CD Workflow Verification', () => {
     assert.ok(Object.keys(parsed.jobs).length >= 2, 'Workflow must define ci and deploy jobs');
   });
 
-  test('2. Triggers on push and pull_request to main', () => {
+  test('2. Triggers on push and pull_request to main and MASTER', () => {
     const parsed = parseAndValidateWorkflowYaml(fs.readFileSync(WORKFLOW_PATH, 'utf-8'));
-    assert.deepEqual(parsed.onTriggers.push, ['main'], 'Must trigger on push to main');
-    assert.deepEqual(parsed.onTriggers.pull_request, ['main'], 'Must trigger on pull_request to main');
+    assert.deepEqual(parsed.onTriggers.push, ['main', 'MASTER'], 'Must trigger on push to main and MASTER');
+    assert.deepEqual(parsed.onTriggers.pull_request, ['main', 'MASTER'], 'Must trigger on pull_request to main and MASTER');
   });
 
   test('3. CI job runs lint, test, and build on Node 22', () => {
