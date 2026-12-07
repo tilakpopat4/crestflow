@@ -112,6 +112,7 @@ export interface EntitlementRecord {
   trialStartedAt?: string | null;
   trialUsed: boolean;
   cancelAtPeriodEnd: boolean;
+  duePayment?: boolean;
   razorpayCustomerId?: string | null;
   razorpaySubscriptionId?: string | null;
   razorpayOrderId?: string | null;

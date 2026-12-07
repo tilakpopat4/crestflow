@@ -86,6 +86,22 @@ function normalizePaidPlan(input?: string): PaidPlanKey {
   return 'yearly';
 }
 
+async function markPaymentDueOnServer(fallbackToken?: string): Promise<void> {
+  try {
+    const freshToken = (await auth.currentUser?.getIdToken()) || fallbackToken;
+    if (!freshToken) return;
+    await fetch('/api/payment-due', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${freshToken}`,
+      },
+    });
+  } catch {
+    // Non-blocking best-effort server flag update
+  }
+}
+
 /**
  * Initiates paid Razorpay checkout via /api/create-subscription (auto-renewing subscription
  * when Plan IDs are configured, or one-time Order fallback), then verifies signature on the server.
@@ -169,6 +185,7 @@ export async function launchPlanCheckout(params: PlanCheckoutParams): Promise<{
     modal: {
       confirm_close: true,
       ondismiss: () => {
+        void markPaymentDueOnServer(token);
         params.onDismiss?.();
       },
     },
@@ -199,6 +216,7 @@ export async function launchPlanCheckout(params: PlanCheckoutParams): Promise<{
 
         const verifyData = (await verifyRes.json().catch(() => ({}))) as CheckoutVerifyResult;
         if (!verifyRes.ok || !verifyData.success) {
+          void markPaymentDueOnServer(freshToken);
           params.onFailure?.(
             verifyData.error || 'Payment verification failed on server. Use Refresh status or contact support.',
           );
@@ -227,6 +245,7 @@ export async function launchPlanCheckout(params: PlanCheckoutParams): Promise<{
 
   const rzp = new window.Razorpay(options);
   rzp.on('payment.failed', (resp) => {
+    void markPaymentDueOnServer(token);
     const desc =
       resp?.error?.description ||
       resp?.error?.reason ||

@@ -23,7 +23,8 @@
     "check:borders": "node scripts/audit-pills.mjs --phase=after",
     "cicd": "tsx scripts/cicd-server.ts",
     "deploy": "npm run build && npx wrangler deploy",
-    "deploy:beta": "npm run build && npx wrangler deploy --env beta",
+    "build:beta": "vite build --mode beta",
+    "deploy:beta": "vite build --mode beta && npx wrangler deploy --env beta",
     "android:sync": "npm run build && npx cap sync android",
     "desktop:build": "tsc -p electron/tsconfig.json && node -e \"require('fs').writeFileSync('dist-electron/package.json', JSON.stringify({type:'commonjs'}))\"",
     "desktop:pack": "npm run build && npm run desktop:build && npx electron-builder --win nsis --x64 --config electron-builder.yml"

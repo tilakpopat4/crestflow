@@ -183,6 +183,7 @@ export async function handleRazorpayWebhook(request: Request, env: Env): Promise
     graceUntil: graceUntilIso,
     trialUsed: Boolean(existing?.trialUsed),
     cancelAtPeriodEnd,
+    duePayment: newStatus === 'active' ? false : Boolean(existing?.duePayment),
     checkoutMode: 'subscription',
     razorpayCustomerId: rzpSub.customer_id || existing?.razorpayCustomerId || null,
     razorpaySubscriptionId: subId,

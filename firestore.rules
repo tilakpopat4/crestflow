@@ -19,6 +19,7 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid))
         && exists(/databases/$(database)/documents/entitlements/$(uid))
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.status in ['trialing', 'active', 'grace']
+        && (!('duePayment' in get(/databases/$(database)/documents/entitlements/$(uid)).data) || get(/databases/$(database)/documents/entitlements/$(uid)).data.duePayment != true)
         && (get(/databases/$(database)/documents/entitlements/$(uid)).data.plan == 'lifetime' || (get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil is timestamp && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time));
     }
 
@@ -26,6 +27,7 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid))
         && exists(/databases/$(database)/documents/entitlements/$(uid))
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.status in ['active', 'grace']
+        && (!('duePayment' in get(/databases/$(database)/documents/entitlements/$(uid)).data) || get(/databases/$(database)/documents/entitlements/$(uid)).data.duePayment != true)
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.plan != 'pro_trial'
         && (!('billingCycle' in get(/databases/$(database)/documents/entitlements/$(uid)).data) || get(/databases/$(database)/documents/entitlements/$(uid)).data.billingCycle != 'trial')
         && (get(/databases/$(database)/documents/entitlements/$(uid)).data.plan == 'lifetime' || (get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil is timestamp && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time));

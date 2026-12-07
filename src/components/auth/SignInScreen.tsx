@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
 import { StickyFooter, type FooterPublicRoute } from '../../test-landing/StickyFooter';
 import { auth } from '../../firebase';
+import { readChosenPlan, saveChosenPlan } from '../../lib/chosenPlan';
 import { lazyWithRetry } from '../../lib/lazyWithRetry';
 import type { TestLandingPageProps } from '../../test-landing/TestLandingPage';
 import { MonochromeFloatingHeader } from './MonochromeFloatingHeader';
@@ -48,6 +49,11 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
   const { isDark, toggleTheme } = useTheme();
 
   useEffect(() => {
+    const queryPlan = readChosenPlan();
+    if (queryPlan) saveChosenPlan(queryPlan);
+  }, []);
+
+  useEffect(() => {
     if (user || auth.currentUser) onSupportingNavigate('dashboard');
   }, [user, onSupportingNavigate]);
 
@@ -79,9 +85,10 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
       <Suspense fallback={<div className="min-h-screen w-full bg-[#FFFFFF]" />}>
         <TestLandingPage
           onSignIn={() => onSupportingNavigate('/login')}
-          onStartTrial={(planId) =>
-            onSupportingNavigate(planId ? `/signup?plan=${encodeURIComponent(planId)}` : '/signup')
-          }
+          onStartTrial={(planId) => {
+            saveChosenPlan(planId);
+            onSupportingNavigate(planId ? `/signup?plan=${encodeURIComponent(planId)}` : '/signup');
+          }}
           onNavigate={onSupportingNavigate}
         />
       </Suspense>

@@ -159,6 +159,7 @@ export async function handleVerifyPayment(request: Request, env: Env): Promise<R
     graceUntil: null,
     trialUsed: Boolean(existing?.trialUsed),
     cancelAtPeriodEnd: false,
+    duePayment: false,
     checkoutMode,
     razorpayCustomerId: rzpCustomerId,
     razorpaySubscriptionId: subscriptionId || existing?.razorpaySubscriptionId || null,

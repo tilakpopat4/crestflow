@@ -91,6 +91,7 @@ export async function handleOrderWebhook(
     graceUntil: null,
     trialUsed: Boolean(existing?.trialUsed),
     cancelAtPeriodEnd: false,
+    duePayment: false,
     checkoutMode: 'order',
     razorpayOrderId: orderId || existing?.razorpayOrderId || null,
     razorpayPaymentId: paymentId || existing?.razorpayPaymentId || null,

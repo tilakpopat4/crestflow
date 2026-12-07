@@ -20,11 +20,14 @@ import {
   getEntitlementCacheKey,
 } from '../lib/accessState';
 
+export const REVALIDATION_INTERVAL_MS = 5 * 60 * 60 * 1000;
+
 export interface AccessContextValue {
   user: User | null;
   state: AccessState;
   rawStatus: EntitlementSnapshot['status'];
   canWrite: boolean;
+  duePayment: boolean;
   isPaidSubscriber: boolean;
   isLoading: boolean;
   isExploring: boolean;
@@ -63,7 +66,7 @@ const DEFAULT_NONE = {
   state: 'none' as AccessState, canWrite: false, isPaidSubscriber: false, isExploring: false, isExpired: false, isLifetime: false, daysLeft: 0, trialDay: 0,
 };
 const SAFE_FALLBACK_ACCESS: AccessContextValue = {
-  user: null, state: 'none', rawStatus: 'none', canWrite: false, isPaidSubscriber: false, isLoading: false, isExploring: false, isExpired: false, isLifetime: false,
+  user: null, state: 'none', rawStatus: 'none', canWrite: false, duePayment: false, isPaidSubscriber: false, isLoading: false, isExploring: false, isExpired: false, isLifetime: false,
   plan: 'none', billingCycle: null, checkoutMode: null, validUntil: null, graceUntil: null, trialStartedAt: null,
   daysLeft: 0, trialDay: 0, trialUsed: false, cancelAtPeriodEnd: false, recurringPlansConfigured: false,
   activatingPlan: false, setActivatingPlan: () => {}, justStartedTrial: false, clearJustStartedTrial: () => {},
@@ -93,6 +96,7 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
   const [recurringPlansConfigured, setRecurringPlansConfigured] = useState(false);
   const [activatingPlan, setActivatingPlan] = useState(false);
   const [justStartedTrial, setJustStartedTrial] = useState(false);
+  const [serverDuePayment, setServerDuePayment] = useState(false);
   const [upgradeSheetOpen, setUpgradeSheetOpen] = useState(false);
   const [upgradeContext, setUpgradeContext] = useState<UpgradeContext | null>(null);
   const [, setTick] = useState(0);
@@ -105,9 +109,11 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
     if (authLoading) return;
     if (!uid) {
       setSnapshot(null);
+      setServerDuePayment(false);
       setResolvedOnce(true);
       return;
     }
+    setServerDuePayment(false);
     const cached = readCachedEntitlement(uid);
     if (cached) {
       setSnapshot(cached);
@@ -126,6 +132,7 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
     if (synced.recurringPlansConfigured !== undefined) {
       setRecurringPlansConfigured(synced.recurringPlansConfigured);
     }
+    setServerDuePayment(Boolean(synced.duePayment));
     setSnapshot(synced.snapshot);
     setResolvedOnce(true);
   }, []);
@@ -186,11 +193,32 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
   }, [uid, user, authLoading, syncWithServerApi]);
 
   const nowMs = Date.now() + clockOffsetMs;
-  const effective = useMemo(() => {
+  const baseEffective = useMemo(() => {
     if (authLoading || (uid && !resolvedOnce && !snapshot)) return DEFAULT_LOADING;
     if (!uid) return DEFAULT_NONE;
     return resolveAccessFromSnapshot(snapshot || normalizeEntitlementPayload(null, uid), nowMs);
   }, [authLoading, uid, resolvedOnce, snapshot, nowMs]);
+
+  const effective = useMemo(() => {
+    if (!serverDuePayment) return baseEffective;
+    return {
+      ...baseEffective,
+      state: 'expired' as AccessState,
+      canWrite: false,
+      isPaidSubscriber: false,
+      isExploring: false,
+      isExpired: true,
+    };
+  }, [baseEffective, serverDuePayment]);
+
+  // Background 5-hour re-validation loop while authenticated
+  useEffect(() => {
+    if (!uid || !user || authLoading) return;
+    const intervalId = window.setInterval(() => {
+      void syncWithServerApi(user);
+    }, REVALIDATION_INTERVAL_MS);
+    return () => window.clearInterval(intervalId);
+  }, [uid, user, authLoading, syncWithServerApi]);
 
   // Schedule deterministic re-evaluation right when validUntil crosses so expiry happens live without cron
   useEffect(() => {
@@ -280,7 +308,7 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
 
   const value: AccessContextValue = useMemo(
     () => ({
-      user, state: effective.state, rawStatus: snapshot?.status || 'none', canWrite: effective.canWrite,
+      user, state: effective.state, rawStatus: snapshot?.status || 'none', canWrite: effective.canWrite, duePayment: serverDuePayment,
       isPaidSubscriber: effective.isPaidSubscriber,
       isLoading: effective.state === 'loading', isExploring: effective.isExploring, isExpired: effective.isExpired,
       isLifetime: effective.isLifetime, plan: snapshot?.plan || 'none', billingCycle: snapshot?.billingCycle || null,
@@ -295,7 +323,7 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
       requireAccess, requirePaidPlan, activateTrial, refreshAccess, cancelSubscription,
     }),
     [
-      user, effective, snapshot, recurringPlansConfigured, activatingPlan, justStartedTrial,
+      user, effective, snapshot, recurringPlansConfigured, activatingPlan, justStartedTrial, serverDuePayment,
       upgradeSheetOpen, upgradeContext, openUpgradeSheet, closeUpgradeSheet, requireAccess,
       requirePaidPlan, activateTrial, refreshAccess, cancelSubscription,
     ],

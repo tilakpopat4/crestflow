@@ -10,6 +10,7 @@ export interface ServerAccessSyncResult {
   snapshot: EntitlementSnapshot;
   clockOffsetMs: number | null;
   recurringPlansConfigured?: boolean;
+  duePayment: boolean;
 }
 
 /**
@@ -34,6 +35,7 @@ export async function fetchServerEntitlement(user: User): Promise<ServerAccessSy
       clockOffsetMs,
       recurringPlansConfigured:
         typeof data.recurringPlansConfigured === 'boolean' ? data.recurringPlansConfigured : undefined,
+      duePayment: Boolean(data.duePayment),
     };
   } catch {
     return null;

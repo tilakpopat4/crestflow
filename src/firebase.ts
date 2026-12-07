@@ -22,7 +22,11 @@ export const firebaseConfig: FirebaseOptions = {
   storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || 'crestflow-92e2b.firebasestorage.app',
   messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '917602376159',
   appId: env.VITE_FIREBASE_APP_ID || '1:917602376159:web:9154bba8235630ff798c6a',
-  measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || 'G-DXNXYY8WTX',
+  measurementId:
+    env.VITE_FIREBASE_MEASUREMENT_ID ||
+    (env.VITE_FIREBASE_PROJECT_ID && env.VITE_FIREBASE_PROJECT_ID !== 'crestflow-92e2b'
+      ? undefined
+      : 'G-DXNXYY8WTX'),
 };
 
 const isNodeRuntime =
@@ -54,7 +58,7 @@ let analyticsInitPromise: Promise<Analytics | null> | null = null;
  * Returns null in Node/test runtimes or when blocked by privacy settings.
  */
 export function getFirebaseAnalytics(): Promise<Analytics | null> {
-  if (isNodeRuntime || typeof window === 'undefined') {
+  if (isNodeRuntime || typeof window === 'undefined' || !firebaseConfig.measurementId) {
     return Promise.resolve(null);
   }
   if (analyticsInstance) {

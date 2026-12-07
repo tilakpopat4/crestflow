@@ -232,13 +232,16 @@ export async function handleGetMe(request: Request, env: Env): Promise<Response>
   const nowMs = Date.now();
   const ent = await getEntitlementFromFirestore(creds, verifiedUser.uid);
   const status = resolveEffectiveStatus(ent, nowMs);
-  const canWrite = status === 'trialing' || status === 'active' || status === 'grace';
+  const duePayment = Boolean(ent?.duePayment);
+  const canWrite =
+    !duePayment && (status === 'trialing' || status === 'active' || status === 'grace');
 
   return jsonResponse(
     {
       serverNow: new Date(nowMs).toISOString(),
       status,
       rawStatus: ent?.status || 'none',
+      duePayment,
       plan: ent?.plan || 'none',
       billingCycle: ent?.billingCycle || null,
       validUntil: ent?.validUntil || null,

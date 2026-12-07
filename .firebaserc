@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "crestflow-92e2b"
+    "default": "crestflow-92e2b",
+    "beta": "crestflow-beta-2026"
   }
 }

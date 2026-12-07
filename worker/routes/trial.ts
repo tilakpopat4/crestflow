@@ -117,6 +117,10 @@ export async function handleActivateTrial(request: Request, env: Env): Promise<R
     );
   }
 
+  if (existing?.duePayment) {
+    await writeEntitlement(creds, verifiedUser.uid, { duePayment: false }).catch(() => {});
+  }
+
   return jsonResponse(
     {
       success: true,

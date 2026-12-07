@@ -10,6 +10,7 @@ import { usePricingConfig } from '../../lib/pricingConfig';
 import { useAccess } from '../../hooks/useAccess';
 import { useToast } from '../../context/ToastContext';
 import { launchPlanCheckout } from '../../lib/razorpay';
+import { clearChosenPlan, readChosenPlan, saveChosenPlan } from '../../lib/chosenPlan';
 import { FernlyMagneticButton } from '../ui/fernly-matte';
 import { getLegalTheme } from '../legal/MonochromeLegalPrimitives';
 import { PricingPlanCard } from './PricingPlanCard';
@@ -52,6 +53,7 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
   const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
   const [activatingTimedOut, setActivatingTimedOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [chosenPlan, setChosenPlan] = useState<PaidPlanKey | null>(() => readChosenPlan());
   const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => () => {
@@ -65,6 +67,7 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
     setError(null);
 
     if (!user) {
+      saveChosenPlan(plan.isTrial ? null : plan.id);
       if (onRequireAuth) {
         onRequireAuth(plan.isTrial ? undefined : plan.id);
       } else {
@@ -83,6 +86,8 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
         setError(res.error || 'Could not start free trial.');
         return;
       }
+      clearChosenPlan();
+      setChosenPlan(null);
       showToast('7-day free trial activated.', 'success');
       onActivated?.();
       onNavigate?.('dashboard');
@@ -111,6 +116,7 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
         onDismiss: () => {
           setLoadingPlanId(null);
           access.setActivatingPlan(false);
+          window.setTimeout(() => void access.refreshAccess(), 300);
         },
         onFailure: (msg) => {
           if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
@@ -118,9 +124,12 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
           access.setActivatingPlan(false);
           setActivatingTimedOut(false);
           setError(msg);
+          window.setTimeout(() => void access.refreshAccess(), 300);
         },
         onSuccess: async () => {
           if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+          clearChosenPlan();
+          setChosenPlan(null);
           await access.refreshAccess();
           setLoadingPlanId(null);
           access.setActivatingPlan(false);
@@ -189,6 +198,36 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
               <span>Refresh status</span>
             </FernlyMagneticButton>
           )}
+        </div>
+      )}
+
+      {user && !access.canWrite && access.duePayment && (
+        <div
+          role="status"
+          className="max-w-xl mx-auto rounded-[0.75rem] border border-[#F0607A]/40 bg-[#1B1B22] px-4 py-3 flex items-start gap-2.5 text-xs font-medium text-[#F0607A]"
+        >
+          <AlertCircle className="size-4 shrink-0 mt-0.5 text-[#F0607A]" aria-hidden="true" />
+          <span>Payment is due on this account. Complete checkout below to unlock your workspace.</span>
+        </div>
+      )}
+
+      {user && !access.canWrite && chosenPlan && !error && (
+        <div
+          className={`max-w-xl mx-auto rounded-[0.75rem] px-4 py-3 flex items-center justify-between gap-3 text-xs font-medium ${t.softCard}`}
+        >
+          <span className={t.body}>
+            Selected plan: <strong className={t.strong}>{chosenPlan.toUpperCase()}</strong> — choose it below to continue to Razorpay checkout.
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              clearChosenPlan();
+              setChosenPlan(null);
+            }}
+            className={`text-[0.6875rem] underline ${t.body}`}
+          >
+            Dismiss
+          </button>
         </div>
       )}
 

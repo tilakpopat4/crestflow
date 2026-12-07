@@ -10,6 +10,7 @@ import {
   handleVerifyPayment,
 } from './routes/subscription';
 import { handleCreateOrder } from './routes/order';
+import { handleMarkPaymentDue } from './routes/paymentDue';
 import { handleActivateTrial } from './routes/trial';
 import { handleRazorpayWebhook } from './routes/webhook';
 import { handleCronReconciliation } from './reconcile';
@@ -90,6 +91,9 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       }
       if (url.pathname === '/api/verify-payment' && request.method === 'POST') {
         return await handleVerifyPayment(request, env);
+      }
+      if (url.pathname === '/api/payment-due' && request.method === 'POST') {
+        return await handleMarkPaymentDue(request, env);
       }
       if (url.pathname === '/api/activate-trial' && request.method === 'POST') {
         return await handleActivateTrial(request, env);

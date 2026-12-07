@@ -46,6 +46,7 @@ export function isEntitledRecord(
   entitlement: Partial<EntitlementRecord> | null | undefined,
   nowMs = Date.now()
 ): boolean {
+  if (entitlement?.duePayment === true) return false;
   const effective = resolveEffectiveStatus(entitlement, nowMs);
   return ENTITLED_STATUSES.has(effective);
 }
@@ -83,6 +84,7 @@ export async function getEntitlementFromFirestore(
     trialStartedAt: doc.trialStartedAt || null,
     trialUsed: Boolean(doc.trialUsed),
     cancelAtPeriodEnd: Boolean(doc.cancelAtPeriodEnd),
+    duePayment: Boolean(doc.duePayment),
     razorpayCustomerId: doc.razorpayCustomerId || null,
     razorpaySubscriptionId: doc.razorpaySubscriptionId || null,
     razorpayOrderId: doc.razorpayOrderId || null,
@@ -151,7 +153,7 @@ export async function claimTrialEntitlementAtomic(params: {
     userId: uid, userEmail, userName,
     status: 'trialing', plan: 'pro_trial', billingCycle: 'trial',
     validUntil: validUntilIso, graceUntil: null, trialStartedAt: startIso,
-    trialUsed: true, cancelAtPeriodEnd: false,
+    trialUsed: true, cancelAtPeriodEnd: false, duePayment: false,
     razorpayCustomerId: null, razorpaySubscriptionId: null, razorpayOrderId: null, razorpayPaymentId: null, checkoutMode: null,
     updatedAt: startIso,
   };
