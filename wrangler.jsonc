@@ -9,7 +9,27 @@
 	"assets": {
 		"directory": "./dist",
 		"not_found_handling": "single-page-application",
-		"binding": "ASSETS"
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/",
+			"/landing",
+			"/promo",
+			"/privacy",
+			"/privacy-policy",
+			"/terms",
+			"/terms-of-service",
+			"/refund",
+			"/refund-policy",
+			"/cookies",
+			"/cookie-policy",
+			"/contact",
+			"/pricing",
+			"/plans",
+			"/robots.txt",
+			"/sitemap.xml",
+			"/google8efa91a9e5ebef0d.html",
+			"/api/*"
+		]
 	},
 	"kv_namespaces": [
 		{

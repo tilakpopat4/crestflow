@@ -3,11 +3,11 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import './landing-styles.css';
-import crestflowLogoBlackUrl from './crestflow-logo-black.png';
 import { BentoBubbles } from './BentoBubbles';
 import { FallingLetter } from './FallingLetter';
-import { HoverBorderGradient } from './HoverBorderGradient';
 import { IntroLoader, shouldShowIntro } from './IntroLoader';
+import { HomepagePurposeSection } from './HomepagePurposeSection';
+import { LandingHeader } from './LandingHeader';
 import { PricingSection, type PricingZoomPayload } from './PricingSection';
 import { PricingZoomModal } from './PricingZoomModal';
 import { StickyFooter, type FooterPublicRoute } from './StickyFooter';
@@ -154,29 +154,8 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
           className="lt-landing-page relative min-h-screen w-full text-[#111111] selection:bg-[#111111] selection:text-[#FFFFFF]"
         >
           <div className="pointer-events-auto relative bg-[#FFFFFF] shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)]">
-      {/* Minimal top bar with dark Crestflow mark framed inside Aceternity HoverBorderGradient */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[7.5rem]">
-        <div className="flex h-full w-full items-center px-3 sm:px-5">
-          <HoverBorderGradient
-            as="a"
-            href="#top"
-            onClick={handleScrollTop}
-            aria-label="CrestFlow home"
-            containerClassName="pointer-events-auto rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
-            className="flex h-[4.25rem] w-[6.125rem] sm:h-[4.75rem] sm:w-[7.125rem] items-center justify-center bg-[#FFFFFF] px-5 py-3"
-          >
-            <img
-              src={crestflowLogoBlackUrl}
-              alt="CrestFlow logo"
-              width={155}
-              height={99}
-              loading="eager"
-              decoding="async"
-              className="h-9 sm:h-[2.625rem] w-auto object-contain select-none transition-transform duration-300 ease-out"
-            />
-          </HoverBorderGradient>
-        </div>
-      </header>
+      {/* Minimal top bar with dark CrestFlow mark, exact app name, and direct public links */}
+      <LandingHeader onScrollTop={handleScrollTop} onNavigate={onNavigate} onSignIn={onSignIn} />
 
       {/* First screen: Hero + 4 Bento Bubbles */}
       <div className="flex w-full flex-col lg:min-h-screen lg:justify-center">
@@ -186,7 +165,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
         >
           <div className="grid w-full grid-cols-1 items-center gap-12 lg:h-full lg:grid-cols-[minmax(0,4.5fr)_minmax(0,7.5fr)] lg:gap-8">
             {/* Left Hero Copy */}
-            <div className="flex items-center">
+            <div className="flex flex-col justify-center">
               <h1 className="lt-font-hero text-[2.75rem] leading-[1.08] tracking-[-0.02em] text-[#111111] sm:text-[3.5rem] lg:text-[4rem]">
                 <span className="block">Meet CrestFlow</span>
                 <span className="block">For those who</span>
@@ -206,6 +185,11 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
                   />
                 </span>
               </h1>
+              <p className="lt-font-sub mt-5 max-w-[27rem] text-[0.9375rem] leading-[1.62] text-[#52525B]">
+                <strong className="font-semibold text-[#111111]">CrestFlow</strong> is an end-to-end freelancer CRM,
+                deliverable tracker, and zero-commission UPI invoicing workspace — with optional Google Drive uploads
+                and Gmail invoice delivery.
+              </p>
             </div>
 
             {/* Right 2-column Animated Bubble Grid */}
@@ -255,6 +239,9 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Section 2.5: Visible Product Purpose, Google APIs & Limited Use Overview */}
+      <HomepagePurposeSection onNavigate={onNavigate} />
 
       {/* Section 3: Monochrome off-white/black/white Pricing with GSAP click-to-zoom */}
       <PricingSection onZoomPlan={setZoomPayload} onSignIn={onSignIn} />

@@ -23,7 +23,7 @@ export interface IntroLoaderProps {
 export function shouldShowIntro(): boolean {
   if (typeof window === 'undefined') return false;
   const params = new URLSearchParams(window.location.search);
-  if (params.get('intro') === '1') return true;
+  if (params.get('intro') !== '1') return false;
   if (typeof navigator !== 'undefined') {
     if (navigator.webdriver) return false;
     const ua = navigator.userAgent || '';
