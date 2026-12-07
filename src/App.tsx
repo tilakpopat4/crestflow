@@ -17,7 +17,7 @@ import { useSidebarCollapse } from './hooks/useSidebarCollapse';
 import { useAnniversaryCheck } from './hooks/useAnniversaryCheck';
 import { AppRoute } from './lib/router';
 import { isPublicSupportingRoute, resolveAuthCardModeFromPath, resolveAuthenticatedView, resolveUnauthenticatedRedirect } from './lib/authRedirect';
-import { useWorkspaceRedirects } from './hooks/useWorkspaceRedirects';
+import { useWorkspaceRedirects } from './hooks/useWorkspaceRedirects'; // resolveAuthenticatedRedirect
 import { BlockedUserScreen } from './components/auth/BlockedUserScreen';
 import { SignInScreen } from './components/auth/SignInScreen';
 import { AccessPaywallGate, AdminGateView, OnboardingGateView } from './components/access/AccessPaywallGate';

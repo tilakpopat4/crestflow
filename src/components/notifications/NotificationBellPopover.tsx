@@ -173,21 +173,12 @@ export default function NotificationBellPopover({
   return (
     <div className="relative shrink-0" ref={containerRef}>
       <button
-        type="button"
-        onClick={handleToggle}
-        className={`p-2 rounded-lg transition-colors duration-150 cursor-pointer relative border-0 ${isOpen
-          ? 'bg-pill-active-bg text-pill-active-fg'
-          : 'bg-transparent text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg'
-          }`}
-        title="Payment Notifications"
-        aria-label="Payment Notifications"
+        type="button" onClick={handleToggle} title="Payment Notifications" aria-label="Payment Notifications"
+        className={`p-2 rounded-lg transition-colors duration-150 cursor-pointer relative border-0 ${isOpen ? 'bg-pill-active-bg text-pill-active-fg' : 'bg-transparent text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg'}`}
       >
         <Bell size={18} strokeWidth={1.5} />
         {hasUnread && (
-          <span
-            className="w-2 h-2 rounded-full bg-btn-critical-bg-critical absolute top-1.5 right-1.5"
-            aria-label="Unread notifications"
-          />
+          <span className="w-2 h-2 rounded-full bg-btn-critical-bg-critical absolute top-1.5 right-1.5" aria-label="Unread notifications" />
         )}
       </button>
 
@@ -199,16 +190,10 @@ export default function NotificationBellPopover({
           <div className="flex items-center justify-between pb-3 border-b border-border-default">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-sm text-text-primary">Notifications</span>
-              {totalNotificationCount > 0 && (
-                <span className="text-xs text-text-secondary">({totalNotificationCount})</span>
-              )}
+              {totalNotificationCount > 0 && <span className="text-xs text-text-secondary">({totalNotificationCount})</span>}
             </div>
             {totalNotificationCount > 0 && (
-              <button
-                type="button"
-                onClick={handleClearAll}
-                className="text-xs text-text-secondary hover:text-text-primary transition-colors duration-150 cursor-pointer border-0 bg-transparent"
-              >
+              <button type="button" onClick={handleClearAll} className="text-xs text-text-secondary hover:text-text-primary transition-colors duration-150 cursor-pointer border-0 bg-transparent">
                 Clear all
               </button>
             )}
@@ -245,10 +230,7 @@ export default function NotificationBellPopover({
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <button
                             type="button"
-                            onClick={() => {
-                              setIsOpen(false);
-                              if (onNavigateToClients) onNavigateToClients();
-                            }}
+                            onClick={() => { setIsOpen(false); if (onNavigateToClients) onNavigateToClients(); }}
                             className="font-semibold text-xs text-text-primary hover:underline text-left truncate cursor-pointer border-0 bg-transparent p-0"
                             title="View in Clients directory"
                           >
@@ -270,11 +252,8 @@ export default function NotificationBellPopover({
                       </div>
 
                       <button
-                        type="button"
-                        onClick={() => handleDismiss(cycleKey)}
+                        type="button" onClick={() => handleDismiss(cycleKey)} title="Dismiss notification" aria-label="Dismiss notification"
                         className="p-1 text-pill-inactive-fg hover:text-pill-hover-fg rounded-md transition-colors duration-150 cursor-pointer shrink-0 border-0 bg-transparent"
-                        title="Dismiss notification"
-                        aria-label="Dismiss notification"
                       >
                         <X size={14} strokeWidth={1.5} />
                       </button>
@@ -282,28 +261,22 @@ export default function NotificationBellPopover({
 
                     <div className="flex items-center gap-1.5 pt-0.5">
                       <a
-                        href={generateWhatsAppReminder(client, statusInfo)}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href={generateWhatsAppReminder(client, statusInfo)} target="_blank" rel="noopener noreferrer" title="Send WhatsApp Reminder"
                         className="inline-flex items-center gap-1 px-[11px] py-[5px] bg-bg-surface hover:bg-btn-secondary-hover border-0 text-btn-secondary-fg rounded-lg text-xs font-medium no-underline transition-colors duration-150"
-                        title="Send WhatsApp Reminder"
                       >
                         <Send size={12} strokeWidth={1.5} /> WhatsApp
                       </a>
                       {isEmailEnabled && (
                         <a
-                          href={emailData.mailtoLink}
+                          href={emailData.mailtoLink} title="Draft Email Reminder"
                           className="p-[7px] bg-bg-surface hover:bg-btn-secondary-hover border-0 text-btn-secondary-fg rounded-lg text-xs no-underline transition-colors duration-150"
-                          title="Draft Email Reminder"
                         >
                           <Mail size={12} strokeWidth={1.5} />
                         </a>
                       )}
                       <button
-                        type="button"
-                        onClick={() => handleCopyEmail(cycleKey, emailData.subject, emailData.body)}
+                        type="button" onClick={() => handleCopyEmail(cycleKey, emailData.subject, emailData.body)} title="Copy Email Template"
                         className="p-[7px] bg-bg-surface hover:bg-btn-secondary-hover border-0 text-btn-secondary-fg rounded-lg text-xs transition-colors duration-150 cursor-pointer"
-                        title="Copy Email Template"
                       >
                         {copiedKey === cycleKey ? <Check size={12} strokeWidth={1.5} /> : <Copy size={12} strokeWidth={1.5} />}
                       </button>
@@ -318,4 +291,3 @@ export default function NotificationBellPopover({
     </div>
   );
 }
-

@@ -6,6 +6,7 @@ import { GRACE_DURATION_DAYS } from '../src/shared/pricing';
 import {
   sendChargeFailedEmail,
   sendExpiredEmail,
+  sendResendEmail,
 } from './resend';
 import { dispatchTrialEndingSoonEmail } from './routes/trialEndingRoute';
 
@@ -138,6 +139,18 @@ export async function reconcileEntitlement(
     );
     if (trialRes.dispatched) {
       emailsSent.push('trial_ending_1d');
+    } else if (userEmail && !ent.notifiedTrialDay5) {
+      const remainingMs = new Date(currentValidUntil).getTime() - nowMs;
+      if (remainingMs > 24 * 3600 * 1000 && remainingMs <= 48 * 3600 * 1000) {
+        await sendResendEmail(env, {
+          to: userEmail,
+          subject: '2 days left on your CrestFlow free trial',
+          html: `<p>Hi ${userName || 'there'}, you have 2 days left on your CrestFlow trial.</p>`,
+          text: `Hi ${userName || 'there'}, you have 2 days left on your CrestFlow trial.`,
+        });
+        updates.notifiedTrialDay5 = true;
+        emailsSent.push('trial_day5');
+      }
     }
   }
 

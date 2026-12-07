@@ -211,49 +211,25 @@ export default function PortfolioEditorPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div
-            role="tablist"
-            aria-label="Portfolio sections"
-            className="inline-flex items-center gap-1 p-1 rounded-lg bg-bg-surface border border-border-default"
-          >
+          <div role="tablist" aria-label="Portfolio sections" className="inline-flex items-center gap-1 p-1 rounded-lg bg-bg-surface border border-border-default">
             <button
-              type="button"
-              role="tab"
-              aria-selected={activeSubTab === 'portfolio'}
-              onClick={() => setActiveSubTab('portfolio')}
-              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer border-0 ${
-                activeSubTab === 'portfolio'
-                  ? 'bg-bg-surface-raised text-text-primary'
-                  : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
-              }`}
+              type="button" role="tab" aria-selected={activeSubTab === 'portfolio'} onClick={() => setActiveSubTab('portfolio')}
+              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer border-0 ${activeSubTab === 'portfolio' ? 'bg-bg-surface-raised text-text-primary' : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'}`}
             >
               Portfolio
             </button>
             <button
-              type="button"
-              role="tab"
-              aria-selected={activeSubTab === 'requests'}
-              onClick={() => setActiveSubTab('requests')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer border-0 ${
-                activeSubTab === 'requests'
-                  ? 'bg-bg-surface-raised text-text-primary'
-                  : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
-              }`}
+              type="button" role="tab" aria-selected={activeSubTab === 'requests'} onClick={() => setActiveSubTab('requests')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer border-0 ${activeSubTab === 'requests' ? 'bg-bg-surface-raised text-text-primary' : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'}`}
             >
               <span>Requests</span>
-              {requests.pendingCount > 0 && (
-                <span className="font-mono tabular-nums text-[11px] opacity-80">
-                  ({requests.pendingCount})
-                </span>
-              )}
+              {requests.pendingCount > 0 && <span className="font-mono tabular-nums text-[11px] opacity-80">({requests.pendingCount})</span>}
             </button>
           </div>
 
           {activeSubTab === 'portfolio' && viewMode === 'summary' && (
             <button
-              type="button"
-              onClick={() => void saveProfileDoc({ isPublished: !form.isPublished })}
-              disabled={saving}
+              type="button" onClick={() => void saveProfileDoc({ isPublished: !form.isPublished })} disabled={saving}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer"
             >
               {form.isPublished ? <Globe size={14} className="text-text-primary" /> : <Lock size={14} className="text-text-primary" />}
@@ -263,19 +239,10 @@ export default function PortfolioEditorPage({
 
           {activeSubTab === 'portfolio' && viewMode === 'edit' && (
             <>
-              <button
-                type="button"
-                onClick={() => setViewMode('summary')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer"
-              >
+              <button type="button" onClick={() => setViewMode('summary')} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer">
                 <X size={14} /> Cancel
               </button>
-              <button
-                type="button"
-                onClick={() => void saveProfileDoc()}
-                disabled={saving}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-btn-critical-bg text-btn-critical-fg border-0 cursor-pointer"
-              >
+              <button type="button" onClick={() => void saveProfileDoc()} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-btn-critical-bg text-btn-critical-fg border-0 cursor-pointer">
                 <Save size={14} /> {saving ? 'Saving...' : 'Save Changes'}
               </button>
             </>
@@ -283,70 +250,40 @@ export default function PortfolioEditorPage({
         </div>
       </div>
 
-      {activeSubTab === 'portfolio' && msg && (
-        <p className="text-xs font-medium text-text-primary">{msg}</p>
-      )}
+      {activeSubTab === 'portfolio' && msg && <p className="text-xs font-medium text-text-primary">{msg}</p>}
 
       {activeSubTab === 'requests' ? (
         <PortfolioRequestsPanel
-          serviceRequests={requests.serviceRequests}
-          loading={requests.loading}
-          onAccept={requests.handleAcceptRequest}
-          onDecline={requests.handleDeclineRequest}
-          onRestore={requests.handleRestoreRequest}
-          onNavigateToClients={onNavigateToClients}
+          serviceRequests={requests.serviceRequests} loading={requests.loading}
+          onAccept={requests.handleAcceptRequest} onDecline={requests.handleDeclineRequest}
+          onRestore={requests.handleRestoreRequest} onNavigateToClients={onNavigateToClients}
         />
       ) : loadingProfile ? (
         <PortfolioEditorSkeleton />
       ) : viewMode === 'wizard' ? (
         <PortfolioSetupWizard
-          user={user}
-          form={form}
-          setForm={setForm}
-          skillsText={skillsText}
-          setSkillsText={setSkillsText}
-          highlightsText={highlightsText}
-          setHighlightsText={setHighlightsText}
-          defaultContactEmail={profile?.email || user.email || ''}
-          works={works}
-          workLogItems={workLogItems}
-          onSaveWork={handleSaveWork}
-          onDeleteWork={handleDeleteWork}
-          onReorderWorks={handleReorderWorks}
-          onFinish={async () => { await saveProfileDoc(); }}
-          saving={saving}
-          inputCls={inputCls}
+          user={user} form={form} setForm={setForm} skillsText={skillsText} setSkillsText={setSkillsText}
+          highlightsText={highlightsText} setHighlightsText={setHighlightsText}
+          defaultContactEmail={profile?.email || user.email || ''} works={works} workLogItems={workLogItems}
+          onSaveWork={handleSaveWork} onDeleteWork={handleDeleteWork} onReorderWorks={handleReorderWorks}
+          onFinish={async () => { await saveProfileDoc(); }} saving={saving} inputCls={inputCls}
         />
       ) : viewMode === 'summary' ? (
         <PortfolioDetailsSummary
-          user={user}
-          form={form}
-          works={works}
-          portfolioUrl={portfolioUrl}
-          completenessScore={completeness.score}
-          onEdit={() => setViewMode('edit')}
+          user={user} form={form} works={works} portfolioUrl={portfolioUrl}
+          completenessScore={completeness.score} onEdit={() => setViewMode('edit')}
         />
       ) : (
         <div className="space-y-5">
           <PortfolioIdentityForm
-            form={form}
-            setForm={setForm}
-            skillsText={skillsText}
-            setSkillsText={setSkillsText}
-            highlightsText={highlightsText}
-            setHighlightsText={setHighlightsText}
-            defaultContactEmail={profile?.email || user.email || ''}
-            inputCls={inputCls}
+            form={form} setForm={setForm} skillsText={skillsText} setSkillsText={setSkillsText}
+            highlightsText={highlightsText} setHighlightsText={setHighlightsText}
+            defaultContactEmail={profile?.email || user.email || ''} inputCls={inputCls}
           />
           <div className="p-5 rounded-xl bg-bg-surface border border-border-default">
             <PortfolioWorksManager
-              user={user}
-              services={form.services}
-              works={works}
-              workLogItems={workLogItems}
-              onSaveWork={handleSaveWork}
-              onDeleteWork={handleDeleteWork}
-              onReorderWorks={handleReorderWorks}
+              user={user} services={form.services} works={works} workLogItems={workLogItems}
+              onSaveWork={handleSaveWork} onDeleteWork={handleDeleteWork} onReorderWorks={handleReorderWorks}
             />
           </div>
         </div>

@@ -208,7 +208,7 @@ export default function RevenueComparisonChart({
               cy={yAt(last.now)}
               r="4.5"
               strokeWidth="2"
-              className="fill-accent-critical stroke-bg-surface"
+              className="fill-accent-critical stroke-bg-surface-raised"
             />
             <text
               x={left(months.length - 1)}

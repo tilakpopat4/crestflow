@@ -1,5 +1,12 @@
 import { initializeApp, type FirebaseOptions } from 'firebase/app';
-import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  doc,
+  getDocFromServer,
+} from 'firebase/firestore';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 
@@ -18,15 +25,26 @@ export const firebaseConfig: FirebaseOptions = {
   measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || 'G-DXNXYY8WTX',
 };
 
-export const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
-
 const isNodeRuntime =
   typeof process !== 'undefined' &&
   Boolean((process as unknown as { versions?: { node?: string } }).versions?.node) &&
   typeof window === 'undefined';
+
+export const app = initializeApp(firebaseConfig);
+export const db = (() => {
+  if (isNodeRuntime || typeof indexedDB === 'undefined') {
+    return getFirestore(app);
+  }
+  try {
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+  } catch {
+    return getFirestore(app);
+  }
+})();
+export const auth = getAuth(app);
+export const googleProvider = new GoogleAuthProvider();
 
 let analyticsInstance: Analytics | null = null;
 let analyticsInitPromise: Promise<Analytics | null> | null = null;

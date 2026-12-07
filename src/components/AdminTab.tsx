@@ -130,28 +130,15 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
           {onNavigateBack && (
-            <button
-              onClick={onNavigateBack}
-              className="px-3.5 py-2 bg-bg-surface hover:bg-bg-surface-raised text-text-secondary rounded-lg text-sm font-medium transition-colors duration-120 cursor-pointer border-0 inline-flex items-center gap-1.5"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Exit to App</span>
+            <button onClick={onNavigateBack} className="px-3.5 py-2 bg-bg-surface hover:bg-bg-surface-raised text-text-secondary rounded-lg text-sm font-medium transition-colors duration-120 cursor-pointer border-0 inline-flex items-center gap-1.5">
+              <ArrowLeft className="w-4 h-4" /><span>Exit to App</span>
             </button>
           )}
-          <button
-            onClick={handleRefreshAll}
-            className="p-2 text-text-secondary hover:text-text-primary rounded-lg hover:bg-bg-surface transition-colors duration-120 border-0 cursor-pointer"
-            title="Refresh platform data"
-          >
+          <button onClick={handleRefreshAll} className="p-2 text-text-secondary hover:text-text-primary rounded-lg hover:bg-bg-surface transition-colors duration-120 border-0 cursor-pointer" title="Refresh platform data">
             <RefreshCw className={`w-4 h-4 ${loadingUnified ? 'animate-spin' : ''}`} />
           </button>
-          <button
-            onClick={handleSignOut}
-            className="bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-120 cursor-pointer border-0 inline-flex items-center gap-1.5"
-            title="Sign out of admin account"
-          >
-            <LogOut className="w-4 h-4 text-text-primary" />
-            <span>Sign Out</span>
+          <button onClick={handleSignOut} className="bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-120 cursor-pointer border-0 inline-flex items-center gap-1.5" title="Sign out of admin account">
+            <LogOut className="w-4 h-4 text-text-primary" /><span>Sign Out</span>
           </button>
         </div>
       </div>
@@ -179,23 +166,13 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
             </p>
           </div>
           <div className="flex items-center justify-between pt-2 border-t border-border-default">
-            <span className="text-xs sm:text-sm font-medium text-text-primary">
-              {isSubscriptionEnabled ? 'Subscriptions ON' : 'Subscriptions OFF'}
-            </span>
+            <span className="text-xs sm:text-sm font-medium text-text-primary">{isSubscriptionEnabled ? 'Subscriptions ON' : 'Subscriptions OFF'}</span>
             <button
-              type="button"
-              role="switch"
-              aria-checked={isSubscriptionEnabled}
-              aria-label="Toggle Platform Subscription System"
-              onClick={() => handleToggleSubscription(!isSubscriptionEnabled)}
-              disabled={togglingSubscription}
-              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 cursor-pointer border-0 ${
-                isSubscriptionEnabled ? 'admin-toggle-active' : 'admin-toggle-inactive'
-              }`}
+              type="button" role="switch" aria-checked={isSubscriptionEnabled} aria-label="Toggle Platform Subscription System"
+              onClick={() => handleToggleSubscription(!isSubscriptionEnabled)} disabled={togglingSubscription}
+              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 cursor-pointer border-0 ${isSubscriptionEnabled ? 'admin-toggle-active' : 'admin-toggle-inactive'}`}
             >
-              <span className={`admin-toggle-knob inline-block h-4 w-4 transform rounded-full transition-transform duration-150 ${
-                isSubscriptionEnabled ? 'translate-x-5' : 'translate-x-0.5'
-              }`} />
+              <span className={`admin-toggle-knob inline-block h-4 w-4 transform rounded-full transition-transform duration-150 ${isSubscriptionEnabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
             </button>
           </div>
         </div>
@@ -214,23 +191,13 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
             </p>
           </div>
           <div className="flex items-center justify-between pt-2 border-t border-border-default">
-            <span className="text-xs sm:text-sm font-medium text-text-primary">
-              {isAiEnabled ? 'AI Summarizer ON' : 'AI Summarizer OFF'}
-            </span>
+            <span className="text-xs sm:text-sm font-medium text-text-primary">{isAiEnabled ? 'AI Summarizer ON' : 'AI Summarizer OFF'}</span>
             <button
-              type="button"
-              role="switch"
-              aria-checked={isAiEnabled}
-              aria-label="Toggle AI Work Summarizer"
-              onClick={() => handleToggleAi(!isAiEnabled)}
-              disabled={togglingAi}
-              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 cursor-pointer border-0 ${
-                isAiEnabled ? 'admin-toggle-active' : 'admin-toggle-inactive'
-              }`}
+              type="button" role="switch" aria-checked={isAiEnabled} aria-label="Toggle AI Work Summarizer"
+              onClick={() => handleToggleAi(!isAiEnabled)} disabled={togglingAi}
+              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 cursor-pointer border-0 ${isAiEnabled ? 'admin-toggle-active' : 'admin-toggle-inactive'}`}
             >
-              <span className={`admin-toggle-knob inline-block h-4 w-4 transform rounded-full transition-transform duration-150 ${
-                isAiEnabled ? 'translate-x-5' : 'translate-x-0.5'
-              }`} />
+              <span className={`admin-toggle-knob inline-block h-4 w-4 transform rounded-full transition-transform duration-150 ${isAiEnabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
             </button>
           </div>
         </div>
@@ -263,21 +230,11 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
           const isActive = activeSection === sec.id;
           return (
             <motion.button
-              key={sec.id}
-              onClick={() => setActiveSection(sec.id)}
-              whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-              className={`relative px-4 py-2 rounded-lg font-medium transition-colors duration-150 inline-flex items-center gap-2 cursor-pointer border-0 select-none ${
-                isActive
-                  ? 'text-text-primary'
-                  : 'text-text-secondary hover:text-text-primary hover:bg-bg-surface'
-              }`}
+              key={sec.id} onClick={() => setActiveSection(sec.id)} whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+              className={`relative px-4 py-2 rounded-lg font-medium transition-colors duration-150 inline-flex items-center gap-2 cursor-pointer border-0 select-none ${isActive ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary hover:bg-bg-surface'}`}
             >
               {isActive && (
-                <motion.div
-                  layoutId="adminActiveTabIndicator"
-                  className="absolute inset-0 bg-bg-surface rounded-lg -z-0"
-                  transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 38 }}
-                />
+                <motion.div layoutId="adminActiveTabIndicator" className="absolute inset-0 bg-bg-surface rounded-lg -z-0" transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 38 }} />
               )}
               <span className="relative z-10 inline-flex items-center gap-2">
                 <Icon className="w-4 h-4 shrink-0" />

@@ -62,50 +62,28 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
   }, [editingId, listedServiceOptions, category]);
 
   const resetForm = () => {
-    setEditingId(null);
-    setTitle('');
-    setCategory(listedServiceOptions[0] || '');
-    setYear(String(new Date().getFullYear()));
-    setClientLabel('');
-    setDescription('');
-    setMediaUrl('');
-    setMediaKind('auto');
-    setFeatured(false);
-    setPermissionAck(false);
-    setFromWorkLog(false);
-    setError('');
+    setEditingId(null); setTitle(''); setCategory(listedServiceOptions[0] || '');
+    setYear(String(new Date().getFullYear())); setClientLabel(''); setDescription('');
+    setMediaUrl(''); setMediaKind('auto'); setFeatured(false); setPermissionAck(false);
+    setFromWorkLog(false); setError('');
   };
 
   const handleEdit = (item: PortfolioWorkItem) => {
-    setEditingId(item.id);
-    setTitle(item.title);
-    const matchedListed = listedServiceOptions.find(
-      (opt) => normalizeServiceKey(opt) === normalizeServiceKey(item.category),
-    );
-    setCategory(matchedListed || item.category);
-    setYear(item.year);
-    setClientLabel(item.clientLabel || '');
-    setDescription(item.description);
-    setMediaUrl(item.mediaUrl);
-    setMediaKind(item.mediaType === 'image' ? 'image' : 'auto');
-    setFeatured(item.featured);
-    setPermissionAck(true);
-    setFromWorkLog(false);
-    setError('');
+    setEditingId(item.id); setTitle(item.title);
+    const matchedListed = listedServiceOptions.find((opt) => normalizeServiceKey(opt) === normalizeServiceKey(item.category));
+    setCategory(matchedListed || item.category); setYear(item.year);
+    setClientLabel(item.clientLabel || ''); setDescription(item.description);
+    setMediaUrl(item.mediaUrl); setMediaKind(item.mediaType === 'image' ? 'image' : 'auto');
+    setFeatured(item.featured); setPermissionAck(true); setFromWorkLog(false); setError('');
   };
 
   const handlePreFillFromWorkLog = (w: WorkItem) => {
-    setEditingId(null);
-    setTitle(sanitizePlainText(w.description || 'Project Sample', 140));
+    setEditingId(null); setTitle(sanitizePlainText(w.description || 'Project Sample', 140));
     setCategory(listedServiceOptions[0] || 'Work Sample');
     setYear(w.date ? String(new Date(w.date).getFullYear()) : String(new Date().getFullYear()));
-    setClientLabel('');
-    setDescription(sanitizePlainText(w.description || '', 240));
-    setMediaUrl(w.videoUrl || '');
-    setFeatured(false);
-    setPermissionAck(false);
-    setFromWorkLog(true);
-    setShowWorkLogPicker(false);
+    setClientLabel(''); setDescription(sanitizePlainText(w.description || '', 240));
+    setMediaUrl(w.videoUrl || ''); setFeatured(false); setPermissionAck(false);
+    setFromWorkLog(true); setShowWorkLogPicker(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -225,34 +203,17 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input type="text" required placeholder="Project title *" value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} />
           {serviceSelectOptions.length > 0 ? (
-            <select
-              aria-label="Service"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className={`${inputCls} cursor-pointer`}
-            >
-              {serviceSelectOptions.map((svcName) => (
-                <option key={svcName} value={svcName}>
-                  {svcName}
-                </option>
-              ))}
+            <select aria-label="Service" value={category} onChange={(e) => setCategory(e.target.value)} className={`${inputCls} cursor-pointer`}>
+              {serviceSelectOptions.map((svcName) => <option key={svcName} value={svcName}>{svcName}</option>)}
             </select>
           ) : (
-            <input
-              type="text"
-              placeholder="Service (list services first for tabs)"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className={inputCls}
-            />
+            <input type="text" placeholder="Service (list services first for tabs)" value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} />
           )}
           <input type="text" placeholder="Year (e.g. 2026)" value={year} onChange={(e) => setYear(e.target.value)} className={inputCls} />
           <input type="text" placeholder="Client label (or Confidential client)" value={clientLabel} onChange={(e) => setClientLabel(e.target.value)} className={inputCls} />
         </div>
         {listedServiceOptions.length === 0 && (
-          <p className="text-xs text-text-secondary">
-            Tip: Add your services to organize portfolio samples into separate tabs per service.
-          </p>
+          <p className="text-xs text-text-secondary">Tip: Add your services to organize portfolio samples into separate tabs per service.</p>
         )}
         <input type="url" required placeholder="YouTube, Vimeo, Google Drive preview, or HTTPS image URL *" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className={inputCls} />
         <input type="text" maxLength={240} placeholder="One-line description" value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls} />
@@ -282,21 +243,12 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
       <div className="divide-y divide-border-default">
         {works.map((w, i) => (
           <div
-            key={w.id}
-            draggable
-            onDragStart={() => setDragIdx(i)}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={() => {
-              if (dragIdx !== null && dragIdx !== i) void moveToIndex(dragIdx, i);
-              setDragIdx(null);
-            }}
-            onDragEnd={() => setDragIdx(null)}
-            className="flex items-center justify-between gap-3 py-3 px-2 bg-bg-app"
+            key={w.id} draggable onDragStart={() => setDragIdx(i)} onDragOver={(e) => e.preventDefault()}
+            onDrop={() => { if (dragIdx !== null && dragIdx !== i) void moveToIndex(dragIdx, i); setDragIdx(null); }}
+            onDragEnd={() => setDragIdx(null)} className="flex items-center justify-between gap-3 py-3 px-2 bg-bg-app"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-text-secondary cursor-grab shrink-0" title="Drag to reorder" aria-hidden="true">
-                <GripVertical size={14} />
-              </span>
+              <span className="text-text-secondary cursor-grab shrink-0" title="Drag to reorder" aria-hidden="true"><GripVertical size={14} /></span>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-text-primary truncate">{w.title}</span>
@@ -307,15 +259,10 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <select
-                aria-label={`Position for ${w.title}`}
-                value={i}
-                onChange={(e) => void moveToIndex(i, Number(e.target.value))}
-                className="px-1.5 py-1 rounded bg-bg-surface-raised border border-border-default text-xs text-text-primary font-mono tabular-figures cursor-pointer"
-                title="Move to position"
+                aria-label={`Position for ${w.title}`} value={i} onChange={(e) => void moveToIndex(i, Number(e.target.value))}
+                className="px-1.5 py-1 rounded bg-bg-surface-raised border border-border-default text-xs text-text-primary font-mono tabular-figures cursor-pointer" title="Move to position"
               >
-                {works.map((_, pos) => (
-                  <option key={pos} value={pos}>#{pos + 1}</option>
-                ))}
+                {works.map((_, pos) => <option key={pos} value={pos}>#{pos + 1}</option>)}
               </select>
               <button type="button" onClick={() => void moveItem(i, -1)} disabled={i === 0} aria-label="Move up" className="p-1.5 rounded bg-bg-surface-raised text-text-secondary disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg border-0 cursor-pointer"><ArrowUp size={13} /></button>
               <button type="button" onClick={() => void moveItem(i, 1)} disabled={i === works.length - 1} aria-label="Move down" className="p-1.5 rounded bg-bg-surface-raised text-text-secondary disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg border-0 cursor-pointer"><ArrowDown size={13} /></button>

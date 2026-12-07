@@ -177,28 +177,17 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
               <div
                 className="inline-flex items-center gap-1 p-1 rounded-lg border overflow-x-auto max-w-full"
                 style={{ backgroundColor: tokens.surface, borderColor: tokens.border }}
-                role="tablist"
-                aria-label="Filter work samples by service"
+                role="tablist" aria-label="Filter work samples by service"
               >
                 {serviceTabs.map((tab) => {
                   const active = activeTab?.key === tab.key;
                   return (
                     <button
-                      key={tab.key}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => onSelectServiceTab(tab.key)}
+                      key={tab.key} type="button" role="tab" aria-selected={active} onClick={() => onSelectServiceTab(tab.key)}
                       className="px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                      style={{
-                        backgroundColor: active ? accent : 'transparent',
-                        color: active ? onAccent : tokens.muted,
-                      }}
+                      style={{ backgroundColor: active ? accent : 'transparent', color: active ? onAccent : tokens.muted }}
                     >
-                      {tab.label}{' '}
-                      <span className="font-mono tabular-nums text-[11px] opacity-80">
-                        ({tab.works.length})
-                      </span>
+                      {tab.label} <span className="font-mono tabular-nums text-[11px] opacity-80">({tab.works.length})</span>
                     </button>
                   );
                 })}
@@ -207,15 +196,10 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
           </div>
 
           {filtered.length === 0 ? (
-            <div
-              className="rounded-xl p-10 text-center border space-y-2"
-              style={{ backgroundColor: tokens.surface, borderColor: tokens.border }}
-            >
+            <div className="rounded-xl p-10 text-center border space-y-2" style={{ backgroundColor: tokens.surface, borderColor: tokens.border }}>
               <Film size={24} className="mx-auto" style={{ color: tokens.muted }} aria-hidden="true" />
               <p className="text-sm font-semibold">Work samples coming soon</p>
-              <p className="text-xs" style={{ color: tokens.muted }}>
-                Use the form below to request custom samples for your project.
-              </p>
+              <p className="text-xs" style={{ color: tokens.muted }}>Use the form below to request custom samples for your project.</p>
             </div>
           ) : (
             <div className="space-y-5">
@@ -242,13 +226,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                 if (block.kind === 'landscape_row') {
                   return (
                     <div key={`lrow-${bIdx}`} className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
-                      {block.items.map((item, i) =>
-                        renderWorkCard(
-                          item,
-                          bIdx * 2 + i,
-                          block.items.length === 1 ? 'sm:col-span-2 aspect-video' : 'aspect-video',
-                        ),
-                      )}
+                      {block.items.map((item, i) => renderWorkCard(item, bIdx * 2 + i, block.items.length === 1 ? 'sm:col-span-2 aspect-video' : 'aspect-video'))}
                     </div>
                   );
                 }

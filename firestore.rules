@@ -1,8 +1,6 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Default-deny catch-all rule
     match /{document=**} { allow read, write: if false; }
 
     function incoming() { return request.resource.data; }
@@ -13,60 +11,33 @@ service cloud.firestore {
     function isValidEmailDocId(id) { return id is string && id.size() >= 3 && id.size() <= 200 && id == id.lower() && id.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'); }
 
     function isAdmin() {
-      return isSignedIn() && (
-        request.auth.token.admin == true ||
-        (request.auth.token.email_verified == true && request.auth.token.email != null && (
-          request.auth.token.email == 'tilakpopat2007@gmail.com' ||
-          exists(/databases/$(database)/documents/admin_users/$(request.auth.token.email.lower()))
-        ))
-      );
+      return isSignedIn() && (request.auth.token.admin == true || (request.auth.token.email_verified == true && request.auth.token.email != null && (request.auth.token.email == 'tilakpopat2007@gmail.com' || exists(/databases/$(database)/documents/admin_users/$(request.auth.token.email.lower())))));
     }
+    function isClient(clientEmail) { return isSignedIn() && request.auth.token.email_verified == true && request.auth.token.email != null && request.auth.token.email == clientEmail; }
 
-    function isClient(clientEmail) {
-      return isSignedIn() && request.auth.token.email_verified == true
-        && request.auth.token.email != null && request.auth.token.email == clientEmail;
-    }
-
-    // Server-written or verified one-time trial entitlement check; missing entitlement doc = denied.
     function entitled(uid) {
-      return isSignedIn() && request.auth.uid == uid
-        && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid))
+      return isSignedIn() && request.auth.uid == uid && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid))
         && exists(/databases/$(database)/documents/entitlements/$(uid))
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.status in ['trialing', 'active', 'grace']
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time;
     }
 
-    // Paid-only subscription check (strictly denies 7-day free trial users from claiming premium features like Portfolio).
     function paidSubscriber(uid) {
-      return isSignedIn() && request.auth.uid == uid
-        && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid))
+      return isSignedIn() && request.auth.uid == uid && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid))
         && exists(/databases/$(database)/documents/entitlements/$(uid))
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.status in ['active', 'grace']
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.plan != 'pro_trial'
-        && (!('billingCycle' in get(/databases/$(database)/documents/entitlements/$(uid)).data)
-          || get(/databases/$(database)/documents/entitlements/$(uid)).data.billingCycle != 'trial')
-        && (
-          get(/databases/$(database)/documents/entitlements/$(uid)).data.plan == 'lifetime'
-          || (
-            get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil is timestamp
-            && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time
-          )
-        );
+        && (!('billingCycle' in get(/databases/$(database)/documents/entitlements/$(uid)).data) || get(/databases/$(database)/documents/entitlements/$(uid)).data.billingCycle != 'trial')
+        && (get(/databases/$(database)/documents/entitlements/$(uid)).data.plan == 'lifetime' || (get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil is timestamp && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time));
     }
 
     function isValidSelfTrialCreate(data, userId) {
       return data.keys().hasAll(['userId', 'status', 'plan', 'billingCycle', 'validUntil', 'trialStartedAt', 'trialUsed', 'updatedAt'])
         && data.keys().hasOnly(['userId', 'status', 'plan', 'billingCycle', 'validUntil', 'trialStartedAt', 'trialUsed', 'updatedAt'])
         && data.userId is string && data.userId == userId && data.userId == request.auth.uid
-        && data.status == 'trialing'
-        && data.plan == 'pro_trial'
-        && data.billingCycle == 'trial'
-        && data.trialUsed == true
-        && data.trialStartedAt == request.time
-        && data.updatedAt == request.time
-        && data.validUntil is timestamp
-        && data.validUntil > request.time
-        && data.validUntil <= request.time + duration.value(8, 'd');
+        && data.status == 'trialing' && data.plan == 'pro_trial' && data.billingCycle == 'trial' && data.trialUsed == true
+        && data.trialStartedAt == request.time && data.updatedAt == request.time
+        && data.validUntil is timestamp && data.validUntil > request.time && data.validUntil <= request.time + duration.value(8, 'd');
     }
 
     function isValidAdminEntitlement(data, userId) {
@@ -78,19 +49,16 @@ service cloud.firestore {
         && (!('billingCycle' in data) || (data.billingCycle is string && data.billingCycle.size() <= 32))
         && (data.validUntil == null || data.validUntil is timestamp)
         && (!('trialStartedAt' in data) || data.trialStartedAt == null || data.trialStartedAt is timestamp)
-        && (!('trialUsed' in data) || data.trialUsed is bool)
-        && data.updatedAt == request.time;
+        && (!('trialUsed' in data) || data.trialUsed is bool) && data.updatedAt == request.time;
     }
 
     function isValidClient(data) {
-      return data.userId is string && data.userId == request.auth.uid
-        && (data.name is string && data.name.size() > 0 && data.name.size() <= 200)
+      return data.userId is string && data.userId == request.auth.uid && (data.name is string && data.name.size() > 0 && data.name.size() <= 200)
         && (!('company' in data) || (data.company is string && data.company.size() <= 200))
         && (!('email' in data) || (data.email is string && data.email.size() <= 200 && data.email == data.email.lower()))
         && (!('phone' in data) || (data.phone is string && data.phone.size() <= 50))
         && (!('currency' in data) || (data.currency is string && data.currency.size() <= 10))
-        && (!('rate' in data) || (data.rate is number || data.rate is int))
-        && (!('status' in data) || (data.status is string && data.status.size() <= 50));
+        && (!('rate' in data) || (data.rate is number || data.rate is int)) && (!('status' in data) || (data.status is string && data.status.size() <= 50));
     }
 
     function isValidInvoice(data) {
@@ -103,8 +71,7 @@ service cloud.firestore {
     }
 
     function isValidWorkItem(data) {
-      return data.userId is string && data.userId == request.auth.uid
-        && (!('title' in data) || (data.title is string && data.title.size() <= 300))
+      return data.userId is string && data.userId == request.auth.uid && (!('title' in data) || (data.title is string && data.title.size() <= 300))
         && (!('status' in data) || (data.status is string && data.status.size() <= 50))
         && (!('clientEmail' in data) || (data.clientEmail is string && data.clientEmail.size() <= 200 && data.clientEmail == data.clientEmail.lower()));
     }
@@ -113,62 +80,38 @@ service cloud.firestore {
       return (!('userId' in data) || (data.userId is string && data.userId == request.auth.uid))
         && (!('id' in data) || (data.id is string && data.id.size() <= 128))
         && (!('username' in data) || (data.username is string && data.username.size() <= 100))
-        && (!('name' in data) || (data.name is string && data.name.size() <= 200))
-        && (!('email' in data) || (data.email is string && data.email.size() <= 200))
-        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 50))
-        && (!('upiId' in data) || (data.upiId is string && data.upiId.size() <= 100))
+        && (!('name' in data) || (data.name is string && data.name.size() <= 200)) && (!('email' in data) || (data.email is string && data.email.size() <= 200))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 50)) && (!('upiId' in data) || (data.upiId is string && data.upiId.size() <= 100))
         && (!('professionalTitle' in data) || (data.professionalTitle is string && data.professionalTitle.size() <= 200))
         && (!('servicesDescription' in data) || (data.servicesDescription is string && data.servicesDescription.size() <= 2000))
         && (!('freelanceStartDate' in data) || (data.freelanceStartDate is string && data.freelanceStartDate.size() <= 50))
         && (!('workExperienceBio' in data) || (data.workExperienceBio is string && data.workExperienceBio.size() <= 5000))
         && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 250000))
-        && (!('sampleWorks' in data) || (data.sampleWorks is list && data.sampleWorks.size() <= 20))
-        && (!('isPublicProfile' in data) || (data.isPublicProfile is bool))
-        && (!('gettingStartedDismissed' in data) || (data.gettingStartedDismissed is bool))
-        && (!('createdAt' in data) || (data.createdAt is number || data.createdAt is int))
-        && (!('updatedAt' in data) || (data.updatedAt is number || data.updatedAt is int));
+        && ((!('sampleWorks' in data) || (data.sampleWorks is list)) && (!('sampleWorks' in data) || data.sampleWorks.size() <= 20))
+        && (!('isPublicProfile' in data) || (data.isPublicProfile is bool)) && (!('gettingStartedDismissed' in data) || (data.gettingStartedDismissed is bool))
+        && (!('createdAt' in data) || (data.createdAt is number || data.createdAt is int)) && (!('updatedAt' in data) || (data.updatedAt is number || data.updatedAt is int));
     }
 
     function isValidNote(data) {
-      return data.userId is string && data.userId == request.auth.uid
-        && (!('title' in data) || (data.title is string && data.title.size() <= 300))
-        && (!('content' in data) || (data.content is string && data.content.size() <= 5000));
+      return data.userId is string && data.userId == request.auth.uid && (!('title' in data) || (data.title is string && data.title.size() <= 300)) && (!('content' in data) || (data.content is string && data.content.size() <= 5000));
     }
 
     function isValidPublicPortfolio(data) {
-      return data.keys().hasOnly([
-          'userId', 'username', 'portfolioId', 'isPublished', 'searchIndexable', 'themePreset', 'accentColor', 'name',
-          'jobTitle', 'headline', 'bio', 'aboutText', 'availability', 'responseTimeText', 'location',
-          'freelanceStartDate', 'coverImageUrl', 'photoURL', 'ctaLabel', 'showContactButton',
-          'publicContactEmail', 'publicWhatsApp', 'services', 'skills', 'highlights', 'socialLinks',
-          'sectionOrder', 'showWorks', 'showTestimonials', 'updatedAt'
-        ])
-        && data.userId is string && data.userId == request.auth.uid
-        && data.username is string && data.username.size() >= 3 && data.username.size() <= 30
-        && (!('portfolioId' in data) || (data.portfolioId is string && data.portfolioId.size() <= 64))
-        && data.isPublished is bool && data.searchIndexable is bool
-        && data.themePreset in ['studio_dark', 'editorial_light', 'bold_color']
-        && data.accentColor is string && data.accentColor.matches('^#[0-9A-Fa-f]{6}$')
-        && data.name is string && data.name.size() <= 120
-        && (!('headline' in data) || (data.headline is string && data.headline.size() <= 80))
-        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 2000))
-        && (!('aboutText' in data) || (data.aboutText is string && data.aboutText.size() <= 5000))
+      return data.keys().hasOnly(['userId', 'username', 'portfolioId', 'isPublished', 'searchIndexable', 'themePreset', 'accentColor', 'name', 'jobTitle', 'headline', 'bio', 'aboutText', 'availability', 'responseTimeText', 'location', 'freelanceStartDate', 'coverImageUrl', 'photoURL', 'ctaLabel', 'showContactButton', 'publicContactEmail', 'publicWhatsApp', 'services', 'skills', 'highlights', 'socialLinks', 'sectionOrder', 'showWorks', 'showTestimonials', 'updatedAt'])
+        && data.userId is string && data.userId == request.auth.uid && data.username is string && data.username.size() >= 3 && data.username.size() <= 30
+        && (!('portfolioId' in data) || (data.portfolioId is string && data.portfolioId.size() <= 64)) && data.isPublished is bool && data.searchIndexable is bool
+        && data.themePreset in ['studio_dark', 'editorial_light', 'bold_color'] && data.accentColor is string && data.accentColor.matches('^#[0-9A-Fa-f]{6}$')
+        && data.name is string && data.name.size() <= 120 && (!('headline' in data) || (data.headline is string && data.headline.size() <= 80))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 2000)) && (!('aboutText' in data) || (data.aboutText is string && data.aboutText.size() <= 5000))
         && (!('coverImageUrl' in data) || (data.coverImageUrl is string && (data.coverImageUrl == '' || (data.coverImageUrl.matches('^https://.*') && data.coverImageUrl.size() <= 1000))))
         && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 250000 && (data.photoURL == '' || data.photoURL.matches('^https://.*') || data.photoURL.matches('^data:image/.*'))))
-        && (!('services' in data) || (data.services is list && data.services.size() <= 12))
-        && (!('skills' in data) || (data.skills is list && data.skills.size() <= 20))
-        && (!('highlights' in data) || (data.highlights is list && data.highlights.size() <= 8));
+        && (!('services' in data) || (data.services is list && data.services.size() <= 12)) && (!('skills' in data) || (data.skills is list && data.skills.size() <= 20)) && (!('highlights' in data) || (data.highlights is list && data.highlights.size() <= 8));
     }
 
     function isValidPortfolioWork(data) {
-      return data.keys().hasOnly([
-          'id', 'userId', 'title', 'category', 'year', 'clientLabel', 'description', 'mediaType',
-          'mediaUrl', 'embedUrl', 'thumbnailUrl', 'isPortrait', 'featured', 'status', 'order', 'createdAt', 'updatedAt'
-        ])
-        && data.userId is string && data.userId == request.auth.uid
-        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
-        && data.description is string && data.description.size() <= 240
-        && data.mediaType in ['youtube', 'vimeo', 'drive', 'image']
+      return data.keys().hasOnly(['id', 'userId', 'title', 'category', 'year', 'clientLabel', 'description', 'mediaType', 'mediaUrl', 'embedUrl', 'thumbnailUrl', 'isPortrait', 'featured', 'status', 'order', 'createdAt', 'updatedAt'])
+        && data.userId is string && data.userId == request.auth.uid && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.description is string && data.description.size() <= 240 && data.mediaType in ['youtube', 'vimeo', 'drive', 'image']
         && data.mediaUrl is string && data.mediaUrl.matches('^https://.*') && data.mediaUrl.size() <= 1000
         && data.embedUrl is string && (data.embedUrl == '' || (data.embedUrl.matches('^https://.*') && data.embedUrl.size() <= 1000))
         && data.thumbnailUrl is string && (data.thumbnailUrl == '' || (data.thumbnailUrl.matches('^https://.*') && data.thumbnailUrl.size() <= 1000))
@@ -176,148 +119,77 @@ service cloud.firestore {
     }
 
     function isValidPortfolioLink(data) {
-      return data.keys().hasAll(['handle', 'userId', 'updatedAt'])
-        && data.keys().hasOnly(['handle', 'userId', 'updatedAt'])
+      return data.keys().hasAll(['handle', 'userId', 'updatedAt']) && data.keys().hasOnly(['handle', 'userId', 'updatedAt'])
         && data.handle is string && data.handle.size() >= 3 && data.handle.size() <= 30 && isValidId(data.handle)
-        && data.userId is string && data.userId == request.auth.uid
-        && (data.updatedAt is number || data.updatedAt is int);
+        && data.userId is string && data.userId == request.auth.uid && (data.updatedAt is number || data.updatedAt is int);
     }
 
     function isValidAdminAuditLog(data, logId) {
       return data.keys().hasAll(['id', 'action', 'target', 'details', 'actorUid', 'actorEmail', 'status', 'affectedCount', 'createdAt'])
         && data.keys().hasOnly(['id', 'action', 'target', 'details', 'actorUid', 'actorEmail', 'status', 'affectedCount', 'createdAt'])
         && data.id is string && data.id == logId && isValidId(data.id)
-        && data.action in [
-          'whitelist_add', 'whitelist_bulk_add', 'whitelist_remove',
-          'user_block', 'user_unblock', 'admin_add', 'admin_remove',
-          'task_create', 'task_update', 'task_delete', 'ai_toggle',
-          'subscription_grant', 'subscription_revoke'
-        ]
-        && data.target is string && data.target.size() >= 1 && data.target.size() <= 200
-        && data.details is string && data.details.size() >= 1 && data.details.size() <= 1000
-        && data.actorUid is string && data.actorUid == request.auth.uid && data.actorUid.size() <= 128
-        && data.actorEmail is string && data.actorEmail.size() >= 3 && data.actorEmail.size() <= 200
-        && data.status in ['success', 'partial', 'failed']
-        && data.affectedCount is int && data.affectedCount >= 0 && data.affectedCount <= 1000
-        && data.createdAt == request.time;
+        && data.action in ['whitelist_add', 'whitelist_bulk_add', 'whitelist_remove', 'user_block', 'user_unblock', 'admin_add', 'admin_remove', 'task_create', 'task_update', 'task_delete', 'ai_toggle', 'subscription_grant', 'subscription_revoke']
+        && data.target is string && data.target.size() >= 1 && data.target.size() <= 200 && data.details is string && data.details.size() >= 1 && data.details.size() <= 1000
+        && data.actorUid is string && data.actorUid == request.auth.uid && data.actorUid.size() <= 128 && data.actorEmail is string && data.actorEmail.size() >= 3 && data.actorEmail.size() <= 200
+        && data.status in ['success', 'partial', 'failed'] && data.affectedCount is int && data.affectedCount >= 0 && data.affectedCount <= 1000 && data.createdAt == request.time;
     }
 
     function isValidAdminTask(data, taskId) {
       return data.keys().hasAll(['id', 'title', 'notes', 'category', 'priority', 'status', 'targetEmail', 'createdByUid', 'createdByEmail', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['id', 'title', 'notes', 'category', 'priority', 'status', 'targetEmail', 'createdByUid', 'createdByEmail', 'createdAt', 'updatedAt'])
-        && data.id is string && data.id == taskId && isValidId(data.id)
-        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
-        && data.notes is string && data.notes.size() <= 1000
-        && data.category in ['access', 'billing', 'moderation', 'content', 'ops']
-        && data.priority in ['low', 'normal', 'urgent']
-        && data.status in ['pending', 'in_progress', 'completed']
-        && data.targetEmail is string && data.targetEmail.size() <= 200
-        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
-        && data.createdByEmail is string && data.createdByEmail.size() >= 3 && data.createdByEmail.size() <= 200
-        && data.createdAt is timestamp
-        && data.updatedAt == request.time;
+        && data.id is string && data.id == taskId && isValidId(data.id) && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.notes is string && data.notes.size() <= 1000 && data.category in ['access', 'billing', 'moderation', 'content', 'ops']
+        && data.priority in ['low', 'normal', 'urgent'] && data.status in ['pending', 'in_progress', 'completed']
+        && data.targetEmail is string && data.targetEmail.size() <= 200 && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.createdByEmail is string && data.createdByEmail.size() >= 3 && data.createdByEmail.size() <= 200 && data.createdAt is timestamp && data.updatedAt == request.time;
     }
 
     function isValidWhitelistDoc(data, email) {
-      return data.keys().hasAll(['email', 'createdAt'])
-        && data.keys().hasOnly(['email', 'reason', 'createdAt'])
-        && data.email is string && data.email == email && data.email.size() <= 200
-        && (!('reason' in data) || (data.reason is string && data.reason.size() <= 300))
-        && (data.createdAt is number || data.createdAt is int);
+      return data.keys().hasAll(['email', 'createdAt']) && data.keys().hasOnly(['email', 'reason', 'createdAt']) && data.email is string && data.email == email && data.email.size() <= 200 && (!('reason' in data) || (data.reason is string && data.reason.size() <= 300)) && (data.createdAt is number || data.createdAt is int);
     }
 
     function isValidAdminUserDoc(data, email) {
-      return data.keys().hasAll(['email', 'role'])
-        && data.keys().hasOnly(['email', 'name', 'role', 'addedBy', 'addedAt'])
-        && data.email is string && data.email == email && data.email.size() <= 200
-        && data.role in ['admin', 'superadmin']
-        && (!('name' in data) || (data.name is string && data.name.size() <= 200))
-        && (!('addedBy' in data) || (data.addedBy is string && data.addedBy.size() <= 200))
-        && (!('addedAt' in data) || (data.addedAt is number || data.addedAt is int));
+      return data.keys().hasAll(['email', 'role']) && data.keys().hasOnly(['email', 'name', 'role', 'addedBy', 'addedAt']) && data.email is string && data.email == email && data.email.size() <= 200 && data.role in ['admin', 'superadmin'] && (!('name' in data) || (data.name is string && data.name.size() <= 200)) && (!('addedBy' in data) || (data.addedBy is string && data.addedBy.size() <= 200)) && (!('addedAt' in data) || (data.addedAt is number || data.addedAt is int));
     }
-
     function isValidBlockedUserDoc(data) {
-      return data.keys().hasOnly(['blockedAt', 'blocked', 'reason'])
-        && (!('blockedAt' in data) || (data.blockedAt is number || data.blockedAt is int))
-        && (!('blocked' in data) || data.blocked is bool)
-        && (!('reason' in data) || (data.reason is string && data.reason.size() <= 300));
+      return data.keys().hasOnly(['blockedAt', 'blocked', 'reason']) && (!('blockedAt' in data) || (data.blockedAt is number || data.blockedAt is int)) && (!('blocked' in data) || data.blocked is bool) && (!('reason' in data) || (data.reason is string && data.reason.size() <= 300));
     }
-
-    // 0. Authoritative entitlements (one-time 7-day trial atomic claim + admin management), anti-abuse trial claims & token-scoped invoice shares
     match /entitlements/{userId} {
       allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
       allow list: if isAdmin();
-      allow create: if (
-        isSignedIn() && isValidId(userId) && isOwner(userId)
-        && request.auth.token.email_verified == true
-        && isValidSelfTrialCreate(incoming(), userId)
-        && !exists(/databases/$(database)/documents/trialClaims/$(userId))
-        && existsAfter(/databases/$(database)/documents/trialClaims/$(userId))
-      ) || (
-        isSignedIn() && isValidId(userId) && isValidAdminEntitlement(incoming(), userId) && isAdmin()
-      );
-      allow update: if (
-        isSignedIn() && isValidId(userId) && isOwner(userId)
-        && request.auth.token.email_verified == true
-        && existing().status == 'none'
-        && (!('trialUsed' in existing()) || existing().trialUsed == false)
-        && isValidSelfTrialCreate(incoming(), userId)
-        && !exists(/databases/$(database)/documents/trialClaims/$(userId))
-        && existsAfter(/databases/$(database)/documents/trialClaims/$(userId))
-      ) || (
-        isSignedIn() && isValidId(userId) && isValidAdminEntitlement(incoming(), userId) && isAdmin()
-      );
+      allow create: if (isSignedIn() && isValidId(userId) && isOwner(userId) && request.auth.token.email_verified == true && isValidSelfTrialCreate(incoming(), userId) && !exists(/databases/$(database)/documents/trialClaims/$(userId)) && existsAfter(/databases/$(database)/documents/trialClaims/$(userId)))
+        || (isSignedIn() && isValidId(userId) && isValidAdminEntitlement(incoming(), userId) && isAdmin());
+      allow update: if (isSignedIn() && isValidId(userId) && isOwner(userId) && request.auth.token.email_verified == true && existing().status == 'none' && (!('trialUsed' in existing()) || existing().trialUsed == false) && isValidSelfTrialCreate(incoming(), userId) && !exists(/databases/$(database)/documents/trialClaims/$(userId)) && existsAfter(/databases/$(database)/documents/trialClaims/$(userId)))
+        || (isSignedIn() && isValidId(userId) && isValidAdminEntitlement(incoming(), userId) && isAdmin());
       allow delete: if false;
     }
     match /trialClaims/{claimId} {
       allow read: if isAdmin();
-      allow create: if isSignedIn() && isValidId(claimId) && claimId == request.auth.uid
-        && request.auth.token.email_verified == true
-        && incoming().keys().hasAll(['claimedByUid', 'claimedAt'])
-        && incoming().keys().hasOnly(['claimedByUid', 'claimedAt'])
-        && incoming().claimedByUid == request.auth.uid
-        && incoming().claimedAt == request.time
-        && existsAfter(/databases/$(database)/documents/entitlements/$(request.auth.uid));
+      allow create: if isSignedIn() && isValidId(claimId) && claimId == request.auth.uid && request.auth.token.email_verified == true && incoming().keys().hasAll(['claimedByUid', 'claimedAt']) && incoming().keys().hasOnly(['claimedByUid', 'claimedAt']) && incoming().claimedByUid == request.auth.uid && incoming().claimedAt == request.time && existsAfter(/databases/$(database)/documents/entitlements/$(request.auth.uid));
       allow update, delete: if false;
     }
     match /invoice_shares/{invoiceId} { allow read, write: if false; }
-
-    // 1. Clients & 1c. GST Invoice Counters
     match /clients/{clientId} {
       allow read: if isOwner(resource.data.userId) || (('email' in resource.data) && isClient(resource.data.email)) || isAdmin();
       allow delete: if isOwner(resource.data.userId) && isValidId(clientId) && entitled(request.auth.uid);
       allow create: if isOwner(request.resource.data.userId) && isValidId(clientId) && isValidClient(request.resource.data) && entitled(request.auth.uid);
       allow update: if isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && isValidId(clientId) && isValidClient(request.resource.data) && entitled(request.auth.uid);
     }
-    match /gst_counters/{counterId} {
-      allow read: if isSignedIn() && counterId.matches('^' + request.auth.uid + '_.*');
-      allow write: if false;
-    }
-
-    // 2. Invoices (issued/cancelled GST invoices are immutable except safe status/payment fields)
+    match /gst_counters/{counterId} { allow read: if isSignedIn() && counterId.matches('^' + request.auth.uid + '_.*'); allow write: if false; }
     match /invoices/{invoiceId} {
       allow read: if isOwner(resource.data.userId) || (('clientEmail' in resource.data) && isClient(resource.data.clientEmail)) || isAdmin();
       allow delete: if isOwner(resource.data.userId) && isValidId(invoiceId) && entitled(request.auth.uid) && (!('lifecycleStatus' in resource.data) || resource.data.lifecycleStatus == 'draft');
-      allow create: if isOwner(request.resource.data.userId) && isValidId(invoiceId)
-        && isValidInvoice(request.resource.data) && (!('lifecycleStatus' in request.resource.data) || request.resource.data.lifecycleStatus == 'draft') && entitled(request.auth.uid);
+      allow create: if isOwner(request.resource.data.userId) && isValidId(invoiceId) && isValidInvoice(request.resource.data) && (!('lifecycleStatus' in request.resource.data) || request.resource.data.lifecycleStatus == 'draft') && entitled(request.auth.uid);
       allow update: if isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && isValidId(invoiceId) && isValidInvoice(request.resource.data) && entitled(request.auth.uid)
-        && (!('lifecycleStatus' in resource.data) || resource.data.lifecycleStatus == 'draft'
-          || (resource.data.lifecycleStatus == 'issued' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'lastPaymentDate', 'paymentClaim', 'shareEnabled'])));
+        && (!('lifecycleStatus' in resource.data) || resource.data.lifecycleStatus == 'draft' || (resource.data.lifecycleStatus == 'issued' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'lastPaymentDate', 'paymentClaim', 'shareEnabled'])));
     }
-
-    // 3. Work Items
     match /workItems/{workItemId} {
       allow read: if isOwner(resource.data.userId) || (('clientEmail' in resource.data) && isClient(resource.data.clientEmail)) || isAdmin();
       allow delete: if isOwner(resource.data.userId) && isValidId(workItemId) && entitled(request.auth.uid);
       allow create: if isOwner(request.resource.data.userId) && isValidId(workItemId) && isValidWorkItem(request.resource.data) && entitled(request.auth.uid);
       allow update: if (isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && isValidId(workItemId) && isValidWorkItem(request.resource.data) && entitled(request.auth.uid))
-        || (isValidId(workItemId) && ('clientEmail' in resource.data) && isClient(resource.data.clientEmail)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approvalStatus', 'comments', 'revisionCount', 'approvedAt', 'updatedAt'])
-          && (!('approvalStatus' in request.resource.data) || request.resource.data.approvalStatus in ['pending_review', 'approved', 'changes_requested'])
-          && (!('revisionCount' in request.resource.data) || request.resource.data.revisionCount is int));
+        || (isValidId(workItemId) && ('clientEmail' in resource.data) && isClient(resource.data.clientEmail) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approvalStatus', 'comments', 'revisionCount', 'approvedAt', 'updatedAt']) && (!('approvalStatus' in request.resource.data) || request.resource.data.approvalStatus in ['pending_review', 'approved', 'changes_requested']) && (!('revisionCount' in request.resource.data) || request.resource.data.revisionCount is int));
     }
-
-    // 4. Profiles
     match /profiles/{profileId} {
       allow read: if isSignedIn() && (request.auth.uid == profileId || (resource != null && 'userId' in resource.data && request.auth.uid == resource.data.userId) || isAdmin());
       allow create: if isSignedIn() && isOwner(profileId) && (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid) && isValidProfile(request.resource.data)
@@ -330,38 +202,19 @@ service cloud.firestore {
       match /private/drive { allow read, write: if false; }
       match /private/{docId} { allow read: if docId != 'drive' && isOwner(profileId); allow write: if docId != 'drive' && isOwner(profileId) && entitled(profileId); }
     }
-
-    // 4b. Legacy Public Profiles, 4c. Public Portfolio Profiles & Works, 4d. Portfolio Stats
     match /public_profiles/{profileId} {
-      allow get: if isValidId(profileId);
-      allow list: if resource != null && resource.data.userId is string && resource.data.userId.size() > 0;
-      allow write: if isValidId(profileId) && entitled(request.auth.uid) && (request.auth.uid == profileId
-        || (resource != null && 'userId' in resource.data && resource.data.userId == request.auth.uid)
-        || (request.resource != null && 'userId' in request.resource.data && request.resource.data.userId == request.auth.uid));
+      allow read: if true;
+      allow write: if isValidId(profileId) && entitled(request.auth.uid) && (request.auth.uid == profileId || (resource != null && 'userId' in resource.data && resource.data.userId == request.auth.uid) || (request.resource != null && 'userId' in request.resource.data && request.resource.data.userId == request.auth.uid));
     }
     match /publicProfiles/{username} {
-      allow get: if isValidId(username) && (
-        (resource != null && resource.data.isPublished == true) ||
-        (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid) && paidSubscriber(request.auth.uid)) ||
-        isAdmin()
-      );
+      allow get: if isValidId(username) && ((resource != null && resource.data.isPublished == true) || (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid) && paidSubscriber(request.auth.uid)) || isAdmin());
       allow list: if (isSignedIn() && resource != null && resource.data.userId == request.auth.uid && paidSubscriber(request.auth.uid)) || isAdmin();
-      allow create, update: if isSignedIn() && isValidId(username) && isOwner(request.resource.data.userId) && isValidPublicPortfolio(request.resource.data) && paidSubscriber(request.auth.uid)
-        && (resource == null || resource.data.userId == request.auth.uid);
+      allow create, update: if isSignedIn() && isValidId(username) && isOwner(request.resource.data.userId) && isValidPublicPortfolio(request.resource.data) && paidSubscriber(request.auth.uid) && (resource == null || resource.data.userId == request.auth.uid);
       allow delete: if isOwner(resource.data.userId) && isValidId(username) && paidSubscriber(request.auth.uid);
       match /works/{workId} {
-        allow get: if isValidId(username) && isValidId(workId) && (
-          (resource != null && resource.data.status == 'published' && get(/databases/$(database)/documents/publicProfiles/$(username)).data.isPublished == true) ||
-          (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid) && paidSubscriber(request.auth.uid)) ||
-          isAdmin()
-        );
-        allow list: if isValidId(username) && (
-          (resource != null && resource.data.status == 'published' && get(/databases/$(database)/documents/publicProfiles/$(username)).data.isPublished == true) ||
-          (isSignedIn() && resource != null && resource.data.userId == request.auth.uid && paidSubscriber(request.auth.uid)) ||
-          isAdmin()
-        );
-        allow create, update: if isSignedIn() && isValidId(username) && isOwner(request.resource.data.userId) && isValidId(workId) && isValidPortfolioWork(request.resource.data) && paidSubscriber(request.auth.uid)
-          && (resource == null || resource.data.userId == request.auth.uid);
+        allow get: if isValidId(username) && isValidId(workId) && ((resource != null && resource.data.status == 'published' && get(/databases/$(database)/documents/publicProfiles/$(username)).data.isPublished == true) || (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid) && paidSubscriber(request.auth.uid)) || isAdmin());
+        allow list: if isValidId(username) && ((resource != null && resource.data.status == 'published' && get(/databases/$(database)/documents/publicProfiles/$(username)).data.isPublished == true) || (isSignedIn() && resource != null && resource.data.userId == request.auth.uid && paidSubscriber(request.auth.uid)) || isAdmin());
+        allow create, update: if isSignedIn() && isValidId(username) && isOwner(request.resource.data.userId) && isValidId(workId) && isValidPortfolioWork(request.resource.data) && paidSubscriber(request.auth.uid) && (resource == null || resource.data.userId == request.auth.uid);
         allow delete: if isOwner(resource.data.userId) && isValidId(username) && isValidId(workId) && paidSubscriber(request.auth.uid);
       }
     }
@@ -369,54 +222,26 @@ service cloud.firestore {
     match /portfolioLinks/{linkId} {
       allow get: if isValidId(linkId);
       allow list: if false;
-      allow create, update: if isSignedIn() && isValidId(linkId) && isValidPortfolioLink(incoming()) && paidSubscriber(request.auth.uid)
-        && (resource == null || resource.data.userId == request.auth.uid)
-        && existsAfter(/databases/$(database)/documents/publicProfiles/$(incoming().handle));
+      allow create, update: if isSignedIn() && isValidId(linkId) && isValidPortfolioLink(incoming()) && paidSubscriber(request.auth.uid) && (resource == null || resource.data.userId == request.auth.uid) && existsAfter(/databases/$(database)/documents/publicProfiles/$(incoming().handle));
       allow delete: if false;
     }
-
-    // 5. Notes
     match /notes/{noteId} {
       allow read: if isOwner(resource.data.userId) || isAdmin();
       allow delete: if isOwner(resource.data.userId) && isValidId(noteId) && entitled(request.auth.uid);
       allow create: if isOwner(request.resource.data.userId) && isValidId(noteId) && isValidNote(request.resource.data) && entitled(request.auth.uid);
       allow update: if isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && isValidId(noteId) && isValidNote(request.resource.data) && entitled(request.auth.uid);
     }
-
-    // 6. Reviews
     match /reviews/{reviewId} {
-      allow read: if (('isApproved' in resource.data) && resource.data.isApproved == true)
-        || isOwner(resource.data.userId) || (resource != null && 'reviewerUid' in resource.data && resource.data.reviewerUid == request.auth.uid) || isAdmin();
+      allow read: if (('isApproved' in resource.data) && resource.data.isApproved == true) || isOwner(resource.data.userId) || (resource != null && 'reviewerUid' in resource.data && resource.data.reviewerUid == request.auth.uid) || isAdmin();
       allow delete: if isOwner(resource.data.userId) && isValidId(reviewId) && entitled(request.auth.uid);
-      allow create: if isSignedIn() && isValidId(reviewId)
-        && request.resource.data.keys().hasOnly(['id', 'userId', 'clientId', 'clientName', 'projectName', 'rating', 'feedbackText', 'createdAt', 'isApproved', 'reviewerUid', 'reviewerEmail'])
-        && request.resource.data.isApproved == false && request.resource.data.userId is string && request.resource.data.userId != request.auth.uid
-        && (!('reviewerUid' in request.resource.data) || request.resource.data.reviewerUid == request.auth.uid)
-        && request.resource.data.clientName is string && request.resource.data.clientName.size() <= 200 && request.resource.data.rating is int
-        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
-        && request.resource.data.feedbackText is string && request.resource.data.feedbackText.size() <= 2000;
-      allow update: if isOwner(resource.data.userId) && isValidId(reviewId) && entitled(request.auth.uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isApproved']) && request.resource.data.isApproved is bool;
+      allow create: if isSignedIn() && isValidId(reviewId) && request.resource.data.keys().hasOnly(['id', 'userId', 'clientId', 'clientName', 'projectName', 'rating', 'feedbackText', 'createdAt', 'isApproved', 'reviewerUid', 'reviewerEmail']) && request.resource.data.isApproved == false && request.resource.data.userId is string && request.resource.data.userId != request.auth.uid && (!('reviewerUid' in request.resource.data) || request.resource.data.reviewerUid == request.auth.uid) && request.resource.data.clientName is string && request.resource.data.clientName.size() <= 200 && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5 && request.resource.data.feedbackText is string && request.resource.data.feedbackText.size() <= 2000;
+      allow update: if isOwner(resource.data.userId) && isValidId(reviewId) && entitled(request.auth.uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isApproved']) && request.resource.data.isApproved is bool;
     }
-
-    // 7. Service Requests
     match /serviceRequests/{requestId} {
-      allow create: if isSignedIn() && isValidId(requestId)
-        && request.resource.data.keys().hasOnly(['id', 'userId', 'clientName', 'contactName', 'contactPhone', 'contactEmail', 'projectDetails', 'instagram', 'proposedRate', 'status', 'createdAt', 'submittedByUid', 'submittedByEmail', 'serviceType', 'budgetRange', 'timeline', 'referenceLinks', 'consentGiven'])
-        && request.resource.data.userId is string && request.resource.data.userId.size() <= 128
-        && request.resource.data.clientName is string && request.resource.data.clientName.size() <= 200
-        && request.resource.data.projectDetails is string && request.resource.data.projectDetails.size() <= 2000
-        && (!('submittedByUid' in request.resource.data) || request.resource.data.submittedByUid == request.auth.uid)
-        && (!('serviceType' in request.resource.data) || (request.resource.data.serviceType is string && request.resource.data.serviceType.size() <= 120))
-        && (!('budgetRange' in request.resource.data) || (request.resource.data.budgetRange is string && request.resource.data.budgetRange.size() <= 120))
-        && (!('timeline' in request.resource.data) || (request.resource.data.timeline is string && request.resource.data.timeline.size() <= 120))
-        && (!('referenceLinks' in request.resource.data) || (request.resource.data.referenceLinks is list && request.resource.data.referenceLinks.size() <= 10) || (request.resource.data.referenceLinks is string && request.resource.data.referenceLinks.size() <= 2000))
-        && (!('consentGiven' in request.resource.data) || request.resource.data.consentGiven is bool);
+      allow create: if isSignedIn() && isValidId(requestId) && request.resource.data.keys().hasOnly(['id', 'userId', 'clientName', 'contactName', 'contactPhone', 'contactEmail', 'projectDetails', 'instagram', 'proposedRate', 'status', 'createdAt', 'submittedByUid', 'submittedByEmail', 'serviceType', 'budgetRange', 'timeline', 'referenceLinks', 'consentGiven']) && request.resource.data.userId is string && request.resource.data.userId.size() <= 128 && request.resource.data.clientName is string && request.resource.data.clientName.size() <= 200 && request.resource.data.projectDetails is string && request.resource.data.projectDetails.size() <= 2000 && (!('submittedByUid' in request.resource.data) || request.resource.data.submittedByUid == request.auth.uid) && (!('serviceType' in request.resource.data) || (request.resource.data.serviceType is string && request.resource.data.serviceType.size() <= 120)) && (!('budgetRange' in request.resource.data) || (request.resource.data.budgetRange is string && request.resource.data.budgetRange.size() <= 120)) && (!('timeline' in request.resource.data) || (request.resource.data.timeline is string && request.resource.data.timeline.size() <= 120)) && (!('referenceLinks' in request.resource.data) || (request.resource.data.referenceLinks is list && request.resource.data.referenceLinks.size() <= 10) || (request.resource.data.referenceLinks is string && request.resource.data.referenceLinks.size() <= 2000)) && (!('consentGiven' in request.resource.data) || request.resource.data.consentGiven is bool);
       allow read: if isOwner(resource.data.userId) || (resource != null && 'submittedByUid' in resource.data && resource.data.submittedByUid == request.auth.uid) || isAdmin();
       allow update, delete: if isOwner(resource.data.userId) && isValidId(requestId) && entitled(request.auth.uid);
     }
-
-    // 8. Blocked Users, 9. Connection Diagnostics, 10. System Settings
     match /blocked_users/{userId} {
       allow get: if request.auth != null && isValidId(userId) && (request.auth.uid == userId || isAdmin());
       allow list: if isAdmin();
@@ -429,8 +254,6 @@ service cloud.firestore {
     match /system_settings/{settingId} {
       allow read, write: if false;
     }
-
-    // 11. Legacy Subscriptions & Ledgers
     match /subscriptions/{userId} { allow read: if isOwner(userId) || isAdmin(); allow write: if false; }
     match /trial_ledger/{hash} { allow read, write: if false; }
     match /usage_ledger/{ledgerId} {
@@ -438,8 +261,6 @@ service cloud.firestore {
     }
     match /webhook_events/{eventId} { allow read, write: if false; }
     match /processed_events/{eventId} { allow read, write: if false; }
-
-    // 12. Admin Users, Whitelist, Audit Logs, and Operational Tasks
     match /subscription_whitelist/{email} {
       allow get: if isSignedIn() && isValidEmailDocId(email) && isAdmin();
       allow list: if isAdmin();
@@ -461,22 +282,8 @@ service cloud.firestore {
     match /admin_tasks/{taskId} {
       allow get: if isSignedIn() && isValidId(taskId) && isAdmin();
       allow list: if isAdmin();
-      allow create: if isSignedIn() && isValidId(taskId)
-        && isValidAdminTask(incoming(), taskId)
-        && incoming().createdByUid == request.auth.uid
-        && incoming().createdAt == request.time
-        && isAdmin();
-      allow update: if isSignedIn() && isValidId(taskId)
-        && isValidAdminTask(incoming(), taskId)
-        && incoming().id == existing().id
-        && incoming().createdByUid == existing().createdByUid
-        && incoming().createdByEmail == existing().createdByEmail
-        && incoming().createdAt == existing().createdAt
-        && (
-          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'priority', 'updatedAt'])
-        )
-        && isAdmin();
+      allow create: if isSignedIn() && isValidId(taskId) && isValidAdminTask(incoming(), taskId) && incoming().createdByUid == request.auth.uid && incoming().createdAt == request.time && isAdmin();
+      allow update: if isSignedIn() && isValidId(taskId) && isValidAdminTask(incoming(), taskId) && incoming().id == existing().id && incoming().createdByUid == existing().createdByUid && incoming().createdByEmail == existing().createdByEmail && incoming().createdAt == existing().createdAt && (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'priority', 'updatedAt'])) && isAdmin();
       allow delete: if isSignedIn() && isValidId(taskId) && isAdmin();
     }
   }

@@ -158,14 +158,14 @@ export default function DashboardTab({
   const modalInv = invoices.find((i) => i.id === paymentModalState.invoiceId);
 
   return (
-    <div className="p-5 sm:p-8 lg:px-12 lg:py-8 max-w-7xl mx-auto space-y-8 w-full min-w-0">
+    <div className="p-4 md:p-8 lg:px-12 lg:py-8 max-w-7xl mx-auto space-y-6 w-full min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="flex items-end gap-3 flex-wrap">
           <div>
             <span className="cf-editorial-label opacity-65 block mb-1.5">
               Financial Overview
             </span>
-            <h1 className="font-sans text-[1.75rem] sm:text-[2.125rem] font-semibold leading-[1.1] tracking-[-0.03em] text-text-primary">
+            <h1 className="font-sans text-2xl sm:text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-text-primary">
               Dashboard
             </h1>
           </div>
@@ -211,7 +211,7 @@ export default function DashboardTab({
         </div>
       </div>
 
-      {/* Metric Cards: Top Financial Pulse Hero */}
+      {/* Metric Cards: Total Earned This Month, Total Due, Overdue Amount, Invoices Issued */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <StatCard label="Earned / Month" value={`₹${metrics.totalEarned.toLocaleString('en-IN')}`} icon={<IndianRupee size={15} strokeWidth={1.5} />} comparison={`${metrics.totalInvoicesThisMonth} this month`} />
         <StatCard label="Total Due" value={`₹${metrics.totalDue.toLocaleString('en-IN')}`} icon={<Clock size={15} strokeWidth={1.5} />} comparison="Active clients" />
