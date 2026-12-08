@@ -5,7 +5,6 @@ import {
   MonthDataPoint,
   buildMonthlyDataFromInvoices,
   formatCurrency,
-  formatCompact,
   calculateChange,
 } from './chartUtils';
 import { RevenueScrubberColumns } from './RevenueScrubberColumns';
@@ -19,12 +18,11 @@ interface RevenueComparisonChartProps {
   onNavigateToInvoices?: () => void;
 }
 
-const r = (n: number) => Math.round(n * 10) / 10;
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Interactive minimalist monthly revenue bar chart (semantic tokens: stroke-border-default, stroke-bg-surface-raised).
- * Removes redundant chart chrome and animates bars smoothly on click or header replay.
+ * Interactive Fernly-inspired monthly revenue capsule bar chart (semantic tokens: stroke-border-default, stroke-bg-surface-raised).
+ * Omits Y-axis number/gridline clutter and animates bars smoothly on click or header replay.
  */
 export default function RevenueComparisonChart({
   invoices = [],
@@ -51,10 +49,7 @@ export default function RevenueComparisonChart({
   }
 
   const comparisonLabel = hasPrevYearData ? 'year before' : 'invoiced';
-  const maxVal = Math.max(...months.map((m) => Math.max(m.now, m.prev, 1000)));
-  const MAX = Math.ceil((maxVal * 1.15) / 10000) * 10000 || 80000;
-  const yAt = (v: number) => `${r(100 - (v / MAX) * 100)}%`;
-
+  const peakVal = Math.max(...months.map((m) => Math.max(m.now, m.prev)), 1);
   const totalNow = months.reduce((acc, m) => acc + m.now, 0);
   const totalPrev = months.reduce((acc, m) => acc + m.prev, 0);
   const overallChange = calculateChange(totalNow, totalPrev);
@@ -114,122 +109,114 @@ export default function RevenueComparisonChart({
         onReplay={handleReplay}
       />
 
-      <div className="pl-11 pr-2 pb-1">
+      <div
+        id={`plot-${chartId}`}
+        role="region"
+        aria-label={`Monthly revenue chart from ${months[0]?.month} to ${last?.month}`}
+        onPointerLeave={() => setHovered(null)}
+        className="relative h-52 sm:h-56"
+      >
+        {/* Clean Fernly-style Vertical Capsule Bars (no Y-axis numbers or gridlines) */}
         <div
-          id={`plot-${chartId}`}
-          onPointerLeave={() => setHovered(null)}
-          className="relative h-56 sm:h-64"
+          key={replaySeed}
+          className="relative z-10 flex h-full items-end gap-2 sm:gap-3"
         >
-          {/* Y-Axis Labels */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-full mr-2 flex flex-col justify-between text-right text-xs whitespace-nowrap text-text-secondary tabular-figures cf-dash-allo-inside"
-          >
-            <span className="-mt-2">{formatCompact(MAX)}</span>
-            <span>{formatCompact(MAX * 0.75)}</span>
-            <span>{formatCompact(MAX * 0.5)}</span>
-            <span>{formatCompact(MAX * 0.25)}</span>
-            <span className="-mb-2">₹0</span>
-          </div>
+          {months.map((p, i) => {
+            const paidPct = p.now > 0 ? Math.max(24, Math.min(92, (p.now / peakVal) * 90)) : 0;
+            const prevPct = p.prev > 0 ? Math.max(24, Math.min(92, (p.prev / peakVal) * 90)) : 0;
+            const isSelected = active === i;
+            const isPulsing = barPulse?.index === i;
+            const dimOthers = active !== null && !isSelected;
 
-          {/* Horizontal Gridlines & Clean Baseline */}
-          <svg
-            role="img"
-            aria-label={`Monthly revenue chart from ${months[0]?.month} to ${last?.month}`}
-            viewBox="0 0 600 200"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 size-full overflow-visible"
-          >
-            <path d="M0 0H600M0 50H600M0 100H600M0 150H600" fill="none" strokeWidth="1" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" className="stroke-border-default" />
-            <path d="M0 200H600" fill="none" strokeWidth="1" vectorEffect="non-scaling-stroke" className="stroke-border-default" />
-          </svg>
-
-          {/* Click-to-Animate Bar Columns */}
-          <div
-            key={replaySeed}
-            className="relative z-10 flex h-full items-end gap-1.5 sm:gap-2 px-1"
-          >
-            {months.map((p, i) => {
-              const paidPct = p.now > 0 ? Math.max(4, Math.min(100, (p.now / MAX) * 100)) : 0;
-              const prevPct = p.prev > 0 ? Math.max(4, Math.min(100, (p.prev / MAX) * 100)) : 0;
-              const isSelected = active === i;
-              const isPulsing = barPulse?.index === i;
-              const dimOthers = active !== null && !isSelected;
-
-              return (
-                <button
-                  key={`${p.year}-${p.month}`}
-                  type="button"
-                  data-bar-col=""
-                  aria-label={labelOf(p)}
-                  aria-pressed={pinned === i}
-                  onClick={() => handleBarClick(i)}
-                  onPointerEnter={() => setHovered(i)}
-                  onFocus={() => setHovered(i)}
-                  onBlur={() => setHovered(null)}
-                  onKeyDown={(e) => handleBarKeyDown(i, e)}
-                  className={`group/bar relative flex h-full flex-1 items-end justify-center border-0 bg-transparent p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-lg transition-opacity duration-150 ${
-                    dimOthers ? 'cf-dash-col-dim' : ''
-                  }`}
-                >
-                  <div className="relative h-full w-full max-w-[36px] flex items-end justify-center">
-                    {prevPct > 0 && p.prev > p.now && (
-                      <motion.div
-                        key={`prev-${p.year}-${p.month}-${isPulsing ? barPulse.tick : 0}`}
-                        initial={reduced ? undefined : { scaleY: 0 }}
-                        animate={reduced ? undefined : { scaleY: 1 }}
-                        transition={{ duration: 0.45, ease: EASE_OUT, delay: isPulsing ? 0 : 0.025 * i }}
-                        className="cf-dash-hatch absolute inset-x-0 bottom-0 rounded-t-[10px] rounded-b-[4px]"
-                        style={{ height: `${prevPct}%`, transformOrigin: 'bottom' }}
-                      />
-                    )}
-                    {paidPct > 0 && (
-                      <motion.div
-                        key={`paid-${p.year}-${p.month}-${isPulsing ? barPulse.tick : 0}`}
-                        initial={reduced ? undefined : { scaleY: isPulsing ? 0.15 : 0 }}
-                        animate={reduced ? undefined : { scaleY: 1 }}
-                        transition={
-                          isPulsing
-                            ? { type: 'spring', stiffness: 360, damping: 24 }
-                            : { duration: 0.55, ease: EASE_OUT, delay: 0.03 * i }
-                        }
-                        className={`relative z-[1] w-full rounded-t-[10px] rounded-b-[4px] transition-colors duration-150 ${
-                          isSelected ? 'bg-btn-primary-bg' : 'bg-btn-primary-hover group-hover/bar:bg-btn-primary-bg'
-                        }`}
-                        style={{ height: `${paidPct}%`, transformOrigin: 'bottom' }}
-                      />
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <RevenueScrubberColumns
-            months={months}
-            active={active}
-            yAt={yAt}
-            comparisonLabel={comparisonLabel}
-            hasPrevYearData={hasPrevYearData}
-          />
+            return (
+              <button
+                key={`${p.year}-${p.month}`}
+                type="button"
+                data-bar-col=""
+                aria-label={labelOf(p)}
+                aria-pressed={pinned === i}
+                onClick={() => handleBarClick(i)}
+                onPointerEnter={() => setHovered(i)}
+                onFocus={() => setHovered(i)}
+                onBlur={() => setHovered(null)}
+                onKeyDown={(e) => handleBarKeyDown(i, e)}
+                className={`group/bar relative flex h-full flex-1 items-end justify-center border-0 bg-transparent p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-lg transition-opacity duration-150 ${
+                  dimOthers ? 'cf-dash-col-dim' : ''
+                }`}
+              >
+                <div className="relative h-full w-full max-w-[38px] flex items-end justify-center">
+                  {paidPct === 0 && prevPct === 0 ? (
+                    <motion.div
+                      key={`empty-${p.year}-${p.month}-${isPulsing ? barPulse.tick : 0}`}
+                      initial={reduced ? undefined : { scaleY: isPulsing ? 0.25 : 0 }}
+                      animate={reduced ? undefined : { scaleY: 1 }}
+                      transition={
+                        isPulsing
+                          ? { type: 'spring', stiffness: 360, damping: 24 }
+                          : { duration: 0.45, ease: EASE_OUT, delay: 0.025 * i }
+                      }
+                      className="cf-dash-hatch h-10 w-full rounded-full transition-[filter] group-hover/bar:brightness-95"
+                      style={{ transformOrigin: 'bottom' }}
+                    />
+                  ) : (
+                    <>
+                      {prevPct > 0 && p.prev > p.now && (
+                        <motion.div
+                          key={`prev-${p.year}-${p.month}-${isPulsing ? barPulse.tick : 0}`}
+                          initial={reduced ? undefined : { scaleY: 0 }}
+                          animate={reduced ? undefined : { scaleY: 1 }}
+                          transition={{ duration: 0.45, ease: EASE_OUT, delay: isPulsing ? 0 : 0.025 * i }}
+                          className="cf-dash-hatch absolute inset-x-0 bottom-0 min-h-10 rounded-full"
+                          style={{ height: `${prevPct}%`, transformOrigin: 'bottom' }}
+                        />
+                      )}
+                      {paidPct > 0 && (
+                        <motion.div
+                          key={`paid-${p.year}-${p.month}-${isPulsing ? barPulse.tick : 0}`}
+                          initial={reduced ? undefined : { scaleY: isPulsing ? 0.15 : 0 }}
+                          animate={reduced ? undefined : { scaleY: 1 }}
+                          transition={
+                            isPulsing
+                              ? { type: 'spring', stiffness: 360, damping: 24 }
+                              : { duration: 0.55, ease: EASE_OUT, delay: 0.03 * i }
+                          }
+                          className={`relative z-[1] w-full min-h-10 rounded-full transition-colors duration-150 ${
+                            isSelected ? 'bg-btn-primary-bg' : 'bg-btn-primary-hover group-hover/bar:bg-btn-primary-bg'
+                          }`}
+                          style={{ height: `${paidPct}%`, transformOrigin: 'bottom' }}
+                        />
+                      )}
+                    </>
+                  )}
+                </div>
+              </button>
+            );
+          })}
         </div>
 
-        {/* X-Axis Month Labels */}
-        <div
-          aria-hidden="true"
-          className="mt-2.5 flex text-xs font-medium text-text-secondary tabular-figures cf-dash-allo-inside"
-        >
-          {months.map((p, i) => (
-            <span
-              key={`${p.year}-${p.month}-lbl`}
-              className={`flex flex-1 min-w-0 justify-center whitespace-nowrap transition-colors ${
-                active === i ? 'font-semibold text-text-primary' : ''
-              }${months.length > 6 && (months.length - 1 - i) % 2 ? ' max-sm:invisible' : ''}`}
-            >
-              {p.shortMonth}
-            </span>
-          ))}
-        </div>
+        <RevenueScrubberColumns
+          months={months}
+          active={active}
+          comparisonLabel={comparisonLabel}
+          hasPrevYearData={hasPrevYearData}
+        />
+      </div>
+
+      {/* X-Axis Month Labels */}
+      <div
+        aria-hidden="true"
+        className="mt-3 flex gap-2 sm:gap-3 text-xs font-medium text-text-secondary tabular-figures cf-dash-allo-inside"
+      >
+        {months.map((p, i) => (
+          <span
+            key={`${p.year}-${p.month}-lbl`}
+            className={`flex flex-1 min-w-0 justify-center whitespace-nowrap transition-colors ${
+              active === i ? 'font-semibold text-text-primary' : ''
+            }${months.length > 6 && (months.length - 1 - i) % 2 ? ' max-sm:invisible' : ''}`}
+          >
+            {p.shortMonth}
+          </span>
+        ))}
       </div>
     </div>
   );

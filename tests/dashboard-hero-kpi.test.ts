@@ -65,6 +65,7 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     const header = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/RevenueChartHeader.tsx'), 'utf8');
 
     assert.ok(!chart.includes('View table') && !chart.includes('Net of refunds'), 'Redundant chart footer chrome removed');
+    assert.ok(!chart.includes('formatCompact('), 'Y-axis currency tick labels removed to match Fernly minimal bars');
     assert.ok(!header.includes('Series shown'), 'Redundant toggle buttons removed from header');
     assert.ok(chart.includes('handleBarClick') && chart.includes('handleReplay'), 'Bars and header animate on click');
   });
