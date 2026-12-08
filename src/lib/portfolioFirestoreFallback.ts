@@ -13,114 +13,24 @@ import {
 } from 'firebase/firestore';
 import { db } from '../firebase';
 import {
-  PortfolioServiceItem,
   PortfolioTestimonial,
   PortfolioWorkItem,
   PublicPortfolioProfile,
   PublicPortfolioResponse,
 } from '../types/portfolio';
-import { parsePortfolioMediaUrl } from '../shared/portfolioEmbeds';
-import { sanitizePlainText, validatePortfolioUsername } from '../shared/portfolioValidation';
+import { buildCanonicalPortfolioDoc, buildCanonicalWorkDoc } from '../shared/portfolioSanitize';
+import { validatePortfolioUsername } from '../shared/portfolioValidation';
 import { handleFirestoreError, OperationType } from './firestoreError';
-
-/**
- * Strips undefined properties from service items so Firestore setDoc never rejects them.
- */
-function sanitizeServicesForFirestore(services: PortfolioServiceItem[]): PortfolioServiceItem[] {
-  return (Array.isArray(services) ? services : [])
-    .slice(0, 12)
-    .map((s) => {
-      const clean: PortfolioServiceItem = {
-        id: sanitizePlainText(s.id || crypto.randomUUID(), 80) || crypto.randomUUID(),
-        name: sanitizePlainText(s.name, 60),
-      };
-      if (typeof s.startingPriceInr === 'number' && Number.isFinite(s.startingPriceInr) && s.startingPriceInr > 0) {
-        clean.startingPriceInr = s.startingPriceInr;
-      }
-      return clean;
-    })
-    .filter((s) => Boolean(s.name));
-}
 
 /**
  * Builds a strict, firestore.rules-compliant PublicPortfolioProfile document without undefined values.
  */
-export function buildCleanPortfolioDoc(
-  profile: PublicPortfolioProfile,
-  userId: string,
-  handle: string,
-): PublicPortfolioProfile {
-  return {
-    userId,
-    username: handle,
-    isPublished: profile.isPublished === true,
-    searchIndexable: profile.searchIndexable === true,
-    themePreset: 'studio_dark',
-    accentColor: /^#[0-9A-Fa-f]{6}$/.test(profile.accentColor || '') ? profile.accentColor : '#E1002D',
-    name: sanitizePlainText(profile.name || 'Freelancer', 120) || 'Freelancer',
-    jobTitle: sanitizePlainText(profile.jobTitle || '', 120),
-    headline: sanitizePlainText(profile.headline || '', 80),
-    bio: sanitizePlainText(profile.bio || '', 2000),
-    aboutText: sanitizePlainText(profile.aboutText || '', 5000),
-    availability: profile.availability === 'limited' || profile.availability === 'closed' ? profile.availability : 'open',
-    responseTimeText: sanitizePlainText(profile.responseTimeText || 'within 24 hours', 80) || 'within 24 hours',
-    location: sanitizePlainText(profile.location || '', 100),
-    freelanceStartDate: sanitizePlainText(profile.freelanceStartDate || '', 40),
-    coverImageUrl: profile.coverImageUrl ? profile.coverImageUrl.trim().slice(0, 1000) : '',
-    photoURL: typeof profile.photoURL === 'string' ? profile.photoURL.slice(0, 250000) : '',
-    ctaLabel: profile.ctaLabel || 'Work with me',
-    showContactButton: profile.showContactButton === true,
-    publicContactEmail: profile.showContactButton ? sanitizePlainText(profile.publicContactEmail || '', 160) : '',
-    publicWhatsApp: profile.showContactButton ? sanitizePlainText(profile.publicWhatsApp || '', 40) : '',
-    services: sanitizeServicesForFirestore(profile.services),
-    skills: (Array.isArray(profile.skills) ? profile.skills : []).map((s) => sanitizePlainText(s, 40)).filter(Boolean).slice(0, 20),
-    highlights: (Array.isArray(profile.highlights) ? profile.highlights : []).map((s) => sanitizePlainText(s, 100)).filter(Boolean).slice(0, 8),
-    socialLinks: {
-      instagram: profile.socialLinks?.instagram || '',
-      youtube: profile.socialLinks?.youtube || '',
-      linkedin: profile.socialLinks?.linkedin || '',
-      website: profile.socialLinks?.website || '',
-    },
-    sectionOrder: Array.isArray(profile.sectionOrder) && profile.sectionOrder.length > 0 ? profile.sectionOrder : ['works', 'testimonials'],
-    showWorks: profile.showWorks !== false,
-    showTestimonials: profile.showTestimonials !== false,
-    updatedAt: Date.now(),
-  };
-}
+export const buildCleanPortfolioDoc = buildCanonicalPortfolioDoc;
 
 /**
  * Builds a strict, firestore.rules-compliant PortfolioWorkItem document without undefined values.
  */
-export function buildCleanWorkDoc(item: PortfolioWorkItem, userId: string): PortfolioWorkItem {
-  const parsed = parsePortfolioMediaUrl(String(item.mediaUrl || ''));
-  if (!parsed) {
-    throw new Error('Only YouTube, Vimeo, Google Drive preview, and allowlisted HTTPS image URLs are supported.');
-  }
-  const isExplicitImage = item.mediaType === 'image';
-  const workId = sanitizePlainText(item.id || crypto.randomUUID(), 80) || crypto.randomUUID();
-  return {
-    id: workId,
-    userId,
-    title: sanitizePlainText(item.title || 'Project', 140) || 'Project',
-    category: sanitizePlainText(item.category || 'Project', 60) || 'Project',
-    year: sanitizePlainText(item.year || String(new Date().getFullYear()), 10),
-    clientLabel: sanitizePlainText(item.clientLabel || '', 80),
-    description: sanitizePlainText(item.description || '', 240),
-    mediaType: isExplicitImage ? 'image' : parsed.mediaType,
-    mediaUrl: parsed.mediaUrl,
-    embedUrl: isExplicitImage ? '' : parsed.embedUrl,
-    thumbnailUrl:
-      typeof item.thumbnailUrl === 'string' && item.thumbnailUrl.startsWith('https://')
-        ? item.thumbnailUrl.slice(0, 1000)
-        : parsed.defaultThumbnailUrl,
-    isPortrait: item.isPortrait === true,
-    featured: item.featured === true,
-    status: item.status === 'published' ? 'published' : 'draft',
-    order: typeof item.order === 'number' ? item.order : 0,
-    createdAt: typeof item.createdAt === 'number' ? item.createdAt : Date.now(),
-    updatedAt: Date.now(),
-  };
-}
+export const buildCleanWorkDoc = buildCanonicalWorkDoc;
 
 /**
  * Finds and loads the authenticated owner's portfolio directly from Firestore.

@@ -18,7 +18,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, 
   const { profile, works, testimonials, acceptingRequests } = data;
   const reduced = useReducedMotion();
   const tokens = THEME_PRESET_TOKENS.studio_dark;
-  const { accent, onAccent } = resolveAccessibleAccent('#E1002D', 'studio_dark');
+  const { accent, onAccent } = resolveAccessibleAccent(profile.accentColor || '#E1002D', 'studio_dark');
 
   const serviceTabs = useMemo(
     () => buildPortfolioServiceTabs(profile.services || [], works),

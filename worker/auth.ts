@@ -1,5 +1,5 @@
 import { Env, VerifiedUser } from './types';
-import { getFirestoreDoc, parseServiceAccount } from './firestore';
+import { getFirestoreDoc, parseServiceAccount, resolveFirestoreDatabaseId } from './firestore';
 
 export class BlockedAccountError extends Error {
   status = 403;
@@ -199,7 +199,11 @@ export async function verifyFirebaseIdToken(
     let blockedDoc: Record<string, any> | null;
     try {
       const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
-      blockedDoc = await getFirestoreDoc(creds, `blocked_users/${payload.sub}`);
+      blockedDoc = await getFirestoreDoc(
+        creds,
+        `blocked_users/${payload.sub}`,
+        resolveFirestoreDatabaseId(env)
+      );
     } catch (err: any) {
       console.error(`[auth] blocked_users lookup failed for uid=${payload.sub}:`, err?.message || err);
       throw new AccountStatusUnavailableError('Account status verification unavailable');

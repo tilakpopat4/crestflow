@@ -1,6 +1,13 @@
 import { Env } from '../types';
 import { jsonResponse } from './subscription';
-import { parseServiceAccount, getGoogleAccessToken, fromFirestoreValue, toFirestoreValue } from '../firestore';
+import {
+  buildFirestoreDocumentsBase,
+  fromFirestoreValue,
+  getGoogleAccessToken,
+  parseServiceAccount,
+  resolveFirestoreDatabaseId,
+  toFirestoreValue,
+} from '../firestore';
 import { getEntitlementFromFirestore, resolveEffectiveStatus } from '../entitlements';
 import { INACTIVE_REQUEST_PAUSE_DAYS } from '../../src/shared/pricing';
 import { sanitizePlainText, validatePortfolioUsername } from '../../src/shared/portfolioValidation';
@@ -93,7 +100,8 @@ export async function handlePublicPortfolioSubmit(request: Request, env: Env, ra
 
   const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
   const token = await getGoogleAccessToken(creds);
-  const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
+  const databaseId = resolveFirestoreDatabaseId(env);
+  const base = buildFirestoreDocumentsBase(creds.project_id, databaseId);
 
   const pubRes = await fetch(`${base}/publicProfiles/${encodeURIComponent(handle)}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -107,7 +115,7 @@ export async function handlePublicPortfolioSubmit(request: Request, env: Env, ra
   }
 
   const targetUid = String(pubRaw.userId);
-  const ent = await getEntitlementFromFirestore(creds, targetUid).catch(() => null);
+  const ent = await getEntitlementFromFirestore(creds, targetUid, databaseId).catch(() => null);
   const effective = resolveEffectiveStatus(ent);
   if (effective === 'trialing' || effective === 'none' || ent?.plan === 'pro_trial' || ent?.billingCycle === 'trial') {
     return jsonResponse({ error: 'Portfolio not available' }, 404, request, env);
@@ -152,7 +160,7 @@ export async function handlePublicPortfolioSubmit(request: Request, env: Env, ra
   });
   if (!createRes.ok) return jsonResponse({ error: 'Failed to save request.' }, 500, request, env);
 
-  void incrementPortfolioStat(creds, token, targetUid, 'submissions');
+  void incrementPortfolioStat(creds, token, targetUid, 'submissions', databaseId);
 
   // Non-blocking email notification using existing email service
   try {

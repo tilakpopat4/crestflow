@@ -47,19 +47,19 @@ export function StatCard({
   return (
     <div
       className={cn(
-        'bg-bg-surface border border-border-default rounded-[12px] p-5 sm:p-6 flex flex-col justify-between transition-colors duration-150 contain-paint',
+        'bg-bg-surface border border-border-default rounded-[12px] p-5 sm:p-6 flex flex-col justify-start transition-colors duration-150 contain-paint',
         className,
       )}
       {...props}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="cf-editorial-label opacity-70 leading-snug">
+      <div className="flex items-center justify-between gap-2 min-h-[18px]">
+        <div className="cf-editorial-label opacity-70 leading-none min-w-0 truncate">
           {label}
         </div>
-        {icon && <div className="text-text-secondary opacity-65 shrink-0">{renderIcon()}</div>}
+        {icon && <div className="text-text-secondary opacity-65 shrink-0 flex items-center">{renderIcon()}</div>}
       </div>
 
-      <div className="mt-2.5 flex items-baseline justify-between gap-2 flex-wrap">
+      <div className="mt-3 flex items-baseline justify-between gap-2 flex-wrap">
         <div
           className={cn(
             'font-sans text-[1.75rem] sm:text-[2rem] font-semibold tracking-[-0.025em] tabular-figures leading-none',
@@ -72,8 +72,8 @@ export function StatCard({
       </div>
 
       {(footerPrimary || sublabel) && (
-        <div className="mt-3 flex items-center justify-between gap-2 text-xs text-text-secondary tabular-figures">
-          {footerPrimary ? <span>{footerPrimary}</span> : <span />}
+        <div className="mt-auto pt-3 flex items-center justify-between gap-2 text-xs text-text-secondary tabular-figures leading-snug">
+          {footerPrimary ? <span className="truncate">{footerPrimary}</span> : <span />}
           {sublabel && <span className="truncate">{sublabel}</span>}
         </div>
       )}

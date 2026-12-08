@@ -30,8 +30,8 @@ import { lazyWithRetry } from './lib/lazyWithRetry';
 import { WorkspaceShellSkeleton } from './components/skeletons';
 import PublicPageView from './components/layout/PublicPageView';
 import { SpecialRouteView } from './components/layout/SpecialRouteView';
+import { OnboardingChatHost } from './components/chat/OnboardingChatHost';
 import { updatePageMeta } from './lib/seoMeta';
-
 const AnniversaryModal = lazyWithRetry(() => import('./components/AnniversaryModal'));
 
 const ViewLoadingFallback = () => (
@@ -293,6 +293,7 @@ export default function App() {
         handleLogin={handleLogin} handleEmailSignUp={handleEmailSignUp} handleEmailSignIn={handleEmailSignIn} handleLogout={handleLogout}
       />
       <UpgradeSheet />
+      <OnboardingChatHost user={user} />
     </AccessProvider>
   );
 }

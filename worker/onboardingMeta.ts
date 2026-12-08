@@ -1,5 +1,11 @@
 import { Env } from './types';
-import { fromFirestoreValue, parseServiceAccount, getGoogleAccessToken } from './firestore';
+import {
+  buildFirestoreDocumentsBase,
+  fromFirestoreValue,
+  getGoogleAccessToken,
+  parseServiceAccount,
+  resolveFirestoreDatabaseId,
+} from './firestore';
 import { parseImageDataUrl } from '../src/shared/avatarUtils';
 import { validatePortfolioUsername } from '../src/shared/portfolioValidation';
 
@@ -83,7 +89,7 @@ export async function fetchFreelancerPublicMeta(username: string, env: Env): Pro
   try {
     const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
     const token = await getGoogleAccessToken(creds);
-    const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
+    const base = buildFirestoreDocumentsBase(creds.project_id, resolveFirestoreDatabaseId(env));
     const handle = check.handle;
 
     const res = await fetch(`${base}/publicProfiles/${encodeURIComponent(handle)}`, {

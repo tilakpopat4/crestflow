@@ -55,6 +55,7 @@ export function useAppRouter() {
 
     const nextMatch = resolveRoute(window.location.pathname, window.location.search);
     setRouteMatch(nextMatch);
+    window.dispatchEvent(new Event('crestflow:routechange'));
   }, []);
 
   return {

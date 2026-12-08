@@ -75,6 +75,7 @@ export async function migrateOwnerPortfolioHandle(
   uid: string,
   previousHandle: string,
   nextHandle: string,
+  databaseId = '(default)',
 ): Promise<void> {
   const prev = previousHandle.trim().toLowerCase();
   if (!prev || prev === nextHandle || !/^[a-zA-Z0-9_-]{1,64}$/.test(prev)) return;
@@ -101,7 +102,12 @@ export async function migrateOwnerPortfolioHandle(
       if (item.userId && item.userId !== uid) continue;
       const workId = d.name.split('/').pop() || String(item.id || '');
       if (!workId) continue;
-      await setFirestoreDoc(creds, `publicProfiles/${nextHandle}/works/${workId}`, { ...item, id: workId, userId: uid });
+      await setFirestoreDoc(
+        creds,
+        `publicProfiles/${nextHandle}/works/${workId}`,
+        { ...item, id: workId, userId: uid },
+        { merge: false, databaseId },
+      );
       await fetch(`${prevProfUrl}/works/${encodeURIComponent(workId)}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${saToken}` },

@@ -1,0 +1,274 @@
+/**
+ * Full-stack Express server for CrestFlow preview and production hosting.
+ * Mounts server-side Gemini onboarding chat API alongside Vite middleware (dev)
+ * or static dist assets (production) on port 3000.
+ */
+
+import express from 'express';
+import type { Request, Response } from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { GoogleGenAI, ThinkingLevel, type GenerateContentResponse } from '@google/genai';
+import {
+  ONBOARDING_CHAT_MODEL,
+  ONBOARDING_CHAT_FALLBACK_MODEL,
+  buildOnboardingSystemInstruction,
+  sanitizeOnboardingHistory,
+  sanitizeUserMessage,
+  type OnboardingChatContext,
+} from './src/shared/onboardingChatPrompt.ts';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 30;
+const MODEL_CANDIDATES = [ONBOARDING_CHAT_MODEL, ONBOARDING_CHAT_FALLBACK_MODEL] as const;
+
+const ipWindowMap = new Map<string, { count: number; resetAt: number }>();
+
+/**
+ * Loads local .env / .env.local values without overriding already-set process environment secrets.
+ */
+function loadLocalEnvFiles(): void {
+  for (const filename of ['.env.local', '.env']) {
+    const filePath = path.resolve(__dirname, filename);
+    if (!fs.existsSync(filePath)) continue;
+    try {
+      const raw = fs.readFileSync(filePath, 'utf-8');
+      for (const line of raw.split(/\r?\n/)) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+        const eqIdx = trimmed.indexOf('=');
+        if (eqIdx <= 0) continue;
+        const key = trimmed.slice(0, eqIdx).trim();
+        const val = trimmed.slice(eqIdx + 1).trim().replace(/^["']+|["']+$/g, '');
+        if (key && !process.env[key]) {
+          process.env[key] = val;
+        }
+      }
+    } catch {
+      // Ignore unreadable local env files.
+    }
+  }
+}
+
+/**
+ * Resolves the listen port from CLI --port, process.env.PORT, or default 3000.
+ */
+function resolveListenPort(): number {
+  const portFlagIdx = process.argv.indexOf('--port');
+  if (portFlagIdx !== -1 && process.argv[portFlagIdx + 1]) {
+    const parsed = Number(process.argv[portFlagIdx + 1]);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  const envPort = Number(process.env.PORT || 3000);
+  return Number.isFinite(envPort) && envPort > 0 ? envPort : 3000;
+}
+
+/**
+ * Simple in-memory fixed-window rate limiter per client IP.
+ */
+function isRateLimited(ipKey: string): boolean {
+  const now = Date.now();
+  const entry = ipWindowMap.get(ipKey);
+  if (!entry || now >= entry.resetAt) {
+    ipWindowMap.set(ipKey, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > RATE_LIMIT_MAX_REQUESTS;
+}
+
+/**
+ * Strips accidental surrounding quotes or whitespace from environment secrets.
+ */
+function sanitizeApiKey(raw: string | undefined): string {
+  return (raw || '').trim().replace(/^["']+|["']+$/g, '').trim();
+}
+
+/**
+ * Extracts visible text output from a GenerateContentResponse safely.
+ */
+function extractReplyText(response: GenerateContentResponse): string {
+  const direct = typeof response.text === 'string' ? response.text.trim() : '';
+  if (direct) return direct;
+
+  const parts = response.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return '';
+  return parts
+    .map((part) => {
+      if (!part || typeof part.text !== 'string') return '';
+      if ((part as { thought?: boolean }).thought) return '';
+      return part.text;
+    })
+    .join('')
+    .trim();
+}
+
+/**
+ * Maps upstream Gemini SDK errors to safe client-facing HTTP status and message.
+ * Avoids 502/503/504 status codes so reverse proxies with error_page HTML fallbacks preserve JSON.
+ */
+function classifyGeminiError(err: unknown): { status: number; message: string; retryable: boolean } {
+  const raw = err instanceof Error ? err.message : String(err || '');
+  const lower = raw.toLowerCase();
+
+  if (lower.includes('429') || lower.includes('quota') || lower.includes('rate limit') || lower.includes('resource_exhausted')) {
+    return {
+      status: 429,
+      message: 'The guide assistant is busy right now. Please wait a moment and try again.',
+      retryable: true,
+    };
+  }
+  if (lower.includes('unavailable') || lower.includes('high demand') || lower.includes('overloaded') || lower.includes('503')) {
+    return {
+      status: 500,
+      message: 'The guide assistant is temporarily experiencing high demand. Please try again in a moment.',
+      retryable: true,
+    };
+  }
+  if (lower.includes('401') || lower.includes('403') || lower.includes('api_key_invalid') || lower.includes('api key') || lower.includes('permission_denied')) {
+    return {
+      status: 500,
+      message: 'The Gemini API key was rejected. Please verify GEMINI_API_KEY in Settings > Secrets.',
+      retryable: false,
+    };
+  }
+  return {
+    status: 500,
+    message: 'Unable to reach the CrestFlow guide assistant right now. Please try again.',
+    retryable: true,
+  };
+}
+
+/**
+ * Handles multi-turn new-user onboarding Q&A via server-side Gemini API.
+ */
+async function handleOnboardingChat(req: Request, res: Response): Promise<void> {
+  const ipKey = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+  if (isRateLimited(ipKey)) {
+    res.status(429).json({ error: 'Too many messages sent. Please wait a minute and try again.' });
+    return;
+  }
+
+  const body = (req.body && typeof req.body === 'object' ? req.body : {}) as {
+    message?: unknown;
+    history?: unknown;
+    context?: OnboardingChatContext;
+  };
+
+  const message = sanitizeUserMessage(body.message);
+  if (!message) {
+    res.status(400).json({ error: 'Please enter a question before sending.' });
+    return;
+  }
+
+  const apiKey = sanitizeApiKey(process.env.GEMINI_API_KEY);
+  if (!apiKey) {
+    res.status(500).json({
+      error: 'The onboarding guide assistant needs GEMINI_API_KEY configured in Settings > Secrets.',
+    });
+    return;
+  }
+
+  const history = sanitizeOnboardingHistory(body.history);
+  const systemInstruction = buildOnboardingSystemInstruction(body.context);
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
+
+  let lastMapped = {
+    status: 500,
+    message: 'The guide assistant could not generate a reply right now. Please try again.',
+    retryable: true,
+  };
+
+  for (let i = 0; i < MODEL_CANDIDATES.length; i += 1) {
+    const model = MODEL_CANDIDATES[i];
+    try {
+      const chat = ai.chats.create({
+        model,
+        history: history.map((turn) => ({
+          role: turn.role,
+          parts: [{ text: turn.text }],
+        })),
+        config:
+          model === ONBOARDING_CHAT_MODEL
+            ? { systemInstruction, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+            : { systemInstruction },
+      });
+
+      const response = await chat.sendMessage({ message });
+      const reply = extractReplyText(response);
+      if (reply) {
+        res.status(200).json({ reply, model });
+        return;
+      }
+    } catch (err) {
+      lastMapped = classifyGeminiError(err);
+      console.error(`[OnboardingChat Error model=${model}]`, err instanceof Error ? err.message : err);
+      if (!lastMapped.retryable) {
+        res.status(lastMapped.status).json({ error: lastMapped.message });
+        return;
+      }
+    }
+
+    if (i < MODEL_CANDIDATES.length - 1) {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    }
+  }
+
+  res.status(lastMapped.status).json({ error: lastMapped.message });
+}
+
+/**
+ * Boots the Express server with API routes and Vite (dev) or dist static files (prod).
+ */
+async function startServer(): Promise<void> {
+  loadLocalEnvFiles();
+  const port = resolveListenPort();
+  const app = express();
+
+  app.use(express.json({ limit: '64kb' }));
+  app.get('/api/health', (_req, res) => {
+    res.status(200).json({ ok: true });
+  });
+  app.post('/api/onboarding-chat', handleOnboardingChat);
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found on local preview server.' });
+  });
+
+  if (process.env.NODE_ENV === 'production') {
+    const distDir = path.resolve(__dirname, 'dist');
+    app.use(express.static(distDir));
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || req.path.startsWith('/api/')) {
+        next();
+        return;
+      }
+      res.sendFile(path.join(distDir, 'index.html'));
+    });
+  } else {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  }
+
+  app.listen(port, '0.0.0.0', () => {
+    console.log(`[CrestFlow Server] Listening on http://0.0.0.0:${port}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('[CrestFlow Server] Failed to start:', err);
+  process.exit(1);
+});

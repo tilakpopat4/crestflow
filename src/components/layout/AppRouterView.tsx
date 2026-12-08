@@ -5,7 +5,8 @@ import { UserProfile } from '../../types';
 import { SubscriptionState } from '../../hooks/useSubscription';
 import { AppRoute } from '../../lib/router';
 import ErrorBoundary from '../ErrorBoundary';
-import Footer from '../Footer';
+import { StickyFooter } from '../../test-landing/StickyFooter';
+import { useFooterScrollDetent } from '../../hooks/useFooterScrollDetent';
 import { lazyWithRetry } from '../../lib/lazyWithRetry';
 
 const DashboardTab = lazyWithRetry(() => import('../DashboardTab'));
@@ -83,10 +84,20 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
   onOpenSubscriptionModal
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const { scrollContainerRef, contentRef, footerRevealed, handleScrollTop } = useFooterScrollDetent({
+    resetKey: currentRoute,
+    reducedMotion: Boolean(shouldReduceMotion),
+  });
 
   return (
-    <div className="flex-1 overflow-y-auto overflow-x-hidden relative flex flex-col pb-24">
-      <div className="flex-1 flex flex-col">
+    <div
+      ref={scrollContainerRef}
+      className="flex-1 overflow-y-auto overflow-x-hidden relative"
+    >
+      <div
+        ref={contentRef}
+        className="relative z-10 min-h-full flex flex-col bg-bg-app pb-24 border-b border-border-default shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)]"
+      >
         <ErrorBoundary
           fallbackTitle="Unable to display this view"
           resetKey={`${currentRoute}-${user?.uid || 'guest'}`}
@@ -203,7 +214,14 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
           </Suspense>
         </ErrorBoundary>
       </div>
-      <Footer variant="minimal" onNavigate={(r) => onNavigate(r)} />
+      {footerRevealed && (
+        <StickyFooter
+          positioning="sticky"
+          className="pb-20"
+          onScrollTop={handleScrollTop}
+          onNavigate={(r) => onNavigate(r)}
+        />
+      )}
     </div>
   );
 };

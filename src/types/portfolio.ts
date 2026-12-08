@@ -91,6 +91,8 @@ export interface PublicPortfolioResponse {
   testimonials: PortfolioTestimonial[];
   acceptingRequests: boolean;
   expiryGraceActive?: boolean;
+  firebaseProjectId?: string;
+  firebaseDatabaseId?: string;
 }
 
 export interface PortfolioWeeklyStatsBucket {

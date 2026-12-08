@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { User } from 'firebase/auth';
-import { Globe, Lock, Save, X } from 'lucide-react';
+import { AlertTriangle, Globe, Lock, Save, X } from 'lucide-react';
 import { UserProfile, WorkItem } from '../../types';
 import { PortfolioWorkItem, PublicPortfolioProfile } from '../../types/portfolio';
 import { resolveAccessibleAccent } from '../../shared/portfolioContrast';
@@ -13,7 +13,13 @@ import { useAccess } from '../../hooks/useAccess';
 import { useFirestore } from '../../hooks/useFirestore';
 import { usePortfolioRequests } from '../../hooks/usePortfolioRequests';
 import { SITE_URL } from '../../lib/siteConfig';
-import { deleteOwnerWork, loadOwnerPortfolio, saveOwnerPortfolio, saveOwnerWork } from '../../lib/portfolioApi';
+import {
+  deleteOwnerWork,
+  loadOwnerPortfolio,
+  PortfolioProjectMismatchError,
+  saveOwnerPortfolio,
+  saveOwnerWork,
+} from '../../lib/portfolioApi';
 import { resolveUserAvatarUrl } from '../../shared/avatarUtils';
 import { SAMPLE_WORK_ITEMS } from '../../data/sampleWorkspaceData';
 import { PortfolioIdentityForm } from './PortfolioIdentityForm';
@@ -76,13 +82,20 @@ export default function PortfolioEditorPage({
   const [loadingProfile, setLoadingProfile] = useState(!isExploring);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
+  const [projectConflict, setProjectConflict] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isPaidSubscriber) { setLoadingProfile(false); return; }
     let active = true;
+    setProjectConflict(null);
     loadOwnerPortfolio(user, suggestedHandle)
       .then((res) => {
         if (!active) return;
+        if (res.projectMismatch) {
+          setProjectConflict(
+            `Firebase project mismatch: browser is using "${res.projectMismatch.clientProjectId}" while API is using "${res.projectMismatch.serverProjectId}". Sync Worker secrets before publishing.`,
+          );
+        }
         if (res.profile) {
           const latestPhoto = resolveUserAvatarUrl(profile?.photoURL, res.profile.photoURL || user.photoURL) || '';
           const rawHandle = res.handle || res.profile.username || suggestedHandle;
@@ -106,7 +119,14 @@ export default function PortfolioEditorPage({
         }
         setWorks(res.works);
       })
-      .catch(() => {})
+      .catch((err: any) => {
+        if (!active) return;
+        if (err instanceof PortfolioProjectMismatchError) {
+          setProjectConflict(err.message);
+        } else if (err?.message) {
+          setMsg(err.message);
+        }
+      })
       .finally(() => { if (active) setLoadingProfile(false); });
     return () => { active = false; };
   }, [suggestedHandle, user, isPaidSubscriber]);
@@ -163,10 +183,12 @@ export default function PortfolioEditorPage({
       setWizardWorkHandle('');
       setSavedSnapshot(saved);
       setForm(saved);
+      setProjectConflict(null);
       setMsg(`Portfolio saved at /portfolio/${saved.username}.`);
       setViewMode('summary');
       return true;
     } catch (err: any) {
+      if (err instanceof PortfolioProjectMismatchError) setProjectConflict(err.message);
       setMsg(err?.message || 'Save failed.');
       return false;
     } finally {
@@ -198,6 +220,10 @@ export default function PortfolioEditorPage({
   const savedCheck = validatePortfolioUsername(savedHandle);
   const validSavedHandle = savedCheck.valid ? savedCheck.handle : '';
   const portfolioUrl = validSavedHandle ? buildPortfolioUrl(validSavedHandle, SITE_URL) : '';
+  const previewUrl =
+    validSavedHandle && typeof window !== 'undefined' && window.location.origin !== SITE_URL
+      ? buildPortfolioUrl(validSavedHandle, window.location.origin)
+      : undefined;
   const inputCls = 'w-full px-3 py-2 bg-input-bg border border-input-border focus:border-input-border-focus rounded-lg text-sm text-input-fg placeholder:text-input-placeholder';
 
   return (
@@ -239,6 +265,13 @@ export default function PortfolioEditorPage({
         </div>
       </div>
 
+      {activeSubTab === 'portfolio' && projectConflict && (
+        <div role="alert" className="p-3.5 rounded-lg bg-bg-surface border border-[#F0607A] flex items-start gap-2.5 text-xs text-[#F0607A]">
+          <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+          <span>{projectConflict}</span>
+        </div>
+      )}
+
       {activeSubTab === 'portfolio' && msg && <p className="text-xs font-medium text-text-primary">{msg}</p>}
 
       {activeSubTab === 'requests' ? (
@@ -248,7 +281,7 @@ export default function PortfolioEditorPage({
       ) : viewMode === 'wizard' ? (
         <PortfolioSetupWizard user={user} form={form} setForm={setForm} skillsText={skillsText} setSkillsText={setSkillsText} highlightsText={highlightsText} setHighlightsText={setHighlightsText} works={works} workLogItems={workLogItems} onSaveWork={handleSaveWork} onDeleteWork={handleDeleteWork} onReorderWorks={handleReorderWorks} onFinish={async () => { await saveProfileDoc(); }} saving={saving} inputCls={inputCls} />
       ) : viewMode === 'summary' ? (
-        <PortfolioDetailsSummary user={user} form={form} works={works} portfolioUrl={portfolioUrl} completenessScore={completeness.score} onEdit={() => setViewMode('edit')} />
+        <PortfolioDetailsSummary user={user} form={form} works={works} portfolioUrl={portfolioUrl} previewUrl={previewUrl} completenessScore={completeness.score} onEdit={() => setViewMode('edit')} />
       ) : (
         <div className="space-y-5">
           <PortfolioIdentityForm form={form} setForm={setForm} savedHandle={validSavedHandle} skillsText={skillsText} setSkillsText={setSkillsText} highlightsText={highlightsText} setHighlightsText={setHighlightsText} defaultContactEmail={profile?.email || user.email || ''} inputCls={inputCls} />

@@ -77,18 +77,18 @@ export const BrandProLogo: React.FC<BrandWordmarkProps> = ({ className = 'h-7' }
       role="img"
       aria-label="CrestFlow Pro"
       className={`inline-block relative overflow-hidden align-middle shrink-0 select-none ${className}`}
-      style={{ aspectRatio: '905 / 158' }}
+      style={{ aspectRatio: '913 / 160' }}
     >
       <img
-        src="/assets/aistudio/cgndg_051ed949.png"
+        src="/assets/aistudio/pro_71716053.png"
         alt="CrestFlow Pro"
         draggable={false}
         className="absolute max-w-none max-h-none pointer-events-none select-none mix-blend-multiply"
         style={{
-          width: '110.4972%',
-          height: '632.9114%',
-          left: '-7.1823%',
-          top: '-244.9367%',
+          width: '109.5290%',
+          height: '625.0000%',
+          left: '-7.3384%',
+          top: '-239.3750%',
         }}
       />
     </span>

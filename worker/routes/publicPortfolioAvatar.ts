@@ -1,7 +1,14 @@
 import { Env } from '../types';
 import { jsonResponse } from './subscription';
 import { enforceNotBlocked } from '../auth';
-import { fromFirestoreValue, getGoogleAccessToken, parseServiceAccount, toFirestoreValue } from '../firestore';
+import {
+  buildFirestoreDocumentsBase,
+  fromFirestoreValue,
+  getGoogleAccessToken,
+  parseServiceAccount,
+  resolveFirestoreDatabaseId,
+  toFirestoreValue,
+} from '../firestore';
 import { normalizePortfolioUsername, validatePortfolioUsername } from '../../src/shared/portfolioValidation';
 import { decodeBase64ToBytes, parseImageDataUrl } from '../../src/shared/avatarUtils';
 import { findOwnerPortfolioDoc } from './portfolioMigration';
@@ -24,7 +31,7 @@ export async function handleGetPublicPortfolioAvatar(
   try {
     const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
     const token = await getGoogleAccessToken(creds);
-    const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
+    const base = buildFirestoreDocumentsBase(creds.project_id, resolveFirestoreDatabaseId(env));
     const handle = check.handle;
 
     const profRes = await fetch(`${base}/publicProfiles/${encodeURIComponent(handle)}`, {
@@ -47,7 +54,7 @@ export async function handleGetPublicPortfolioAvatar(
       status: 200,
       headers: {
         'Content-Type': parsed.mimeType,
-        'Cache-Control': 'public, max-age=300, s-maxage=600',
+        'Cache-Control': 'public, max-age=0, must-revalidate',
         'X-Content-Type-Options': 'nosniff',
         'Cross-Origin-Resource-Policy': 'cross-origin',
       },
@@ -83,7 +90,8 @@ export async function handleSyncPortfolioAvatar(request: Request, env: Env): Pro
 
   const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
   const saToken = await getGoogleAccessToken(creds);
-  const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
+  const databaseId = resolveFirestoreDatabaseId(env);
+  const base = buildFirestoreDocumentsBase(creds.project_id, databaseId);
 
   const found = await findOwnerPortfolioDoc(base, saToken, user.uid, normalizedCheck.valid ? normalizedCheck.handle : undefined);
   if (!found) {

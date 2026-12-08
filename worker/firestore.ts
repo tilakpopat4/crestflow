@@ -1,7 +1,32 @@
-import { ServiceAccountCredentials, SubscriptionRecord } from './types';
+import { Env, ServiceAccountCredentials, SubscriptionRecord } from './types';
 import { parseServiceAccount, getGoogleAccessToken } from './firestoreAuth';
 export { parseServiceAccount, getGoogleAccessToken };
 export type { ServiceAccountCredentials };
+
+/**
+ * Resolves the configured Firestore database ID, defaulting to "(default)".
+ */
+export function resolveFirestoreDatabaseId(
+  envOrDbId?: string | Pick<Env, 'FIREBASE_DATABASE_ID'>
+): string {
+  const raw =
+    typeof envOrDbId === 'string'
+      ? envOrDbId
+      : envOrDbId?.FIREBASE_DATABASE_ID;
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  return trimmed || '(default)';
+}
+
+/**
+ * Builds the canonical Firestore REST API v1 documents base URL for a project and database.
+ */
+export function buildFirestoreDocumentsBase(
+  projectId: string,
+  databaseId = '(default)'
+): string {
+  const cleanDb = databaseId.trim() || '(default)';
+  return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(cleanDb)}/documents`;
+}
 
 // Helpers to serialize JS values to Firestore Value objects
 export function toFirestoreValue(val: any): any {
@@ -167,10 +192,11 @@ export async function markEventProcessed(
  */
 export async function getFirestoreDoc(
   creds: ServiceAccountCredentials,
-  docPath: string
+  docPath: string,
+  databaseId = '(default)'
 ): Promise<Record<string, any> | null> {
   const token = await getGoogleAccessToken(creds);
-  const url = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents/${docPath}`;
+  const url = `${buildFirestoreDocumentsBase(creds.project_id, databaseId)}/${docPath}`;
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
@@ -187,25 +213,36 @@ export async function getFirestoreDoc(
   return fromFirestoreValue({ mapValue: { fields: docData.fields } });
 }
 
+export interface SetFirestoreDocOptions {
+  merge?: boolean;
+  databaseId?: string;
+}
+
 /**
- * Writes or merges any document by relative path to Firestore.
+ * Writes or replaces any document by relative path in Firestore.
+ * Defaults to merge (PATCH with updateMask); pass `{ merge: false }` for clean full-document replacement.
  */
 export async function setFirestoreDoc(
   creds: ServiceAccountCredentials,
   docPath: string,
-  data: Record<string, any>
+  data: Record<string, any>,
+  options: SetFirestoreDocOptions = {}
 ): Promise<void> {
   const token = await getGoogleAccessToken(creds);
   const fields: Record<string, any> = {};
   const fieldPaths: string[] = [];
 
   for (const [key, value] of Object.entries(data)) {
+    if (value === undefined) continue;
     fieldPaths.push(key);
     fields[key] = toFirestoreValue(value);
   }
 
-  const updateMask = fieldPaths.map((fp) => `updateMask.fieldPaths=${encodeURIComponent(fp)}`).join('&');
-  const url = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents/${docPath}?${updateMask}`;
+  const baseUrl = `${buildFirestoreDocumentsBase(creds.project_id, options.databaseId)}/${docPath}`;
+  const url =
+    options.merge === false
+      ? baseUrl
+      : `${baseUrl}?${fieldPaths.map((fp) => `updateMask.fieldPaths=${encodeURIComponent(fp)}`).join('&')}`;
 
   const res = await fetch(url, {
     method: 'PATCH',

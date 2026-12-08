@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, X, LogOut, PanelLeft } from 'lucide-react';
+import { Search, X, LogOut } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { useFirestore } from '../hooks/useFirestore';
 import { Client, WorkItem, Invoice, UserProfile } from '../types';
@@ -45,8 +45,6 @@ export default function GlobalHeader({
   onOpenAnniversaryModal,
   onLogout,
   onNavigateToPricing,
-  isSidebarCollapsed = false,
-  onToggleSidebar,
 }: GlobalHeaderProps) {
   const journey = calculateWorkJourney(profile?.freelanceStartDate);
   const avatarUrl = resolveUserAvatarUrl(profile?.photoURL, user?.photoURL);
@@ -75,9 +73,9 @@ export default function GlobalHeader({
   return (
     <header className="sticky top-0 z-30 bg-bg-app border-b border-border-default px-4 sm:px-8 lg:px-12 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 md:py-3 transition-colors duration-150">
       <div className="max-w-7xl mx-auto flex flex-wrap md:flex-nowrap items-center gap-x-2.5 gap-y-2.5 md:gap-3">
-        <div className="flex items-center gap-2 shrink-0">
-          {access.state === 'active' || access.state === 'grace' || access.isLifetime ? (
-            <BrandProLogo className="h-[24px]" />
+        <div className="flex items-center gap-2 shrink-0 md:flex-1 md:min-w-fit">
+          {access.isPaidSubscriber || access.state === 'active' || access.state === 'grace' || access.isLifetime ? (
+            <BrandProLogo className="h-[29px]" />
           ) : (
             <>
               <Logo className="w-7 h-7" />
@@ -89,21 +87,9 @@ export default function GlobalHeader({
           )}
         </div>
 
-        {onToggleSidebar && (
-          <button
-            type="button"
-            onClick={onToggleSidebar}
-            className="hidden md:inline-flex items-center justify-center h-10 w-10 shrink-0 rounded-lg text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
-            title={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-label="Toggle sidebar"
-          >
-            <PanelLeft size={18} strokeWidth={1.5} />
-          </button>
-        )}
-
-        <div ref={search.searchRef} className="relative w-full md:flex-1 md:max-w-xl md:mr-auto order-last md:order-none min-w-0">
+        <div ref={search.searchRef} className="relative w-full md:flex-[0_1_36rem] md:mx-auto order-last md:order-none min-w-0">
           <div className="relative flex items-center">
-            <Search size={16} strokeWidth={1.5} className="absolute left-3.5 text-text-secondary pointer-events-none shrink-0" />
+            <Search size={16} strokeWidth={1.5} className="absolute left-4 text-text-secondary pointer-events-none shrink-0" />
             <input
               ref={search.inputRef}
               type="text"
@@ -114,28 +100,22 @@ export default function GlobalHeader({
               }}
               onFocus={() => search.setIsOpen(true)}
               placeholder="Search clients, work items, video links, invoices..."
-              className="w-full h-10 bg-bg-surface text-input-fg text-sm pl-10 pr-12 rounded-lg border border-input-border focus:bg-bg-app focus:border-input-border-focus focus:outline-none transition-colors duration-150 placeholder:text-input-placeholder"
+              className={`w-full h-10 bg-bg-surface text-input-fg text-sm pl-11 ${globalQuery ? 'pr-10' : 'pr-4'} rounded-[9999px] [corner-shape:superellipse(1.5)] border border-input-border focus:bg-bg-app focus:border-input-border-focus focus:outline-none transition-colors duration-150 placeholder:text-input-placeholder`}
             />
-            <div className="absolute right-3 flex items-center gap-1.5">
-              {globalQuery ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGlobalQuery('');
-                    search.setIsOpen(false);
-                  }}
-                  className="p-1 hover:bg-pill-hover-bg rounded-full text-pill-inactive-fg hover:text-pill-hover-fg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
-                  title="Clear search"
-                  aria-label="Clear search"
-                >
-                  <X size={14} strokeWidth={1.5} />
-                </button>
-              ) : (
-                <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 font-mono text-[10px] font-normal text-text-secondary bg-bg-app border border-border-default rounded pointer-events-none">
-                  ⌘K
-                </kbd>
-              )}
-            </div>
+            {globalQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setGlobalQuery('');
+                  search.setIsOpen(false);
+                }}
+                className="absolute right-3 p-1 hover:bg-pill-hover-bg rounded-full text-pill-inactive-fg hover:text-pill-hover-fg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
+                title="Clear search"
+                aria-label="Clear search"
+              >
+                <X size={14} strokeWidth={1.5} />
+              </button>
+            )}
           </div>
 
           {search.isOpen && search.cleanQuery.length > 0 && (
@@ -154,7 +134,7 @@ export default function GlobalHeader({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto md:pl-3">
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 ml-auto md:ml-0 md:flex-1 md:min-w-fit md:pl-3">
           <NotificationBellPopover
             user={user}
             clients={clients}

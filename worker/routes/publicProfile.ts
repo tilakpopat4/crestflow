@@ -1,6 +1,11 @@
 import { Env } from '../types';
 import { jsonResponse } from './subscription';
-import { parseServiceAccount, fromFirestoreValue } from '../firestore';
+import {
+  buildFirestoreDocumentsBase,
+  fromFirestoreValue,
+  parseServiceAccount,
+  resolveFirestoreDatabaseId,
+} from '../firestore';
 import { getEntitlementFromFirestore, resolveEffectiveStatus } from '../entitlements';
 import { INACTIVE_REQUEST_PAUSE_DAYS } from '../../src/shared/pricing';
 
@@ -9,7 +14,7 @@ const HANDLE_REGEX = /^[A-Za-z0-9_-]{1,128}$/;
 /**
  * GET /api/public-profile?handle=<identifier>
  * Public endpoint returning ONLY an explicit allowlist of sanitized public profile fields
- * from `public_profiles/{handle}` (never falls back to private `profiles/{handle}` and never returns phone/email).
+ * from `public_profiles/{handle}` (never falls back to private `profiles/{handle}` or legacy Firebase projects).
  */
 export async function handleGetPublicProfile(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
@@ -21,12 +26,17 @@ export async function handleGetPublicProfile(request: Request, env: Env): Promis
 
   const rawCreds = env.FIREBASE_SERVICE_ACCOUNT;
   const creds = rawCreds ? parseServiceAccount(rawCreds) : null;
-  const projectId = creds?.project_id || env.FIREBASE_PROJECT_ID || 'crestflow-14f4b';
+  const projectId = creds?.project_id || env.FIREBASE_PROJECT_ID || '';
+  if (!projectId) {
+    return jsonResponse({ error: 'Service unavailable' }, 503, request, env);
+  }
+  const databaseId = resolveFirestoreDatabaseId(env);
 
   let foundProfile: Record<string, any> | null = null;
 
   try {
-    const publicUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/public_profiles/${encodeURIComponent(rawHandle)}`;
+    const base = buildFirestoreDocumentsBase(projectId, databaseId);
+    const publicUrl = `${base}/public_profiles/${encodeURIComponent(rawHandle)}`;
     const res = await fetch(publicUrl);
     if (res.ok) {
       const doc = (await res.json()) as { fields?: Record<string, any> };
@@ -60,7 +70,7 @@ export async function handleGetPublicProfile(request: Request, env: Env): Promis
   let acceptingRequests = true;
   if (creds && foundProfile.userId) {
     try {
-      const ent = await getEntitlementFromFirestore(creds, String(foundProfile.userId));
+      const ent = await getEntitlementFromFirestore(creds, String(foundProfile.userId), databaseId);
       const effective = resolveEffectiveStatus(ent);
       if (effective === 'suspended') {
         acceptingRequests = false;
@@ -73,5 +83,17 @@ export async function handleGetPublicProfile(request: Request, env: Env): Promis
     } catch {}
   }
 
-  return jsonResponse({ success: true, profile: foundProfile, acceptingRequests }, 200, request, env);
+  return jsonResponse(
+    {
+      success: true,
+      profile: foundProfile,
+      acceptingRequests,
+      firebaseProjectId: projectId,
+      firebaseDatabaseId: databaseId,
+    },
+    200,
+    request,
+    env,
+    { 'Cache-Control': 'no-store, no-cache, must-revalidate' }
+  );
 }

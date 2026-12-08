@@ -25,6 +25,9 @@ export const firebaseConfig: FirebaseOptions = {
   measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || 'G-DXNXYY8WTX',
 };
 
+export const firebaseProjectId = String(firebaseConfig.projectId || 'crestflow-92e2b').trim();
+export const firebaseDatabaseId = (env.VITE_FIREBASE_DATABASE_ID || '').trim() || '(default)';
+
 const isNodeRuntime =
   typeof process !== 'undefined' &&
   Boolean((process as unknown as { versions?: { node?: string } }).versions?.node) &&
@@ -32,15 +35,19 @@ const isNodeRuntime =
 
 export const app = initializeApp(firebaseConfig);
 export const db = (() => {
+  const isCustomDb = firebaseDatabaseId !== '(default)';
   if (isNodeRuntime || typeof indexedDB === 'undefined') {
-    return getFirestore(app);
+    return isCustomDb ? getFirestore(app, firebaseDatabaseId) : getFirestore(app);
   }
   try {
-    return initializeFirestore(app, {
+    const settings = {
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
-    });
+    };
+    return isCustomDb
+      ? initializeFirestore(app, settings, firebaseDatabaseId)
+      : initializeFirestore(app, settings);
   } catch {
-    return getFirestore(app);
+    return isCustomDb ? getFirestore(app, firebaseDatabaseId) : getFirestore(app);
   }
 })();
 export const auth = getAuth(app);
