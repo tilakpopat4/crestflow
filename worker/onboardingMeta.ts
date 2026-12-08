@@ -1,6 +1,13 @@
 import { Env } from './types';
-import { fromFirestoreValue, parseServiceAccount, getGoogleAccessToken } from './firestore';
+import {
+  buildFirestoreDocumentsBase,
+  fromFirestoreValue,
+  getGoogleAccessToken,
+  parseServiceAccount,
+  resolveFirestoreDatabaseId,
+} from './firestore';
 import { parseImageDataUrl } from '../src/shared/avatarUtils';
+import { validatePortfolioUsername } from '../src/shared/portfolioValidation';
 
 export interface PublicFreelancerMeta {
   userId: string;
@@ -19,13 +26,15 @@ export interface PublicFreelancerMeta {
 }
 
 /**
- * Extracts unguessable portfolioId from /portfolio/:portfolioId.
- * Predictable /:username/onboarding routes are intentionally rejected.
+ * Extracts validated portfolio username from /portfolio/<username>.
+ * Predictable /:username/onboarding routes, reserved names, and punctuated slugs are rejected.
  */
 export function extractOnboardingHandle(pathname: string): string | null {
   const clean = pathname.replace(/\/+$/, '');
-  const match = clean.match(/^\/portfolio\/([a-zA-Z0-9_-]{12,64})$/i);
-  return match ? match[1] : null;
+  const match = clean.match(/^\/portfolio\/([^/]+)$/);
+  if (!match) return null;
+  const check = validatePortfolioUsername(match[1]);
+  return check.valid ? check.handle : null;
 }
 
 /**
@@ -71,22 +80,17 @@ export function escapeHtml(str: string): string {
 }
 
 /**
- * Fetches public freelancer data for link preview personalization.
+ * Fetches public freelancer data directly by validated portfolio username for link previews.
  */
-export async function fetchFreelancerPublicMeta(portfolioId: string, env: Env): Promise<PublicFreelancerMeta | null> {
-  if (!/^[a-zA-Z0-9_-]{12,64}$/.test(portfolioId) || !env.FIREBASE_SERVICE_ACCOUNT) return null;
+export async function fetchFreelancerPublicMeta(username: string, env: Env): Promise<PublicFreelancerMeta | null> {
+  const check = validatePortfolioUsername(username);
+  if (!check.valid || !env.FIREBASE_SERVICE_ACCOUNT) return null;
 
   try {
     const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
     const token = await getGoogleAccessToken(creds);
-    const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
-    const linkRes = await fetch(`${base}/portfolioLinks/${encodeURIComponent(portfolioId)}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!linkRes.ok) return null;
-    const linkDoc = (await linkRes.json()) as { fields?: Record<string, any> };
-    const handle = linkDoc.fields?.handle ? String(fromFirestoreValue(linkDoc.fields.handle)) : '';
-    if (!handle) return null;
+    const base = buildFirestoreDocumentsBase(creds.project_id, resolveFirestoreDatabaseId(env));
+    const handle = check.handle;
 
     const res = await fetch(`${base}/publicProfiles/${encodeURIComponent(handle)}`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -112,7 +116,7 @@ export async function fetchFreelancerPublicMeta(portfolioId: string, env: Env): 
       updatedAt: Number(raw.updatedAt || 0),
     };
   } catch (err) {
-    console.warn('[OnboardingMeta] portfolioLinks fetch error:', err);
+    console.warn('[OnboardingMeta] publicProfiles fetch error:', err);
     return null;
   }
 }
@@ -124,7 +128,7 @@ export function injectPersonalizedOnboardingMeta(
   html: string,
   profile: PublicFreelancerMeta,
   canonicalUrl: string,
-  portfolioId?: string
+  username?: string
 ): string {
   const name = profile.name || 'Freelancer';
   const expText = calculateExperienceText(profile.freelanceStartDate);
@@ -137,7 +141,7 @@ export function injectPersonalizedOnboardingMeta(
     : `Having ${expText} experience${profile.servicesDescription ? ` in ${profile.servicesDescription}` : ''}. Submit your project brief and onboard directly with ${name} on CrestFlow.`;
 
   const customImage = parseImageDataUrl(profile.photoURL);
-  const resolvedPortfolioId = portfolioId || extractOnboardingHandle((() => {
+  const resolvedUsername = username || extractOnboardingHandle((() => {
     try {
       return new URL(canonicalUrl).pathname;
     } catch {
@@ -149,10 +153,10 @@ export function injectPersonalizedOnboardingMeta(
     origin = new URL(canonicalUrl).origin;
   } catch {}
 
-  const useCustomAvatar = Boolean(customImage && resolvedPortfolioId);
+  const useCustomAvatar = Boolean(customImage && resolvedUsername);
   const versionParam = profile.updatedAt ? `?v=${profile.updatedAt}` : '';
   const photoUrl = useCustomAvatar
-    ? `${origin}/api/public/portfolio/${encodeURIComponent(resolvedPortfolioId!)}/avatar${versionParam}`
+    ? `${origin}/api/public/portfolio/${encodeURIComponent(resolvedUsername!)}/avatar${versionParam}`
     : 'https://crestflow.space/app_logo_icon.png';
   const imageType = useCustomAvatar ? customImage!.mimeType : 'image/png';
   const imageDim = useCustomAvatar ? '400' : '512';

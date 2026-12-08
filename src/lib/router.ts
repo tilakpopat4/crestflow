@@ -1,6 +1,7 @@
 /**
  * Canonical route definitions and path resolution for CrestFlow multi-page architecture.
  */
+import { validatePortfolioUsername } from '../shared/portfolioValidation';
 
 export type AppRoute =
   | 'dashboard'
@@ -66,16 +67,18 @@ export function resolveRoute(pathname: string, search: string = ''): RouteMatch 
     return { route: 'dashboard', path: cleanPath, params, isSpecialMode: 'feedback' };
   }
 
-  // Canonical Public Portfolio URL with unguessable ID: /portfolio/:portfolioId
-  const portfolioPublicMatch = rawPath.match(/^\/portfolio\/([a-zA-Z0-9_-]{12,64})\/?$/i);
+  // Canonical Public Portfolio URL: /portfolio/<username> (lowercase alphanumeric only)
+  const portfolioPublicMatch = rawPath.match(/^\/portfolio\/([^/]+)\/?$/i);
   if (portfolioPublicMatch) {
-    const portfolioId = portfolioPublicMatch[1];
-    return {
-      route: 'portfolio',
-      path: `/portfolio/${portfolioId}`,
-      params: { ...params, freelancerId: portfolioId, portfolioId },
-      isSpecialMode: 'freelancer_profile',
-    };
+    const check = validatePortfolioUsername(portfolioPublicMatch[1]);
+    if (check.valid) {
+      return {
+        route: 'portfolio',
+        path: `/portfolio/${check.handle}`,
+        params: { ...params, freelancerId: check.handle, username: check.handle },
+        isSpecialMode: 'freelancer_profile',
+      };
+    }
   }
 
   const invoiceShareMatch = rawPath.match(/^\/invoice\/([a-zA-Z0-9_-]{4,128})\/?$/i);

@@ -8,6 +8,7 @@ service cloud.firestore {
     function isSignedIn() { return request.auth != null && !exists(/databases/$(database)/documents/blocked_users/$(request.auth.uid)); }
     function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
     function isValidId(id) { return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$'); }
+    function isValidPortfolioUsername(handle) { return handle is string && handle.size() >= 3 && handle.size() <= 30 && handle.matches('^[a-z0-9]{3,30}$'); }
     function isValidEmailDocId(id) { return id is string && id.size() >= 3 && id.size() <= 200 && id == id.lower() && id.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'); }
 
     function isAdmin() {
@@ -99,9 +100,9 @@ service cloud.firestore {
     }
 
     function isValidPublicPortfolio(data) {
-      return data.keys().hasOnly(['userId', 'username', 'portfolioId', 'isPublished', 'searchIndexable', 'themePreset', 'accentColor', 'name', 'jobTitle', 'headline', 'bio', 'aboutText', 'availability', 'responseTimeText', 'location', 'freelanceStartDate', 'coverImageUrl', 'photoURL', 'ctaLabel', 'showContactButton', 'publicContactEmail', 'publicWhatsApp', 'services', 'skills', 'highlights', 'socialLinks', 'sectionOrder', 'showWorks', 'showTestimonials', 'updatedAt'])
-        && data.userId is string && data.userId == request.auth.uid && data.username is string && data.username.size() >= 3 && data.username.size() <= 30
-        && (!('portfolioId' in data) || (data.portfolioId is string && data.portfolioId.size() <= 64)) && data.isPublished is bool && data.searchIndexable is bool
+      return data.keys().hasOnly(['userId', 'username', 'isPublished', 'searchIndexable', 'themePreset', 'accentColor', 'name', 'jobTitle', 'headline', 'bio', 'aboutText', 'availability', 'responseTimeText', 'location', 'freelanceStartDate', 'coverImageUrl', 'photoURL', 'ctaLabel', 'showContactButton', 'publicContactEmail', 'publicWhatsApp', 'services', 'skills', 'highlights', 'socialLinks', 'sectionOrder', 'showWorks', 'showTestimonials', 'updatedAt'])
+        && data.userId is string && data.userId == request.auth.uid && isValidPortfolioUsername(data.username)
+        && data.isPublished is bool && data.searchIndexable is bool
         && data.themePreset in ['studio_dark', 'editorial_light', 'bold_color'] && data.accentColor is string && data.accentColor.matches('^#[0-9A-Fa-f]{6}$')
         && data.name is string && data.name.size() <= 120 && (!('headline' in data) || (data.headline is string && data.headline.size() <= 80))
         && (!('bio' in data) || (data.bio is string && data.bio.size() <= 2000)) && (!('aboutText' in data) || (data.aboutText is string && data.aboutText.size() <= 5000))
@@ -118,12 +119,6 @@ service cloud.firestore {
         && data.embedUrl is string && (data.embedUrl == '' || (data.embedUrl.matches('^https://.*') && data.embedUrl.size() <= 1000))
         && data.thumbnailUrl is string && (data.thumbnailUrl == '' || (data.thumbnailUrl.matches('^https://.*') && data.thumbnailUrl.size() <= 1000))
         && data.status in ['draft', 'published'] && data.featured is bool;
-    }
-
-    function isValidPortfolioLink(data) {
-      return data.keys().hasAll(['handle', 'userId', 'updatedAt']) && data.keys().hasOnly(['handle', 'userId', 'updatedAt'])
-        && data.handle is string && data.handle.size() >= 3 && data.handle.size() <= 30 && isValidId(data.handle)
-        && data.userId is string && data.userId == request.auth.uid && (data.updatedAt is number || data.updatedAt is int);
     }
 
     function isValidAdminAuditLog(data, logId) {
@@ -209,24 +204,19 @@ service cloud.firestore {
       allow write: if isValidId(profileId) && entitled(request.auth.uid) && (request.auth.uid == profileId || (resource != null && 'userId' in resource.data && resource.data.userId == request.auth.uid) || (request.resource != null && 'userId' in request.resource.data && request.resource.data.userId == request.auth.uid));
     }
     match /publicProfiles/{username} {
-      allow get: if isValidId(username) && ((resource != null && resource.data.isPublished == true) || (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid) && paidSubscriber(request.auth.uid)) || isAdmin());
+      allow get: if (isValidPortfolioUsername(username) && resource != null && resource.data.isPublished == true) || (isSignedIn() && isValidId(username) && (resource == null || resource.data.userId == request.auth.uid) && paidSubscriber(request.auth.uid)) || isAdmin();
       allow list: if (isSignedIn() && resource != null && resource.data.userId == request.auth.uid && paidSubscriber(request.auth.uid)) || isAdmin();
-      allow create, update: if isSignedIn() && isValidId(username) && isOwner(request.resource.data.userId) && isValidPublicPortfolio(request.resource.data) && paidSubscriber(request.auth.uid) && (resource == null || resource.data.userId == request.auth.uid);
+      allow create, update: if isSignedIn() && isValidPortfolioUsername(username) && request.resource.data.username == username && isOwner(request.resource.data.userId) && isValidPublicPortfolio(request.resource.data) && paidSubscriber(request.auth.uid) && (resource == null || resource.data.userId == request.auth.uid);
       allow delete: if isOwner(resource.data.userId) && isValidId(username) && paidSubscriber(request.auth.uid);
       match /works/{workId} {
-        allow get: if isValidId(username) && isValidId(workId) && ((resource != null && resource.data.status == 'published' && get(/databases/$(database)/documents/publicProfiles/$(username)).data.isPublished == true) || (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid) && paidSubscriber(request.auth.uid)) || isAdmin());
-        allow list: if isValidId(username) && ((resource != null && resource.data.status == 'published' && get(/databases/$(database)/documents/publicProfiles/$(username)).data.isPublished == true) || (isSignedIn() && resource != null && resource.data.userId == request.auth.uid && paidSubscriber(request.auth.uid)) || isAdmin());
-        allow create, update: if isSignedIn() && isValidId(username) && isOwner(request.resource.data.userId) && isValidId(workId) && isValidPortfolioWork(request.resource.data) && paidSubscriber(request.auth.uid) && (resource == null || resource.data.userId == request.auth.uid);
+        allow get: if isValidId(workId) && ((isValidPortfolioUsername(username) && resource != null && resource.data.status == 'published' && get(/databases/$(database)/documents/publicProfiles/$(username)).data.isPublished == true) || (isSignedIn() && isValidId(username) && (resource == null || resource.data.userId == request.auth.uid) && paidSubscriber(request.auth.uid)) || isAdmin());
+        allow list: if (isValidPortfolioUsername(username) && resource != null && resource.data.status == 'published' && get(/databases/$(database)/documents/publicProfiles/$(username)).data.isPublished == true) || (isSignedIn() && isValidId(username) && resource != null && resource.data.userId == request.auth.uid && paidSubscriber(request.auth.uid)) || isAdmin();
+        allow create, update: if isSignedIn() && isValidPortfolioUsername(username) && isOwner(request.resource.data.userId) && isValidId(workId) && isValidPortfolioWork(request.resource.data) && paidSubscriber(request.auth.uid) && (resource == null || resource.data.userId == request.auth.uid);
         allow delete: if isOwner(resource.data.userId) && isValidId(username) && isValidId(workId) && paidSubscriber(request.auth.uid);
       }
     }
     match /portfolioStats/{userId} { allow read: if (isOwner(userId) && isValidId(userId) && paidSubscriber(userId)) || isAdmin(); allow write: if false; }
-    match /portfolioLinks/{linkId} {
-      allow get: if isValidId(linkId);
-      allow list: if false;
-      allow create, update: if isSignedIn() && isValidId(linkId) && isValidPortfolioLink(incoming()) && paidSubscriber(request.auth.uid) && (resource == null || resource.data.userId == request.auth.uid) && existsAfter(/databases/$(database)/documents/publicProfiles/$(incoming().handle));
-      allow delete: if false;
-    }
+    match /portfolioLinks/{linkId} { allow read, write: if false; }
     match /notes/{noteId} {
       allow read: if isOwner(resource.data.userId) || isAdmin();
       allow delete: if isOwner(resource.data.userId) && isValidId(noteId) && entitled(request.auth.uid);

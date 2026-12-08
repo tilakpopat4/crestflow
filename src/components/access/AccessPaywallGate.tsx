@@ -9,7 +9,7 @@ import { StickyFooter } from '../../test-landing/StickyFooter';
 import { MonochromeFloatingHeader } from '../auth/MonochromeFloatingHeader';
 import { MonochromeComparePlans } from '../subscription/MonochromeComparePlans';
 import ErrorBoundary from '../ErrorBoundary';
-import Footer from '../Footer';
+import { useFooterScrollDetent } from '../../hooks/useFooterScrollDetent';
 import '../auth/auth-screen.css';
 
 const AdminTab = lazyWithRetry(() => import('../AdminTab'));
@@ -127,20 +127,36 @@ interface OnboardingGateViewProps {
   onComplete: (nextRoute?: AppRoute) => void; onNavigate: (route: AppRoute) => void;
 }
 
-export const OnboardingGateView: React.FC<OnboardingGateViewProps> = ({ user, profile, fallback, onSaveProfile, onLogout, onComplete, onNavigate }) => (
-  <div className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto flex flex-col justify-between">
-    <ErrorBoundary fallbackTitle="Workspace Setup">
-      <Suspense fallback={fallback}>
-        <UserOnboardingModal user={user} profile={profile} isOpen={true} onSaveProfile={onSaveProfile} onLogout={onLogout} onComplete={onComplete} />
-      </Suspense>
-    </ErrorBoundary>
-    <Footer onNavigate={(r) => onNavigate(r as AppRoute)} />
-  </div>
-);
+export const OnboardingGateView: React.FC<OnboardingGateViewProps> = ({ user, profile, fallback, onSaveProfile, onLogout, onComplete, onNavigate }) => {
+  const reduced = useReducedMotion();
+  const { scrollContainerRef, contentRef, footerRevealed, handleScrollTop } = useFooterScrollDetent({
+    reducedMotion: Boolean(reduced),
+  });
+  return (
+    <div ref={scrollContainerRef} className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto overflow-x-hidden relative">
+      <div ref={contentRef} className="relative z-10 min-h-full flex flex-col bg-bg-app border-b border-border-default shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)]">
+        <ErrorBoundary fallbackTitle="Workspace Setup">
+          <Suspense fallback={fallback}>
+            <UserOnboardingModal user={user} profile={profile} isOpen={true} onSaveProfile={onSaveProfile} onLogout={onLogout} onComplete={onComplete} />
+          </Suspense>
+        </ErrorBoundary>
+      </div>
+      {footerRevealed && <StickyFooter positioning="sticky" onScrollTop={handleScrollTop} onNavigate={(r) => onNavigate(r)} />}
+    </div>
+  );
+};
 
-export const AdminGateView: React.FC<{ user: User; fallback: React.ReactNode; onNavigate: (route: AppRoute) => void }> = ({ user, fallback, onNavigate }) => (
-  <div className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto flex flex-col">
-    <div className="flex-1"><Suspense fallback={fallback}><AdminTab user={user} onNavigateBack={() => onNavigate('dashboard')} /></Suspense></div>
-    <Footer onNavigate={(r) => onNavigate(r as AppRoute)} />
-  </div>
-);
+export const AdminGateView: React.FC<{ user: User; fallback: React.ReactNode; onNavigate: (route: AppRoute) => void }> = ({ user, fallback, onNavigate }) => {
+  const reduced = useReducedMotion();
+  const { scrollContainerRef, contentRef, footerRevealed, handleScrollTop } = useFooterScrollDetent({
+    reducedMotion: Boolean(reduced),
+  });
+  return (
+    <div ref={scrollContainerRef} className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto overflow-x-hidden relative">
+      <div ref={contentRef} className="relative z-10 min-h-full flex flex-col bg-bg-app border-b border-border-default shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)]">
+        <div className="flex-1"><Suspense fallback={fallback}><AdminTab user={user} onNavigateBack={() => onNavigate('dashboard')} /></Suspense></div>
+      </div>
+      {footerRevealed && <StickyFooter positioning="sticky" onScrollTop={handleScrollTop} onNavigate={(r) => onNavigate(r)} />}
+    </div>
+  );
+};

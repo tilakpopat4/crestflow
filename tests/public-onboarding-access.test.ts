@@ -5,12 +5,14 @@ import { resolveRoute } from '../src/lib/router';
 import { getOnboardingUrl, getPublicProfileUrl } from '../src/lib/userHandle';
 
 describe('Public Onboarding & Unified Profile Route Suite', () => {
-  it('1. Unified Routing: /portfolio/:portfolioId requires unguessable IDs and blocks predictable onboarding URLs', () => {
-    const portfolioMatch = resolveRoute('/portfolio/a1b2c3d4e5f67890');
+  it('1. Unified Routing: /portfolio/<username> requires lowercase alphanumeric usernames and blocks legacy onboarding URLs', () => {
+    const portfolioMatch = resolveRoute('/portfolio/tilakpopat');
     assert.strictEqual(portfolioMatch.isSpecialMode, 'freelancer_profile');
-    assert.strictEqual(portfolioMatch.path, '/portfolio/a1b2c3d4e5f67890');
-    assert.strictEqual(portfolioMatch.params.freelancerId, 'a1b2c3d4e5f67890');
+    assert.strictEqual(portfolioMatch.path, '/portfolio/tilakpopat');
+    assert.strictEqual(portfolioMatch.params.freelancerId, 'tilakpopat');
 
+    assert.strictEqual(resolveRoute('/portfolio/tilak-popat').route, 'not_found');
+    assert.strictEqual(resolveRoute('/portfolio/admin').route, 'not_found');
     assert.strictEqual(resolveRoute('/tilakpopat2007/onboarding').route, 'not_found');
     assert.strictEqual(resolveRoute('/tilakpopat2007/publicprofile').route, 'not_found');
     assert.strictEqual(resolveRoute('/publicprofile/user_123').route, 'not_found');

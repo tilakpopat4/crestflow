@@ -1,265 +1,140 @@
 import { User } from 'firebase/auth';
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  getDocs,
-  limit,
-  query,
-  setDoc,
-  where,
-  writeBatch,
-} from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import {
-  PortfolioServiceItem,
-  PortfolioTestimonial,
   PortfolioWorkItem,
   PublicPortfolioProfile,
   PublicPortfolioResponse,
 } from '../types/portfolio';
-import { parsePortfolioMediaUrl } from '../shared/portfolioEmbeds';
-import { sanitizePlainText, validatePortfolioUsername } from '../shared/portfolioValidation';
+import { normalizePortfolioUsername, validatePortfolioUsername } from '../shared/portfolioValidation';
 import { safeReadJson } from './safeJson';
 import { handleFirestoreError, OperationType } from './firestoreError';
+import {
+  buildCleanWorkDoc,
+  loadOwnerPortfolioFromFirestore,
+  loadPublicPortfolioFromFirestore,
+  saveOwnerPortfolioToFirestore,
+} from './portfolioFirestoreFallback';
+import {
+  detectFirebaseProjectMismatch,
+  FirebaseProjectMismatch,
+  isDirectFirestoreFallbackAllowed,
+  isProductionSiteOrigin,
+  PortfolioProjectMismatchError,
+  rethrowIfFallbackForbidden,
+  throwWorkerApiError,
+  WorkerErrorBody,
+} from './portfolioParity';
+
+export { detectFirebaseProjectMismatch, isDirectFirestoreFallbackAllowed, PortfolioProjectMismatchError };
+export type { FirebaseProjectMismatch };
 
 /**
- * Strips undefined properties from service items so Firestore setDoc never rejects them.
+ * Calls a portfolio Worker API endpoint with a Firebase ID token, automatically
+ * force-refreshing the token once if the server responds with HTTP 401.
  */
-function sanitizeServicesForFirestore(services: PortfolioServiceItem[]): PortfolioServiceItem[] {
-  return (Array.isArray(services) ? services : [])
-    .slice(0, 12)
-    .map((s) => {
-      const clean: PortfolioServiceItem = {
-        id: sanitizePlainText(s.id || crypto.randomUUID(), 80) || crypto.randomUUID(),
-        name: sanitizePlainText(s.name, 60),
-      };
-      if (typeof s.startingPriceInr === 'number' && Number.isFinite(s.startingPriceInr) && s.startingPriceInr > 0) {
-        clean.startingPriceInr = s.startingPriceInr;
-      }
-      return clean;
-    })
-    .filter((s) => Boolean(s.name));
-}
-
-/**
- * Builds a strict, firestore.rules-compliant PublicPortfolioProfile document without undefined values.
- */
-function buildCleanPortfolioDoc(
-  profile: PublicPortfolioProfile,
-  userId: string,
-  handle: string,
-  portfolioId: string,
-): PublicPortfolioProfile {
-  return {
-    userId,
-    username: handle,
-    portfolioId,
-    isPublished: profile.isPublished === true,
-    searchIndexable: profile.searchIndexable === true,
-    themePreset: 'studio_dark',
-    accentColor: /^#[0-9A-Fa-f]{6}$/.test(profile.accentColor || '') ? profile.accentColor : '#E1002D',
-    name: sanitizePlainText(profile.name || 'Freelancer', 120) || 'Freelancer',
-    jobTitle: sanitizePlainText(profile.jobTitle || '', 120),
-    headline: sanitizePlainText(profile.headline || '', 80),
-    bio: sanitizePlainText(profile.bio || '', 2000),
-    aboutText: sanitizePlainText(profile.aboutText || '', 5000),
-    availability: profile.availability === 'limited' || profile.availability === 'closed' ? profile.availability : 'open',
-    responseTimeText: sanitizePlainText(profile.responseTimeText || 'within 24 hours', 80) || 'within 24 hours',
-    location: sanitizePlainText(profile.location || '', 100),
-    freelanceStartDate: sanitizePlainText(profile.freelanceStartDate || '', 40),
-    coverImageUrl: profile.coverImageUrl ? profile.coverImageUrl.trim().slice(0, 1000) : '',
-    photoURL: typeof profile.photoURL === 'string' ? profile.photoURL.slice(0, 250000) : '',
-    ctaLabel: profile.ctaLabel || 'Work with me',
-    showContactButton: profile.showContactButton === true,
-    publicContactEmail: profile.showContactButton ? sanitizePlainText(profile.publicContactEmail || '', 160) : '',
-    publicWhatsApp: profile.showContactButton ? sanitizePlainText(profile.publicWhatsApp || '', 40) : '',
-    services: sanitizeServicesForFirestore(profile.services),
-    skills: (Array.isArray(profile.skills) ? profile.skills : []).map((s) => sanitizePlainText(s, 40)).filter(Boolean).slice(0, 20),
-    highlights: (Array.isArray(profile.highlights) ? profile.highlights : []).map((s) => sanitizePlainText(s, 100)).filter(Boolean).slice(0, 8),
-    socialLinks: {
-      instagram: profile.socialLinks?.instagram || '',
-      youtube: profile.socialLinks?.youtube || '',
-      linkedin: profile.socialLinks?.linkedin || '',
-      website: profile.socialLinks?.website || '',
-    },
-    sectionOrder: Array.isArray(profile.sectionOrder) && profile.sectionOrder.length > 0 ? profile.sectionOrder : ['works', 'testimonials'],
-    showWorks: profile.showWorks !== false,
-    showTestimonials: profile.showTestimonials !== false,
-    updatedAt: Date.now(),
+export async function fetchPortfolioApiWithAuth(
+  user: User,
+  url: string,
+  init: RequestInit = {},
+): Promise<Response> {
+  const sendWithToken = async (forceRefresh: boolean): Promise<Response> => {
+    const token = await user.getIdToken(forceRefresh);
+    const headers = new Headers(init.headers);
+    headers.set('Authorization', `Bearer ${token}`);
+    return fetch(url, { cache: 'no-store', ...init, headers });
   };
-}
 
-/**
- * Builds a strict, firestore.rules-compliant PortfolioWorkItem document without undefined values.
- */
-function buildCleanWorkDoc(item: PortfolioWorkItem, userId: string): PortfolioWorkItem {
-  const parsed = parsePortfolioMediaUrl(String(item.mediaUrl || ''));
-  if (!parsed) {
-    throw new Error('Only YouTube, Vimeo, Google Drive preview, and allowlisted HTTPS image URLs are supported.');
+  const firstRes = await sendWithToken(false);
+  if (firstRes.status !== 401) return firstRes;
+  try {
+    return await sendWithToken(true);
+  } catch {
+    return firstRes;
   }
-  const isExplicitImage = item.mediaType === 'image';
-  const workId = sanitizePlainText(item.id || crypto.randomUUID(), 80) || crypto.randomUUID();
-  return {
-    id: workId,
-    userId,
-    title: sanitizePlainText(item.title || 'Project', 140) || 'Project',
-    category: sanitizePlainText(item.category || 'Project', 60) || 'Project',
-    year: sanitizePlainText(item.year || String(new Date().getFullYear()), 10),
-    clientLabel: sanitizePlainText(item.clientLabel || '', 80),
-    description: sanitizePlainText(item.description || '', 240),
-    mediaType: isExplicitImage ? 'image' : parsed.mediaType,
-    mediaUrl: parsed.mediaUrl,
-    embedUrl: isExplicitImage ? '' : parsed.embedUrl,
-    thumbnailUrl:
-      typeof item.thumbnailUrl === 'string' && item.thumbnailUrl.startsWith('https://')
-        ? item.thumbnailUrl.slice(0, 1000)
-        : parsed.defaultThumbnailUrl,
-    isPortrait: item.isPortrait === true,
-    featured: item.featured === true,
-    status: item.status === 'published' ? 'published' : 'draft',
-    order: typeof item.order === 'number' ? item.order : 0,
-    createdAt: typeof item.createdAt === 'number' ? item.createdAt : Date.now(),
-    updatedAt: Date.now(),
-  };
 }
 
 /**
  * Loads the authenticated paid subscriber's portfolio and works.
- * Tries the Worker API first and falls back transparently to Firestore when the Worker is unavailable.
+ * Surfaces Firebase project mismatches explicitly instead of silently reading a different project.
  */
 export async function loadOwnerPortfolio(
   user: User,
-  handle: string,
-): Promise<{ profile: PublicPortfolioProfile | null; works: PortfolioWorkItem[] }> {
-  const check = validatePortfolioUsername(handle);
-  if (!check.valid) return { profile: null, works: [] };
+  preferredHandle?: string,
+): Promise<{
+  profile: PublicPortfolioProfile | null;
+  works: PortfolioWorkItem[];
+  handle: string;
+  projectMismatch?: FirebaseProjectMismatch | null;
+}> {
+  const normalizedPreferred = preferredHandle ? normalizePortfolioUsername(preferredHandle) : '';
+  const queryParam = normalizedPreferred ? `?handle=${encodeURIComponent(normalizedPreferred)}` : '';
 
   try {
-    const tok = await user.getIdToken();
-    const res = await fetch(`/api/portfolio/me?handle=${encodeURIComponent(check.handle)}`, {
-      headers: { Authorization: `Bearer ${tok}` },
-    });
-    const json = await safeReadJson<{ success?: boolean; profile?: PublicPortfolioProfile | null; works?: PortfolioWorkItem[] }>(res);
+    const res = await fetchPortfolioApiWithAuth(user, `/api/portfolio/me${queryParam}`);
+    const json = await safeReadJson<
+      WorkerErrorBody & { success?: boolean; profile?: PublicPortfolioProfile | null; works?: PortfolioWorkItem[]; handle?: string }
+    >(res);
     if (res.ok && json?.success) {
       return {
         profile: json.profile || null,
         works: Array.isArray(json.works) ? json.works : [],
+        handle: json.handle || json.profile?.username || '',
+        projectMismatch: detectFirebaseProjectMismatch(json.firebaseProjectId, json.firebaseDatabaseId),
       };
     }
-  } catch {
-    // Fall back to direct Firestore read
+    if (!isDirectFirestoreFallbackAllowed(res.status)) {
+      throwWorkerApiError(res.status, json, 'Unable to load portfolio from the API server.');
+    }
+  } catch (err: unknown) {
+    rethrowIfFallbackForbidden(err);
   }
 
-  try {
-    const [profSnap, worksSnap] = await Promise.all([
-      getDoc(doc(db, 'publicProfiles', check.handle)),
-      getDocs(
-        query(
-          collection(db, 'publicProfiles', check.handle, 'works'),
-          where('userId', '==', user.uid),
-          limit(100),
-        ),
-      ),
-    ]);
-
-    let profile: PublicPortfolioProfile | null = null;
-    if (profSnap.exists()) {
-      const raw = profSnap.data() as PublicPortfolioProfile;
-      if (!raw.userId || raw.userId === user.uid) {
-        profile = raw;
-      }
-    }
-
-    const works = worksSnap.docs
-      .map((d) => d.data() as PortfolioWorkItem)
-      .filter((w) => !w.userId || w.userId === user.uid)
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
-    return { profile, works };
-  } catch (err) {
-    try {
-      handleFirestoreError(err, OperationType.GET, `publicProfiles/${check.handle}`);
-    } catch {
-      return { profile: null, works: [] };
-    }
-  }
+  return loadOwnerPortfolioFromFirestore(user, normalizedPreferred || undefined);
 }
 
 /**
- * Saves the authenticated paid subscriber's portfolio profile.
- * Tries /api/portfolio/me first and falls back to direct Firestore writes when unavailable.
+ * Saves the authenticated paid subscriber's portfolio profile under a validated
+ * lowercase alphanumeric username, blocking silent cross-project fallback saves.
  */
 export async function saveOwnerPortfolio(
   user: User,
   handle: string,
   profile: PublicPortfolioProfile,
+  previousHandle?: string,
 ): Promise<PublicPortfolioProfile> {
   const check = validatePortfolioUsername(handle);
-  if (!check.valid) throw new Error(check.error || 'Invalid username.');
+  if (!check.valid) throw new Error(check.error || 'Invalid portfolio username.');
 
   try {
-    const tok = await user.getIdToken();
-    const res = await fetch('/api/portfolio/me', {
+    const res = await fetchPortfolioApiWithAuth(user, '/api/portfolio/me', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...profile, username: check.handle, userId: user.uid }),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...profile,
+        username: check.handle,
+        previousHandle: previousHandle || undefined,
+        userId: user.uid,
+      }),
     });
-    const json = await safeReadJson<{ success?: boolean; profile?: PublicPortfolioProfile; error?: string }>(res);
+    const json = await safeReadJson<WorkerErrorBody & { success?: boolean; profile?: PublicPortfolioProfile }>(res);
     if (res.ok && json?.success) {
-      return json.profile || profile;
+      const mismatch = detectFirebaseProjectMismatch(json.firebaseProjectId, json.firebaseDatabaseId);
+      if (mismatch) throw new PortfolioProjectMismatchError(mismatch);
+      return json.profile || { ...profile, username: check.handle };
     }
-    if (json?.error) {
-      throw new Error(json.error);
+    if (!isDirectFirestoreFallbackAllowed(res.status)) {
+      throwWorkerApiError(res.status, json, 'Could not save portfolio right now.');
     }
-  } catch (err: any) {
-    if (err instanceof Error && err.message && !err.message.toLowerCase().includes('fetch')) {
-      throw err;
-    }
+  } catch (err: unknown) {
+    rethrowIfFallbackForbidden(err);
   }
 
-  const profileRef = doc(db, 'publicProfiles', check.handle);
-  let existingPortfolioId = profile.portfolioId || '';
-  try {
-    const existingSnap = await getDoc(profileRef);
-    if (existingSnap.exists()) {
-      const data = existingSnap.data() as Partial<PublicPortfolioProfile>;
-      if (data.userId && data.userId !== user.uid) {
-        throw new Error('This handle belongs to another account.');
-      }
-      if (data.portfolioId) existingPortfolioId = data.portfolioId;
-    }
-    const portfolioId = existingPortfolioId || crypto.randomUUID().replace(/-/g, '').slice(0, 16);
-    const cleanProfile = buildCleanPortfolioDoc(profile, user.uid, check.handle, portfolioId);
-
-    const batch = writeBatch(db);
-    batch.set(profileRef, cleanProfile);
-    batch.set(doc(db, 'portfolioLinks', portfolioId), {
-      handle: check.handle,
-      userId: user.uid,
-      updatedAt: Date.now(),
-    });
-    await batch.commit();
-    return cleanProfile;
-  } catch (err: any) {
-    const rawMsg = err instanceof Error ? err.message : String(err);
-    if (rawMsg.includes('another account')) throw err;
-    try {
-      handleFirestoreError(err, OperationType.WRITE, `publicProfiles/${check.handle}`);
-    } catch {
-      throw new Error(
-        rawMsg.toLowerCase().includes('permission')
-          ? 'Portfolio requires an active paid CrestFlow Pro subscription.'
-          : rawMsg || 'Could not save portfolio right now.',
-      );
-    }
-  }
+  return saveOwnerPortfolioToFirestore(user, check.handle, profile, previousHandle);
 }
 
 /**
- * Saves a single portfolio work sample.
- * Tries /api/portfolio/works first and falls back to direct Firestore write when unavailable.
+ * Saves a single portfolio work sample, refusing silent cross-project fallbacks on 401/403.
  */
 export async function saveOwnerWork(
   user: User,
@@ -267,26 +142,25 @@ export async function saveOwnerWork(
   item: PortfolioWorkItem,
 ): Promise<PortfolioWorkItem> {
   const check = validatePortfolioUsername(handle);
-  if (!check.valid) throw new Error(check.error || 'Invalid username.');
+  if (!check.valid) throw new Error(check.error || 'Invalid portfolio username.');
 
   try {
-    const tok = await user.getIdToken();
-    const res = await fetch('/api/portfolio/works', {
+    const res = await fetchPortfolioApiWithAuth(user, '/api/portfolio/works', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ handle: check.handle, work: item }),
     });
-    const json = await safeReadJson<{ success?: boolean; work?: PortfolioWorkItem; error?: string }>(res);
+    const json = await safeReadJson<WorkerErrorBody & { success?: boolean; work?: PortfolioWorkItem }>(res);
     if (res.ok && json?.success) {
+      const mismatch = detectFirebaseProjectMismatch(json.firebaseProjectId, json.firebaseDatabaseId);
+      if (mismatch) throw new PortfolioProjectMismatchError(mismatch);
       return json.work || item;
     }
-    if (json?.error) {
-      throw new Error(json.error);
+    if (!isDirectFirestoreFallbackAllowed(res.status)) {
+      throwWorkerApiError(res.status, json, 'Could not save work sample right now.');
     }
-  } catch (err: any) {
-    if (err instanceof Error && err.message && !err.message.toLowerCase().includes('fetch')) {
-      throw err;
-    }
+  } catch (err: unknown) {
+    rethrowIfFallbackForbidden(err);
   }
 
   const cleanWork = buildCleanWorkDoc(item, user.uid);
@@ -294,7 +168,7 @@ export async function saveOwnerWork(
   try {
     await setDoc(doc(db, 'publicProfiles', check.handle, 'works', cleanWork.id), cleanWork);
     return cleanWork;
-  } catch (err: any) {
+  } catch (err: unknown) {
     const rawMsg = err instanceof Error ? err.message : String(err);
     try {
       handleFirestoreError(err, OperationType.WRITE, workPath);
@@ -309,30 +183,30 @@ export async function saveOwnerWork(
 }
 
 /**
- * Deletes a portfolio work sample with Firestore fallback when the Worker API is unavailable.
+ * Deletes a portfolio work sample, refusing silent cross-project fallbacks on 401/403.
  */
 export async function deleteOwnerWork(user: User, handle: string, workId: string): Promise<void> {
   const check = validatePortfolioUsername(handle);
-  if (!check.valid) throw new Error(check.error || 'Invalid username.');
+  if (!check.valid) throw new Error(check.error || 'Invalid portfolio username.');
 
   try {
-    const tok = await user.getIdToken();
-    const res = await fetch(`/api/portfolio/works/${encodeURIComponent(workId)}?handle=${encodeURIComponent(check.handle)}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${tok}` },
-    });
-    const json = await safeReadJson<{ success?: boolean; error?: string }>(res);
+    const res = await fetchPortfolioApiWithAuth(
+      user,
+      `/api/portfolio/works/${encodeURIComponent(workId)}?handle=${encodeURIComponent(check.handle)}`,
+      { method: 'DELETE' },
+    );
+    const json = await safeReadJson<WorkerErrorBody & { success?: boolean }>(res);
     if (res.ok && json?.success) return;
-    if (json?.error) throw new Error(json.error);
-  } catch (err: any) {
-    if (err instanceof Error && err.message && !err.message.toLowerCase().includes('fetch')) {
-      throw err;
+    if (!isDirectFirestoreFallbackAllowed(res.status)) {
+      throwWorkerApiError(res.status, json, 'Failed to delete work sample.');
     }
+  } catch (err: unknown) {
+    rethrowIfFallbackForbidden(err);
   }
 
   try {
     await deleteDoc(doc(db, 'publicProfiles', check.handle, 'works', workId));
-  } catch (err: any) {
+  } catch (err: unknown) {
     try {
       handleFirestoreError(err, OperationType.DELETE, `publicProfiles/${check.handle}/works/${workId}`);
     } catch {
@@ -342,99 +216,55 @@ export async function deleteOwnerWork(user: User, handle: string, workId: string
 }
 
 /**
- * Loads a published public portfolio by portfolioId or handle, falling back to Firestore
- * when /api/public/portfolio/:id is unavailable in preview.
+ * Loads a published public portfolio strictly by validated lowercase alphanumeric username with no-store freshness.
  */
 export async function loadPublicPortfolio(identifier: string): Promise<PublicPortfolioResponse | null> {
-  const cleanId = identifier.trim().toLowerCase();
-  if (!cleanId) return null;
+  const check = validatePortfolioUsername(identifier);
+  if (!check.valid) return null;
 
   try {
-    const res = await fetch(`/api/public/portfolio/${encodeURIComponent(cleanId)}`);
-    const json = await safeReadJson<PublicPortfolioResponse>(res);
+    const res = await fetch(`/api/public/portfolio/${encodeURIComponent(check.handle)}`, { cache: 'no-store' });
+    const json = await safeReadJson<PublicPortfolioResponse & { error?: string }>(res);
     if (res.ok && json?.success && json.profile) {
       return json;
     }
-    if (json && json.success === false) {
+    if (json && (json.success === false || typeof json.error === 'string')) {
+      return null;
+    }
+    if (!isDirectFirestoreFallbackAllowed(res.status)) {
       return null;
     }
   } catch {
-    // Fall back to Firestore direct read
+    if (isProductionSiteOrigin()) return null;
   }
 
-  try {
-    let resolvedHandle = cleanId;
-    const linkSnap = await getDoc(doc(db, 'portfolioLinks', cleanId));
-    if (linkSnap.exists()) {
-      const linkData = linkSnap.data() as { handle?: string };
-      if (linkData.handle) resolvedHandle = linkData.handle;
-    }
-
-    const profSnap = await getDoc(doc(db, 'publicProfiles', resolvedHandle));
-    if (!profSnap.exists()) return null;
-    const profile = profSnap.data() as PublicPortfolioProfile;
-    if (!profile.isPublished) return null;
-
-    const [worksSnap, reviewsSnap] = await Promise.all([
-      getDocs(query(collection(db, 'publicProfiles', resolvedHandle, 'works'), where('status', '==', 'published'), limit(100))),
-      getDocs(query(collection(db, 'reviews'), where('userId', '==', profile.userId), where('isApproved', '==', true), limit(20))),
-    ]);
-
-    const works = worksSnap.docs
-      .map((d) => d.data() as PortfolioWorkItem)
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
-    const testimonials: PortfolioTestimonial[] = reviewsSnap.docs.map((d) => {
-      const r = d.data() as any;
-      return {
-        id: r.id || d.id,
-        clientName: r.clientName || 'Client',
-        projectName: r.projectName || undefined,
-        rating: Number(r.rating) || 5,
-        feedbackText: r.feedbackText || '',
-        createdAt: Number(r.createdAt) || 0,
-      };
-    });
-
-    return {
-      success: true,
-      profile,
-      works,
-      testimonials,
-      acceptingRequests: profile.availability !== 'closed',
-    };
-  } catch {
-    return null;
-  }
+  return loadPublicPortfolioFromFirestore(check.handle);
 }
 
 /**
- * Syncs an updated profile photo (custom upload or fallback URL) to the user's
- * existing publicProfiles/{handle} portfolio document so portfolio pages and
- * social link previews reflect changes immediately.
+ * Syncs an updated profile photo to the user's existing publicProfiles/{handle} document.
  */
 export async function syncPortfolioAvatar(
   user: User,
   handle: string,
   photoURL: string,
 ): Promise<void> {
-  const check = validatePortfolioUsername(handle);
-  if (!check.valid) return;
-
+  const normalized = normalizePortfolioUsername(handle);
   const cleanPhoto = typeof photoURL === 'string' ? photoURL.trim().slice(0, 250000) : '';
 
   try {
-    const tok = await user.getIdToken();
-    const res = await fetch('/api/portfolio/sync-avatar', {
+    const res = await fetchPortfolioApiWithAuth(user, '/api/portfolio/sync-avatar', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ handle: check.handle, photoURL: cleanPhoto }),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ handle: normalized, photoURL: cleanPhoto }),
     });
-    if (res.ok) return;
+    if (res.ok || !isDirectFirestoreFallbackAllowed(res.status)) return;
   } catch {
-    // Fall back to direct Firestore update when Worker is unavailable
+    if (isProductionSiteOrigin()) return;
   }
 
+  const check = validatePortfolioUsername(normalized);
+  if (!check.valid) return;
   try {
     const profileRef = doc(db, 'publicProfiles', check.handle);
     const snap = await getDoc(profileRef);
@@ -443,7 +273,6 @@ export async function syncPortfolioAvatar(
     if (data.userId && data.userId !== user.uid) return;
     await setDoc(profileRef, { photoURL: cleanPhoto, updatedAt: Date.now() }, { merge: true });
   } catch {
-    // Best-effort sync; non-Pro users or uncreated portfolios simply skip
+    // Best-effort sync in preview; non-Pro users or uncreated portfolios simply skip
   }
 }
-

@@ -64,14 +64,19 @@ describe('CrestFlow Multi-Page Routing Architecture', () => {
     assert.strictEqual(match.params.filter, 'active');
   });
 
-  it('resolves /portfolio/:portfolioId with unguessable IDs and blocks predictable onboarding URLs', () => {
-    const match = resolveRoute('/portfolio/a1b2c3d4e5f67890');
+  it('resolves /portfolio/<username> with lowercase alphanumeric usernames and blocks punctuated or legacy onboarding URLs', () => {
+    const match = resolveRoute('/portfolio/tilakpopat');
     assert.strictEqual(match.route, 'portfolio');
-    assert.strictEqual(match.path, '/portfolio/a1b2c3d4e5f67890');
+    assert.strictEqual(match.path, '/portfolio/tilakpopat');
     assert.strictEqual(match.isSpecialMode, 'freelancer_profile');
-    assert.strictEqual(match.params.freelancerId, 'a1b2c3d4e5f67890');
+    assert.strictEqual(match.params.freelancerId, 'tilakpopat');
+    assert.strictEqual(match.params.username, 'tilakpopat');
 
-    // Predictable /:username/onboarding and /:username/publicprofile must NOT resolve to public profiles
+    // Punctuated, reserved, too-short, and legacy onboarding URLs must NOT resolve to public portfolios
+    assert.strictEqual(resolveRoute('/portfolio/tilak-studio').route, 'not_found');
+    assert.strictEqual(resolveRoute('/portfolio/cfp_9k8m7n6p5q4r').route, 'not_found');
+    assert.strictEqual(resolveRoute('/portfolio/admin').route, 'not_found');
+    assert.strictEqual(resolveRoute('/portfolio/ab').route, 'not_found');
     assert.strictEqual(resolveRoute('/tilakpopat2007/onboarding').route, 'not_found');
     assert.strictEqual(resolveRoute('/tilakpopat2007/publicprofile').route, 'not_found');
     assert.strictEqual(resolveRoute('/onboarding/fl_abc123').route, 'not_found');

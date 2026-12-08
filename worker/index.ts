@@ -49,6 +49,7 @@ import { handleLandingMediaUpload, handleGetLandingVideo, handleGetLandingPoster
 import { handleSaveGstProfile, handleIssueGstInvoice, handleCancelGstInvoice } from './routes/gst';
 import { handleWindowsUpdateFeed } from './routes/windowsUpdates';
 import { handleLicenseRequest } from './routes/license';
+import { handleOnboardingChat } from './routes/onboardingChat';
 
 async function handleRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
@@ -58,7 +59,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         status: 204,
         headers: {
           'Access-Control-Allow-Origin': resolveCorsOrigin(request, env),
-          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-razorpay-signature',
           'Vary': 'Origin',
         },
@@ -252,6 +253,9 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
       if (url.pathname === '/api/updates/win/latest.yml' && request.method === 'GET') {
         return await handleWindowsUpdateFeed(request, env);
+      }
+      if (url.pathname === '/api/onboarding-chat' && request.method === 'POST') {
+        return await handleOnboardingChat(request, env);
       }
 
       return jsonResponse({ error: 'Endpoint not found' }, 404, request, env);

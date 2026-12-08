@@ -9,7 +9,8 @@ import {
   PortfolioWorkItem,
   PublicPortfolioProfile,
 } from '../../types/portfolio';
-import { ALLOWED_CTA_LABELS, sanitizePlainText } from '../../shared/portfolioValidation';
+import { ALLOWED_CTA_LABELS, sanitizePlainText, validatePortfolioUsername } from '../../shared/portfolioValidation';
+import { PortfolioUsernameField } from './PortfolioUsernameField';
 import { PortfolioWorksManager } from './PortfolioWorksManager';
 
 interface PortfolioSetupWizardProps {
@@ -20,7 +21,6 @@ interface PortfolioSetupWizardProps {
   setSkillsText: (v: string) => void;
   highlightsText: string;
   setHighlightsText: (v: string) => void;
-  defaultContactEmail: string;
   works: PortfolioWorkItem[];
   workLogItems: WorkItem[];
   onSaveWork: (item: PortfolioWorkItem) => Promise<void>;
@@ -33,43 +33,48 @@ interface PortfolioSetupWizardProps {
 
 const TOTAL_STEPS = 4;
 const WIZARD_STEPS = [
-  { id: 1, title: 'Basic Identity', subtitle: 'Name and headline' },
-  { id: 2, title: 'Availability & Bio', subtitle: 'Status and story' },
-  { id: 3, title: 'Skills & Services', subtitle: 'Tools and rates' },
-  { id: 4, title: 'Sample Works', subtitle: 'Links and visibility' },
+  { id: 1, title: 'Basic Identity', subtitle: 'URL & headline' },
+  { id: 2, title: 'Availability & Bio', subtitle: 'Status & story' },
+  { id: 3, title: 'Skills & Services', subtitle: 'Tools & rates' },
+  { id: 4, title: 'Sample Works', subtitle: 'Links & media' },
 ] as const;
 
 /**
  * Step-by-step first-time portfolio builder ("Make Your Own Portfolio").
  */
 export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
-  user,
-  form,
-  setForm,
-  skillsText,
-  setSkillsText,
-  highlightsText,
-  setHighlightsText,
-  defaultContactEmail,
-  works,
-  workLogItems,
-  onSaveWork,
-  onDeleteWork,
-  onReorderWorks,
-  onFinish,
-  saving,
-  inputCls,
+  user, form, setForm, skillsText, setSkillsText, highlightsText, setHighlightsText,
+  works, workLogItems, onSaveWork, onDeleteWork, onReorderWorks, onFinish, saving, inputCls,
 }) => {
   const [step, setStep] = useState<number>(0);
   const [svcName, setSvcName] = useState('');
   const [svcRate, setSvcRate] = useState('');
   const [stepError, setStepError] = useState('');
 
+  const addService = () => {
+    if (!svcName.trim()) return;
+    const item: PortfolioServiceItem = {
+      id: crypto.randomUUID(),
+      name: sanitizePlainText(svcName, 60),
+      startingPriceInr: svcRate ? Number(svcRate) : undefined,
+    };
+    setForm({ ...form, services: [...form.services, item] });
+    setSvcName('');
+    setSvcRate('');
+  };
+
   const handleNext = () => {
     setStepError('');
-    if (step === 1 && !form.name.trim()) {
-      setStepError('Please enter your display name to continue.');
-      return;
+    if (step === 1) {
+      const uCheck = validatePortfolioUsername(form.username);
+      if (!uCheck.valid) {
+        setStepError(uCheck.error || 'Please enter a valid portfolio username.');
+        return;
+      }
+      if (!form.name.trim()) {
+        setStepError('Please enter your display name to continue.');
+        return;
+      }
     }
     setStep((s) => Math.min(TOTAL_STEPS, s + 1));
   };
@@ -81,11 +86,9 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
           <Sparkles size={22} strokeWidth={1.5} />
         </div>
         <div className="space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">
-            Make Your Own Portfolio
-          </h2>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">Make Your Own Portfolio</h2>
           <p className="text-sm text-text-secondary max-w-md mx-auto leading-relaxed">
-            Set up your freelancer portfolio step by step. Add your headline, bio, skills, services, and sample works, then save to get your private share link.
+            Set up your freelancer portfolio step by step. Choose your custom portfolio username, add your headline, bio, skills, services, and sample works, then publish.
           </p>
         </div>
         <div className="pt-2">
@@ -105,37 +108,22 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
   return (
     <div className="max-w-3xl mx-auto p-5 sm:p-7 rounded-xl bg-bg-surface border border-border-default space-y-6">
       <nav aria-label="Portfolio setup progress" className="relative pt-1 pb-2">
-        <div
-          aria-hidden="true"
-          className="hidden sm:block absolute top-4 left-[12.5%] right-[12.5%] border-t border-dotted border-border-default"
-        />
+        <div aria-hidden="true" className="hidden sm:block absolute top-4 left-[12.5%] right-[12.5%] border-t border-dotted border-border-default" />
         <ol className="relative grid grid-cols-4 gap-2">
           {WIZARD_STEPS.map((item) => {
             const isDone = step > item.id;
             const isCurrent = step === item.id;
             return (
               <li key={item.id} className="flex flex-col items-center text-center min-w-0">
-                <span
-                  className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold tabular-figures transition-colors ${
-                    isDone
-                      ? 'bg-pill-active-bg text-pill-active-fg'
-                      : isCurrent
-                      ? 'bg-btn-critical-bg text-btn-critical-fg'
-                      : 'bg-bg-surface-raised text-text-secondary'
-                  }`}
-                >
+                <span className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold tabular-figures transition-colors ${
+                  isDone ? 'bg-pill-active-bg text-pill-active-fg' : isCurrent ? 'bg-btn-critical-bg text-btn-critical-fg' : 'bg-bg-surface-raised text-text-secondary'
+                }`}>
                   {isDone ? <Check size={14} strokeWidth={2.5} /> : item.id}
                 </span>
-                <span
-                  className={`mt-2 text-[11px] sm:text-xs font-semibold leading-tight truncate max-w-full ${
-                    isDone || isCurrent ? 'text-text-primary' : 'text-text-secondary'
-                  }`}
-                >
+                <span className={`mt-2 text-[11px] sm:text-xs font-semibold leading-tight truncate max-w-full ${isDone || isCurrent ? 'text-text-primary' : 'text-text-secondary'}`}>
                   {item.title}
                 </span>
-                <span className="hidden sm:block mt-0.5 text-[11px] text-text-secondary leading-tight truncate max-w-full">
-                  {item.subtitle}
-                </span>
+                <span className="hidden sm:block mt-0.5 text-[11px] text-text-secondary leading-tight truncate max-w-full">{item.subtitle}</span>
               </li>
             );
           })}
@@ -145,10 +133,11 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
       {step === 1 && (
         <div className="space-y-4">
           <div>
-            <h2 className="text-lg font-bold text-text-primary">1. Basic Identity &amp; Headline</h2>
-            <p className="text-xs text-text-secondary mt-0.5">How your name and specialty appear at the top of your portfolio.</p>
+            <h2 className="text-lg font-bold text-text-primary">1. Basic Identity &amp; Portfolio URL</h2>
+            <p className="text-xs text-text-secondary mt-0.5">Choose your custom link and how your name appears at the top of your portfolio.</p>
           </div>
           <div className="space-y-3">
+            <PortfolioUsernameField value={form.username} onChange={(nextUsername) => setForm({ ...form, username: nextUsername })} />
             <div>
               <label className="block text-xs font-semibold text-text-secondary mb-1">Display Name *</label>
               <input type="text" placeholder="e.g. Tilak Popat" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
@@ -224,29 +213,11 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
                 placeholder="Service name (e.g. Reels Editing)"
                 value={svcName}
                 onChange={(e) => setSvcName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key !== 'Enter') return;
-                  e.preventDefault();
-                  if (!svcName.trim()) return;
-                  const item: PortfolioServiceItem = { id: crypto.randomUUID(), name: sanitizePlainText(svcName, 60), startingPriceInr: svcRate ? Number(svcRate) : undefined };
-                  setForm({ ...form, services: [...form.services, item] });
-                  setSvcName('');
-                  setSvcRate('');
-                }}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addService(); } }}
                 className={`${inputCls} sm:w-52`}
               />
               <input type="number" placeholder="Starting ₹ (optional)" value={svcRate} onChange={(e) => setSvcRate(e.target.value)} className={`${inputCls} sm:w-44`} />
-              <button
-                type="button"
-                onClick={() => {
-                  if (!svcName.trim()) return;
-                  const item: PortfolioServiceItem = { id: crypto.randomUUID(), name: sanitizePlainText(svcName, 60), startingPriceInr: svcRate ? Number(svcRate) : undefined };
-                  setForm({ ...form, services: [...form.services, item] });
-                  setSvcName('');
-                  setSvcRate('');
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer"
-              >
+              <button type="button" onClick={addService} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer">
                 <Plus size={13} /> Add service
               </button>
             </div>
@@ -279,33 +250,16 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
       {stepError && <p className="text-xs font-semibold text-accent-critical">{stepError}</p>}
 
       <div className="flex items-center justify-between pt-2 border-t border-border-default">
-        <button
-          type="button"
-          onClick={() => setStep((s) => Math.max(0, s - 1))}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-bg-surface-raised hover:bg-btn-secondary-hover text-xs font-semibold text-text-primary border-0 cursor-pointer"
-        >
-          <ArrowLeft size={14} />
-          <span>Back</span>
+        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-bg-surface-raised hover:bg-btn-secondary-hover text-xs font-semibold text-text-primary border-0 cursor-pointer">
+          <ArrowLeft size={14} /><span>Back</span>
         </button>
-
         {step < TOTAL_STEPS ? (
-          <button
-            type="button"
-            onClick={handleNext}
-            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold border-0 cursor-pointer"
-          >
-            <span>Next</span>
-            <ArrowRight size={14} />
+          <button type="button" onClick={handleNext} className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold border-0 cursor-pointer">
+            <span>Next</span><ArrowRight size={14} />
           </button>
         ) : (
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => void onFinish()}
-            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold border-0 cursor-pointer transition-colors disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
-          >
-            <Check size={14} />
-            <span>{saving ? 'Saving...' : 'Save & Finish Portfolio'}</span>
+          <button type="button" disabled={saving} onClick={() => void onFinish()} className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold border-0 cursor-pointer transition-colors disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg">
+            <Check size={14} /><span>{saving ? 'Saving...' : 'Save & Finish Portfolio'}</span>
           </button>
         )}
       </div>

@@ -4,7 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parsePortfolioMediaUrl, isAllowedImageUrl, sanitizeExternalHttpsUrl } from '../src/shared/portfolioEmbeds';
 import { getContrastRatio, resolveAccessibleAccent } from '../src/shared/portfolioContrast';
-import { sanitizePlainText, validatePortfolioUsername } from '../src/shared/portfolioValidation';
+import {
+  buildPortfolioUrl,
+  normalizePortfolioUsername,
+  sanitizePlainText,
+  suggestPortfolioUsername,
+  validatePortfolioUsername,
+} from '../src/shared/portfolioValidation';
 
 describe('Public Portfolio Security, Embed Allowlist, Contrast & XSS Suite', () => {
   it('1. Embed allowlist accepts YouTube, Vimeo, Google Drive, and allowlisted HTTPS images only', () => {
@@ -55,18 +61,38 @@ describe('Public Portfolio Security, Embed Allowlist, Contrast & XSS Suite', () 
     assert.ok(getContrastRatio(darkFix.accent, darkFix.onAccent) >= 3.0);
   });
 
-  it('5. Blocks reserved usernames', () => {
+  it('5. Enforces portfolio-only lowercase alphanumeric URL rule and disables random portfolioLinks', () => {
     assert.equal(validatePortfolioUsername('portfolio').valid, false);
     assert.equal(validatePortfolioUsername('admin').valid, false);
-    assert.equal(validatePortfolioUsername('tilak-studio').valid, true);
+    assert.equal(validatePortfolioUsername('ab').valid, false);
+    assert.equal(validatePortfolioUsername('a'.repeat(31)).valid, false);
+    assert.equal(validatePortfolioUsername('tilak-studio').valid, false);
+    assert.equal(validatePortfolioUsername('tilak_studio').valid, false);
+    assert.equal(validatePortfolioUsername('cfp_9k8m7n6p5q4r').valid, false);
+    assert.equal(validatePortfolioUsername('tilak studio').valid, false);
+    assert.equal(validatePortfolioUsername('tilakstudio').valid, true);
+    assert.equal(validatePortfolioUsername('tilakpopat2007').valid, true);
+    assert.equal(normalizePortfolioUsername('Tilak-Studio_07!'), 'tilakstudio07');
+    assert.equal(
+      suggestPortfolioUsername({ username: 'Tilak-Popat', email: 'test@example.com' }),
+      'tilakpopat',
+    );
+    assert.equal(buildPortfolioUrl('tilakpopat'), 'https://crestflow.space/portfolio/tilakpopat');
+    assert.equal(buildPortfolioUrl('tilak-studio'), '');
+
+    const rules = fs.readFileSync(path.join(process.cwd(), 'firestore.rules'), 'utf8');
+    assert.ok(rules.includes("match /portfolioLinks/{linkId} { allow read, write: if false; }"));
+    assert.ok(rules.includes("handle.matches('^[a-z0-9]{3,30}$')"));
   });
 
-  it('6. AGENTS.md File Size Limits: All new portfolio files are <= 300 lines', () => {
+  it('6. AGENTS.md File Size Limits: All portfolio files are <= 300 lines', () => {
     const files = [
       'src/types/portfolio.ts',
       'src/shared/portfolioEmbeds.ts',
       'src/shared/portfolioContrast.ts',
       'src/shared/portfolioValidation.ts',
+      'src/lib/portfolioApi.ts',
+      'src/lib/portfolioFirestoreFallback.ts',
       'src/components/portfolio/PortfolioHero.tsx',
       'src/components/portfolio/PortfolioWorksSection.tsx',
       'src/components/portfolio/PortfolioWorkLightbox.tsx',
@@ -74,14 +100,51 @@ describe('Public Portfolio Security, Embed Allowlist, Contrast & XSS Suite', () 
       'src/components/portfolio/PublicPortfolioPage.tsx',
       'src/components/portfolio/PortfolioWorksManager.tsx',
       'src/components/portfolio/PortfolioSharePanel.tsx',
+      'src/components/portfolio/PortfolioUsernameField.tsx',
+      'src/components/portfolio/PortfolioSetupWizard.tsx',
       'src/components/portfolio/PortfolioEditorPage.tsx',
       'worker/routes/publicPortfolio.ts',
       'worker/routes/publicPortfolioSubmit.ts',
       'worker/routes/portfolioOwner.ts',
+      'worker/routes/portfolioMigration.ts',
     ];
     for (const rel of files) {
       const lines = fs.readFileSync(path.join(process.cwd(), rel), 'utf8').split(/\r?\n/).length;
       assert.ok(lines <= 300, `${rel} exceeded 300 lines (${lines})`);
+    }
+  });
+
+  it('7. fetchPortfolioApiWithAuth automatically force-refreshes Firebase ID token on HTTP 401', async () => {
+    const { fetchPortfolioApiWithAuth } = await import('../src/lib/portfolioApi');
+    const tokenCalls: boolean[] = [];
+    const seenAuthHeaders: string[] = [];
+    const origFetch = globalThis.fetch;
+
+    const fakeUser = {
+      uid: 'u_refresh',
+      getIdToken: async (forceRefresh = false) => {
+        tokenCalls.push(forceRefresh);
+        return forceRefresh ? 'fresh_tok_2' : 'stale_tok_1';
+      },
+    } as any;
+
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      const auth = headers.get('Authorization') || '';
+      seenAuthHeaders.push(auth);
+      if (auth === 'Bearer stale_tok_1') {
+        return new Response(JSON.stringify({ error: 'Invalid or expired authentication token.' }), { status: 401 });
+      }
+      return new Response(JSON.stringify({ success: true }), { status: 200 });
+    }) as typeof fetch;
+
+    try {
+      const res = await fetchPortfolioApiWithAuth(fakeUser, '/api/portfolio/works', { method: 'POST', body: '{}' });
+      assert.equal(res.status, 200);
+      assert.deepEqual(tokenCalls, [false, true]);
+      assert.deepEqual(seenAuthHeaders, ['Bearer stale_tok_1', 'Bearer fresh_tok_2']);
+    } finally {
+      globalThis.fetch = origFetch;
     }
   });
 });

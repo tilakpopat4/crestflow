@@ -1,6 +1,6 @@
 import React from 'react';
 import { User } from 'firebase/auth';
-import { Edit2 } from 'lucide-react';
+import { Edit2, ExternalLink } from 'lucide-react';
 import { PortfolioWorkItem, PublicPortfolioProfile } from '../../types/portfolio';
 import { StatusBadge } from '../ui/StatusBadge';
 import { PortfolioSharePanel } from './PortfolioSharePanel';
@@ -10,6 +10,7 @@ interface PortfolioDetailsSummaryProps {
   form: PublicPortfolioProfile;
   works: PortfolioWorkItem[];
   portfolioUrl: string;
+  previewUrl?: string;
   completenessScore: number;
   onEdit: () => void;
 }
@@ -28,6 +29,7 @@ export const PortfolioDetailsSummary: React.FC<PortfolioDetailsSummaryProps> = (
   form,
   works,
   portfolioUrl,
+  previewUrl,
   completenessScore,
   onEdit,
 }) => {
@@ -51,6 +53,36 @@ export const PortfolioDetailsSummary: React.FC<PortfolioDetailsSummaryProps> = (
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="p-3.5 rounded-lg bg-bg-surface-raised space-y-1.5 sm:col-span-2 lg:col-span-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary block">Portfolio URL</span>
+              <div className="flex items-center gap-3">
+                {previewUrl && (
+                  <a
+                    href={previewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-text-secondary hover:text-text-primary underline"
+                  >
+                    <span>Open Preview</span>
+                    <ExternalLink size={12} />
+                  </a>
+                )}
+                {portfolioUrl && (
+                  <a
+                    href={portfolioUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-text-primary hover:underline"
+                  >
+                    <span>Open Live</span>
+                    <ExternalLink size={12} />
+                  </a>
+                )}
+              </div>
+            </div>
+            <span className="text-sm font-mono font-semibold text-text-primary block truncate">{portfolioUrl || 'Not configured'}</span>
+          </div>
           <div className="p-3.5 rounded-lg bg-bg-surface-raised space-y-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary block">Display Name</span>
             <span className="text-sm font-semibold text-text-primary block">{form.name || '—'}</span>

@@ -61,6 +61,7 @@ export interface Env {
 
   FIREBASE_SERVICE_ACCOUNT: string;
   FIREBASE_PROJECT_ID?: string;
+  FIREBASE_DATABASE_ID?: string;
   TRIAL_LEDGER_PEPPER?: string;
   TURNSTILE_SECRET_KEY?: string;
   CSP_REPORT_ONLY?: string;
@@ -79,6 +80,7 @@ export interface Env {
 
   GOOGLE_DRIVE_CLIENT_ID?: string;
   GOOGLE_DRIVE_CLIENT_SECRET?: string;
+  GEMINI_API_KEY?: string;
 }
 
 export interface ServiceAccountCredentials {

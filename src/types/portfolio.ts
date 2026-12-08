@@ -26,7 +26,6 @@ export interface PortfolioSocialLinks {
 export interface PublicPortfolioProfile {
   userId: string;
   username: string;
-  portfolioId?: string;
   isPublished: boolean;
   searchIndexable: boolean;
   themePreset: PortfolioThemePreset;
@@ -92,6 +91,8 @@ export interface PublicPortfolioResponse {
   testimonials: PortfolioTestimonial[];
   acceptingRequests: boolean;
   expiryGraceActive?: boolean;
+  firebaseProjectId?: string;
+  firebaseDatabaseId?: string;
 }
 
 export interface PortfolioWeeklyStatsBucket {

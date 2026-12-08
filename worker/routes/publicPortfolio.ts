@@ -1,9 +1,17 @@
 import { Env } from '../types';
 import { jsonResponse } from './subscription';
-import { parseServiceAccount, getGoogleAccessToken, fromFirestoreValue, toFirestoreValue } from '../firestore';
+import {
+  buildFirestoreDocumentsBase,
+  fromFirestoreValue,
+  getGoogleAccessToken,
+  parseServiceAccount,
+  resolveFirestoreDatabaseId,
+  toFirestoreValue,
+} from '../firestore';
 import { getEntitlementFromFirestore, requirePaidSubscription, resolveEffectiveStatus } from '../entitlements';
 import { INACTIVE_REQUEST_PAUSE_DAYS } from '../../src/shared/pricing';
 import { parsePortfolioMediaUrl } from '../../src/shared/portfolioEmbeds';
+import { resolvePortfolioAccentColor } from '../../src/shared/portfolioSanitize';
 import { validatePortfolioUsername } from '../../src/shared/portfolioValidation';
 import { PortfolioTestimonial, PortfolioWorkItem, PublicPortfolioProfile } from '../../src/types/portfolio';
 import { handlePublicPortfolioSubmit } from './publicPortfolioSubmit';
@@ -25,9 +33,10 @@ export async function incrementPortfolioStat(
   token: string,
   uid: string,
   field: 'views' | 'submissions',
+  databaseId = '(default)',
 ): Promise<void> {
   try {
-    const url = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents/portfolioStats/${encodeURIComponent(uid)}`;
+    const url = `${buildFirestoreDocumentsBase(creds.project_id, databaseId)}/portfolioStats/${encodeURIComponent(uid)}`;
     const existingRes = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
     const weeks: Record<string, { views: number; submissions: number }> = {};
     if (existingRes.ok) {
@@ -54,7 +63,7 @@ function projectWhitelistedProfile(raw: Record<string, any>, handle: string): Pu
     isPublished: raw.isPublished === true,
     searchIndexable: raw.searchIndexable === true,
     themePreset: 'studio_dark',
-    accentColor: '#2563EB',
+    accentColor: resolvePortfolioAccentColor(raw.accentColor),
     name: String(raw.name || 'Freelancer'),
     jobTitle: String(raw.jobTitle || ''),
     headline: String(raw.headline || ''),
@@ -81,38 +90,22 @@ function projectWhitelistedProfile(raw: Record<string, any>, handle: string): Pu
   };
 }
 
-export async function resolveHandleByPortfolioId(
-  base: string,
-  token: string,
-  portfolioId: string,
-): Promise<string | null> {
-  if (!/^[a-zA-Z0-9_-]{12,64}$/.test(portfolioId)) return null;
-  const linkRes = await fetch(`${base}/portfolioLinks/${encodeURIComponent(portfolioId)}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!linkRes.ok) return null;
-  const linkDoc = (await linkRes.json()) as { fields?: Record<string, any> };
-  const handle = linkDoc.fields?.handle ? String(fromFirestoreValue(linkDoc.fields.handle)) : '';
-  return handle || null;
-}
-
 /**
- * GET /api/public/portfolio/:portfolioId
+ * GET /api/public/portfolio/:username
  * Edge-cached public endpoint returning only whitelisted portfolio fields, published works, and approved reviews.
- * Requires an unguessable portfolioId so usernames cannot be enumerated.
+ * Resolves strictly by validated lowercase alphanumeric portfolio username.
  */
-export async function handleGetPublicPortfolio(request: Request, env: Env, rawPortfolioId: string): Promise<Response> {
-  const portfolioId = rawPortfolioId.trim();
-  if (!/^[a-zA-Z0-9_-]{12,64}$/.test(portfolioId)) {
+export async function handleGetPublicPortfolio(request: Request, env: Env, rawUsername: string): Promise<Response> {
+  const check = validatePortfolioUsername(rawUsername);
+  if (!check.valid) {
     return jsonResponse({ error: 'Portfolio not found' }, 404, request, env);
   }
 
   const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
   const token = await getGoogleAccessToken(creds);
-  const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
-
-  const handle = await resolveHandleByPortfolioId(base, token, portfolioId);
-  if (!handle) return jsonResponse({ error: 'Portfolio not found' }, 404, request, env);
+  const databaseId = resolveFirestoreDatabaseId(env);
+  const base = buildFirestoreDocumentsBase(creds.project_id, databaseId);
+  const handle = check.handle;
 
   const profRes = await fetch(`${base}/publicProfiles/${encodeURIComponent(handle)}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -147,7 +140,7 @@ export async function handleGetPublicPortfolio(request: Request, env: Env, rawPo
         },
       }),
     }),
-    getEntitlementFromFirestore(creds, profile.userId).catch(() => null),
+    getEntitlementFromFirestore(creds, profile.userId, databaseId).catch(() => null),
   ]);
 
   const works: PortfolioWorkItem[] = [];
@@ -193,10 +186,27 @@ export async function handleGetPublicPortfolio(request: Request, env: Env, rawPo
     else expiryGraceActive = true;
   }
 
-  void incrementPortfolioStat(creds, token, profile.userId, 'views');
+  void incrementPortfolioStat(creds, token, profile.userId, 'views', databaseId);
 
-  const res = jsonResponse({ success: true, profile, works, testimonials, acceptingRequests, expiryGraceActive }, 200, request, env);
-  res.headers.set('Cache-Control', 'public, max-age=60, s-maxage=120');
+  const res = jsonResponse(
+    {
+      success: true,
+      profile,
+      works,
+      testimonials,
+      acceptingRequests,
+      expiryGraceActive,
+      firebaseProjectId: creds.project_id,
+      firebaseDatabaseId: databaseId,
+    },
+    200,
+    request,
+    env,
+    {
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      Pragma: 'no-cache',
+    },
+  );
   return res;
 }
 
@@ -250,7 +260,8 @@ export async function handleGetPortfolioStats(request: Request, env: Env): Promi
 
   const creds = gate.creds;
   const token = await getGoogleAccessToken(creds);
-  const url = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents/portfolioStats/${encodeURIComponent(gate.user.uid)}`;
+  const databaseId = resolveFirestoreDatabaseId(env);
+  const url = `${buildFirestoreDocumentsBase(creds.project_id, databaseId)}/portfolioStats/${encodeURIComponent(gate.user.uid)}`;
   const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) return jsonResponse({ success: true, buckets: [] }, 200, request, env);
   const doc = (await res.json()) as { fields?: Record<string, any> };

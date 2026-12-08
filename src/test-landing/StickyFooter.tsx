@@ -16,20 +16,28 @@ export type FooterPublicRoute = 'privacy' | 'terms' | 'refund' | 'cookies' | 'co
 interface StickyFooterProps {
   onScrollTop?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   onNavigate?: (route: FooterPublicRoute) => void;
+  positioning?: 'fixed' | 'sticky';
+  className?: string;
 }
 
 /**
  * Concise Ref-3-aligned sticky curtain-reveal footer featuring crisp transparent
  * CrestFlow lockup artwork, workspace summary, Team RGB dev mascot, and sticker badges below.
  */
-export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({ onScrollTop, onNavigate }, ref) => {
+export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({
+  onScrollTop,
+  onNavigate,
+  positioning = 'fixed',
+  className = '',
+}, ref) => {
   const grainId = useId();
+  const positionClass = positioning === 'sticky' ? 'sticky bottom-0 z-0 w-full' : 'fixed inset-x-0 bottom-0 z-0';
 
   return (
     <footer
       ref={ref}
       aria-label="Site footer"
-      className="fixed inset-x-0 bottom-0 z-0 overflow-hidden border-t border-[#1E1E24] bg-[#141417] text-[#F7F7F8]"
+      className={`${positionClass} overflow-hidden border-t border-[#1E1E24] bg-[#141417] text-[#F7F7F8] [&_a]:no-underline [&_a:hover]:font-normal ${className}`.trim()}
     >
       {/* Subtle monochrome film-grain texture via procedural SVG fractalNoise */}
       <svg

@@ -1,5 +1,5 @@
 import { Env, VerifiedUser } from './types';
-import { getFirestoreDoc, parseServiceAccount } from './firestore';
+import { getFirestoreDoc, parseServiceAccount, resolveFirestoreDatabaseId } from './firestore';
 
 export class BlockedAccountError extends Error {
   status = 403;
@@ -55,19 +55,24 @@ function base64UrlDecodeToString(str: string): string {
 
 /**
  * Fetches Google's public JWK keys for Firebase Auth ID token verification.
- * Keys are cached in memory for up to 1 hour.
+ * Keys are cached in memory for up to 1 hour and force-refreshed on key rotation (`kid` miss).
  */
-async function getGoogleJwks(): Promise<JwkKey[]> {
+async function getGoogleJwks(forceRefresh = false): Promise<JwkKey[]> {
   const now = Date.now();
-  if (cachedJwks && cachedJwks.expiresAt > now) {
+  if (!forceRefresh && cachedJwks && cachedJwks.expiresAt > now) {
     return cachedJwks.keys;
   }
 
-  const res = await fetch(
-    'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
-  );
+  let res: Response;
+  try {
+    res = await fetch(
+      'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
+    );
+  } catch (err: any) {
+    throw new AccountStatusUnavailableError(`Failed to reach Google public keys endpoint: ${err?.message || err}`);
+  }
   if (!res.ok) {
-    throw new Error(`Failed to fetch Google public keys: ${res.status}`);
+    throw new AccountStatusUnavailableError(`Failed to fetch Google public keys: ${res.status}`);
   }
 
   const data = (await res.json()) as JwksResponse;
@@ -119,9 +124,13 @@ export async function verifyFirebaseIdToken(
     throw new Error('Unsupported JWT algorithm or missing kid header');
   }
 
-  // 2. Fetch matching public key from Google
-  const jwks = await getGoogleJwks();
-  const matchingKey = jwks.find((k) => k.kid === header.kid);
+  // 2. Fetch matching public key from Google (bypassing cache once if Google rotated keys)
+  let jwks = await getGoogleJwks(false);
+  let matchingKey = jwks.find((k) => k.kid === header.kid);
+  if (!matchingKey) {
+    jwks = await getGoogleJwks(true);
+    matchingKey = jwks.find((k) => k.kid === header.kid);
+  }
   if (!matchingKey) {
     throw new Error('No matching Google public key found for token kid');
   }
@@ -190,7 +199,11 @@ export async function verifyFirebaseIdToken(
     let blockedDoc: Record<string, any> | null;
     try {
       const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
-      blockedDoc = await getFirestoreDoc(creds, `blocked_users/${payload.sub}`);
+      blockedDoc = await getFirestoreDoc(
+        creds,
+        `blocked_users/${payload.sub}`,
+        resolveFirestoreDatabaseId(env)
+      );
     } catch (err: any) {
       console.error(`[auth] blocked_users lookup failed for uid=${payload.sub}:`, err?.message || err);
       throw new AccountStatusUnavailableError('Account status verification unavailable');

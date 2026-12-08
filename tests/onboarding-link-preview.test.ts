@@ -9,9 +9,13 @@ import {
 } from '../worker/onboardingMeta';
 
 describe('Personalized Onboarding Link Preview Suite', () => {
-  it('1. Extracts unguessable portfolioId from /portfolio/:id and rejects predictable onboarding routes', () => {
-    assert.strictEqual(extractOnboardingHandle('/portfolio/a1b2c3d4e5f67890'), 'a1b2c3d4e5f67890');
-    assert.strictEqual(extractOnboardingHandle('/portfolio/cfp_9k8m7n6p5q4r/'), 'cfp_9k8m7n6p5q4r');
+  it('1. Extracts lowercase alphanumeric username from /portfolio/<username> and rejects punctuated or reserved routes', () => {
+    assert.strictEqual(extractOnboardingHandle('/portfolio/tilakpopat'), 'tilakpopat');
+    assert.strictEqual(extractOnboardingHandle('/portfolio/alex99/'), 'alex99');
+    assert.strictEqual(extractOnboardingHandle('/portfolio/cfp_9k8m7n6p5q4r/'), null);
+    assert.strictEqual(extractOnboardingHandle('/portfolio/tilak-studio'), null);
+    assert.strictEqual(extractOnboardingHandle('/portfolio/admin'), null);
+    assert.strictEqual(extractOnboardingHandle('/portfolio/ab'), null);
     assert.strictEqual(extractOnboardingHandle('/tilakpopat2007/onboarding'), null);
     assert.strictEqual(extractOnboardingHandle('/onboarding/user_abc'), null);
     assert.strictEqual(extractOnboardingHandle('/portfolio'), null);

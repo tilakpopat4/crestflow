@@ -10,6 +10,7 @@ import {
   getFirestoreDoc,
   getGoogleAccessToken,
   parseServiceAccount,
+  resolveFirestoreDatabaseId,
   setFirestoreDoc,
   toFirestoreValue,
 } from './firestore';
@@ -70,9 +71,10 @@ export function isPaidSubscriberRecord(
  */
 export async function getEntitlementFromFirestore(
   creds: ServiceAccountCredentials,
-  uid: string
+  uid: string,
+  databaseId = '(default)'
 ): Promise<EntitlementRecord | null> {
-  const doc = await getFirestoreDoc(creds, `entitlements/${uid}`);
+  const doc = await getFirestoreDoc(creds, `entitlements/${uid}`, databaseId);
   if (!doc) return null;
   return {
     userId: uid,
@@ -287,21 +289,43 @@ export async function requireEntitlement(request: Request, env: Env, nowMs = Dat
   if (!token) return { ok: false, response: errJson({ error: 'Authentication required.' }, 401) };
 
   let creds: ServiceAccountCredentials;
-  let user: VerifiedUser;
   try {
     creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
-    user = getCachedVerifiedUser(request) || await verifyFirebaseIdToken(token, env.FIREBASE_PROJECT_ID || creds.project_id, env);
-  } catch (err) {
+  } catch (err: any) {
+    console.error('[entitlements] FIREBASE_SERVICE_ACCOUNT unavailable:', err?.message || err);
+    return { ok: false, response: errJson({ error: 'Authentication service is temporarily unavailable.' }, 503) };
+  }
+
+  const expectedProjectId = env.FIREBASE_PROJECT_ID || creds.project_id;
+  let user: VerifiedUser;
+  try {
+    user = getCachedVerifiedUser(request) || await verifyFirebaseIdToken(token, expectedProjectId, env);
+  } catch (err: any) {
     if (err instanceof BlockedAccountError) {
       return { ok: false, response: errJson({ error: 'Account blocked' }, 403) };
     }
     if (err instanceof AccountStatusUnavailableError) {
       return { ok: false, response: errJson({ error: 'Account verification unavailable' }, 503) };
     }
+    const errMsg = String(err?.message || err || '');
+    console.warn('[entitlements] Token verification failed:', errMsg);
+    if (errMsg.includes('Invalid audience:')) {
+      return {
+        ok: false,
+        response: errJson(
+          {
+            code: 'FIREBASE_PROJECT_MISMATCH',
+            expectedProjectId,
+            error: `Firebase project mismatch: API server is connected to "${expectedProjectId}", which does not match your sign-in token.`,
+          },
+          401
+        ),
+      };
+    }
     return { ok: false, response: errJson({ error: 'Invalid or expired authentication token.' }, 401) };
   }
 
-  const ent = await getEntitlementFromFirestore(creds, user.uid);
+  const ent = await getEntitlementFromFirestore(creds, user.uid, resolveFirestoreDatabaseId(env));
   const effectiveStatus = resolveEffectiveStatus(ent, nowMs);
   if (!ent || !ENTITLED_STATUSES.has(effectiveStatus)) {
     return {

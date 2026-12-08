@@ -5,6 +5,7 @@ import { isValidUsername } from '../../lib/userHandle';
 import { SITE_URL } from '../../lib/siteConfig';
 import { useAccess } from '../../hooks/useAccess';
 import { loadOwnerPortfolio } from '../../lib/portfolioApi';
+import { buildPortfolioUrl, validatePortfolioUsername } from '../../shared/portfolioValidation';
 
 interface ProfilePublicLinksCardProps {
   user: FirebaseUser;
@@ -25,15 +26,15 @@ export const ProfilePublicLinksCard: React.FC<ProfilePublicLinksCardProps> = ({
 }) => {
   const access = useAccess();
   const [copied, setCopied] = useState(false);
-  const [portfolioId, setPortfolioId] = useState<string>('');
+  const [portfolioHandle, setPortfolioHandle] = useState<string>('');
   const [isPublished, setIsPublished] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
 
   const isHandleValid = isValidUsername(cleanHandle);
 
   useEffect(() => {
-    if (!access.isPaidSubscriber || !isHandleValid || !user?.uid) {
-      setPortfolioId('');
+    if (!access.isPaidSubscriber || !user?.uid) {
+      setPortfolioHandle('');
       setIsPublished(false);
       setLoading(false);
       return;
@@ -44,12 +45,14 @@ export const ProfilePublicLinksCard: React.FC<ProfilePublicLinksCardProps> = ({
     loadOwnerPortfolio(user, cleanHandle)
       .then((res) => {
         if (!active) return;
-        setPortfolioId(res.profile?.portfolioId || '');
+        const candidate = res.profile?.username || res.handle || '';
+        const check = validatePortfolioUsername(candidate);
+        setPortfolioHandle(check.valid ? check.handle : '');
         setIsPublished(Boolean(res.profile?.isPublished));
       })
       .catch(() => {
         if (!active) return;
-        setPortfolioId('');
+        setPortfolioHandle('');
         setIsPublished(false);
       })
       .finally(() => {
@@ -59,9 +62,9 @@ export const ProfilePublicLinksCard: React.FC<ProfilePublicLinksCardProps> = ({
     return () => {
       active = false;
     };
-  }, [access.isPaidSubscriber, cleanHandle, isHandleValid, user]);
+  }, [access.isPaidSubscriber, cleanHandle, user]);
 
-  const portfolioUrl = portfolioId ? `${SITE_URL}/portfolio/${portfolioId}` : '';
+  const portfolioUrl = portfolioHandle ? buildPortfolioUrl(portfolioHandle, SITE_URL) : '';
 
   const copyUrl = async () => {
     if (!portfolioUrl) return;
@@ -208,7 +211,7 @@ export const ProfilePublicLinksCard: React.FC<ProfilePublicLinksCardProps> = ({
           </div>
         </div>
         <p className="text-[11px] font-mono text-text-secondary truncate">
-          /portfolio/{portfolioId}
+          /portfolio/{portfolioHandle}
         </p>
       </div>
     </div>

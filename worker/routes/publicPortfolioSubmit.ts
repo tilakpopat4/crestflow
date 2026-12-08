@@ -1,15 +1,22 @@
 import { Env } from '../types';
 import { jsonResponse } from './subscription';
-import { parseServiceAccount, getGoogleAccessToken, fromFirestoreValue, toFirestoreValue } from '../firestore';
+import {
+  buildFirestoreDocumentsBase,
+  fromFirestoreValue,
+  getGoogleAccessToken,
+  parseServiceAccount,
+  resolveFirestoreDatabaseId,
+  toFirestoreValue,
+} from '../firestore';
 import { getEntitlementFromFirestore, resolveEffectiveStatus } from '../entitlements';
 import { INACTIVE_REQUEST_PAUSE_DAYS } from '../../src/shared/pricing';
-import { sanitizePlainText } from '../../src/shared/portfolioValidation';
+import { sanitizePlainText, validatePortfolioUsername } from '../../src/shared/portfolioValidation';
 import { sanitizeExternalHttpsUrl } from '../../src/shared/portfolioEmbeds';
 import { EMAIL_REGEX } from './emailSchedule';
 import { enqueueEmailJob } from '../emailQueue';
 import { dispatchEmailJob } from '../emailDispatcher';
 import { SupportedEventType } from '../emailTemplates';
-import { incrementPortfolioStat, resolveHandleByPortfolioId } from './publicPortfolio';
+import { incrementPortfolioStat } from './publicPortfolio';
 
 const rateMap = new Map<string, { count: number; resetAt: number }>();
 
@@ -46,14 +53,15 @@ async function verifyTurnstile(secret: string | undefined, token: string, ip: st
  * POST /api/public/portfolio/:username/submit
  * Signed-out client intake endpoint protected by Turnstile, honeypot, rate limiting, and strict sanitization.
  */
-export async function handlePublicPortfolioSubmit(request: Request, env: Env, rawPortfolioId: string): Promise<Response> {
-  const portfolioId = rawPortfolioId.trim();
-  if (!/^[a-zA-Z0-9_-]{12,64}$/.test(portfolioId)) {
+export async function handlePublicPortfolioSubmit(request: Request, env: Env, rawUsername: string): Promise<Response> {
+  const check = validatePortfolioUsername(rawUsername);
+  if (!check.valid) {
     return jsonResponse({ error: 'Portfolio not found' }, 404, request, env);
   }
+  const handle = check.handle;
 
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
-  if (!checkRateLimit(ip, portfolioId)) {
+  if (!checkRateLimit(ip, handle)) {
     return jsonResponse({ error: 'Too many requests. Please wait a few minutes before trying again.' }, 429, request, env);
   }
 
@@ -92,10 +100,8 @@ export async function handlePublicPortfolioSubmit(request: Request, env: Env, ra
 
   const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
   const token = await getGoogleAccessToken(creds);
-  const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
-
-  const handle = await resolveHandleByPortfolioId(base, token, portfolioId);
-  if (!handle) return jsonResponse({ error: 'Portfolio not found' }, 404, request, env);
+  const databaseId = resolveFirestoreDatabaseId(env);
+  const base = buildFirestoreDocumentsBase(creds.project_id, databaseId);
 
   const pubRes = await fetch(`${base}/publicProfiles/${encodeURIComponent(handle)}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -109,7 +115,7 @@ export async function handlePublicPortfolioSubmit(request: Request, env: Env, ra
   }
 
   const targetUid = String(pubRaw.userId);
-  const ent = await getEntitlementFromFirestore(creds, targetUid).catch(() => null);
+  const ent = await getEntitlementFromFirestore(creds, targetUid, databaseId).catch(() => null);
   const effective = resolveEffectiveStatus(ent);
   if (effective === 'trialing' || effective === 'none' || ent?.plan === 'pro_trial' || ent?.billingCycle === 'trial') {
     return jsonResponse({ error: 'Portfolio not available' }, 404, request, env);
@@ -154,7 +160,7 @@ export async function handlePublicPortfolioSubmit(request: Request, env: Env, ra
   });
   if (!createRes.ok) return jsonResponse({ error: 'Failed to save request.' }, 500, request, env);
 
-  void incrementPortfolioStat(creds, token, targetUid, 'submissions');
+  void incrementPortfolioStat(creds, token, targetUid, 'submissions', databaseId);
 
   // Non-blocking email notification using existing email service
   try {

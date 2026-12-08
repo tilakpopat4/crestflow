@@ -277,4 +277,97 @@ describe('Server Entitlements, Worker Enforcement, Razorpay Verify & Public Invo
     assert.equal(r2.status, 200);
     assert.equal(((await r2.json()) as any).acceptingRequests, false);
   });
+
+  it('5. /api/portfolio/works survives Google JWKS key rotation, returns 503 when service account is missing, and blocks cross-user handles', async () => {
+    const uid = 'u_portfolio_rot';
+    const otherUid = 'u_other_owner';
+    const future = new Date(Date.now() + 30 * 86400_000).toISOString();
+    state.entitlements!.set(uid, { userId: uid, status: 'active', plan: 'pro_yearly', billingCycle: 'yearly', validUntil: future });
+
+    // Warm JWKS cache with original kid, then rotate Google's signing key to a brand-new kid
+    const { privateKey: rotatedKey } = crypto.generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    });
+    const rotatedJwk = crypto.createPublicKey(rotatedKey).export({ format: 'jwk' }) as any;
+    const prevJwk = state.publicKeyJwk;
+    state.publicKeyJwk = { ...rotatedJwk, kid: 'rotated_kid_2', alg: 'RS256', use: 'sig' };
+
+    const b64u = (v: unknown) => Buffer.from(JSON.stringify(v)).toString('base64url');
+    const now = Math.floor(Date.now() / 1000);
+    const unsigned = `${b64u({ alg: 'RS256', kid: 'rotated_kid_2', typ: 'JWT' })}.${b64u({
+      iss: 'https://securetoken.google.com/test-project',
+      aud: 'test-project',
+      sub: uid,
+      email: 'creator@gmail.com',
+      email_verified: true,
+      iat: now - 5,
+      exp: now + 3600,
+    })}`;
+    const sig = crypto.sign('RSA-SHA256', Buffer.from(unsigned), rotatedKey).toString('base64url');
+    const rotatedToken = `${unsigned}.${sig}`;
+
+    try {
+      // Must auto-refresh cached JWKS on kid miss and succeed with 200 instead of 401
+      const okRes = await worker.fetch(
+        new Request('https://crestflow.space/api/portfolio/works', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${rotatedToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            handle: 'tilakstudio',
+            work: {
+              id: 'work_rot_1',
+              title: 'PLUSH',
+              category: 'Short Form Editing',
+              year: '2026',
+              mediaUrl: 'https://drive.google.com/file/d/1lRuhzy01AZ0eyb34ItzgeKkqyQjaNQit/view',
+              status: 'published',
+            },
+          }),
+        }),
+        ENV
+      );
+      assert.equal(okRes.status, 200, 'Rotated Google signing key must trigger JWKS cache refresh and succeed');
+
+      // Punctuated handle must be rejected by portfolio-only alphanumeric URL rule
+      const punctuatedRes = await worker.fetch(
+        new Request('https://crestflow.space/api/portfolio/works', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${rotatedToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ handle: 'tilak-studio', work: { mediaUrl: 'https://vimeo.com/123456789' } }),
+        }),
+        ENV
+      );
+      assert.equal(punctuatedRes.status, 400);
+
+      // Missing FIREBASE_SERVICE_ACCOUNT must return 503 (never 401 Invalid or expired authentication token)
+      const noSaRes = await worker.fetch(
+        new Request('https://crestflow.space/api/portfolio/works', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${rotatedToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ handle: 'tilakstudio', work: { mediaUrl: 'https://vimeo.com/123456789' } }),
+        }),
+        { ...ENV, FIREBASE_SERVICE_ACCOUNT: '' }
+      );
+      assert.equal(noSaRes.status, 503);
+
+      // Existing handle owned by another account must be rejected with 403
+      state.extraDocs!.set('publicProfiles/claimedhandle', { userId: otherUid, username: 'claimedhandle' });
+      const crossUserRes = await worker.fetch(
+        new Request('https://crestflow.space/api/portfolio/works', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${rotatedToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            handle: 'claimedhandle',
+            work: { title: 'Hijack', mediaUrl: 'https://vimeo.com/123456789' },
+          }),
+        }),
+        ENV
+      );
+      assert.equal(crossUserRes.status, 403);
+    } finally {
+      state.publicKeyJwk = prevJwk;
+    }
+  });
 });
