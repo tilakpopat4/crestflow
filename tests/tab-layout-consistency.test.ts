@@ -63,7 +63,7 @@ describe('Tab Layout & Ratio Consistency Suite', () => {
 
   it('all workspace headers use identical text-2xl sm:text-3xl title sizing', () => {
     const headerFiles = [
-      'src/components/DashboardTab.tsx',
+      'src/components/dashboard/DashboardOverviewHero.tsx',
       'src/components/ClientsTab.tsx',
       'src/components/WorkLogTab.tsx',
       'src/components/InvoiceTab.tsx',
