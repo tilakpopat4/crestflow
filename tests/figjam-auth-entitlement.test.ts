@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isEntitledRecord } from '../worker/entitlements';
+import { parseServiceAccount } from '../worker/firestoreAuth';
 import { handleMarkPaymentDue } from '../worker/routes/paymentDue';
 import type { Env } from '../worker/types';
 
@@ -86,5 +87,16 @@ describe('FigJam Auth & Entitlement Flow', () => {
     assert.match(chosenPlanSrc, /saveChosenPlan/);
     assert.match(chosenPlanSrc, /readChosenPlan/);
     assert.match(chosenPlanSrc, /clearChosenPlan/);
+  });
+
+  it('6. parseServiceAccount strips UTF-8 BOM added by PowerShell pipes cleanly', () => {
+    const valid = JSON.stringify({
+      type: 'service_account',
+      project_id: 'crestflow-beta-2026',
+      client_email: 'test@crestflow-beta-2026.iam.gserviceaccount.com',
+      private_key: '-----BEGIN PRIVATE KEY-----\nABC\n-----END PRIVATE KEY-----\n',
+    });
+    const parsed = parseServiceAccount(`\uFEFF  ${valid}\r\n`);
+    assert.equal(parsed.project_id, 'crestflow-beta-2026');
   });
 });

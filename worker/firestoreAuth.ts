@@ -33,7 +33,8 @@ export function parseServiceAccount(rawJson?: string): ServiceAccountCredentials
     );
   }
   try {
-    const creds = JSON.parse(rawJson);
+    const cleanedJson = rawJson.replace(/^\uFEFF/, '').trim();
+    const creds = JSON.parse(cleanedJson);
     if (!creds.client_email || !creds.private_key || !creds.project_id) {
       throw new Error('Service account missing required fields (client_email, private_key, project_id)');
     }
