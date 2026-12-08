@@ -19,6 +19,8 @@ Archived snapshot of CrestFlow's original main dashboard implementation before r
 - `dashboard/DashboardRecentInvoices.tsx` (127 lines) — Recent 8 active-client invoices table with status toggle & delete
 - `dashboard/DashboardMilestoneBanner.tsx` (51 lines) — Freelancing journey / anniversary summary banner
 - `dashboard/DashboardWorkspaceTools.tsx` (128 lines) — Unused/earlier extracted Workspace Tools block (inline version currently lives in `DashboardTab.tsx`)
+- `references/fernly-project-dashboard.tsx` — Complete retrieved Fernly project dashboard component pasted as visual/component reference
+- `references/corbel-sales-dashboard.part.tsx` — Recovered portion (`Sparkline` onward truncated by the conversation log cap) of the Corbel sales dashboard reference pasted in the same prompt
 
 ## Core Business Logic & Contracts to Preserve During Piece-by-Piece Rebuild
 
