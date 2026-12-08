@@ -1,5 +1,6 @@
 import React from 'react';
 import { MonthDataPoint, formatCurrency, calculateChange } from './chartUtils';
+import './dashboard-hero-kpi.css';
 
 interface RevenueScrubberColumnsProps {
   months: MonthDataPoint[];
@@ -55,30 +56,28 @@ export const RevenueScrubberColumns: React.FC<RevenueScrubberColumnsProps> = ({
 
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute top-0 z-20 hidden w-44 rounded-[10px] bg-bg-app border border-border-default p-3 text-left text-xs cf-nav-active-3d group-data-active/pt:block sm:w-48 ${
+              className={`cf-dash-tooltip-card cf-dash-allo-inside pointer-events-none absolute top-0 z-20 hidden w-44 p-3.5 text-left text-xs group-data-active/pt:block sm:w-48 ${
                 i < months.length / 2 ? 'left-[calc(50%+12px)]' : 'right-[calc(50%+12px)]'
               }`}
             >
-              <span className="block font-semibold text-text-primary">
+              <span className="cf-dash-hero-sub block font-semibold text-text-primary">
                 {p.month} {p.year}
               </span>
               <span className="mt-1.5 flex items-center gap-1.5 whitespace-nowrap text-text-secondary group-data-off-now/plot:hidden">
                 <span className="h-0.5 w-3 shrink-0 rounded-full bg-text-primary" />
                 Paid
-                <span className="ml-auto pl-2 font-semibold text-text-primary tabular-figures">
+                <span className="cf-dash-allo-num ml-auto pl-2 text-text-primary tabular-figures">
                   {formatCurrency(p.now)}
                 </span>
               </span>
               <span className="mt-1.5 flex items-center gap-1.5 whitespace-nowrap text-text-secondary group-data-off-prev/plot:hidden">
                 <span className="w-3 shrink-0 border-t-2 border-dashed border-text-secondary" />
                 {hasPrevYearData ? `${p.year - 1}` : 'Invoiced'}
-                <span className="ml-auto pl-2 font-semibold text-text-primary tabular-figures">
+                <span className="cf-dash-allo-num ml-auto pl-2 text-text-primary tabular-figures">
                   {formatCurrency(p.prev)}
                 </span>
               </span>
-              <span
-                className="mt-2 block border-t border-border-default pt-1.5 font-medium text-text-primary group-data-off-now/plot:hidden group-data-off-prev/plot:hidden"
-              >
+              <span className="mt-2 block border-t border-border-default pt-1.5 font-medium text-text-primary group-data-off-now/plot:hidden group-data-off-prev/plot:hidden">
                 {`${ch < 0 ? '↓' : '↑'} ${Math.abs(ch).toFixed(1)}% vs ${comparisonLabel}`}
               </span>
             </span>
@@ -90,4 +89,3 @@ export const RevenueScrubberColumns: React.FC<RevenueScrubberColumnsProps> = ({
 };
 
 export default RevenueScrubberColumns;
-

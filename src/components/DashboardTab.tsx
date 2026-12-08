@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Invoice, WorkItem, Client, UserProfile } from '../types';
-import { IndianRupee, Clock, TrendingUp, DownloadCloud, UploadCloud, AlertCircle, StickyNote as StickyNoteIcon, FileText, Award, Lock } from 'lucide-react';
+import { StickyNote as StickyNoteIcon, FileText, Award } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { useFirestore } from '../hooks/useFirestore';
 import { useAccess } from '../hooks/useAccess';
@@ -23,8 +23,8 @@ import { formatInvoiceNumber } from '../lib/invoiceUtils';
 import { usePaymentDueNotifier } from '../hooks/usePaymentDueNotifier';
 import { DashboardSkeleton } from './skeletons';
 import { useAiSummarizerConfig } from '../lib/aiConfig';
-import { StatCard } from './ui/StatCard';
-import { Button } from './ui/button';
+import { DashboardOverviewHero } from './dashboard/DashboardOverviewHero';
+import { DashboardKpiGrid } from './dashboard/DashboardKpiGrid';
 import { useDashboardBackup } from '../hooks/useDashboardBackup';
 
 // Theme tokens reference for dashboard charts: semantic tokens (bg-bg-surface-raised, border-border-default)
@@ -159,67 +159,28 @@ export default function DashboardTab({
 
   return (
     <div className="p-4 md:p-8 lg:px-12 lg:py-8 max-w-7xl mx-auto space-y-6 w-full min-w-0">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="flex items-end gap-3 flex-wrap">
-          <div>
-            <span className="cf-editorial-label opacity-65 block mb-1.5">
-              Financial Overview
-            </span>
-            <h1 className="font-sans text-2xl sm:text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-text-primary">
-              Dashboard
-            </h1>
-          </div>
-          {isExploring && (
-            <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.08em] text-text-secondary bg-bg-surface border border-border-default px-2.5 py-1 rounded-full mb-1">
-              Sample data
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-          {localStorage.getItem('clients') || localStorage.getItem('monthlyWork') ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                if (!access.requireAccess('manage_onboarding', 'Migrate legacy local backups into your cloud workspace.')) return;
-                void migrateLocalData();
-              }}
-            >
-              {!access.canWrite ? <Lock size={12} /> : <UploadCloud size={13} />}
-              <span className="hidden min-[380px]:inline">Migrate</span>
-            </Button>
-          ) : null}
-          <Button variant="secondary" size="sm" onClick={handleExportCsvFiles}>
-            <DownloadCloud size={13} /> Export CSV
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              if (!access.requireAccess('manage_onboarding', 'Import backup JSON into your active workspace.')) return;
-              fileInputRef.current?.click();
-            }}
-          >
-            {!access.canWrite ? <Lock size={12} /> : <UploadCloud size={13} />} Import
-          </Button>
-          {onNavigateToInvoices && (
-            <Button variant="primary" size="sm" onClick={onNavigateToInvoices}>
-              Issue Invoice
-            </Button>
-          )}
-          <input type="file" accept=".json" ref={fileInputRef} onChange={handleImport} className="hidden" />
-        </div>
-      </div>
+      <DashboardOverviewHero
+        isExploring={isExploring}
+        canWrite={access.canWrite}
+        hasLegacyLocalData={Boolean(localStorage.getItem('clients') || localStorage.getItem('monthlyWork'))}
+        fileInputRef={fileInputRef}
+        onMigrateLocalData={() => {
+          if (!access.requireAccess('manage_onboarding', 'Migrate legacy local backups into your cloud workspace.')) return;
+          void migrateLocalData();
+        }}
+        onExportCsv={handleExportCsvFiles}
+        onTriggerImport={() => {
+          if (!access.requireAccess('manage_onboarding', 'Import backup JSON into your active workspace.')) return;
+          fileInputRef.current?.click();
+        }}
+        onImportFile={handleImport}
+        onNavigateToInvoices={onNavigateToInvoices}
+      />
 
       {/* Metric Cards: Total Earned This Month, Total Due, Overdue Amount, Invoices Issued */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <StatCard label="Earned / Month" value={`₹${metrics.totalEarned.toLocaleString('en-IN')}`} icon={<IndianRupee size={15} strokeWidth={1.5} />} comparison={`${metrics.totalInvoicesThisMonth} this month`} />
-        <StatCard label="Total Due" value={`₹${metrics.totalDue.toLocaleString('en-IN')}`} icon={<Clock size={15} strokeWidth={1.5} />} comparison="Active clients" />
-        <StatCard label="Overdue" value={`₹${metrics.overdueAmount.toLocaleString('en-IN')}`} accentColor="red" icon={<AlertCircle size={15} strokeWidth={1.5} className="text-accent-critical" />} comparison={metrics.overdueAmount > 0 ? 'Past due date' : 'On time'} />
-        <StatCard label="Issued" value={metrics.totalInvoicesThisMonth} icon={<TrendingUp size={15} strokeWidth={1.5} />} comparison="This month" />
-      </div>
+      <DashboardKpiGrid metrics={metrics} onNavigateToInvoices={onNavigateToInvoices} />
 
-      <div className="bg-bg-surface border border-border-default p-6 sm:p-8 rounded-[16px] flex flex-col min-w-0">
+      <div className="cf-dash-surface-card p-6 sm:p-8 flex flex-col min-w-0">
         <RevenueComparisonChart invoices={invoices} freelanceStartDate={profile?.freelanceStartDate} workItems={workItems} onNavigateToInvoices={onNavigateToInvoices} />
       </div>
 

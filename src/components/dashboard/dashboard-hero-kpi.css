@@ -1,0 +1,249 @@
+/* Dashboard Element 1 (Header + 4 KPI Cards): Landing-page Hero & Allo typography + G2 superellipse curves */
+
+.cf-dash-hero-title {
+  font-family: "DM Serif Display", Georgia, serif;
+}
+
+.cf-dash-hero-sub {
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.cf-dash-allo-inside {
+  font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
+  font-variation-settings: "ROND" 35;
+}
+
+.cf-dash-allo-num {
+  font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
+  font-weight: 760;
+  font-variation-settings: "ROND" 35;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.cf-dash-kpi-card {
+  border: 0;
+  border-radius: 24px;
+  corner-shape: superellipse(1.5);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+    0 2px 6px -1px rgba(17, 17, 17, 0.05),
+    0 12px 24px -8px rgba(17, 17, 17, 0.08);
+  transition:
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cf-dash-kpi-card:hover {
+  background-color: var(--bg-app);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+    0 6px 12px -2px rgba(17, 17, 17, 0.07),
+    0 18px 34px -8px rgba(17, 17, 17, 0.12);
+}
+
+.cf-dash-kpi-hero {
+  border: 0;
+  border-radius: 24px;
+  corner-shape: superellipse(1.5);
+  background-color: #111111;
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
+    0 4px 10px -2px rgba(17, 17, 17, 0.2),
+    0 18px 34px -8px rgba(17, 17, 17, 0.26);
+  transition: box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cf-dash-kpi-hero:hover {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.13),
+    0 8px 16px -3px rgba(17, 17, 17, 0.24),
+    0 22px 40px -8px rgba(17, 17, 17, 0.32);
+}
+
+.cf-dash-kpi-arrow {
+  border: 0;
+  border-radius: 9999px;
+  corner-shape: superellipse(1.5);
+  background-color: #ffffff;
+  color: #111111;
+  box-shadow: 0 2px 6px rgba(17, 17, 17, 0.07);
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.group\/kpi:hover .cf-dash-kpi-arrow,
+.cf-dash-kpi-arrow:hover {
+  transform: rotate(45deg);
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.cf-dash-kpi-arrow-hero {
+  border: 0;
+  border-radius: 9999px;
+  corner-shape: superellipse(1.5);
+  background-color: #ffffff;
+  color: #111111;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.group\/kpi:hover .cf-dash-kpi-arrow-hero,
+.cf-dash-kpi-arrow-hero:hover {
+  transform: rotate(45deg);
+  background-color: #efeff1;
+  color: #111111;
+}
+
+.cf-dash-chip {
+  border: 0;
+  border-radius: 9999px;
+  corner-shape: superellipse(1.5);
+  background-color: #efeff1;
+  color: #3f3f46;
+}
+
+.cf-dash-chip-hero {
+  border: 0;
+  border-radius: 9999px;
+  corner-shape: superellipse(1.5);
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #f4f4f5;
+}
+
+.cf-dash-action-pill {
+  border: 0;
+  border-radius: 9999px;
+  corner-shape: superellipse(1.5);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.85),
+    0 2px 5px -1px rgba(17, 17, 17, 0.06);
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cf-dash-action-pill:hover {
+  background-color: #efeff1;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    0 4px 10px -2px rgba(17, 17, 17, 0.09);
+}
+
+.cf-dash-action-pill-primary {
+  border: 0;
+  border-radius: 9999px;
+  corner-shape: superellipse(1.5);
+  background-color: #111111;
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 4px 12px -2px rgba(17, 17, 17, 0.28);
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cf-dash-action-pill-primary:hover {
+  background-color: #27272a;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    0 6px 16px -2px rgba(17, 17, 17, 0.34);
+}
+
+/* Element 2 (Chart + Recent Invoices): Borderless G2 surface cards, tooltips & row pills */
+.cf-dash-surface-card {
+  border: 0;
+  border-radius: 26px;
+  corner-shape: superellipse(1.5);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+    0 2px 6px -1px rgba(17, 17, 17, 0.04),
+    0 12px 26px -10px rgba(17, 17, 17, 0.07);
+}
+
+.cf-dash-table-card {
+  border: 0;
+  border-radius: 20px;
+  corner-shape: superellipse(1.5);
+  background-color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+    0 2px 8px -2px rgba(17, 17, 17, 0.05);
+}
+
+.cf-dash-tooltip-card {
+  border: 0;
+  border-radius: 16px;
+  corner-shape: superellipse(1.5);
+  background-color: #ffffff;
+  box-shadow: var(--shadow-3d);
+}
+
+.cf-dash-hatch {
+  background: repeating-linear-gradient(
+    -45deg,
+    #efeff1 0 6px,
+    #e4e4e7 6px 12px
+  );
+}
+
+.cf-dash-seg-group {
+  border: 0;
+  border-radius: 9999px;
+  corner-shape: superellipse(1.5);
+  background-color: #ffffff;
+  padding: 4px;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    0 2px 6px -1px rgba(17, 17, 17, 0.05);
+}
+
+.cf-dash-seg-pill {
+  border: 0;
+  border-radius: 9999px;
+  corner-shape: superellipse(1.5);
+  background-color: transparent;
+  color: var(--pill-inactive-fg);
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.cf-dash-seg-pill:hover {
+  background-color: var(--pill-hover-bg);
+  color: var(--pill-hover-fg);
+}
+
+.cf-dash-seg-pill[aria-pressed='true'] {
+  background-color: #111111;
+  color: #ffffff;
+  box-shadow: 0 2px 8px -2px rgba(17, 17, 17, 0.25);
+}
+
+.cf-dash-row-pill {
+  border: 0;
+  border-radius: 9999px;
+  corner-shape: superellipse(1.5);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.cf-dash-row-pill:hover {
+  background-color: #efeff1;
+}

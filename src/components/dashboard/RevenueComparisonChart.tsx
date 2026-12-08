@@ -1,4 +1,5 @@
 import React, { useState, useId } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Invoice } from '../../types';
 import { 
   MonthDataPoint, 
@@ -35,6 +36,7 @@ export default function RevenueComparisonChart({
   onNavigateToInvoices,
 }: RevenueComparisonChartProps) {
   const chartId = useId().replace(/:/g, '');
+  const reduced = useReducedMotion();
   const { data: months, hasData, hasPrevYearData } = React.useMemo(
     () => buildMonthlyDataFromInvoices(invoices, freelanceStartDate, workItems),
     [invoices, freelanceStartDate, workItems]
@@ -137,7 +139,7 @@ export default function RevenueComparisonChart({
           {/* Y-Axis Labels */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-full mr-2 flex flex-col justify-between text-right text-xs whitespace-nowrap text-text-secondary tabular-figures"
+            className="pointer-events-none absolute inset-y-0 right-full mr-2 flex flex-col justify-between text-right text-xs whitespace-nowrap text-text-secondary tabular-figures cf-dash-allo-inside"
           >
             <span className="-mt-2">{formatCompact(MAX)}</span>
             <span>{formatCompact(MAX * 0.75)}</span>
@@ -146,21 +148,24 @@ export default function RevenueComparisonChart({
             <span className="-mb-2">₹0</span>
           </div>
 
-          {/* Variation 5 Architectural Revenue Bars */}
+          {/* Fernly-inspired G2 Capsule Revenue Bars */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-end gap-1.5 sm:gap-2 px-1 border-b border-border-default group-data-off-now/plot:hidden"
+            className="pointer-events-none absolute inset-0 flex items-end gap-1.5 sm:gap-2.5 px-1 border-b border-border-default group-data-off-now/plot:hidden"
           >
             {months.map((p, i) => {
               const pct = Math.max(p.now > 0 ? 4 : 1.5, Math.min(100, (p.now / MAX) * 100));
               const isHighlighted = active !== null ? i === active : i === months.length - 1;
               return (
                 <div key={`bar-${p.year}-${p.month}`} className="flex-1 h-full flex items-end">
-                  <div
-                    className={`w-full rounded-t-[4px] transition-colors duration-150 ${
+                  <motion.div
+                    initial={reduced ? undefined : { scaleY: 0 }}
+                    animate={reduced ? undefined : { scaleY: 1 }}
+                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.03 * i }}
+                    className={`w-full rounded-full transition-colors duration-150 ${
                       isHighlighted ? 'bg-text-primary' : 'bg-border-default'
                     }`}
-                    style={{ height: `${pct}%` }}
+                    style={{ height: `${pct}%`, transformOrigin: 'bottom' }}
                   />
                 </div>
               );
@@ -174,49 +179,21 @@ export default function RevenueComparisonChart({
             preserveAspectRatio="none"
             className="absolute inset-0 size-full overflow-visible"
           >
-            <path
-              d="M0 0H600M0 50H600M0 100H600M0 150H600"
-              fill="none"
-              strokeWidth="1"
-              vectorEffect="non-scaling-stroke"
-              className="stroke-border-default/70"
-            />
-            <path
-              d="M0 200H600"
-              fill="none"
-              strokeWidth="1"
-              vectorEffect="non-scaling-stroke"
-              className="stroke-border-default"
-            />
-            <path
-              d={line('prev')}
-              fill="none"
-              strokeWidth="1.5"
-              strokeDasharray="4 4"
-              vectorEffect="non-scaling-stroke"
-              className="stroke-text-secondary/75 group-data-off-prev/plot:hidden"
-            />
+            <path d="M0 0H600M0 50H600M0 100H600M0 150H600" fill="none" strokeWidth="1" vectorEffect="non-scaling-stroke" className="stroke-border-default/70" />
+            <path d="M0 200H600" fill="none" strokeWidth="1" vectorEffect="non-scaling-stroke" className="stroke-border-default" />
+            <path d={line('prev')} fill="none" strokeWidth="1.5" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" className="stroke-text-secondary/75 group-data-off-prev/plot:hidden" />
           </svg>
 
           {/* End-of-line highlighted point */}
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 size-full overflow-visible group-data-off-now/plot:hidden"
-          >
-            <circle
-              cx={left(months.length - 1)}
-              cy={yAt(last.now)}
-              r="4.5"
-              strokeWidth="2"
-              className="fill-accent-critical stroke-bg-surface-raised"
-            />
+          <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible group-data-off-now/plot:hidden">
+            <circle cx={left(months.length - 1)} cy={yAt(last.now)} r="4.5" strokeWidth="2" className="fill-accent-critical stroke-bg-surface-raised" />
             <text
               x={left(months.length - 1)}
               y={yAt(last.now)}
               dx="-10"
               dy="-10"
               textAnchor="end"
-              className="fill-text-primary text-xs font-semibold tabular-figures group-has-[[data-active]]/plot:hidden"
+              className="fill-text-primary text-xs font-semibold tabular-figures cf-dash-allo-inside group-has-[[data-active]]/plot:hidden"
             >
               {formatCompact(last.now)}
             </text>
@@ -254,7 +231,7 @@ export default function RevenueComparisonChart({
         {/* X-Axis Month Abbreviations dynamically distributed */}
         <div
           aria-hidden="true"
-          className="mt-2.5 flex text-xs font-medium text-text-secondary tabular-figures"
+          className="mt-2.5 flex text-xs font-medium text-text-secondary tabular-figures cf-dash-allo-inside"
         >
           {months.map((p, i) => (
             <span
@@ -271,7 +248,7 @@ export default function RevenueComparisonChart({
 
       {/* Footer & Toggle Table Button */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border-default pt-3">
-        <p className="text-xs text-text-secondary">
+        <p className="cf-dash-allo-inside text-xs text-text-secondary">
           Net of refunds · {new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}
         </p>
 
@@ -279,7 +256,7 @@ export default function RevenueComparisonChart({
           type="button"
           aria-expanded={tableOpen}
           onClick={() => setTableOpen(!tableOpen)}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg border-0 bg-transparent cursor-pointer transition-colors duration-150"
+          className="cf-dash-row-pill cf-dash-allo-inside inline-flex h-8 items-center gap-1.5 px-3 text-xs font-medium cursor-pointer"
         >
           <svg className="size-3.5 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M3 9h18" />
