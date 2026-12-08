@@ -229,10 +229,15 @@
   color: var(--pill-hover-fg);
 }
 
-.cf-dash-seg-pill[aria-pressed='true'] {
+.cf-dash-seg-pill-now[aria-pressed='true'] {
   background-color: #111111;
   color: #ffffff;
-  box-shadow: 0 2px 8px -2px rgba(17, 17, 17, 0.25);
+  box-shadow: 0 2px 8px -2px rgba(17, 17, 17, 0.22);
+}
+
+.cf-dash-seg-pill-prev[aria-pressed='true'] {
+  background-color: #efeff1;
+  color: #111111;
 }
 
 .cf-dash-row-pill {
@@ -246,4 +251,8 @@
 
 .cf-dash-row-pill:hover {
   background-color: #efeff1;
+}
+
+.cf-dash-col-dim {
+  opacity: 0.42;
 }

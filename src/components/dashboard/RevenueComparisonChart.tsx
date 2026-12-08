@@ -62,12 +62,8 @@ export default function RevenueComparisonChart({
   const maxVal = Math.max(...months.map((m) => Math.max(m.now, m.prev, 1000)));
   const MAX = Math.ceil((maxVal * 1.15) / 10000) * 10000 || 80000;
 
-  const x = (i: number) => r(((i + 0.5) / months.length) * 600);
-  const y = (v: number) => r(200 - (v / MAX) * 200);
   const yAt = (v: number) => `${r(100 - (v / MAX) * 100)}%`;
   const left = (i: number) => `${r(((i + 0.5) / months.length) * 100)}%`;
-  const line = (key: 'now' | 'prev') =>
-    months.map((p, i) => `${i ? 'L' : 'M'}${x(i)} ${y(p[key])}`).join(' ');
 
   const totalNow = months.reduce((acc, m) => acc + m.now, 0);
   const totalPrev = months.reduce((acc, m) => acc + m.prev, 0);
@@ -148,25 +144,50 @@ export default function RevenueComparisonChart({
             <span className="-mb-2">₹0</span>
           </div>
 
-          {/* Fernly-inspired G2 Capsule Revenue Bars */}
+          {/* Architectural Slim G2 Columns (Hatched comparison + Solid Paid) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-end gap-1.5 sm:gap-2.5 px-1 border-b border-border-default group-data-off-now/plot:hidden"
+            className="pointer-events-none absolute inset-0 flex items-end gap-1.5 sm:gap-2 px-1"
           >
             {months.map((p, i) => {
-              const pct = Math.max(p.now > 0 ? 4 : 1.5, Math.min(100, (p.now / MAX) * 100));
-              const isHighlighted = active !== null ? i === active : i === months.length - 1;
+              const paidPct = p.now > 0 ? Math.max(4, Math.min(100, (p.now / MAX) * 100)) : 0;
+              const prevPct = p.prev > 0 ? Math.max(4, Math.min(100, (p.prev / MAX) * 100)) : 0;
+              const isSelected = active === i;
+              const dimOthers = active !== null && !isSelected;
+
               return (
-                <div key={`bar-${p.year}-${p.month}`} className="flex-1 h-full flex items-end">
-                  <motion.div
-                    initial={reduced ? undefined : { scaleY: 0 }}
-                    animate={reduced ? undefined : { scaleY: 1 }}
-                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.03 * i }}
-                    className={`w-full rounded-full transition-colors duration-150 ${
-                      isHighlighted ? 'bg-text-primary' : 'bg-border-default'
-                    }`}
-                    style={{ height: `${pct}%`, transformOrigin: 'bottom' }}
-                  />
+                <div
+                  key={`bar-${p.year}-${p.month}`}
+                  className={`flex-1 h-full flex items-end justify-center transition-opacity duration-150 ${
+                    dimOthers ? 'cf-dash-col-dim' : ''
+                  }`}
+                >
+                  <div className="relative h-full w-full max-w-[36px] flex items-end justify-center">
+                    {shown.prev && prevPct > 0 && (
+                      <motion.div
+                        initial={reduced ? undefined : { scaleY: 0 }}
+                        animate={reduced ? undefined : { scaleY: 1 }}
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.02 * i }}
+                        className="cf-dash-hatch absolute inset-x-0 bottom-0 rounded-t-[10px] rounded-b-[4px]"
+                        style={{ height: `${prevPct}%`, transformOrigin: 'bottom' }}
+                      />
+                    )}
+                    {shown.now && (
+                      <motion.div
+                        initial={reduced ? undefined : { scaleY: 0 }}
+                        animate={reduced ? undefined : { scaleY: 1 }}
+                        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.03 * i }}
+                        className={`relative z-[1] w-full transition-colors duration-150 ${
+                          paidPct > 0
+                            ? `rounded-t-[10px] rounded-b-[4px] ${
+                                isSelected ? 'bg-btn-primary-bg' : 'bg-btn-primary-hover'
+                              }`
+                            : `h-[2px] rounded-full ${isSelected ? 'bg-text-primary' : 'bg-border-default'}`
+                        }`}
+                        style={paidPct > 0 ? { height: `${paidPct}%`, transformOrigin: 'bottom' } : { transformOrigin: 'bottom' }}
+                      />
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -177,27 +198,17 @@ export default function RevenueComparisonChart({
             aria-label={`Monthly revenue comparison chart from ${months[0]?.month} to ${last?.month}`}
             viewBox="0 0 600 200"
             preserveAspectRatio="none"
-            className="absolute inset-0 size-full overflow-visible"
+            className="pointer-events-none absolute inset-0 size-full overflow-visible"
           >
-            <path d="M0 0H600M0 50H600M0 100H600M0 150H600" fill="none" strokeWidth="1" vectorEffect="non-scaling-stroke" className="stroke-border-default/70" />
+            <path d="M0 0H600M0 50H600M0 100H600M0 150H600" fill="none" strokeWidth="1" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" className="stroke-border-default" />
             <path d="M0 200H600" fill="none" strokeWidth="1" vectorEffect="non-scaling-stroke" className="stroke-border-default" />
-            <path d={line('prev')} fill="none" strokeWidth="1.5" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" className="stroke-text-secondary/75 group-data-off-prev/plot:hidden" />
           </svg>
 
-          {/* End-of-line highlighted point */}
-          <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible group-data-off-now/plot:hidden">
-            <circle cx={left(months.length - 1)} cy={yAt(last.now)} r="4.5" strokeWidth="2" className="fill-accent-critical stroke-bg-surface-raised" />
-            <text
-              x={left(months.length - 1)}
-              y={yAt(last.now)}
-              dx="-10"
-              dy="-10"
-              textAnchor="end"
-              className="fill-text-primary text-xs font-semibold tabular-figures cf-dash-allo-inside group-has-[[data-active]]/plot:hidden"
-            >
-              {formatCompact(last.now)}
-            </text>
-          </svg>
+          {last && last.now > 0 && (
+            <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible group-data-off-now/plot:hidden">
+              <circle cx={left(months.length - 1)} cy={yAt(last.now)} r="4" strokeWidth="2" className="fill-accent-critical stroke-bg-surface-raised group-has-[[data-active]]/plot:hidden" />
+            </svg>
+          )}
 
           {/* Interactive Scrubbing Columns & Tooltip */}
           <RevenueScrubberColumns

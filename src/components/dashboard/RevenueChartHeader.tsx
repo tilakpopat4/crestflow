@@ -68,29 +68,25 @@ export const RevenueChartHeader: React.FC<RevenueChartHeaderProps> = ({
         </p>
       </div>
 
-      {/* Borderless G2 Series Toggles */}
+      {/* Distinct Series Legend Toggles (Paid vs Invoiced/Prev) */}
       <div role="group" aria-label="Series shown" className="cf-dash-seg-group inline-flex flex-wrap items-center gap-1">
         <button
           type="button"
           aria-pressed={shown.now}
           onClick={() => toggle('now')}
-          className="cf-dash-seg-pill cf-dash-allo-inside inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs font-medium whitespace-nowrap aria-[pressed=false]:line-through"
+          className="cf-dash-seg-pill cf-dash-seg-pill-now cf-dash-allo-inside inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs font-medium whitespace-nowrap aria-[pressed=false]:line-through"
         >
-          <span aria-hidden="true" className="flex size-3 shrink-0 items-center justify-center">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-current" />
-          </span>
-          <span>{seriesButtonLabel}</span>
+          <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-current" />
+          <span>Paid · {seriesButtonLabel}</span>
         </button>
 
         <button
           type="button"
           aria-pressed={shown.prev}
           onClick={() => toggle('prev')}
-          className="cf-dash-seg-pill cf-dash-allo-inside inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs font-medium whitespace-nowrap aria-[pressed=false]:line-through"
+          className="cf-dash-seg-pill cf-dash-seg-pill-prev cf-dash-allo-inside inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs font-medium whitespace-nowrap aria-[pressed=false]:line-through"
         >
-          <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center">
-            <span className="w-3.5 shrink-0 border-t-2 border-dashed border-current" />
-          </span>
+          <span aria-hidden="true" className="cf-dash-hatch h-2.5 w-2.5 shrink-0 rounded-[3px]" />
           <span>{hasPrevYearData ? 'Year before' : 'Invoiced'}</span>
         </button>
       </div>
