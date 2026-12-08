@@ -222,7 +222,7 @@ function AppWorkspace({
   const activeNavTab = isSupportingRoute ? ('' as any) : sidebarTab;
 
   return (
-    <div className="flex flex-col md:flex-row h-[100dvh] max-h-[100dvh] w-full bg-bg-app text-text-primary overflow-hidden font-sans relative">
+    <div className="flex flex-col h-[100dvh] max-h-[100dvh] w-full bg-bg-app text-text-primary overflow-hidden font-sans relative">
       <SidebarSwipeReveal isCollapsed={isSidebarCollapsed} onExpand={expandSidebar} />
 
       <Sidebar
@@ -236,10 +236,10 @@ function AppWorkspace({
         onOpenSubscriptionModal={openUpgrade}
         onRedirectToPricing={redirectPortfolioToPricing}
         isCollapsed={isSidebarCollapsed}
-        onCollapse={collapseSidebar}
+        onCollapse={toggleSidebar}
       />
 
-      <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative pb-16 md:pb-0 bg-bg-app">
+      <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative bg-bg-app">
         <GlobalHeader
           user={user}
           activeTab={activeNavTab}
