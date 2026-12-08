@@ -285,17 +285,24 @@ export async function requireEntitlement(request: Request, env: Env, nowMs = Dat
   if (!token) return { ok: false, response: errJson({ error: 'Authentication required.' }, 401) };
 
   let creds: ServiceAccountCredentials;
-  let user: VerifiedUser;
   try {
     creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
+  } catch (err: any) {
+    console.error('[entitlements] FIREBASE_SERVICE_ACCOUNT unavailable:', err?.message || err);
+    return { ok: false, response: errJson({ error: 'Authentication service is temporarily unavailable.' }, 503) };
+  }
+
+  let user: VerifiedUser;
+  try {
     user = getCachedVerifiedUser(request) || await verifyFirebaseIdToken(token, env.FIREBASE_PROJECT_ID || creds.project_id, env);
-  } catch (err) {
+  } catch (err: any) {
     if (err instanceof BlockedAccountError) {
       return { ok: false, response: errJson({ error: 'Account blocked' }, 403) };
     }
     if (err instanceof AccountStatusUnavailableError) {
       return { ok: false, response: errJson({ error: 'Account verification unavailable' }, 503) };
     }
+    console.warn('[entitlements] Token verification failed:', err?.message || err);
     return { ok: false, response: errJson({ error: 'Invalid or expired authentication token.' }, 401) };
   }
 

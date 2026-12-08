@@ -1,25 +1,17 @@
 import {
-  setDriveAccessToken,
-  getDriveAccessToken,
-  hasPersistedDriveConnection,
-  checkDriveConnectionStatus,
-  fetchServerDriveToken,
-  acquireDriveAccessToken,
-  disconnectGoogleDrive,
-  DriveConnectionStatus,
+  setDriveAccessToken, getDriveAccessToken, hasPersistedDriveConnection,
+  checkDriveConnectionStatus, fetchServerDriveToken, acquireDriveAccessToken,
+  disconnectGoogleDrive, DriveConnectionStatus,
 } from './driveAuth';
 import { getOrCreateWorkLogsFolder, clearWorkLogsFolderCache } from './driveFolder';
+import {
+  uploadFileInChunks, DriveSessionExpiredError, DriveUploadAuthError, parseDriveErrorDetail,
+} from './driveUploader';
 
 export {
-  setDriveAccessToken,
-  getDriveAccessToken,
-  hasPersistedDriveConnection,
-  checkDriveConnectionStatus,
-  fetchServerDriveToken,
-  acquireDriveAccessToken,
-  disconnectGoogleDrive,
-  getOrCreateWorkLogsFolder,
-  clearWorkLogsFolderCache,
+  setDriveAccessToken, getDriveAccessToken, hasPersistedDriveConnection,
+  checkDriveConnectionStatus, fetchServerDriveToken, acquireDriveAccessToken,
+  disconnectGoogleDrive, getOrCreateWorkLogsFolder, clearWorkLogsFolderCache,
 };
 export type { DriveConnectionStatus };
 
@@ -48,25 +40,18 @@ export interface MultiUploadProgress {
 export function extractDriveFileId(url: string | undefined | null): string | null {
   if (!url || typeof url !== 'string') return null;
   const trimmed = url.trim();
-
-  const dMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (dMatch && dMatch[1]) return dMatch[1];
-
-  const idMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (idMatch && idMatch[1]) return idMatch[1];
-
-  const openMatch = trimmed.match(/\/open\?id=([a-zA-Z0-9_-]+)/);
-  if (openMatch && openMatch[1]) return openMatch[1];
-
-  return null;
+  const match =
+    trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+    trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
+    trimmed.match(/\/open\?id=([a-zA-Z0-9_-]+)/);
+  return match?.[1] || null;
 }
 
 /**
  * Returns true if the URL is a Google Drive file link.
  */
 export function isGoogleDriveUrl(url: string | undefined | null): boolean {
-  if (!url || typeof url !== 'string') return false;
-  return url.includes('drive.google.com') || url.includes('docs.google.com');
+  return typeof url === 'string' && (url.includes('drive.google.com') || url.includes('docs.google.com'));
 }
 
 /**
@@ -103,6 +88,7 @@ async function initiateResumableUpload(file: File, token: string, folderId?: str
     'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,webViewLink',
     {
       method: 'POST',
+      mode: 'cors',
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json; charset=UTF-8',
@@ -115,35 +101,23 @@ async function initiateResumableUpload(file: File, token: string, folderId?: str
 }
 
 /**
- * Uploads a single file to Google Drive under the "Work Logs" folder.
+ * Starts a Google Drive resumable upload session with automatic 404/401/403 recovery.
  */
-export async function uploadFileToGoogleDrive(
+async function startUploadSession(
   file: File,
-  onProgress?: (percent: number) => void,
-  targetFolderId?: string
-): Promise<GoogleDriveUploadResult> {
-  let token = await acquireDriveAccessToken();
-
-  // Resolve dedicated "Work Logs" folder if none provided
-  let folderId = targetFolderId;
-  if (!folderId) {
-    try {
-      folderId = await getOrCreateWorkLogsFolder(token);
-    } catch (folderErr) {
-      console.warn('Could not auto-create Work Logs folder, uploading to root:', folderErr);
-    }
-  }
-
+  initialToken: string,
+  initialFolderId?: string
+): Promise<{ uploadUrl: string; token: string; folderId?: string }> {
+  let token = initialToken;
+  let folderId = initialFolderId;
   let initResponse = await initiateResumableUpload(file, token, folderId);
 
-  // Recover from stale/trashed "Work Logs" folder ID (404 File not found)
   if (initResponse.status === 404 && folderId) {
     clearWorkLogsFolderCache();
     folderId = await getOrCreateWorkLogsFolder(token).catch(() => undefined);
     initResponse = await initiateResumableUpload(file, token, folderId);
   }
 
-  // Recover from expired token (401) or missing drive.file scope (403 insufficient scope)
   let preReadErrText: string | null = null;
   if (initResponse.status === 401 || initResponse.status === 403) {
     const peekText = initResponse.status === 403 ? await initResponse.text().catch(() => '') : '';
@@ -164,14 +138,9 @@ export async function uploadFileToGoogleDrive(
 
   if (!initResponse.ok) {
     const errText = preReadErrText !== null ? preReadErrText : await initResponse.text().catch(() => '');
-    let cleanMessage = `Failed to initiate Google Drive upload session (${initResponse.status})`;
-    try {
-      const parsed = JSON.parse(errText);
-      if (parsed?.error?.message) cleanMessage = parsed.error.message;
-    } catch {
-      if (errText) cleanMessage += `: ${errText}`;
-    }
-    throw new Error(cleanMessage);
+    const detail = parseDriveErrorDetail(errText);
+    const message = detail || `Failed to initiate Google Drive upload session (${initResponse.status})`;
+    throw new Error(message);
   }
 
   const uploadUrl = initResponse.headers.get('Location');
@@ -179,57 +148,86 @@ export async function uploadFileToGoogleDrive(
     throw new Error('Google Drive API did not return an upload Location URL.');
   }
 
-  const uploadedFile = await new Promise<{ id: string; name: string; mimeType: string }>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('PUT', uploadUrl);
-    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+  return { uploadUrl, token, folderId };
+}
 
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable && onProgress) {
-        const percent = Math.min(99, Math.round((e.loaded / e.total) * 100));
-        onProgress(percent);
-      }
-    };
-
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          const res = JSON.parse(xhr.responseText);
-          if (onProgress) onProgress(100);
-          resolve(res);
-        } catch {
-          reject(new Error('Failed to parse Google Drive upload response'));
-        }
-      } else {
-        let detail = xhr.responseText;
-        try {
-          const parsed = JSON.parse(xhr.responseText);
-          if (parsed?.error?.message) detail = parsed.error.message;
-        } catch {
-          // Keep raw response text
-        }
-        reject(new Error(`Drive upload failed (${xhr.status}): ${detail || 'Unexpected response'}`));
-      }
-    };
-
-    xhr.onerror = () => reject(new Error('Network error occurred while uploading file to Google Drive.'));
-    xhr.send(file);
-  });
-
-  const fileId = uploadedFile.id;
-
-  try {
-    await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}/permissions`, {
+/**
+ * Grants anyone-with-link reader permissions on the uploaded file, refreshing token if a long upload expired it.
+ */
+async function grantPublicReadPermission(fileId: string, token: string): Promise<void> {
+  const endpoint = `https://www.googleapis.com/drive/v3/files/${fileId}/permissions`;
+  const makeRequest = (accessToken: string) =>
+    fetch(endpoint, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ role: 'reader', type: 'anyone' }),
     });
+
+  try {
+    const res = await makeRequest(token);
+    if (res.status === 401) {
+      const refreshed = await fetchServerDriveToken(true);
+      if (refreshed) await makeRequest(refreshed);
+    }
   } catch (permErr) {
     console.warn('Could not set public permissions on uploaded Drive file:', permErr);
   }
+}
+
+/**
+ * Uploads a single file to Google Drive under the "Work Logs" folder using chunked resumable uploads.
+ */
+export async function uploadFileToGoogleDrive(
+  file: File,
+  onProgress?: (percent: number) => void,
+  targetFolderId?: string
+): Promise<GoogleDriveUploadResult> {
+  let token = await acquireDriveAccessToken();
+  let folderId = targetFolderId;
+  if (!folderId) {
+    try {
+      folderId = await getOrCreateWorkLogsFolder(token);
+    } catch (folderErr) {
+      console.warn('Could not auto-create Work Logs folder, uploading to root:', folderErr);
+    }
+  }
+
+  let uploadedFile: { id: string; name: string; mimeType: string } | null = null;
+  const maxSessionAttempts = 2;
+
+  for (let sessionAttempt = 1; sessionAttempt <= maxSessionAttempts; sessionAttempt++) {
+    const session = await startUploadSession(file, token, folderId);
+    token = session.token;
+    folderId = session.folderId;
+
+    try {
+      uploadedFile = await uploadFileInChunks(file, session.uploadUrl, { onProgress });
+      break;
+    } catch (err) {
+      const isLastAttempt = sessionAttempt >= maxSessionAttempts;
+      if (err instanceof DriveSessionExpiredError && !isLastAttempt) {
+        onProgress?.(0);
+        continue;
+      }
+      if (err instanceof DriveUploadAuthError && !isLastAttempt) {
+        const refreshed = await fetchServerDriveToken(true);
+        token = refreshed || (await acquireDriveAccessToken(true));
+        onProgress?.(0);
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  if (!uploadedFile) {
+    throw new Error('Google Drive upload did not return file metadata.');
+  }
+
+  const fileId = uploadedFile.id;
+  await grantPublicReadPermission(fileId, token);
 
   return {
     fileId,
@@ -252,7 +250,7 @@ export async function uploadMultipleFilesToGoogleDrive(
 ): Promise<GoogleDriveUploadResult[]> {
   if (files.length === 0) return [];
 
-  let token = await acquireDriveAccessToken();
+  const token = await acquireDriveAccessToken();
   let folderId: string | undefined;
   try {
     folderId = await getOrCreateWorkLogsFolder(token);
@@ -262,14 +260,18 @@ export async function uploadMultipleFilesToGoogleDrive(
 
   const results: GoogleDriveUploadResult[] = [];
   const total = files.length;
+  const totalBytes = files.reduce((sum, item) => sum + Math.max(1, item.size), 0);
+  let completedBytes = 0;
 
   for (let i = 0; i < total; i++) {
     const file = files[i];
+    const fileWeight = Math.max(1, file.size);
     const result = await uploadFileToGoogleDrive(
       file,
       (percent) => {
         if (onProgress) {
-          const overall = Math.round(((i + percent / 100) / total) * 100);
+          const currentBytes = completedBytes + (fileWeight * percent) / 100;
+          const overall = Math.min(100, Math.round((currentBytes / totalBytes) * 100));
           onProgress({
             currentFileIndex: i,
             totalFiles: total,
@@ -281,6 +283,7 @@ export async function uploadMultipleFilesToGoogleDrive(
       },
       folderId
     );
+    completedBytes += fileWeight;
     results.push(result);
   }
 

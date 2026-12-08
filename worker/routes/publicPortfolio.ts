@@ -81,38 +81,21 @@ function projectWhitelistedProfile(raw: Record<string, any>, handle: string): Pu
   };
 }
 
-export async function resolveHandleByPortfolioId(
-  base: string,
-  token: string,
-  portfolioId: string,
-): Promise<string | null> {
-  if (!/^[a-zA-Z0-9_-]{12,64}$/.test(portfolioId)) return null;
-  const linkRes = await fetch(`${base}/portfolioLinks/${encodeURIComponent(portfolioId)}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!linkRes.ok) return null;
-  const linkDoc = (await linkRes.json()) as { fields?: Record<string, any> };
-  const handle = linkDoc.fields?.handle ? String(fromFirestoreValue(linkDoc.fields.handle)) : '';
-  return handle || null;
-}
-
 /**
- * GET /api/public/portfolio/:portfolioId
+ * GET /api/public/portfolio/:username
  * Edge-cached public endpoint returning only whitelisted portfolio fields, published works, and approved reviews.
- * Requires an unguessable portfolioId so usernames cannot be enumerated.
+ * Resolves strictly by validated lowercase alphanumeric portfolio username.
  */
-export async function handleGetPublicPortfolio(request: Request, env: Env, rawPortfolioId: string): Promise<Response> {
-  const portfolioId = rawPortfolioId.trim();
-  if (!/^[a-zA-Z0-9_-]{12,64}$/.test(portfolioId)) {
+export async function handleGetPublicPortfolio(request: Request, env: Env, rawUsername: string): Promise<Response> {
+  const check = validatePortfolioUsername(rawUsername);
+  if (!check.valid) {
     return jsonResponse({ error: 'Portfolio not found' }, 404, request, env);
   }
 
   const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
   const token = await getGoogleAccessToken(creds);
   const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
-
-  const handle = await resolveHandleByPortfolioId(base, token, portfolioId);
-  if (!handle) return jsonResponse({ error: 'Portfolio not found' }, 404, request, env);
+  const handle = check.handle;
 
   const profRes = await fetch(`${base}/publicProfiles/${encodeURIComponent(handle)}`, {
     headers: { Authorization: `Bearer ${token}` },

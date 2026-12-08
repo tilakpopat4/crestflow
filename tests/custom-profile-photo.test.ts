@@ -44,11 +44,11 @@ test('injectPersonalizedOnboardingMeta uses custom avatar HTTPS endpoint when cu
       isPublished: true,
       updatedAt: 1735000000000,
     },
-    'https://crestflow.space/portfolio/abc123def4567890',
-    'abc123def4567890',
+    'https://crestflow.space/portfolio/maya',
+    'maya',
   );
 
-  const expectedAvatarUrl = 'https://crestflow.space/api/public/portfolio/abc123def4567890/avatar?v=1735000000000';
+  const expectedAvatarUrl = 'https://crestflow.space/api/public/portfolio/maya/avatar?v=1735000000000';
   assert.match(html, new RegExp(`<meta property="og:image" content="${expectedAvatarUrl.replace('?', '\\?')}" />`));
   assert.match(html, new RegExp(`<meta property="og:image:secure_url" content="${expectedAvatarUrl.replace('?', '\\?')}" />`));
   assert.match(html, /<meta property="og:image:type" content="image\/jpeg" \/>/);
@@ -69,8 +69,8 @@ test('injectPersonalizedOnboardingMeta falls back to CrestFlow brand icon when n
       isPublished: true,
       updatedAt: 1735000000000,
     },
-    'https://crestflow.space/portfolio/abc123def4567890',
-    'abc123def4567890',
+    'https://crestflow.space/portfolio/maya',
+    'maya',
   );
 
   assert.match(htmlWithGooglePhotoOnly, /<meta property="og:image" content="https:\/\/crestflow\.space\/app_logo_icon\.png" \/>/);

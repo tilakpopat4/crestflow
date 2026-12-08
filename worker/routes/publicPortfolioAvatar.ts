@@ -2,21 +2,22 @@ import { Env } from '../types';
 import { jsonResponse } from './subscription';
 import { enforceNotBlocked } from '../auth';
 import { fromFirestoreValue, getGoogleAccessToken, parseServiceAccount, toFirestoreValue } from '../firestore';
-import { validatePortfolioUsername } from '../../src/shared/portfolioValidation';
+import { normalizePortfolioUsername, validatePortfolioUsername } from '../../src/shared/portfolioValidation';
 import { decodeBase64ToBytes, parseImageDataUrl } from '../../src/shared/avatarUtils';
+import { findOwnerPortfolioDoc } from './portfolioMigration';
 
 /**
- * GET /api/public/portfolio/:portfolioId/avatar
+ * GET /api/public/portfolio/:username/avatar
  * Serves a published portfolio owner's custom uploaded profile photo as raw HTTPS image bytes
  * so OpenGraph and Twitter Card social crawlers can display it in link previews.
  */
 export async function handleGetPublicPortfolioAvatar(
   request: Request,
   env: Env,
-  rawPortfolioId: string,
+  rawUsername: string,
 ): Promise<Response> {
-  const portfolioId = rawPortfolioId.trim();
-  if (!/^[a-zA-Z0-9_-]{12,64}$/.test(portfolioId) || !env.FIREBASE_SERVICE_ACCOUNT) {
+  const check = validatePortfolioUsername(rawUsername);
+  if (!check.valid || !env.FIREBASE_SERVICE_ACCOUNT) {
     return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
 
@@ -24,14 +25,7 @@ export async function handleGetPublicPortfolioAvatar(
     const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
     const token = await getGoogleAccessToken(creds);
     const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
-
-    const linkRes = await fetch(`${base}/portfolioLinks/${encodeURIComponent(portfolioId)}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!linkRes.ok) return new Response('Not found', { status: 404 });
-    const linkDoc = (await linkRes.json()) as { fields?: Record<string, any> };
-    const handle = linkDoc.fields?.handle ? String(fromFirestoreValue(linkDoc.fields.handle)) : '';
-    if (!handle) return new Response('Not found', { status: 404 });
+    const handle = check.handle;
 
     const profRes = await fetch(`${base}/publicProfiles/${encodeURIComponent(handle)}`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -75,8 +69,8 @@ export async function handleSyncPortfolioAvatar(request: Request, env: Env): Pro
   if (!env.FIREBASE_SERVICE_ACCOUNT) return jsonResponse({ error: 'Service unavailable' }, 503, request, env);
 
   const body = (await request.json().catch(() => ({}))) as { handle?: string; photoURL?: string };
-  const check = validatePortfolioUsername(String(body.handle || ''));
-  if (!check.valid) return jsonResponse({ error: check.error || 'Invalid handle' }, 400, request, env);
+  const rawHandle = String(body.handle || '').trim();
+  const normalizedCheck = validatePortfolioUsername(normalizePortfolioUsername(rawHandle));
 
   const rawPhoto = typeof body.photoURL === 'string' ? body.photoURL.trim() : '';
   const isAllowedPhoto =
@@ -89,18 +83,14 @@ export async function handleSyncPortfolioAvatar(request: Request, env: Env): Pro
 
   const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
   const saToken = await getGoogleAccessToken(creds);
-  const docUrl = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents/publicProfiles/${encodeURIComponent(check.handle)}`;
+  const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
 
-  const existingRes = await fetch(docUrl, { headers: { Authorization: `Bearer ${saToken}` } });
-  if (!existingRes.ok) {
+  const found = await findOwnerPortfolioDoc(base, saToken, user.uid, normalizedCheck.valid ? normalizedCheck.handle : undefined);
+  if (!found) {
     return jsonResponse({ success: true, synced: false }, 200, request, env);
   }
-  const existingDoc = (await existingRes.json()) as { fields?: Record<string, any> };
-  const existingUid = existingDoc.fields?.userId ? String(fromFirestoreValue(existingDoc.fields.userId)) : '';
-  if (existingUid && existingUid !== user.uid) {
-    return jsonResponse({ error: 'This handle belongs to another account.' }, 403, request, env);
-  }
 
+  const docUrl = `${base}/publicProfiles/${encodeURIComponent(found.handle)}`;
   const patchUrl = `${docUrl}?updateMask.fieldPaths=photoURL&updateMask.fieldPaths=updatedAt`;
   const patchRes = await fetch(patchUrl, {
     method: 'PATCH',

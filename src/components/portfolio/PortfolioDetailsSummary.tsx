@@ -51,6 +51,10 @@ export const PortfolioDetailsSummary: React.FC<PortfolioDetailsSummaryProps> = (
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="p-3.5 rounded-lg bg-bg-surface-raised space-y-1 sm:col-span-2 lg:col-span-3">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary block">Portfolio URL</span>
+            <span className="text-sm font-mono font-semibold text-text-primary block truncate">{portfolioUrl || 'Not configured'}</span>
+          </div>
           <div className="p-3.5 rounded-lg bg-bg-surface-raised space-y-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary block">Display Name</span>
             <span className="text-sm font-semibold text-text-primary block">{form.name || '—'}</span>

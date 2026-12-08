@@ -78,7 +78,7 @@ export const PortfolioSharePanel: React.FC<PortfolioSharePanelProps> = ({
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
-        {qrDataUrl && <img src={qrDataUrl} alt="Portfolio QR code" className="w-24 h-24 rounded-lg bg-pill-active-bg p-1" />}
+        {qrDataUrl && <img src={qrDataUrl} alt="Portfolio QR code" className="w-24 h-24 rounded-lg" />}
         <div className="space-y-1.5 text-xs text-text-secondary">
           <div className="flex items-center gap-1.5 text-text-primary font-medium">
             <BarChart3 size={14} /> Cookie-free weekly activity

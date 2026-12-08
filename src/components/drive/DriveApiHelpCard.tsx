@@ -139,17 +139,28 @@ export const DriveApiHelpCard: React.FC<DriveApiHelpCardProps> = ({
         <AlertCircle size={16} className="shrink-0 mt-0.5" />
         <div className="flex-1 leading-relaxed text-text-primary">{error}</div>
       </div>
-      <div className="flex items-center gap-2 pl-6">
+      <div className="flex flex-wrap items-center gap-2 pl-6">
         {!isUnauthorizedDomain && (
-          <button
-            type="button"
-            onClick={onConnectDrive}
-            disabled={isAuthorizing || isUploading}
-            className="px-3 py-1.5 bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
-          >
-            {isAuthorizing ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
-            <span>Reconnect Drive</span>
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={onRetryUpload}
+              disabled={isUploading || isAuthorizing}
+              className="px-3 py-1.5 bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
+            >
+              {isUploading ? <Loader2 size={12} className="animate-spin" /> : <UploadCloud size={12} />}
+              <span>Retry Upload</span>
+            </button>
+            <button
+              type="button"
+              onClick={onConnectDrive}
+              disabled={isAuthorizing || isUploading}
+              className="px-3 py-1.5 bg-bg-surface-raised text-text-primary border border-border-default rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
+            >
+              {isAuthorizing ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
+              <span>Reconnect Drive</span>
+            </button>
+          </>
         )}
         <button
           type="button"

@@ -57,7 +57,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         status: 204,
         headers: {
           'Access-Control-Allow-Origin': resolveCorsOrigin(request, env),
-          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-razorpay-signature',
           'Vary': 'Origin',
         },

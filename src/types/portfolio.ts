@@ -26,7 +26,6 @@ export interface PortfolioSocialLinks {
 export interface PublicPortfolioProfile {
   userId: string;
   username: string;
-  portfolioId?: string;
   isPublished: boolean;
   searchIndexable: boolean;
   themePreset: PortfolioThemePreset;

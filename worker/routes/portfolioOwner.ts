@@ -6,44 +6,26 @@ import { parsePortfolioMediaUrl, isAllowedImageUrl } from '../../src/shared/port
 import { sanitizePlainText, validatePortfolioUsername } from '../../src/shared/portfolioValidation';
 import { resolveAccessibleAccent } from '../../src/shared/portfolioContrast';
 import { PortfolioWorkItem, PublicPortfolioProfile } from '../../src/types/portfolio';
+import { findOwnerPortfolioDoc, migrateOwnerPortfolioHandle, syncProfileUsername } from './portfolioMigration';
 
 export async function handleGetOwnerPortfolio(request: Request, env: Env, url: URL): Promise<Response> {
   const gate = await requirePaidSubscription(request, env);
   if (!gate.ok) return gate.response;
   const user = gate.user;
 
-  const check = validatePortfolioUsername(url.searchParams.get('handle') || '');
-  if (!check.valid) return jsonResponse({ error: check.error || 'Invalid handle' }, 400, request, env);
-
+  const rawHandle = (url.searchParams.get('handle') || '').trim();
   const creds = gate.creds;
   const saToken = await getGoogleAccessToken(creds);
   const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
 
-  const [profRes, worksRes] = await Promise.all([
-    fetch(`${base}/publicProfiles/${encodeURIComponent(check.handle)}`, { headers: { Authorization: `Bearer ${saToken}` } }),
-    fetch(`${base}/publicProfiles/${encodeURIComponent(check.handle)}/works?pageSize=100`, { headers: { Authorization: `Bearer ${saToken}` } }),
-  ]);
-
-  let profile: PublicPortfolioProfile | null = null;
-  if (profRes.ok) {
-    const doc = (await profRes.json()) as { fields?: Record<string, any> };
-    if (doc.fields) {
-      const raw: Record<string, any> = {};
-      for (const [k, v] of Object.entries(doc.fields)) raw[k] = fromFirestoreValue(v);
-      if (raw.userId && raw.userId !== user.uid) {
-        return jsonResponse({ error: 'This handle belongs to another account.' }, 403, request, env);
-      }
-      if (!raw.portfolioId) {
-        const newId = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
-        raw.portfolioId = newId;
-        await Promise.all([
-          setFirestoreDoc(creds, `publicProfiles/${check.handle}`, { ...raw, portfolioId: newId }),
-          setFirestoreDoc(creds, `portfolioLinks/${newId}`, { handle: check.handle, userId: user.uid, updatedAt: Date.now() }),
-        ]);
-      }
-      profile = raw as PublicPortfolioProfile;
-    }
+  const found = await findOwnerPortfolioDoc(base, saToken, user.uid, rawHandle || undefined);
+  if (!found) {
+    return jsonResponse({ success: true, profile: null, works: [], handle: '' }, 200, request, env);
   }
+
+  const worksRes = await fetch(`${base}/publicProfiles/${encodeURIComponent(found.handle)}/works?pageSize=100`, {
+    headers: { Authorization: `Bearer ${saToken}` },
+  });
 
   const works: PortfolioWorkItem[] = [];
   if (worksRes.ok) {
@@ -57,16 +39,24 @@ export async function handleGetOwnerPortfolio(request: Request, env: Env, url: U
     works.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }
 
-  return jsonResponse({ success: true, profile, works }, 200, request, env);
+  const { portfolioId: _legacyId, ...profileFields } = found.raw;
+  const profile: PublicPortfolioProfile = {
+    ...(profileFields as PublicPortfolioProfile),
+    username: String(found.raw.username || found.handle),
+  };
+
+  return jsonResponse({ success: true, profile, works, handle: found.handle }, 200, request, env);
 }
 
 export async function handleSaveOwnerPortfolio(request: Request, env: Env): Promise<Response> {
   const gate = await requirePaidSubscription(request, env);
   if (!gate.ok) return gate.response;
 
-  const body = (await request.json().catch(() => ({}))) as Partial<PublicPortfolioProfile>;
+  const body = (await request.json().catch(() => ({}))) as Partial<PublicPortfolioProfile> & {
+    previousHandle?: string;
+  };
   const check = validatePortfolioUsername(String(body.username || ''));
-  if (!check.valid) return jsonResponse({ error: check.error || 'Invalid handle' }, 400, request, env);
+  if (!check.valid) return jsonResponse({ error: check.error || 'Invalid portfolio username.' }, 400, request, env);
 
   if (body.coverImageUrl && !isAllowedImageUrl(body.coverImageUrl)) {
     return jsonResponse({ error: 'Cover image must be an allowlisted HTTPS image host.' }, 400, request, env);
@@ -74,7 +64,6 @@ export async function handleSaveOwnerPortfolio(request: Request, env: Env): Prom
 
   const saToken = await getGoogleAccessToken(gate.creds);
   const base = `https://firestore.googleapis.com/v1/projects/${gate.creds.project_id}/databases/(default)/documents`;
-  let existingPortfolioId = '';
   const existingRes = await fetch(`${base}/publicProfiles/${encodeURIComponent(check.handle)}`, {
     headers: { Authorization: `Bearer ${saToken}` },
   });
@@ -82,19 +71,16 @@ export async function handleSaveOwnerPortfolio(request: Request, env: Env): Prom
     const doc = (await existingRes.json()) as { fields?: Record<string, any> };
     const existingUid = doc.fields?.userId ? fromFirestoreValue(doc.fields.userId) : null;
     if (existingUid && existingUid !== gate.user.uid) {
-      return jsonResponse({ error: 'This handle belongs to another account.' }, 403, request, env);
+      return jsonResponse({ error: 'This portfolio username is already taken. Please choose another.' }, 409, request, env);
     }
-    existingPortfolioId = doc.fields?.portfolioId ? String(fromFirestoreValue(doc.fields.portfolioId)) : '';
   }
 
-  const portfolioId = existingPortfolioId || crypto.randomUUID().replace(/-/g, '').slice(0, 16);
   const preset = 'studio_dark';
   const { accent } = resolveAccessibleAccent('#2563EB', preset);
 
   const cleanDoc: PublicPortfolioProfile = {
     userId: gate.user.uid,
     username: check.handle,
-    portfolioId,
     isPublished: body.isPublished === true,
     searchIndexable: body.searchIndexable === true,
     themePreset: preset,
@@ -124,11 +110,30 @@ export async function handleSaveOwnerPortfolio(request: Request, env: Env): Prom
     updatedAt: Date.now(),
   };
 
-  await Promise.all([
-    setFirestoreDoc(gate.creds, `publicProfiles/${check.handle}`, cleanDoc),
-    setFirestoreDoc(gate.creds, `portfolioLinks/${portfolioId}`, { handle: check.handle, userId: gate.user.uid, updatedAt: Date.now() }),
-  ]);
+  await setFirestoreDoc(gate.creds, `publicProfiles/${check.handle}`, cleanDoc);
+
+  if (typeof body.previousHandle === 'string' && body.previousHandle.trim()) {
+    await migrateOwnerPortfolioHandle(gate.creds, base, saToken, gate.user.uid, body.previousHandle, check.handle);
+  }
+  await syncProfileUsername(base, saToken, gate.user.uid, check.handle);
+
   return jsonResponse({ success: true, profile: cleanDoc }, 200, request, env);
+}
+
+async function assertPortfolioHandleOwned(
+  creds: ReturnType<typeof parseServiceAccount>,
+  handle: string,
+  uid: string,
+): Promise<boolean> {
+  const saToken = await getGoogleAccessToken(creds);
+  const base = `https://firestore.googleapis.com/v1/projects/${creds.project_id}/databases/(default)/documents`;
+  const existingRes = await fetch(`${base}/publicProfiles/${encodeURIComponent(handle)}`, {
+    headers: { Authorization: `Bearer ${saToken}` },
+  });
+  if (!existingRes.ok) return true;
+  const doc = (await existingRes.json()) as { fields?: Record<string, any> };
+  const existingUid = doc.fields?.userId ? fromFirestoreValue(doc.fields.userId) : null;
+  return !existingUid || existingUid === uid;
 }
 
 export async function handleSaveOwnerWork(request: Request, env: Env): Promise<Response> {
@@ -138,6 +143,10 @@ export async function handleSaveOwnerWork(request: Request, env: Env): Promise<R
   const body = (await request.json().catch(() => ({}))) as { handle?: string; work?: Partial<PortfolioWorkItem> };
   const check = validatePortfolioUsername(String(body.handle || ''));
   if (!check.valid) return jsonResponse({ error: check.error || 'Invalid handle' }, 400, request, env);
+
+  if (!(await assertPortfolioHandleOwned(gate.creds, check.handle, gate.user.uid))) {
+    return jsonResponse({ error: 'This handle belongs to another account.' }, 403, request, env);
+  }
 
   const w = body.work || {};
   const parsed = parsePortfolioMediaUrl(String(w.mediaUrl || ''));
@@ -177,6 +186,10 @@ export async function handleDeleteOwnerWork(request: Request, env: Env, url: URL
 
   const check = validatePortfolioUsername(url.searchParams.get('handle') || '');
   if (!check.valid) return jsonResponse({ error: check.error || 'Invalid handle' }, 400, request, env);
+
+  if (!(await assertPortfolioHandleOwned(gate.creds, check.handle, gate.user.uid))) {
+    return jsonResponse({ error: 'This handle belongs to another account.' }, 403, request, env);
+  }
 
   const saToken = await getGoogleAccessToken(gate.creds);
   const docUrl = `https://firestore.googleapis.com/v1/projects/${gate.creds.project_id}/databases/(default)/documents/publicProfiles/${encodeURIComponent(check.handle)}/works/${encodeURIComponent(workId)}`;

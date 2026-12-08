@@ -64,7 +64,7 @@ export function isKnownAppRoute(pathname: string): boolean {
   ]);
 
   if (known.has(clean)) return true;
-  if (/^\/portfolio\/[a-z0-9_-]{12,64}$/.test(clean)) return true;
+  if (extractOnboardingHandle(pathname)) return true;
   if (/^\/invoice\/[a-z0-9_-]+$/i.test(clean)) return true;
   return false;
 }
@@ -122,7 +122,7 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.googletagmanager.com https://checkout.razorpay.com https://challenges.cloudflare.com",
       "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://*.firebaseapp.com https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
-      "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://api.razorpay.com https://lumberjack.razorpay.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
+      "connect-src 'self' https://*.googleapis.com https://*.googleusercontent.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://api.razorpay.com https://lumberjack.razorpay.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
       "img-src 'self' data: blob: https://*.googleusercontent.com https://firebasestorage.googleapis.com https://i.ytimg.com https://i.vimeocdn.com https://vumbnail.com https://drive.google.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
       "media-src 'self' https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh blob: data:",
       "object-src 'none'",
@@ -154,16 +154,16 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
       } catch {}
     }
 
-    const portfolioId = extractOnboardingHandle(url.pathname);
-    if (portfolioId) {
+    const portfolioUsername = extractOnboardingHandle(url.pathname);
+    if (portfolioUsername) {
       try {
         const rawHtml = await response.text();
-        const profile = await fetchFreelancerPublicMeta(portfolioId, env);
+        const profile = await fetchFreelancerPublicMeta(portfolioUsername, env);
         if (profile && profile.isPublished) {
           if (!profile.searchIndexable) {
             headers.set('X-Robots-Tag', 'noindex, nofollow');
           }
-          const personalizedHtml = injectPersonalizedOnboardingMeta(rawHtml, profile, `${url.origin}/portfolio/${portfolioId}`, portfolioId);
+          const personalizedHtml = injectPersonalizedOnboardingMeta(rawHtml, profile, `${url.origin}/portfolio/${portfolioUsername}`, portfolioUsername);
           headers.set('Content-Type', 'text/html; charset=utf-8');
           return new Response(personalizedHtml, { status: 200, statusText: 'OK', headers });
         }

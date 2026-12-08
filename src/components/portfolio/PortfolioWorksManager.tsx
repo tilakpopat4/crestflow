@@ -7,6 +7,7 @@ import { parsePortfolioMediaUrl } from '../../shared/portfolioEmbeds';
 import { sanitizePlainText } from '../../shared/portfolioValidation';
 import { getAvailableServiceOptions, normalizeServiceKey } from '../../shared/portfolioServiceTabs';
 import { safeReadJson } from '../../lib/safeJson';
+import { fetchPortfolioApiWithAuth } from '../../lib/portfolioApi';
 import { MediaKindOverride, probeDriveIsImage, resolveAutoPortrait, resolveWorkMediaChoice } from './portfolioMediaHelpers';
 
 interface PortfolioWorksManagerProps {
@@ -105,11 +106,10 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
 
     setSaving(true);
     try {
-      const token = await user.getIdToken();
       let meta: { thumbnailUrl?: string; mediaType?: PortfolioMediaType; embedUrl?: string } | undefined;
-      const metaRes = await fetch('/api/portfolio/work-metadata', {
+      const metaRes = await fetchPortfolioApiWithAuth(user, '/api/portfolio/work-metadata', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mediaUrl: parsed.mediaUrl }),
       });
       if (metaRes.ok) {
@@ -225,7 +225,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
           </label>
         )}
 
-        {error && <p className="text-xs text-accent-critical-critical">{error}</p>}
+        {error && <p role="alert" className="text-xs text-accent-critical">{error}</p>}
 
         <div className="flex items-center gap-2">
           <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 cursor-pointer transition-colors disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg">
@@ -267,7 +267,7 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
               <button type="button" onClick={() => void moveItem(i, -1)} disabled={i === 0} aria-label="Move up" className="p-1.5 rounded bg-bg-surface-raised text-text-secondary disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg border-0 cursor-pointer"><ArrowUp size={13} /></button>
               <button type="button" onClick={() => void moveItem(i, 1)} disabled={i === works.length - 1} aria-label="Move down" className="p-1.5 rounded bg-bg-surface-raised text-text-secondary disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg border-0 cursor-pointer"><ArrowDown size={13} /></button>
               <button type="button" onClick={() => handleEdit(w)} className="px-[11px] py-[5px] rounded text-xs bg-bg-surface-raised hover:bg-btn-secondary-hover text-text-primary border-0 cursor-pointer">Edit</button>
-              <button type="button" onClick={() => onDeleteWork(w.id)} aria-label="Delete work" className="p-1.5 rounded bg-bg-surface-raised text-accent-critical-critical border-0 cursor-pointer"><Trash2 size={13} /></button>
+              <button type="button" onClick={() => onDeleteWork(w.id)} aria-label="Delete work" className="p-1.5 rounded bg-bg-surface-raised text-accent-critical border-0 cursor-pointer"><Trash2 size={13} /></button>
             </div>
           </div>
         ))}

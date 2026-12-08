@@ -6,10 +6,12 @@ import {
   PublicPortfolioProfile,
 } from '../../types/portfolio';
 import { ALLOWED_CTA_LABELS, sanitizePlainText } from '../../shared/portfolioValidation';
+import { PortfolioUsernameField } from './PortfolioUsernameField';
 
 interface PortfolioIdentityFormProps {
   form: PublicPortfolioProfile;
   setForm: React.Dispatch<React.SetStateAction<PublicPortfolioProfile>>;
+  savedHandle?: string;
   skillsText: string;
   setSkillsText: (v: string) => void;
   highlightsText: string;
@@ -21,6 +23,7 @@ interface PortfolioIdentityFormProps {
 export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
   form,
   setForm,
+  savedHandle,
   skillsText,
   setSkillsText,
   highlightsText,
@@ -34,6 +37,11 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
   return (
     <div className="p-5 rounded-xl bg-bg-surface border border-border-default space-y-4">
       <h2 className="text-base font-semibold">Portfolio Details</h2>
+      <PortfolioUsernameField
+        value={form.username}
+        savedHandle={savedHandle}
+        onChange={(nextUsername) => setForm({ ...form, username: nextUsername })}
+      />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input type="text" placeholder="Display name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
         <input type="text" placeholder="Job title" value={form.jobTitle} onChange={(e) => setForm({ ...form, jobTitle: e.target.value })} className={inputCls} />
