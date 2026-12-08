@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 describe('Visual & Copy Fixes Verification Suite', () => {
-  it('1. Logo Pro Badge: Sidebar and GlobalHeader render separate styled PRO badge without clipping', () => {
+  it('1. Logo Pro Badge: GlobalHeader renders separate styled PRO badge without clipping and floating dock omits logo', () => {
     const sidebarPath = path.resolve(__dirname, '../src/components/Sidebar.tsx');
     const headerPath = path.resolve(__dirname, '../src/components/GlobalHeader.tsx');
 
@@ -19,9 +19,9 @@ describe('Visual & Copy Fixes Verification Suite', () => {
     assert.ok(!sidebarContent.includes('<>CrestFlow<span'), 'Sidebar must not concatenate raw CrestFlowPro');
     assert.ok(!headerContent.includes('<>CrestFlow<span'), 'GlobalHeader must not concatenate raw CrestFlowPro');
 
-    // Both files render CrestFlow BrandWordmark and dedicated BrandProLogo for active subscribers
-    assert.ok(sidebarContent.includes('BrandWordmark') && sidebarContent.includes('CrestFlow') && sidebarContent.includes('BrandProLogo'));
+    // GlobalHeader renders CrestFlow BrandWordmark and dedicated BrandProLogo; floating dock omits brand logos
     assert.ok(headerContent.includes('BrandWordmark') && headerContent.includes('CrestFlow') && headerContent.includes('BrandProLogo'));
+    assert.ok(!sidebarContent.includes('BrandWordmark') && !sidebarContent.includes('BrandProLogo'));
   });
 
   it('2. Dark Chart Theme: Dashboard chart components enforce dark theme tokens', () => {

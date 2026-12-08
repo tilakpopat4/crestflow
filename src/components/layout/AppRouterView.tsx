@@ -85,7 +85,7 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className="flex-1 overflow-y-auto overflow-x-hidden relative flex flex-col">
+    <div className="flex-1 overflow-y-auto overflow-x-hidden relative flex flex-col pb-24">
       <div className="flex-1 flex flex-col">
         <ErrorBoundary
           fallbackTitle="Unable to display this view"

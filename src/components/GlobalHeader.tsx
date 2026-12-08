@@ -75,7 +75,7 @@ export default function GlobalHeader({
   return (
     <header className="sticky top-0 z-30 bg-bg-app border-b border-border-default px-4 sm:px-8 lg:px-12 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 md:py-3 transition-colors duration-150">
       <div className="max-w-7xl mx-auto flex flex-wrap md:flex-nowrap items-center gap-x-2.5 gap-y-2.5 md:gap-3">
-        <div className="flex items-center gap-2 md:hidden shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {access.state === 'active' || access.state === 'grace' || access.isLifetime ? (
             <BrandProLogo className="h-[24px]" />
           ) : (
