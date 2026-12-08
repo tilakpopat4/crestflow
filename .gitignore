@@ -17,3 +17,5 @@ client_secret*.json
 .agent/
 scripts/out/
 .wrangler/
+bun.lock
+bun.lockb
