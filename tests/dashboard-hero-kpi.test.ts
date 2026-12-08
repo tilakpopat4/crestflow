@@ -59,4 +59,13 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     assert.ok(chartEmpty.includes('cf-dash-hatch') && chartEmpty.includes('cf-dash-hero-title'), 'Chart empty state uses hatched bars and hero heading');
     assert.ok(recent.includes('cf-dash-surface-card') && recent.includes('cf-dash-allo-num'), 'Recent Invoices uses G2 card and Allo numerals');
   });
+
+  it('5. Minimalist Revenue chart strips extra footer/toggle chrome and animates on click', () => {
+    const chart = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/RevenueComparisonChart.tsx'), 'utf8');
+    const header = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/RevenueChartHeader.tsx'), 'utf8');
+
+    assert.ok(!chart.includes('View table') && !chart.includes('Net of refunds'), 'Redundant chart footer chrome removed');
+    assert.ok(!header.includes('Series shown'), 'Redundant toggle buttons removed from header');
+    assert.ok(chart.includes('handleBarClick') && chart.includes('handleReplay'), 'Bars and header animate on click');
+  });
 });
