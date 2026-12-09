@@ -95,17 +95,35 @@ describe('CrestFlow Onboarding Gemini Chatbot', () => {
     assert.ok(invoicePrompts.some((q) => q.toLowerCase().includes('upi')));
   });
 
-  it('hides chat widget on client-facing public links and admin pages, shows on user screens', () => {
-    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/portfolio/rahul99')), true);
-    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/invoice/inv_12345')), true);
-    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/', '?feedback=true')), true);
-    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/admin')), true);
-    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/404')), true);
+  it('shows chat widget only inside the signed-in workspace tool and hides on landing, login, pricing, legal, admin, and public links', () => {
+    // Hidden on all unauthenticated / landing / auth pages
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/'), false), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/landing'), false), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/login'), false), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/signup'), false), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/pricing'), false), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/dashboard'), false), true);
 
-    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/')), false);
-    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/pricing')), false);
-    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/dashboard')), false);
-    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/portfolio')), false);
+    // Hidden even when signed in on non-tool pages (auth, promo, pricing, legal, admin, public links, 404)
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/login'), true), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/landing'), true), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/pricing'), true), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/privacy'), true), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/terms'), true), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/contact'), true), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/portfolio/rahul99'), true), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/invoice/inv_12345'), true), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/', '?feedback=true'), true), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/admin'), true), true);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/404'), true), true);
+
+    // Visible only inside signed-in workspace tool routes
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/dashboard'), true), false);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/clients'), true), false);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/work'), true), false);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/invoices'), true), false);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/portfolio'), true), false);
+    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/profile'), true), false);
 
     assert.strictEqual(resolveGuideContextRoute(resolveRoute('/'), false), 'landing');
     assert.strictEqual(resolveGuideContextRoute(resolveRoute('/signup'), false), 'auth');

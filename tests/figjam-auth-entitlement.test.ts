@@ -99,4 +99,23 @@ describe('FigJam Auth & Entitlement Flow', () => {
     const parsed = parseServiceAccount(`\uFEFF  ${valid}\r\n`);
     assert.equal(parsed.project_id, 'crestflow-beta-2026');
   });
+
+  it('7. parseServiceAccount tolerates base64, double-encoded, single-quoted, and raw-newline secrets', () => {
+    const obj = {
+      type: 'service_account',
+      project_id: 'crestflow-92e2b',
+      client_email: 'sa@crestflow-92e2b.iam.gserviceaccount.com',
+      private_key: '-----BEGIN PRIVATE KEY-----\nABC\n-----END PRIVATE KEY-----\n',
+    };
+    const valid = JSON.stringify(obj);
+
+    assert.equal(parseServiceAccount(Buffer.from(valid, 'utf8').toString('base64')).project_id, 'crestflow-92e2b');
+    assert.equal(parseServiceAccount(JSON.stringify(valid)).project_id, 'crestflow-92e2b');
+    assert.equal(parseServiceAccount(`'${valid}'`).project_id, 'crestflow-92e2b');
+
+    const rawNewlineJson = `{"project_id":"crestflow-92e2b","client_email":"sa@crestflow-92e2b.iam.gserviceaccount.com","private_key":"-----BEGIN PRIVATE KEY-----\nABC\n-----END PRIVATE KEY-----\n"}`;
+    const parsedRaw = parseServiceAccount(rawNewlineJson);
+    assert.equal(parsedRaw.project_id, 'crestflow-92e2b');
+    assert.ok(parsedRaw.private_key.includes('\nABC\n'));
+  });
 });
