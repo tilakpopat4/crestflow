@@ -17,23 +17,25 @@ export function DashboardOverviewHero({
 }: DashboardOverviewHeroProps) {
   const reduced = useReducedMotion();
 
+  if (!hasLegacyLocalData) {
+    return <h1 className="sr-only text-2xl sm:text-3xl font-normal text-text-primary">Dashboard</h1>;
+  }
+
   return (
     <div className="flex items-center justify-between gap-3">
       <h1 className="sr-only text-2xl sm:text-3xl font-normal text-text-primary">Dashboard</h1>
 
-      {hasLegacyLocalData && (
-        <motion.button
-          type="button"
-          whileHover={reduced ? undefined : { y: -1, scale: 1.02 }}
-          whileTap={reduced ? undefined : { scale: 0.97 }}
-          onClick={onMigrateLocalData}
-          className="cf-dash-pill-secondary cf-dash-allo-inside px-3.5 py-2 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
-          title="Migrate local storage backup into your cloud workspace"
-        >
-          <UploadCloud size={14} strokeWidth={1.75} />
-          <span>Migrate Local Data</span>
-        </motion.button>
-      )}
+      <motion.button
+        type="button"
+        whileHover={reduced ? undefined : { y: -1, scale: 1.02 }}
+        whileTap={reduced ? undefined : { scale: 0.97 }}
+        onClick={onMigrateLocalData}
+        className="cf-dash-pill-secondary cf-dash-allo-inside px-3.5 py-2 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+        title="Migrate local storage backup into your cloud workspace"
+      >
+        <UploadCloud size={14} strokeWidth={1.75} />
+        <span>Migrate Local Data</span>
+      </motion.button>
     </div>
   );
 }

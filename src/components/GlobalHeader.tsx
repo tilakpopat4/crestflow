@@ -87,7 +87,7 @@ export default function GlobalHeader({
   };
 
   return (
-    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 sm:px-6 lg:px-8 pt-[max(env(safe-area-inset-top),0.85rem)] pb-2 transition-colors duration-150">
+    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 sm:px-6 lg:px-8 pt-[max(env(safe-area-inset-top),0.65rem)] pb-0.5 transition-colors duration-150">
       <div className="w-full flex items-center justify-between gap-2.5 sm:gap-3">
         <div className="pointer-events-auto flex items-center shrink-0">
           <CrestFlowGlassLogo onClick={() => setActiveTab("dashboard")} />
