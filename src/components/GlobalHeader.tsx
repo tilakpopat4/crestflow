@@ -15,6 +15,7 @@ import JourneyStatusPopover from "./header/JourneyStatusPopover";
 import { ExpandableSearchPill } from "./header/ExpandableSearchPill";
 import { useTrialEndingNotifier } from "../hooks/useTrialEndingNotifier";
 import { resolveUserAvatarUrl } from "../shared/avatarUtils";
+import { useViewportScale } from "../lib/viewportScale";
 import { CrestFlowGlassLogo } from "./ui/liquid-glass-logo-reveal";
 import "./ui/bubble-dock-nav.css";
 import "./header/floating-top-bar.css";
@@ -54,6 +55,7 @@ export default function GlobalHeader({
   onLogout,
   onNavigateToPricing,
 }: GlobalHeaderProps) {
+  useViewportScale(true);
   const reduced = useReducedMotion();
   const journey = calculateWorkJourney(profile?.freelanceStartDate);
   const avatarUrl = resolveUserAvatarUrl(profile?.photoURL, user?.photoURL);
@@ -85,8 +87,8 @@ export default function GlobalHeader({
   };
 
   return (
-    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 sm:px-8 lg:px-12 pt-[max(env(safe-area-inset-top),0.85rem)] pb-2 transition-colors duration-150">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-2.5 sm:gap-3">
+    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 sm:px-6 lg:px-8 pt-[max(env(safe-area-inset-top),0.85rem)] pb-2 transition-colors duration-150">
+      <div className="w-full flex items-center justify-between gap-2.5 sm:gap-3">
         <div className="pointer-events-auto flex items-center shrink-0">
           <CrestFlowGlassLogo onClick={() => setActiveTab("dashboard")} />
           <span className="sr-only">CrestFlow</span>

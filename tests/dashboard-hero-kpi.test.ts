@@ -2,11 +2,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
+import { computeViewportScale } from '../src/lib/viewportScale';
 
 const ROOT = process.cwd();
 
 describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
   const files = [
+    'src/lib/viewportScale.ts',
     'src/components/GlobalHeader.tsx',
     'src/components/header/ExpandableSearchPill.tsx',
     'src/components/header/JourneyStatusPopover.tsx',
@@ -82,6 +84,27 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     assert.ok(header.includes('Issue Invoice') && header.includes('handleIssueInvoice'), 'Header renders floating Issue Invoice G2 pill');
     assert.ok(searchPill.includes('isExpanded') && searchPill.includes('useReducedMotion'), 'Search pill expands smoothly with reduced-motion support');
     assert.ok(streak.includes('StreakBadge') && streak.includes('cf-top-bubble'), 'Streak badge uses Trophy StreakBadge and G2 floating bubble styling');
+    assert.ok(header.includes('w-full flex items-center justify-between'), 'Header spans full viewport width so logo pins flush left');
     assert.ok(topCss.includes('corner-shape: superellipse(1.5)') && topCss.includes('border: 0'), 'Floating top controls use borderless G2 superellipse curvature');
+  });
+
+  it('6. Dynamic JS viewportScale scales desktop root zoom proportionally without altering mobile screens', () => {
+    const mobile = computeViewportScale(390, 844);
+    assert.strictEqual(mobile.isScaled, false);
+    assert.strictEqual(mobile.scale, 1);
+
+    const laptop = computeViewportScale(1280, 720);
+    assert.strictEqual(laptop.isScaled, true);
+    assert.ok(laptop.scale >= 0.86 && laptop.scale <= 1.0);
+
+    const fhd = computeViewportScale(1920, 1080);
+    assert.strictEqual(fhd.isScaled, true);
+    assert.ok(fhd.scale > 1.25 && fhd.rootFontPx > 20);
+
+    const qhd = computeViewportScale(2560, 1440);
+    assert.ok(qhd.scale > 1.65 && qhd.scale <= 1.85);
+
+    const headerSrc = fs.readFileSync(path.join(ROOT, 'src/components/GlobalHeader.tsx'), 'utf8');
+    assert.ok(headerSrc.includes('useViewportScale('), 'Workspace header must activate useViewportScale');
   });
 });

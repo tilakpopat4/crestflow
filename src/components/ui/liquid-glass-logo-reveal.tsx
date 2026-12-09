@@ -207,7 +207,7 @@ export function CrestFlowGlassLogo({ onClick }: { onClick?: () => void }) {
         keepPlate
         loop={false}
         speed={1.25}
-        tileSize={88}
+        tileSize={180}
         logoScale={0.78}
         finalScale={0.86}
         tileRatio={0.86}

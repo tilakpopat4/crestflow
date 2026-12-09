@@ -141,7 +141,7 @@ export default function DashboardTab({
   const modalInv = invoices.find((i) => i.id === paymentModalState.invoiceId);
 
   return (
-    <div className="p-4 md:p-8 lg:px-12 lg:py-8 max-w-7xl mx-auto space-y-6 w-full min-w-0">
+    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 w-full min-w-0">
       <DashboardOverviewHero
         hasLegacyLocalData={Boolean(localStorage.getItem('clients') || localStorage.getItem('monthlyWork'))}
         onMigrateLocalData={() => {
