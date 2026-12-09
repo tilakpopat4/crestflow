@@ -10,7 +10,7 @@ const config: CapacitorConfig = {
     allowNavigation: [
       'crestflow.space',
       '*.crestflow.space',
-      'crestflow-14f4b.firebaseapp.com',
+      'crestflow-92e2b.firebaseapp.com',
       'accounts.google.com',
       '*.googleapis.com',
       'api.razorpay.com',

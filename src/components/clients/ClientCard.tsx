@@ -18,6 +18,7 @@ interface ClientCardProps {
   onCloseClient: (client: Client) => void;
   onReopenClient: (client: Client) => void;
   onDeleteClient: (clientId: string, clientName: string) => void;
+  adminClientCode?: string;
 }
 
 export const ClientCard: React.FC<ClientCardProps> = ({
@@ -31,6 +32,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
   onCloseClient,
   onReopenClient,
   onDeleteClient,
+  adminClientCode,
 }) => {
   const formattedPrevDate =
     client.lastPaymentDate && !isNaN(new Date(client.lastPaymentDate).getTime())
@@ -81,7 +83,14 @@ export const ClientCard: React.FC<ClientCardProps> = ({
               >
                 {client.name}
               </h3>
-              <p className="text-[11px] text-text-secondary font-mono truncate">ID: {client.id.split('-')[0]}</p>
+              {adminClientCode && (
+                <p
+                  className="text-[11px] text-text-secondary font-mono tabular-nums truncate"
+                  title={`Client ID: ${adminClientCode}`}
+                >
+                  {adminClientCode}
+                </p>
+              )}
             </div>
           </div>
 

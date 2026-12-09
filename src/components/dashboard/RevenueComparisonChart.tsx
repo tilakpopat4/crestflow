@@ -58,6 +58,7 @@ export function RevenueComparisonChart({
 
   const [pinned, setPinned] = useState<number>(defaultPinned);
   const [shown, setShown] = useState<number>(defaultPinned);
+  const [showTooltip, setShowTooltip] = useState(false);
   const [capKey, setCapKey] = useState(0);
   const [entered, setEntered] = useState(false);
 
@@ -107,6 +108,7 @@ export function RevenueComparisonChart({
     e.preventDefault();
     setPinned(next);
     setShown(next);
+    setShowTooltip(true);
     btnsRef.current[next]?.focus();
   };
 
@@ -172,13 +174,20 @@ export function RevenueComparisonChart({
             max={max}
             pinned={pinned}
             shown={shown}
+            showTooltip={showTooltip}
             capKey={capKey}
             entered={entered}
             tipY={tipY}
             colsRef={colsRef}
             btnsRef={btnsRef}
-            onHover={(idx) => setShown(idx)}
-            onLeave={() => setShown(pinned)}
+            onHover={(idx) => {
+              setShown(idx);
+              setShowTooltip(true);
+            }}
+            onLeave={() => {
+              setShown(pinned);
+              setShowTooltip(false);
+            }}
             onSelect={(idx) => {
               setPinned(idx);
               setShown(idx);

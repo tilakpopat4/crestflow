@@ -93,9 +93,10 @@ describe('Strict 7-Day Trial Portfolio Restriction', () => {
   it('enforces requirePaidSubscription across worker portfolio owner & metadata endpoints', () => {
     const ownerCode = fs.readFileSync(path.resolve(process.cwd(), 'worker/routes/portfolioOwner.ts'), 'utf8');
     const publicCode = fs.readFileSync(path.resolve(process.cwd(), 'worker/routes/publicPortfolio.ts'), 'utf8');
+    const statsCode = fs.readFileSync(path.resolve(process.cwd(), 'worker/routes/portfolioStats.ts'), 'utf8');
     assert.equal(ownerCode.includes('requireEntitlement('), false);
     assert.equal((ownerCode.match(/requirePaidSubscription\(/g) || []).length >= 4, true);
-    assert.equal((publicCode.match(/requirePaidSubscription\(/g) || []).length >= 2, true);
+    assert.equal(((publicCode + '\n' + statsCode).match(/requirePaidSubscription\(/g) || []).length >= 2, true);
   });
 
   it('redirects 7-day trial and non-paid users on /portfolio or /onboarding to /pricing once loaded', () => {

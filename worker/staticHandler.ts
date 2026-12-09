@@ -181,6 +181,7 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
       '/landing',
       '/promo',
       '/pricing',
+      '/plans',
       '/terms',
       '/terms-of-service',
       '/privacy',
@@ -203,6 +204,9 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
         console.warn('[handleStaticAsset] Public HTML enrichment failed:', err);
       }
     }
+
+    // Prevent search engines from indexing private authenticated workspace, login, or admin routes
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
 
     return new Response(response.body, {
       status: 200,

@@ -1,11 +1,12 @@
-const CACHE_NAME = 'crestflow-pwa-v2';
+const CACHE_NAME = 'crestflow-pwa-v4';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/favicon.svg',
-  '/icon-192.png',
-  '/icon-512.png',
+  '/favicon.svg?v=20261209-2',
+  '/icon-192.png?v=20261209-2',
+  '/icon-512.png?v=20261209-2',
+  '/app_logo_icon.png?v=20261209-2',
 ];
 
 // Install: Cache offline app shell & immediately activate

@@ -12,6 +12,7 @@ interface JourneyStatusPopoverProps {
   onEditProfile?: () => void;
   onOpenAnniversaryModal?: () => void;
   menuRef: React.RefObject<HTMLDivElement | null>;
+  align?: "left" | "right";
 }
 
 /**
@@ -25,6 +26,7 @@ export default function JourneyStatusPopover({
   onEditProfile,
   onOpenAnniversaryModal,
   menuRef,
+  align = "right",
 }: JourneyStatusPopoverProps) {
   const reduced = useReducedMotion();
 
@@ -50,7 +52,11 @@ export default function JourneyStatusPopover({
           </motion.button>
 
           {isOpen && (
-            <div className="cf-bubble-g2-popover absolute right-0 top-full mt-2.5 w-72 md:w-80 max-w-[calc(100vw-1.5rem)] p-4 z-50">
+            <div
+              className={`cf-bubble-g2-popover absolute ${
+                align === "left" ? "left-0" : "right-0"
+              } top-full mt-2.5 w-72 md:w-80 max-w-[calc(100vw-1.5rem)] p-4 z-50`}
+            >
               <div className="flex items-center justify-between pb-3 border-b border-border-default">
                 <div className="flex items-center gap-2">
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-bg-surface text-text-primary">

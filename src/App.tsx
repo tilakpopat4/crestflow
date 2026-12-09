@@ -280,6 +280,7 @@ function AppWorkspace({
         </Suspense>
       )}
       <PwaInstallPrompt />
+      <OnboardingChatHost user={user} />
     </div>
   );
 }
@@ -293,7 +294,6 @@ export default function App() {
         handleLogin={handleLogin} handleEmailSignUp={handleEmailSignUp} handleEmailSignIn={handleEmailSignIn} handleLogout={handleLogout}
       />
       <UpgradeSheet />
-      <OnboardingChatHost user={user} />
     </AccessProvider>
   );
 }

@@ -15,10 +15,11 @@ export interface OnboardingChatRequest {
 export interface OnboardingChatResponse {
   reply: string;
   model?: string;
+  provider?: 'cloudflare-workers-ai' | 'gemini';
 }
 
 /**
- * Sends a multi-turn message to the server-side Gemini onboarding guide endpoint.
+ * Sends a multi-turn message to the server-side onboarding guide endpoint.
  */
 export async function sendOnboardingChatMessage(
   payload: OnboardingChatRequest
@@ -40,10 +41,15 @@ export async function sendOnboardingChatMessage(
   const contentType = (response.headers.get('content-type') || '').toLowerCase();
   const isJsonResponse = contentType.includes('application/json');
 
-  let data: { reply?: string; model?: string; error?: string } = {};
+  let data: { reply?: string; model?: string; provider?: 'cloudflare-workers-ai' | 'gemini'; error?: string } = {};
   if (isJsonResponse) {
     try {
-      data = (await response.json()) as { reply?: string; model?: string; error?: string };
+      data = (await response.json()) as {
+        reply?: string;
+        model?: string;
+        provider?: 'cloudflare-workers-ai' | 'gemini';
+        error?: string;
+      };
     } catch {
       data = {};
     }
@@ -64,5 +70,5 @@ export async function sendOnboardingChatMessage(
     throw new Error(data.error || 'The guide assistant could not generate a reply right now. Please try again.');
   }
 
-  return { reply, model: data.model };
+  return { reply, model: data.model, provider: data.provider };
 }

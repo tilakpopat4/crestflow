@@ -154,14 +154,17 @@ describe('Professional Skeleton Loaders & Latency Reduction Suite', () => {
     });
 
     test('user avatars and images include referrerPolicy="no-referrer" and decoding="async"', () => {
-      const headerContent = fs.readFileSync(path.join(process.cwd(), 'src/components/GlobalHeader.tsx'), 'utf-8');
-      assert.ok(
-        headerContent.includes('referrerPolicy="no-referrer"'),
-        'GlobalHeader avatar must include referrerPolicy="no-referrer" to prevent Google image blocks'
+      const sidebarContent = fs.readFileSync(
+        path.join(process.cwd(), 'src/components/layout/SidebarProfileFooter.tsx'),
+        'utf-8'
       );
       assert.ok(
-        headerContent.includes('decoding="async"'),
-        'GlobalHeader avatar must use decoding="async"'
+        sidebarContent.includes('referrerPolicy="no-referrer"'),
+        'SidebarProfileFooter avatar must include referrerPolicy="no-referrer" to prevent Google image blocks'
+      );
+      assert.ok(
+        sidebarContent.includes('decoding="async"'),
+        'SidebarProfileFooter avatar must use decoding="async"'
       );
 
       const clientsContent = fs.readFileSync(path.join(process.cwd(), 'src/components/ClientsTab.tsx'), 'utf-8');

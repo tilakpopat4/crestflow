@@ -14,7 +14,6 @@ import NotificationBellPopover from "./notifications/NotificationBellPopover";
 import JourneyStatusPopover from "./header/JourneyStatusPopover";
 import { ExpandableSearchPill } from "./header/ExpandableSearchPill";
 import { useTrialEndingNotifier } from "../hooks/useTrialEndingNotifier";
-import { resolveUserAvatarUrl } from "../shared/avatarUtils";
 import { useViewportScale } from "../lib/viewportScale";
 import { CrestFlowGlassLogo } from "./ui/liquid-glass-logo-reveal";
 import "./ui/bubble-dock-nav.css";
@@ -58,7 +57,6 @@ export default function GlobalHeader({
   useViewportScale(true);
   const reduced = useReducedMotion();
   const journey = calculateWorkJourney(profile?.freelanceStartDate);
-  const avatarUrl = resolveUserAvatarUrl(profile?.photoURL, user?.photoURL);
   const access = useAccess();
   useTrialEndingNotifier(user, access.state, access.validUntil);
   const isExploring = access.state === "none";
@@ -142,43 +140,17 @@ export default function GlobalHeader({
             </motion.button>
           )}
 
-          <div className="flex md:hidden items-center gap-1.5 shrink-0">
-            {onEditProfile && (
-              <button
-                type="button"
-                onClick={onEditProfile}
-                className="cf-top-bubble flex h-11 w-11 items-center justify-center cursor-pointer"
-                title="Open Profile Settings"
-                aria-label="Open Profile Settings"
-              >
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt="Profile"
-                    className="w-7 h-7 rounded-full object-cover"
-                    referrerPolicy="no-referrer"
-                    decoding="async"
-                  />
-                ) : (
-                  <div className="w-7 h-7 rounded-full bg-avatar-bg text-avatar-fg flex items-center justify-center text-xs font-semibold">
-                    {(profile?.name || user?.displayName)?.charAt(0) || "U"}
-                  </div>
-                )}
-              </button>
-            )}
-
-            {onLogout && (
-              <button
-                type="button"
-                onClick={onLogout}
-                className="cf-top-bubble flex h-11 w-11 items-center justify-center text-pill-inactive-fg hover:text-text-primary cursor-pointer"
-                title="Sign Out"
-                aria-label="Sign Out"
-              >
-                <LogOut size={16} strokeWidth={1.6} />
-              </button>
-            )}
-          </div>
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="flex md:hidden cf-top-bubble h-11 w-11 items-center justify-center text-pill-inactive-fg hover:text-text-primary cursor-pointer shrink-0"
+              title="Sign Out"
+              aria-label="Sign Out"
+            >
+              <LogOut size={16} strokeWidth={1.6} />
+            </button>
+          )}
         </div>
       </div>
     </header>

@@ -37,15 +37,15 @@ export const WorkspaceShellSkeleton: React.FC = () => {
 
       {/* Main Container */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className="h-14 border-b border-border-default bg-bg-surface px-4 md:px-6 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3 flex-1 max-w-md">
-            <Skeleton className="h-8 w-8 md:hidden" rounded="md" />
-            <Skeleton className="h-8 w-full max-w-xs" rounded="md" />
-          </div>
-          <div className="flex items-center gap-3">
+        <header className="h-14 border-b border-border-default bg-bg-surface px-4 md:px-6 grid grid-cols-[1fr_auto_1fr] items-center shrink-0">
+          <div className="flex items-center justify-start">
             <Skeleton className="h-7 w-28 hidden sm:block" rounded="md" />
+          </div>
+          <div className="flex items-center justify-center">
+            <Skeleton className="h-7 w-28" rounded="md" />
+          </div>
+          <div className="flex items-center justify-end gap-3">
             <Skeleton className="h-8 w-8" rounded="md" />
-            <Skeleton className="h-8 w-8" rounded="full" />
           </div>
         </header>
 

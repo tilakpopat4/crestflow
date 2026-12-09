@@ -1,5 +1,5 @@
 import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CorbelRevenueTooltip, type RevenueSeriesMode } from "./CorbelRevenueTooltip";
 import { MonthDataPoint, formatCompact } from "./chartUtils";
 
@@ -18,6 +18,7 @@ interface RevenueScrubberColumnsProps {
   max: number;
   pinned: number;
   shown: number;
+  showTooltip: boolean;
   capKey: number;
   entered: boolean;
   tipY: number;
@@ -30,7 +31,7 @@ interface RevenueScrubberColumnsProps {
 }
 
 /**
- * Interactive hatched bars + gliding solid Corbel lens + floating dark tooltip.
+ * Interactive hatched bars + gliding solid Corbel lens + hover-only floating dark tooltip.
  */
 export function RevenueScrubberColumns({
   data,
@@ -39,6 +40,7 @@ export function RevenueScrubberColumns({
   max,
   pinned,
   shown,
+  showTooltip,
   capKey,
   entered,
   tipY,
@@ -55,15 +57,6 @@ export function RevenueScrubberColumns({
   const activeVal = values[shown] ?? 0;
   const activePoint = data[shown] ?? data[0];
 
-  const nearestIndex = (clientX: number) => {
-    const box = colsRef.current?.getBoundingClientRect();
-    if (!box || !box.width) return shown;
-    return Math.max(
-      0,
-      Math.min(totalCols - 1, Math.floor(((clientX - box.left) / box.width) * totalCols))
-    );
-  };
-
   const glide = reduce
     ? { duration: 0 }
     : entered
@@ -74,21 +67,11 @@ export function RevenueScrubberColumns({
     <div
       ref={colsRef}
       role="group"
-      aria-label="Monthly revenue columns. Hover, tap, or use arrow keys to inspect each month."
+      aria-label="Monthly revenue columns. Hover a bar, tap, or use arrow keys to inspect each month."
       style={{ gridTemplateColumns: `repeat(${totalCols}, minmax(0, 1fr))` }}
       className="absolute inset-y-0 left-12 right-0 grid max-sm:left-10"
-      onPointerMove={(e) => {
-        if (e.pointerType === "mouse") {
-          const idx = nearestIndex(e.clientX);
-          if (idx !== shown) onHover(idx);
-        }
-      }}
       onPointerLeave={(e) => {
         if (e.pointerType === "mouse") onLeave();
-      }}
-      onClick={(e) => {
-        const idx = nearestIndex(e.clientX);
-        onSelect(idx);
       }}
     >
       {/* Gliding solid Corbel lens */}
@@ -143,12 +126,21 @@ export function RevenueScrubberColumns({
             type="button"
             tabIndex={i === pinned ? 0 : -1}
             aria-label={`${point.month} ${point.year}: ${formatCompact(val)}`}
+            onClick={() => onSelect(i)}
             onFocus={() => onHover(i)}
             onBlur={onLeave}
             onKeyDown={onKeyNav(i)}
             className="group relative flex h-full justify-center rounded-[10px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#111111]"
           >
-            <span className="relative h-full w-[min(30px,68%)] overflow-hidden rounded-full">
+            <span
+              className="relative h-full w-[min(30px,68%)] overflow-hidden rounded-full"
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") onHover(i);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === "mouse") onLeave();
+              }}
+            >
               <motion.span
                 className="cf-cb-hatch absolute inset-0"
                 initial={reduce ? false : { y: "100%" }}
@@ -178,16 +170,18 @@ export function RevenueScrubberColumns({
         );
       })}
 
-      {activePoint && (
-        <CorbelRevenueTooltip
-          point={activePoint}
-          series={series}
-          shown={shown}
-          totalCols={totalCols}
-          tipY={tipY}
-          entered={entered}
-        />
-      )}
+      <AnimatePresence>
+        {showTooltip && activePoint && (
+          <CorbelRevenueTooltip
+            point={activePoint}
+            series={series}
+            shown={shown}
+            totalCols={totalCols}
+            tipY={tipY}
+            entered={entered}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

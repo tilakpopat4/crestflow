@@ -24,7 +24,59 @@ function pemToDer(pem: string): Uint8Array {
 }
 
 /**
+ * Escapes raw CR/LF control characters that appear inside JSON string literals
+ * (commonly introduced when pasting a Firebase private_key into a dashboard textarea).
+ */
+function escapeNewlinesInsideStrings(input: string): string {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i];
+    if (inString) {
+      if (escaped) {
+        out += ch;
+        escaped = false;
+      } else if (ch === '\\') {
+        out += ch;
+        escaped = true;
+      } else if (ch === '"') {
+        out += ch;
+        inString = false;
+      } else if (ch === '\n') {
+        out += '\\n';
+      } else if (ch === '\r') {
+        out += '\\r';
+      } else {
+        out += ch;
+      }
+    } else {
+      if (ch === '"') inString = true;
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function tryParseJsonObject(raw: string): Record<string, any> | null {
+  try {
+    let parsed: unknown = JSON.parse(raw);
+    if (typeof parsed === 'string') {
+      parsed = JSON.parse(parsed);
+    }
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as Record<string, any>;
+    }
+  } catch {
+    // Fall through to alternative normalizations.
+  }
+  return null;
+}
+
+/**
  * Parses and validates the service account credentials from worker secrets.
+ * Tolerates UTF-8 BOM, outer single quotes, double-encoded JSON strings,
+ * base64-encoded JSON, and raw newlines inside private_key values.
  */
 export function parseServiceAccount(rawJson?: string): ServiceAccountCredentials {
   if (!rawJson || rawJson === 'undefined' || typeof rawJson !== 'string' || !rawJson.trim()) {
@@ -33,12 +85,34 @@ export function parseServiceAccount(rawJson?: string): ServiceAccountCredentials
     );
   }
   try {
-    const cleanedJson = rawJson.replace(/^\uFEFF/, '').trim();
-    const creds = JSON.parse(cleanedJson);
+    let cleaned = rawJson.replace(/^\uFEFF/, '').trim();
+    if (cleaned.startsWith("'") && cleaned.endsWith("'") && cleaned.length > 2) {
+      cleaned = cleaned.slice(1, -1).trim();
+    }
+
+    let creds = tryParseJsonObject(cleaned);
+    if (!creds && cleaned.startsWith('{')) {
+      creds = tryParseJsonObject(escapeNewlinesInsideStrings(cleaned));
+    }
+    if (!creds && !cleaned.startsWith('{')) {
+      try {
+        const decoded = atob(cleaned.replace(/\s+/g, '')).replace(/^\uFEFF/, '').trim();
+        creds = tryParseJsonObject(decoded) || tryParseJsonObject(escapeNewlinesInsideStrings(decoded));
+      } catch {
+        // Not valid base64; fall through to standard parse error.
+      }
+    }
+    if (!creds) {
+      JSON.parse(cleaned);
+      throw new Error('Parsed secret is not a JSON object');
+    }
     if (!creds.client_email || !creds.private_key || !creds.project_id) {
       throw new Error('Service account missing required fields (client_email, private_key, project_id)');
     }
-    return creds;
+    return {
+      ...(creds as ServiceAccountCredentials),
+      private_key: String(creds.private_key).replace(/\\n/g, '\n'),
+    };
   } catch (err: any) {
     throw new Error(`Failed to parse FIREBASE_SERVICE_ACCOUNT secret: ${err.message}`);
   }

@@ -1,24 +1,29 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { hasPlayedAnimation, markAnimationPlayed } from './animationCache';
-import { preloadAndDecodeImage, warmLandingAssets, warmNextRouteResources } from './assetPreloader';
-import crestflowWordmarkUrl from './crestflow-wordmark.png';
+import { warmLandingAssets, warmNextRouteResources } from './assetPreloader';
+import { siteConfig } from '../config/site';
 
-const INTRO_CACHE_KEY = 'lt-intro-loader';
-const DUMMY_WORDS = ['patience', 'craft', 'love'] as const;
-const MIN_HOLD_MS = 2020;
+const INTRO_CACHE_KEY = 'lt-intro-video-v2';
 const ASSET_MAX_WAIT_MS = 3200;
-const CURTAIN_EXIT_MS = 860;
+const START_TIMEOUT_MS = 6000;
+const MAX_PLAYBACK_MS = 15000;
+const EXIT_FADE_MS = 420;
+
+/** Canonical URL for the pre-landing intro MP4 video (UploadThing CDN, env-overridable). */
+export const INTRO_VIDEO_SRC = siteConfig.introVideoMp4;
 
 export interface IntroLoaderProps {
-  /** Fires when the curtains start parting or immediately if intro is skipped. */
+  /** Optional override URL for the intro MP4 video. Defaults to siteConfig.introVideoMp4. */
+  videoSrc?: string;
+  /** Fires when the intro begins fading out or immediately if skipped. */
   onPartStart?: () => void;
-  /** Fires once the overlay finishes parting and unmounts. */
+  /** Fires once the intro overlay finishes exiting and unmounts. */
   onComplete?: () => void;
 }
 
 /**
- * Returns whether the first-visit intro loader should play for this navigation.
+ * Returns whether the once-per-session video intro should play for this navigation.
  */
 export function shouldShowIntro(): boolean {
   if (typeof window === 'undefined') return false;
@@ -34,16 +39,83 @@ export function shouldShowIntro(): boolean {
 }
 
 /**
- * Pure GPU-composited first-visit intro loader that pre-warms landing images,
- * fonts, and downstream chunks behind opaque curtains before parting.
+ * Full-viewport, zero-chrome MP4 video intro overlay that plays automatically once
+ * per browser session while pre-warming landing fonts, images, and downstream chunks.
  */
-export const IntroLoader: React.FC<IntroLoaderProps> = ({ onPartStart, onComplete }) => {
+export const IntroLoader: React.FC<IntroLoaderProps> = ({
+  videoSrc = INTRO_VIDEO_SRC,
+  onPartStart,
+  onComplete,
+}) => {
   const prefersReduced = useReducedMotion();
   const [visible, setVisible] = useState(() => shouldShowIntro());
-  const [armed, setArmed] = useState(false);
-  const [parting, setParting] = useState(false);
+  const [exiting, setExiting] = useState(false);
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const callbacksRef = useRef({ onPartStart, onComplete });
   callbacksRef.current = { onPartStart, onComplete };
+
+  const playedRef = useRef(false);
+  const exitingRef = useRef(false);
+  const startTimerRef = useRef<number>(0);
+  const maxTimerRef = useRef<number>(0);
+  const exitTimerRef = useRef<number>(0);
+
+  const clearTimers = useCallback(() => {
+    window.clearTimeout(startTimerRef.current);
+    window.clearTimeout(maxTimerRef.current);
+    window.clearTimeout(exitTimerRef.current);
+  }, []);
+
+  const finishIntro = useCallback(
+    (immediate = false) => {
+      if (exitingRef.current) return;
+      exitingRef.current = true;
+      clearTimers();
+
+      const finalize = () => {
+        if (playedRef.current) {
+          markAnimationPlayed(INTRO_CACHE_KEY);
+        }
+        setVisible(false);
+        callbacksRef.current.onComplete?.();
+        warmNextRouteResources();
+      };
+
+      callbacksRef.current.onPartStart?.();
+
+      if (immediate) {
+        finalize();
+        return;
+      }
+
+      setExiting(true);
+      exitTimerRef.current = window.setTimeout(finalize, EXIT_FADE_MS);
+    },
+    [clearTimers]
+  );
+
+  const attemptPlay = useCallback(
+    (isCancelled?: () => boolean) => {
+      const video = videoRef.current;
+      if (!video || exitingRef.current) return;
+      video.defaultMuted = true;
+      video.muted = true;
+      if (!video.paused) return;
+      const playAttempt = video.play();
+      if (playAttempt && typeof playAttempt.catch === 'function') {
+        playAttempt.catch((err: unknown) => {
+          if (isCancelled?.()) return;
+          const errName = err instanceof Error ? err.name : '';
+          // Only abort immediately on explicit browser autoplay block; ignore StrictMode AbortError.
+          if (errName === 'NotAllowedError') {
+            finishIntro(true);
+          }
+        });
+      }
+    },
+    [finishIntro]
+  );
 
   useEffect(() => {
     if (!visible || prefersReduced) {
@@ -58,125 +130,95 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({ onPartStart, onComplet
     }
 
     let cancelled = false;
-    let unmountTimer = 0;
+    exitingRef.current = false;
 
-    // Start warming all next-screen images & fonts immediately in parallel.
-    const assetsReadyPromise = warmLandingAssets(ASSET_MAX_WAIT_MS);
+    // Warm landing fonts & images in parallel while the MP4 intro plays.
+    void warmLandingAssets(ASSET_MAX_WAIT_MS);
 
-    // Decode only the loader's own wordmark first (350ms cap) so slow 3G never shows a blank screen.
-    preloadAndDecodeImage(crestflowWordmarkUrl, 350).then(() => {
-      if (cancelled) return;
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (cancelled) return;
-          setArmed(true);
+    // Safety guard: if the remote video never starts playing, reveal hero cleanly.
+    startTimerRef.current = window.setTimeout(() => {
+      if (!cancelled && !playedRef.current) {
+        finishIntro(true);
+      }
+    }, START_TIMEOUT_MS);
 
-          // Hold curtains closed for the full Phase 1 ticker duration AFTER armed starts.
-          const minHoldPromise = new Promise<void>((resolve) => {
-            window.setTimeout(resolve, MIN_HOLD_MS);
-          });
+    maxTimerRef.current = window.setTimeout(() => {
+      if (!cancelled) {
+        finishIntro(false);
+      }
+    }, MAX_PLAYBACK_MS);
 
-          Promise.all([minHoldPromise, assetsReadyPromise]).then(() => {
-            if (cancelled) return;
-            setParting(true);
-            callbacksRef.current.onPartStart?.();
-            unmountTimer = window.setTimeout(() => {
-              if (cancelled) return;
-              markAnimationPlayed(INTRO_CACHE_KEY);
-              setVisible(false);
-              callbacksRef.current.onComplete?.();
-              warmNextRouteResources();
-            }, CURTAIN_EXIT_MS);
-          });
-        });
-      });
-    });
+    attemptPlay(() => cancelled);
 
     return () => {
       cancelled = true;
-      window.clearTimeout(unmountTimer);
+      clearTimers();
     };
-  }, [visible, prefersReduced]);
+  }, [visible, prefersReduced, finishIntro, clearTimers, attemptPlay]);
+
+  const handleCanPlay = useCallback(() => {
+    attemptPlay();
+  }, [attemptPlay]);
+
+  const handlePlaying = useCallback(() => {
+    playedRef.current = true;
+    window.clearTimeout(startTimerRef.current);
+
+    const durationSec = videoRef.current?.duration;
+    if (typeof durationSec === 'number' && Number.isFinite(durationSec) && durationSec > 0) {
+      window.clearTimeout(maxTimerRef.current);
+      const boundedMs = Math.min(MAX_PLAYBACK_MS, Math.ceil(durationSec * 1000) + 3000);
+      maxTimerRef.current = window.setTimeout(() => finishIntro(false), boundedMs);
+    }
+  }, [finishIntro]);
+
+  const handleTimeUpdate = useCallback(() => {
+    const video = videoRef.current;
+    if (video && video.currentTime > 0 && !playedRef.current) {
+      playedRef.current = true;
+      window.clearTimeout(startTimerRef.current);
+    }
+  }, []);
+
+  const handleEnded = useCallback(() => {
+    playedRef.current = true;
+    finishIntro(false);
+  }, [finishIntro]);
+
+  const handleError = useCallback(() => {
+    finishIntro(!playedRef.current);
+  }, [finishIntro]);
 
   if (!visible || prefersReduced) return null;
 
-  const stateClass = parting
-    ? 'lt-intro-armed lt-intro-parting pointer-events-none'
-    : armed
-      ? 'lt-intro-armed pointer-events-auto'
-      : 'pointer-events-auto';
+  const overlayClass = exiting
+    ? 'lt-intro-overlay lt-intro-exiting pointer-events-none'
+    : 'lt-intro-overlay pointer-events-auto';
 
   return (
     <div
-      role="status"
-      aria-label="Loading CrestFlow"
-      style={{ contain: 'strict' }}
-      className={`fixed inset-0 z-50 overflow-hidden ${stateClass}`}
+      role="presentation"
+      aria-label="CrestFlow intro animation"
+      className={`${overlayClass} fixed inset-0 z-50 overflow-hidden bg-[#FFFFFF]`}
     >
-      {/* Left curtain */}
-      <div
-        style={{ willChange: 'transform', backfaceVisibility: 'hidden', contain: 'strict' }}
-        className="lt-intro-curtain-left absolute inset-y-0 left-0 w-1/2 bg-[#FFFFFF]"
-      >
-        <span className="absolute top-8 left-8 h-1 w-1 rounded-full bg-[#A1A1AA]" aria-hidden="true" />
-        <span className="absolute bottom-8 left-8 h-1 w-1 rounded-full bg-[#A1A1AA]" aria-hidden="true" />
-      </div>
-
-      {/* Right curtain */}
-      <div
-        style={{ willChange: 'transform', backfaceVisibility: 'hidden', contain: 'strict' }}
-        className="lt-intro-curtain-right absolute inset-y-0 right-0 w-1/2 bg-[#FFFFFF]"
-      >
-        <span className="absolute top-8 right-8 h-1 w-1 rounded-full bg-[#A1A1AA]" aria-hidden="true" />
-        <span className="absolute bottom-8 right-8 h-1 w-1 rounded-full bg-[#A1A1AA]" aria-hidden="true" />
-      </div>
-
-      {/* Split vertical hairline above & below center stage so it NEVER cuts the "t" */}
-      <div
+      <video
+        ref={videoRef}
+        src={videoSrc}
+        autoPlay
+        muted
+        playsInline
+        preload="auto"
+        controls={false}
+        disablePictureInPicture
+        disableRemotePlayback
         aria-hidden="true"
-        style={{ willChange: 'transform, opacity', transformOrigin: 'bottom center' }}
-        className="lt-intro-hairline pointer-events-none absolute top-0 bottom-[calc(50%+88px)] left-1/2 w-px -translate-x-1/2 bg-[#E4E4E7] opacity-0"
+        onCanPlay={handleCanPlay}
+        onPlaying={handlePlaying}
+        onTimeUpdate={handleTimeUpdate}
+        onEnded={handleEnded}
+        onError={handleError}
+        className="lt-intro-video h-full w-full object-cover select-none pointer-events-none"
       />
-      <div
-        aria-hidden="true"
-        style={{ willChange: 'transform, opacity', transformOrigin: 'top center' }}
-        className="lt-intro-hairline pointer-events-none absolute top-[calc(50%+88px)] bottom-0 left-1/2 w-px -translate-x-1/2 bg-[#E4E4E7] opacity-0"
-      />
-
-      {/* Centered intact wordmark + Snapblocks-inspired dummy ticker */}
-      <div
-        style={{ willChange: 'transform, opacity' }}
-        className="lt-intro-wordmark pointer-events-none relative z-10 flex h-full w-full flex-col items-center justify-center px-6 opacity-0"
-      >
-        <img
-          src={crestflowWordmarkUrl}
-          alt="CrestFlow"
-          className="h-auto w-[240px] sm:w-[320px] lg:w-[360px] select-none"
-        />
-
-        <div className="mt-4 flex items-center justify-center gap-1.5 text-[14px] sm:text-[15px] tracking-[-0.01em] text-[#717173] lt-font-sub">
-          <span>Made with</span>
-          <span className="relative inline-block h-[22px] overflow-hidden align-middle font-medium text-[#111111]">
-            <span
-              className="lt-intro-dummy-track flex flex-col"
-              style={{ willChange: 'transform' }}
-            >
-              {DUMMY_WORDS.map((word) => (
-                <span key={word} className="flex h-[22px] items-center">
-                  {word}
-                </span>
-              ))}
-            </span>
-          </span>
-        </div>
-
-        <div className="mt-3 h-px w-28 overflow-hidden bg-[#E4E4E7]" aria-hidden="true">
-          <div
-            className="lt-intro-progress h-full w-full origin-left bg-[#111111]"
-            style={{ willChange: 'transform' }}
-          />
-        </div>
-      </div>
     </div>
   );
 };

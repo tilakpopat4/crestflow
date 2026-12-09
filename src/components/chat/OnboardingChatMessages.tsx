@@ -3,7 +3,7 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-import { AlertCircle, Compass, RefreshCw } from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import type { OnboardingChatMessage } from '../../shared/onboardingChatPrompt';
 
 export interface OnboardingChatMessagesProps {
@@ -87,32 +87,20 @@ export const OnboardingChatMessages: React.FC<OnboardingChatMessagesProps> = ({
       className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-bg-app"
     >
       {messages.length === 0 ? (
-        <div className="space-y-4">
-          <div className="rounded-xl bg-bg-surface border border-border-default p-3.5 space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">
-              <Compass className="w-3.5 h-3.5 text-text-primary" aria-hidden="true" />
-              <span>New to CrestFlow</span>
-            </div>
-            <p className="text-sm text-text-primary leading-relaxed">
-              Ask me how to add clients, log edits with Google Drive, create UPI and GST invoices, or publish your custom portfolio link.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <p className="cf-editorial-label px-0.5">Quick Questions</p>
-            <div className="flex flex-col gap-1.5">
-              {starterPrompts.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => onSelectPrompt(prompt)}
-                  className="w-full text-left rounded-lg bg-bg-surface hover:bg-pill-hover-bg text-text-primary px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-focus-ring"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
+        <div className="space-y-2">
+          <p className="cf-editorial-label px-0.5">Quick Questions</p>
+          <div className="flex flex-col gap-1.5">
+            {starterPrompts.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                disabled={isLoading}
+                onClick={() => onSelectPrompt(prompt)}
+                className="w-full text-left rounded-lg bg-bg-surface hover:bg-pill-hover-bg text-text-primary px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-focus-ring"
+              >
+                {prompt}
+              </button>
+            ))}
           </div>
         </div>
       ) : (

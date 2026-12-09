@@ -7,7 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { useAccess } from '../../hooks/useAccess';
-import { resolveRoute, type RouteMatch } from '../../lib/router';
+import { resolveRoute, type AppRoute, type RouteMatch } from '../../lib/router';
 import { OnboardingChatWidget } from './OnboardingChatWidget';
 
 export const ROUTE_CHANGE_EVENT = 'crestflow:routechange';
@@ -16,18 +16,30 @@ export interface OnboardingChatHostProps {
   user: User | null;
 }
 
+const WORKSPACE_TOOL_ROUTES = new Set<AppRoute>([
+  'dashboard',
+  'clients',
+  'work',
+  'invoices',
+  'reviews',
+  'onboarding',
+  'portfolio',
+  'profile',
+  'billing',
+]);
+
 /**
- * Determines whether the onboarding guide should be hidden for the matched route.
+ * Determines whether the onboarding guide should be hidden.
+ * Visible only for signed-in users inside the CrestFlow workspace tool.
  */
-export function shouldHideOnboardingChat(match: RouteMatch): boolean {
-  if (
-    match.isSpecialMode === 'freelancer_profile' ||
-    match.isSpecialMode === 'public_invoice' ||
-    match.isSpecialMode === 'feedback'
-  ) {
+export function shouldHideOnboardingChat(match: RouteMatch, isAuthenticated = false): boolean {
+  if (!isAuthenticated) {
     return true;
   }
-  return match.route === 'admin' || match.route === 'not_found';
+  if (match.isSpecialMode) {
+    return true;
+  }
+  return !WORKSPACE_TOOL_ROUTES.has(match.route);
 }
 
 /**
@@ -42,7 +54,7 @@ export function resolveGuideContextRoute(match: RouteMatch, isAuthenticated: boo
 }
 
 /**
- * Keeps the onboarding chatbot synced with SPA navigation across public and workspace routes.
+ * Keeps the onboarding chatbot synced with SPA navigation inside the signed-in workspace tool.
  */
 export const OnboardingChatHost: React.FC<OnboardingChatHostProps> = ({ user }) => {
   const access = useAccess();
@@ -70,18 +82,17 @@ export const OnboardingChatHost: React.FC<OnboardingChatHostProps> = ({ user }) 
     };
   }, []);
 
-  if (shouldHideOnboardingChat(routeMatch)) {
+  const isAuthenticated = Boolean(user);
+  if (shouldHideOnboardingChat(routeMatch, isAuthenticated)) {
     return null;
   }
 
-  const isAuthenticated = Boolean(user);
   const hasCompletedOnboarding =
     typeof window !== 'undefined' && user
       ? Boolean(window.localStorage.getItem(`crestflow_onboarded_${user.uid}`))
       : false;
 
   const isTrialOrNew =
-    !isAuthenticated ||
     access.state === 'trialing' ||
     access.state === 'none' ||
     access.justStartedTrial ||

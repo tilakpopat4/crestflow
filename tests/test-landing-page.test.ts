@@ -72,4 +72,35 @@ describe('CrestFlow First Landing Page Integration Suite', () => {
       assert.ok(lines <= 300, `src/test-landing/${name} exceeds 300 lines (${lines})`);
     }
   });
+
+  it('7. IntroLoader renders full-viewport UploadThing MP4 intro once per session with zero chrome and fallback guards', () => {
+    const site = fs.readFileSync(path.join(ROOT, 'src/config/site.ts'), 'utf-8');
+    const intro = fs.readFileSync(path.join(ROOT, 'src/test-landing/IntroLoader.tsx'), 'utf-8');
+    const css = fs.readFileSync(path.join(ROOT, 'src/test-landing/intro-loader.css'), 'utf-8');
+
+    assert.ok(
+      site.includes('https://n0ohengfxq.ufs.sh/f/5eQObb6EGfZU5QxxvWd6EGfZU0Yqi7j1ebMxXwucN2TRls6O'),
+      'siteConfig must configure the UploadThing intro MP4 URL'
+    );
+    assert.ok(intro.includes('INTRO_VIDEO_SRC = siteConfig.introVideoMp4'), 'Must source default intro MP4 from siteConfig');
+    assert.ok(intro.includes('bg-[#FFFFFF]') && intro.includes('object-cover'), 'Must match white backdrop and fill edge-to-edge');
+    assert.ok(intro.includes('<video'), 'Must render native HTML5 video element');
+    assert.ok(intro.includes('autoPlay') && intro.includes('muted') && intro.includes('playsInline'), 'Must configure muted inline autoplay');
+    assert.ok(intro.includes('onEnded={handleEnded}') && intro.includes('onError={handleError}'), 'Must wire ended and error handlers');
+    assert.ok(intro.includes('hasPlayedAnimation') && intro.includes('markAnimationPlayed'), 'Must persist once-per-session playback');
+    assert.ok(intro.includes('useReducedMotion'), 'Must respect prefers-reduced-motion');
+    assert.ok(intro.includes('warmLandingAssets') && intro.includes('warmNextRouteResources'), 'Must warm landing assets in parallel');
+    assert.ok(!intro.includes('lt-intro-curtain-left'), 'Must remove legacy split-curtain markup');
+    assert.ok(!intro.includes('<button'), 'Must not render a Skip button or extra overlay controls');
+    assert.ok(css.includes('.lt-intro-overlay') && css.includes('.lt-intro-exiting'), 'Must define compositor fade-out classes');
+  });
+
+  it('8. Landing header renders static minimal drop-shadow CrestFlow logo pill with no hover effect', () => {
+    const page = fs.readFileSync(path.join(ROOT, 'src/test-landing/TestLandingPage.tsx'), 'utf-8');
+
+    assert.ok(page.includes('<Logo '), 'Landing header must render clean vector Logo mark');
+    assert.ok(page.includes('shadow-[0_1px_3px_rgba(17,17,17,0.08),0_6px_14px_-6px_rgba(17,17,17,0.14)]'), 'Landing header logo pill must apply the minimal page drop shadow');
+    assert.ok(!page.includes('<HoverBorderGradient'), 'Landing header must not render the animated HoverBorderGradient wrapper');
+  });
 });
+

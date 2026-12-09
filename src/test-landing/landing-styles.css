@@ -280,11 +280,10 @@ body:has(.lt-landing-root) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lt-marquee-track, .lt-marquee-reverse, .lt-beam-path, .lt-ping-ring::after,
-  .lt-intro-curtain-left, .lt-intro-curtain-right, .lt-intro-hairline,
-  .lt-intro-wordmark, .lt-intro-dummy-track, .lt-intro-progress {
+  .lt-marquee-track, .lt-marquee-reverse, .lt-beam-path, .lt-ping-ring::after {
     animation: none !important;
   }
+  .lt-intro-overlay, .lt-intro-video,
   .lt-bubble-card, .lt-bubble-card::after, .lt-card-surface, .lt-preview-stage,
   .lt-reveal-sheet, .lt-reveal-rule, .lt-reveal-line, .lt-accent-underline {
     transform: none !important;
