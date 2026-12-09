@@ -3,10 +3,9 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import './landing-styles.css';
-import crestflowLogoBlackUrl from './crestflow-logo-black.png';
+import Logo from '../components/Logo';
 import { BentoBubbles } from './BentoBubbles';
 import { FallingLetter } from './FallingLetter';
-import { HoverBorderGradient } from './HoverBorderGradient';
 import { IntroLoader, shouldShowIntro } from './IntroLoader';
 import { PricingSection, type PricingZoomPayload } from './PricingSection';
 import { PricingZoomModal } from './PricingZoomModal';
@@ -154,27 +153,17 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
           className="lt-landing-page relative min-h-screen w-full text-[#111111] selection:bg-[#111111] selection:text-[#FFFFFF]"
         >
           <div className="pointer-events-auto relative bg-[#FFFFFF] shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)]">
-      {/* Minimal top bar with dark CrestFlow mark pinned to the top-left corner */}
+      {/* Minimal top bar with static minimal drop-shadow CrestFlow logo pill pinned to the top-left corner */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[7.5rem]">
-        <div className="flex h-full w-full items-center px-3 sm:px-5">
-          <HoverBorderGradient
-            as="a"
+        <div className="flex h-full w-full items-center px-4 sm:px-6">
+          <a
             href="#top"
             onClick={handleScrollTop}
             aria-label="CrestFlow home"
-            containerClassName="pointer-events-auto rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
-            className="flex h-[4.25rem] w-[6.125rem] sm:h-[4.75rem] sm:w-[7.125rem] items-center justify-center bg-[#FFFFFF] px-5 py-3"
+            className="pointer-events-auto inline-flex h-[4.25rem] w-[6.125rem] sm:h-[4.75rem] sm:w-[7.125rem] items-center justify-center rounded-full bg-[#FFFFFF] px-5 py-3 text-[#111111] shadow-[0_1px_3px_rgba(17,17,17,0.08),0_6px_14px_-6px_rgba(17,17,17,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
           >
-            <img
-              src={crestflowLogoBlackUrl}
-              alt="CrestFlow"
-              width={155}
-              height={99}
-              loading="eager"
-              decoding="async"
-              className="h-9 sm:h-[2.625rem] w-auto object-contain select-none transition-transform duration-300 ease-out"
-            />
-          </HoverBorderGradient>
+            <Logo className="h-9 sm:h-[2.625rem] w-auto" />
+          </a>
         </div>
       </header>
 

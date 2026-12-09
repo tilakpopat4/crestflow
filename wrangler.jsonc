@@ -32,6 +32,7 @@
 	// ],
 	"vars": {
 		"BASE_URL": "https://crestflow.space",
+		"FIREBASE_PROJECT_ID": "crestflow-92e2b",
 		"RESEND_FROM_EMAIL": "CrestFlow <onboarding@resend.dev>",
 		"EMAILJS_SERVICE_ID": "service_u6nm96l",
 		"EMAILJS_TEMPLATE_ID": "template_g3ojhpa",

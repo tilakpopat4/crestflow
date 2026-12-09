@@ -1,12 +1,12 @@
 {
   "projectId": "crestflow-92e2b",
-  "appId": "1:917602376159:web:9154bba8235630ff798c6a",
+  "appId": "1:917602376159:web:a6db28783255e486798c6a",
   "apiKey": "AIzaSyBEN7rH5LuqXPeLlwhE9IoKHMXVpaCUmUE",
   "authDomain": "crestflow-92e2b.firebaseapp.com",
+  "databaseURL": "https://crestflow-92e2b-default-rtdb.asia-southeast1.firebasedatabase.app",
   "firestoreDatabaseId": "(default)",
   "storageBucket": "crestflow-92e2b.firebasestorage.app",
   "messagingSenderId": "917602376159",
-  "measurementId": "G-DXNXYY8WTX",
   "oAuthClientId": "",
   "recaptchaSiteKey": ""
 }

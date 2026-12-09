@@ -13,6 +13,7 @@ export interface HeroVideoConfig {
 
 export interface SiteConfig {
   heroVideo: HeroVideoConfig;
+  introVideoMp4: string;
 }
 
 export const siteConfig: SiteConfig = {
@@ -23,4 +24,7 @@ export const siteConfig: SiteConfig = {
       'https://n0ohengfxq.ufs.sh/f/5eQObb6EGfZURJzJcIAi9haOpYM4NLEoy2zs3KJtPI1DB6xn',
     poster: '/hero-v1-poster.jpg',
   },
+  introVideoMp4:
+    (import.meta as any).env?.VITE_INTRO_VIDEO_MP4 ||
+    'https://n0ohengfxq.ufs.sh/f/5eQObb6EGfZU5QxxvWd6EGfZU0Yqi7j1ebMxXwucN2TRls6O',
 };

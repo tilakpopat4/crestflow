@@ -11,6 +11,7 @@ import {
 import { handleGetPublicProfile } from '../worker/routes/publicProfile';
 import { handleGetPublicPortfolio } from '../worker/routes/publicPortfolio';
 import { handleGetPublicPortfolioAvatar } from '../worker/routes/publicPortfolioAvatar';
+import { requireEntitlement } from '../worker/entitlements';
 import { buildCanonicalPortfolioDoc, DEFAULT_PORTFOLIO_ACCENT } from '../src/shared/portfolioSanitize';
 import {
   detectFirebaseProjectMismatch,
@@ -272,5 +273,33 @@ describe('Portfolio Cross-Project Conflict Prevention & Exact Parity Suite', () 
       assert.ok(lines <= 300, `${rel} exceeded 300 lines (${lines})`);
     }
     assert.equal(typeof handleGetPublicPortfolioAvatar, 'function');
+  });
+
+  it('11. main deployment wrangler.jsonc, capacitor.config.ts, and requireEntitlement enforce crestflow-92e2b parity', async () => {
+    const wrangler = fs.readFileSync(path.resolve(process.cwd(), 'wrangler.jsonc'), 'utf8');
+    const appletCfg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'firebase-applet-config.json'), 'utf8'));
+    const capacitor = fs.readFileSync(path.resolve(process.cwd(), 'capacitor.config.ts'), 'utf8');
+
+    assert.equal(appletCfg.projectId, 'crestflow-92e2b');
+    assert.ok(wrangler.includes('"FIREBASE_PROJECT_ID": "crestflow-92e2b"'), 'Main wrangler.jsonc vars must pin crestflow-92e2b');
+    assert.ok(capacitor.includes('crestflow-92e2b.firebaseapp.com') && !capacitor.includes('crestflow-14f4b'), 'capacitor.config.ts must match crestflow-92e2b');
+
+    const res = await requireEntitlement(
+      new Request('https://crestflow.space/api/portfolio/me', {
+        headers: { Authorization: 'Bearer fake.jwt.token' },
+      }),
+      {
+        FIREBASE_PROJECT_ID: 'crestflow-92e2b',
+        FIREBASE_SERVICE_ACCOUNT: makeServiceAccount('crestflow-14f4b'),
+      } as any,
+    );
+    assert.equal(res.ok, false);
+    if (!res.ok) {
+      assert.equal(res.response.status, 503);
+      const body = (await res.response.json()) as any;
+      assert.equal(body.code, 'FIREBASE_PROJECT_MISMATCH');
+      assert.equal(body.expectedProjectId, 'crestflow-14f4b');
+      assert.equal(body.configuredProjectId, 'crestflow-92e2b');
+    }
   });
 });
