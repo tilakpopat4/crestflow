@@ -55,30 +55,36 @@ test('all web, PWA, link preview, Electron, and Android icon assets exist with e
   }
 });
 
-test('vector icons replace legacy clapperboard artwork with full-bleed #1F1F1F CrestFlow mark', () => {
+test('vector icons and preview logo apply subtle professional corner rounding on #1F1F1F CrestFlow mark', async () => {
   for (const relPath of ['public/favicon.svg', 'public/icon.svg']) {
     const svg = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
-    assert.ok(svg.includes('fill="#1F1F1F"'), `${relPath} must use full-bleed #1F1F1F square background`);
+    assert.ok(svg.includes('fill="#1F1F1F"'), `${relPath} must use #1F1F1F dark background`);
+    assert.ok(svg.includes('rx="180"'), `${relPath} must have subtle rounded corners`);
     assert.ok(svg.includes('fill="#FFFFFF"'), `${relPath} must render white CrestFlow mark`);
     assert.ok(!svg.includes('<circle cx="500"'), `${relPath} must not contain legacy clapperboard icon`);
     assert.ok(!svg.includes('stroke:#616161'), `${relPath} must not contain legacy rounded border frame`);
   }
+
+  const raw = await sharp(path.join(ROOT, 'public/app_logo_icon.png')).raw().toBuffer({ resolveWithObject: true });
+  assert.equal(raw.data[3], 0, 'Preview logo outer corner must be transparent for clean rounded edges');
+  const centerIdx = (Math.floor(raw.info.height / 2) * raw.info.width + Math.floor(raw.info.width / 2)) * raw.info.channels;
+  assert.equal(raw.data[centerIdx + 3], 255, 'Preview logo center must be opaque');
 });
 
 test('index.html, manifest, service worker, and Android background use updated icon cache version and #1F1F1F', () => {
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.ok(!indexHtml.includes('20261118'), 'index.html must not keep stale 20261118 icon cache version');
-  assert.ok(indexHtml.includes('/favicon.svg?v=20261209'));
-  assert.ok(indexHtml.includes('/favicon.ico?v=20261209'));
-  assert.ok(indexHtml.includes('/apple-touch-icon.png?v=20261209'));
-  assert.ok(indexHtml.includes('https://crestflow.space/app_logo_icon.png?v=20261209'));
+  assert.ok(indexHtml.includes('/favicon.svg?v=20261209-2'));
+  assert.ok(indexHtml.includes('/favicon.ico?v=20261209-2'));
+  assert.ok(indexHtml.includes('/apple-touch-icon.png?v=20261209-2'));
+  assert.ok(indexHtml.includes('https://crestflow.space/app_logo_icon.png?v=20261209-2'));
 
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/manifest.json'), 'utf8'));
   assert.equal(manifest.background_color, '#1f1f1f');
-  assert.ok(manifest.icons.every((icon: { src: string }) => icon.src.includes('v=20261209')));
+  assert.ok(manifest.icons.every((icon: { src: string }) => icon.src.includes('v=20261209-2')));
 
   const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
-  assert.ok(sw.includes("CACHE_NAME = 'crestflow-pwa-v3'"));
+  assert.ok(sw.includes("CACHE_NAME = 'crestflow-pwa-v4'"));
 
   const androidBg = fs.readFileSync(
     path.join(ROOT, 'android/app/src/main/res/values/ic_launcher_background.xml'),
