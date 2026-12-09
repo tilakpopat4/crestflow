@@ -1,6 +1,8 @@
-import React from 'react';
-import { Award, Calendar } from 'lucide-react';
-import { WorkJourneyStats } from '../../lib/anniversary';
+import React from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { Award, Flame } from "lucide-react";
+import { WorkJourneyStats } from "../../lib/anniversary";
+import { StreakBadge } from "../ui/streak-badge";
 
 interface JourneyStatusPopoverProps {
   journey: WorkJourneyStats | null;
@@ -13,7 +15,7 @@ interface JourneyStatusPopoverProps {
 }
 
 /**
- * Displays worked-days streak button and career milestone popover in GlobalHeader.
+ * Floating G2 streak bubble using Trophy UI StreakBadge and career milestone popover.
  */
 export default function JourneyStatusPopover({
   journey,
@@ -24,31 +26,38 @@ export default function JourneyStatusPopover({
   onOpenAnniversaryModal,
   menuRef,
 }: JourneyStatusPopoverProps) {
+  const reduced = useReducedMotion();
+
   return (
     <div className="relative shrink-0" ref={menuRef}>
       {journey ? (
         <>
-          <button
+          <motion.button
             type="button"
             onClick={onToggle}
-            className="py-1.5 px-2 md:py-2 text-xs font-medium text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg rounded-lg transition-colors duration-150 cursor-pointer flex items-center gap-1.5 border-0 bg-transparent"
-            title={`Started: ${journey.startDateFormatted} (${journey.workedDays} days freelancing).`}
+            whileHover={reduced ? undefined : { y: -2, scale: 1.04 }}
+            whileTap={reduced ? undefined : { scale: 0.96 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="cf-top-bubble cf-dash-allo-inside flex h-11 items-center gap-1.5 px-3.5 text-xs font-semibold cursor-pointer"
+            title={`Started: ${journey.startDateFormatted} (${journey.workedDays} days streak).`}
+            aria-label={`${journey.workedDays} days streak`}
           >
-            <Calendar size={14} strokeWidth={1.5} className="text-text-secondary" />
-            <span className="font-medium text-text-primary tabular-figures">{journey.workedDays}</span>
-            <span className="hidden sm:inline text-text-secondary">days worked</span>
-            <span className="sm:hidden text-text-secondary">d</span>
-          </button>
+            <Flame size={15} strokeWidth={2} className="cf-top-streak-flame shrink-0" aria-hidden="true" />
+            <span className="cf-dash-allo-num tabular-figures">{journey.workedDays}</span>
+            <span className="hidden md:inline text-text-secondary font-medium">
+              {journey.workedDays === 1 ? "day" : "days"}
+            </span>
+          </motion.button>
 
           {isOpen && (
-            <div className="absolute right-0 top-full mt-2 w-72 md:w-80 max-w-[calc(100vw-1.5rem)] bg-bg-surface-raised text-text-primary rounded-lg border border-border-default p-4 z-50">
+            <div className="cf-bubble-g2-popover absolute right-0 top-full mt-2.5 w-72 md:w-80 max-w-[calc(100vw-1.5rem)] p-4 z-50">
               <div className="flex items-center justify-between pb-3 border-b border-border-default">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-bg-surface text-text-primary flex items-center justify-center">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-bg-surface text-text-primary">
                     <Award size={15} strokeWidth={1.5} />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-text-primary">Freelancing Journey</h4>
+                    <h4 className="text-xs font-bold text-text-primary">Freelancing Streak</h4>
                     <p className="text-xs text-text-secondary">Since {journey.startDateFormatted}</p>
                   </div>
                 </div>
@@ -59,38 +68,32 @@ export default function JourneyStatusPopover({
                       onClose();
                       onEditProfile();
                     }}
-                    className="text-xs font-semibold text-text-secondary hover:text-text-primary hover:underline cursor-pointer bg-transparent border-0"
+                    className="cursor-pointer border-0 bg-transparent text-xs font-semibold text-text-secondary hover:text-text-primary hover:underline"
                   >
                     Edit Date
                   </button>
                 )}
               </div>
 
-              <div className="py-3 space-y-2.5">
-                <div className="bg-bg-surface rounded-lg p-[13px] flex items-center justify-between">
-                  <div>
-                    <span className="text-xs uppercase font-bold tracking-wider text-text-secondary block">
-                      Total Worked
-                    </span>
-                    <span className="text-lg font-bold text-text-primary tabular-figures">
-                      {journey.workedDays} <span className="text-xs font-normal text-text-secondary">days</span>
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-xs uppercase font-bold tracking-wider text-text-secondary block">
-                      Duration
-                    </span>
-                    <span className="text-xs font-semibold text-text-primary">{journey.formattedDuration}</span>
-                  </div>
-                </div>
+              <div className="py-3 flex flex-col gap-2.5">
+                <StreakBadge
+                  size="sm"
+                  length={journey.workedDays}
+                  frequency="daily"
+                  subtitle={journey.formattedDuration}
+                  icon={<Flame className="h-7 w-7 cf-top-streak-flame shrink-0" aria-hidden="true" />}
+                  className="w-full border-0 bg-bg-surface py-3"
+                />
 
                 {journey.currentAnniversary && (
-                  <div className="bg-bg-surface rounded-lg p-[13px]">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Award size={14} strokeWidth={1.5} className="text-text-primary shrink-0" />
-                      <span className="text-xs font-bold text-text-primary">{journey.currentAnniversary.title}</span>
+                  <div className="rounded-xl bg-bg-surface p-3">
+                    <div className="mb-1 flex items-center gap-2">
+                      <Award size={14} strokeWidth={1.5} className="shrink-0 text-text-primary" />
+                      <span className="text-xs font-bold text-text-primary">
+                        {journey.currentAnniversary.title}
+                      </span>
                     </div>
-                    <p className="text-xs text-text-secondary leading-relaxed mb-2">
+                    <p className="mb-2 text-xs leading-relaxed text-text-secondary">
                       {journey.currentAnniversary.description}
                     </p>
                     {onOpenAnniversaryModal && (
@@ -100,24 +103,19 @@ export default function JourneyStatusPopover({
                           onClose();
                           onOpenAnniversaryModal();
                         }}
-                        className="w-full py-[7px] bg-bg-app hover:bg-btn-secondary-hover text-btn-secondary-fg border-0 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer"
+                        className="cursor-pointer border-0 bg-transparent text-xs font-semibold text-text-primary hover:underline"
                       >
-                        View Celebration Card
+                        View Celebration
                       </button>
                     )}
                   </div>
                 )}
 
                 {journey.nextMilestone && (
-                  <div className="bg-bg-surface rounded-lg p-[13px] flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <Calendar size={14} strokeWidth={1.5} className="text-text-secondary shrink-0" />
-                      <div className="text-xs text-text-primary">
-                        Next milestone: <strong className="font-semibold">{journey.nextMilestone.badge}</strong>
-                      </div>
-                    </div>
-                    <span className="text-xs font-medium text-text-secondary tabular-figures">
-                      in {Math.abs(journey.nextMilestone.diffDays)}d
+                  <div className="flex items-center justify-between pt-1 text-xs text-text-secondary">
+                    <span>Next: {journey.nextMilestone.title}</span>
+                    <span className="font-medium text-text-primary">
+                      {Math.max(0, journey.nextMilestone.diffDays)} days left
                     </span>
                   </div>
                 )}
@@ -125,18 +123,22 @@ export default function JourneyStatusPopover({
             </div>
           )}
         </>
-      ) : onEditProfile ? (
-        <button
-          type="button"
-          onClick={onEditProfile}
-          className="py-[7px] px-[11px] md:px-[13px] md:py-[9px] rounded-lg text-xs font-medium text-btn-secondary-fg bg-btn-secondary-bg hover:bg-btn-secondary-hover border-0 transition-colors duration-150 flex items-center gap-1.5 cursor-pointer"
-          title="Set your freelancing start date to track worked days"
-        >
-          <Calendar size={14} strokeWidth={1.5} className="text-text-secondary" />
-          <span className="hidden sm:inline">+ Start Date</span>
-          <span className="sm:hidden">+ Date</span>
-        </button>
-      ) : null}
+      ) : (
+        onEditProfile && (
+          <motion.button
+            type="button"
+            onClick={onEditProfile}
+            whileHover={reduced ? undefined : { y: -2, scale: 1.04 }}
+            whileTap={reduced ? undefined : { scale: 0.96 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="cf-top-bubble cf-dash-allo-inside flex h-11 items-center gap-1.5 px-3.5 text-xs font-medium cursor-pointer"
+            title="Set when you started freelancing to track your streak"
+          >
+            <Flame size={15} strokeWidth={2} className="cf-top-streak-flame shrink-0" aria-hidden="true" />
+            <span>Start Streak</span>
+          </motion.button>
+        )
+      )}
     </div>
   );
 }

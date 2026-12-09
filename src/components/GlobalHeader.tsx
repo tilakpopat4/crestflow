@@ -1,26 +1,31 @@
-import React from 'react';
-import { Search, X, LogOut } from 'lucide-react';
-import { User } from 'firebase/auth';
-import { useFirestore } from '../hooks/useFirestore';
-import { Client, WorkItem, Invoice, UserProfile } from '../types';
-import { Tab } from '../App';
-import Logo, { BrandWordmark, BrandProLogo } from './Logo';
-import { calculateWorkJourney } from '../lib/anniversary';
-import { SubscriptionState } from '../hooks/useSubscription';
-import { useAccess } from '../hooks/useAccess';
-import { SAMPLE_CLIENTS, SAMPLE_INVOICES, SAMPLE_WORK_ITEMS } from '../data/sampleWorkspaceData';
-import { useGlobalHeaderSearch } from '../hooks/useGlobalHeaderSearch';
-import NotificationBellPopover from './notifications/NotificationBellPopover';
-import GlobalSearchDropdown from './header/GlobalSearchDropdown';
-import JourneyStatusPopover from './header/JourneyStatusPopover';
-import { useTrialEndingNotifier } from '../hooks/useTrialEndingNotifier';
-import { resolveUserAvatarUrl } from '../shared/avatarUtils';
+import React from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { Lock, LogOut, Plus } from "lucide-react";
+import { User } from "firebase/auth";
+import { useFirestore } from "../hooks/useFirestore";
+import { Client, WorkItem, Invoice, UserProfile } from "../types";
+import { Tab } from "../App";
+import { calculateWorkJourney } from "../lib/anniversary";
+import { SubscriptionState } from "../hooks/useSubscription";
+import { useAccess } from "../hooks/useAccess";
+import { SAMPLE_CLIENTS, SAMPLE_INVOICES, SAMPLE_WORK_ITEMS } from "../data/sampleWorkspaceData";
+import { useGlobalHeaderSearch } from "../hooks/useGlobalHeaderSearch";
+import NotificationBellPopover from "./notifications/NotificationBellPopover";
+import JourneyStatusPopover from "./header/JourneyStatusPopover";
+import { ExpandableSearchPill } from "./header/ExpandableSearchPill";
+import { useTrialEndingNotifier } from "../hooks/useTrialEndingNotifier";
+import { resolveUserAvatarUrl } from "../shared/avatarUtils";
+import { useViewportScale } from "../lib/viewportScale";
+import { CrestFlowGlassLogo } from "./ui/liquid-glass-logo-reveal";
+import "./ui/bubble-dock-nav.css";
+import "./header/floating-top-bar.css";
+import "./dashboard/dashboard-hero-kpi.css";
 
 interface GlobalHeaderProps {
   user: User | null;
   activeTab: Tab;
   setActiveTab: (tab: Tab, query?: string) => void;
-  onSearchSelect?: (type: 'client' | 'work' | 'invoice', id: string, query?: string) => void;
+  onSearchSelect?: (type: "client" | "work" | "invoice", id: string, query?: string) => void;
   globalQuery: string;
   setGlobalQuery: (query: string) => void;
   profile?: UserProfile | null;
@@ -34,8 +39,12 @@ interface GlobalHeaderProps {
   onToggleSidebar?: () => void;
 }
 
+/**
+ * Backgroundless floating G2-bubble top bar matching the landing-page logo pill aesthetic.
+ */
 export default function GlobalHeader({
   user,
+  activeTab,
   setActiveTab,
   onSearchSelect,
   globalQuery,
@@ -46,16 +55,18 @@ export default function GlobalHeader({
   onLogout,
   onNavigateToPricing,
 }: GlobalHeaderProps) {
+  useViewportScale(true);
+  const reduced = useReducedMotion();
   const journey = calculateWorkJourney(profile?.freelanceStartDate);
   const avatarUrl = resolveUserAvatarUrl(profile?.photoURL, user?.photoURL);
   const access = useAccess();
   useTrialEndingNotifier(user, access.state, access.validUntil);
-  const isExploring = access.state === 'none';
+  const isExploring = access.state === "none";
   const liveUid = !isExploring ? user?.uid : undefined;
 
-  const { data: fsClients } = useFirestore<Client>('clients', liveUid);
-  const { data: fsWorkItems } = useFirestore<WorkItem>('workItems', liveUid);
-  const { data: fsInvoices } = useFirestore<Invoice>('invoices', liveUid);
+  const { data: fsClients } = useFirestore<Client>("clients", liveUid);
+  const { data: fsWorkItems } = useFirestore<WorkItem>("workItems", liveUid);
+  const { data: fsInvoices } = useFirestore<Invoice>("invoices", liveUid);
 
   const clients = isExploring ? SAMPLE_CLIENTS : fsClients;
   const workItems = isExploring ? SAMPLE_WORK_ITEMS : fsWorkItems;
@@ -70,77 +81,34 @@ export default function GlobalHeader({
     onSearchSelect,
   });
 
+  const handleIssueInvoice = () => {
+    if (!access.requireAccess("create_invoice", "Create and issue new client invoices.")) return;
+    setActiveTab("invoice");
+  };
+
   return (
-    <header className="sticky top-0 z-30 bg-bg-app border-b border-border-default px-4 sm:px-8 lg:px-12 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 md:py-3 transition-colors duration-150">
-      <div className="max-w-7xl mx-auto flex flex-wrap md:flex-nowrap items-center gap-x-2.5 gap-y-2.5 md:gap-3">
-        <div className="flex items-center gap-2 shrink-0 md:flex-1 md:min-w-fit">
-          {access.isPaidSubscriber || access.state === 'active' || access.state === 'grace' || access.isLifetime ? (
-            <BrandProLogo className="h-[29px]" />
-          ) : (
-            <>
-              <Logo className="w-7 h-7" />
-              <span className="inline-flex items-baseline gap-1.5">
-                <BrandWordmark className="h-[18px]" />
-                <span className="sr-only">CrestFlow</span>
-              </span>
-            </>
-          )}
+    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 sm:px-6 lg:px-8 pt-[max(env(safe-area-inset-top),0.65rem)] pb-0.5 transition-colors duration-150">
+      <div className="w-full flex items-center justify-between gap-2.5 sm:gap-3">
+        <div className="pointer-events-auto flex items-center shrink-0">
+          <CrestFlowGlassLogo onClick={() => setActiveTab("dashboard")} />
+          <span className="sr-only">CrestFlow</span>
         </div>
 
-        <div ref={search.searchRef} className="relative w-full md:flex-[0_1_36rem] md:mx-auto order-last md:order-none min-w-0">
-          <div className="relative flex items-center">
-            <Search size={16} strokeWidth={1.5} className="absolute left-4 text-text-secondary pointer-events-none shrink-0" />
-            <input
-              ref={search.inputRef}
-              type="text"
-              value={globalQuery}
-              onChange={(e) => {
-                setGlobalQuery(e.target.value);
-                search.setIsOpen(true);
-              }}
-              onFocus={() => search.setIsOpen(true)}
-              placeholder="Search clients, work items, video links, invoices..."
-              className={`w-full h-10 bg-bg-surface text-input-fg text-sm pl-11 ${globalQuery ? 'pr-10' : 'pr-4'} rounded-[9999px] [corner-shape:superellipse(1.5)] border border-input-border focus:bg-bg-app focus:border-input-border-focus focus:outline-none transition-colors duration-150 placeholder:text-input-placeholder`}
-            />
-            {globalQuery && (
-              <button
-                type="button"
-                onClick={() => {
-                  setGlobalQuery('');
-                  search.setIsOpen(false);
-                }}
-                className="absolute right-3 p-1 hover:bg-pill-hover-bg rounded-full text-pill-inactive-fg hover:text-pill-hover-fg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
-                title="Clear search"
-                aria-label="Clear search"
-              >
-                <X size={14} strokeWidth={1.5} />
-              </button>
-            )}
-          </div>
+        <div className="pointer-events-auto flex items-center justify-end gap-2 shrink-0 min-w-0">
+          <ExpandableSearchPill
+            search={search}
+            clients={clients}
+            invoices={invoices}
+            globalQuery={globalQuery}
+            setGlobalQuery={setGlobalQuery}
+          />
 
-          {search.isOpen && search.cleanQuery.length > 0 && (
-            <GlobalSearchDropdown
-              activeCategory={search.activeCategory}
-              setActiveCategory={search.setActiveCategory}
-              clients={clients}
-              filteredClients={search.filteredClients}
-              filteredWork={search.filteredWork}
-              filteredInvoices={search.filteredInvoices}
-              invoices={invoices}
-              onSelectClient={search.handleSelectClient}
-              onSelectWork={search.handleSelectWork}
-              onSelectInvoice={search.handleSelectInvoice}
-            />
-          )}
-        </div>
-
-        <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 ml-auto md:ml-0 md:flex-1 md:min-w-fit md:pl-3">
           <NotificationBellPopover
             user={user}
             clients={clients}
             invoices={invoices}
             workItems={workItems}
-            onNavigateToClients={() => setActiveTab('clients')}
+            onNavigateToClients={() => setActiveTab("clients")}
             onNavigateToPricing={onNavigateToPricing}
           />
 
@@ -154,12 +122,32 @@ export default function GlobalHeader({
             menuRef={search.journeyMenuRef}
           />
 
+          {activeTab !== "invoice" && (
+            <motion.button
+              type="button"
+              onClick={handleIssueInvoice}
+              whileHover={reduced ? undefined : { y: -2, scale: 1.03 }}
+              whileTap={reduced ? undefined : { scale: 0.96 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="cf-top-issue-pill cf-dash-allo-inside inline-flex h-11 items-center gap-1.5 px-3.5 sm:px-5 text-xs font-medium cursor-pointer shrink-0"
+              aria-label={access.canWrite ? "Issue Invoice" : "Issue Invoice (unlock required)"}
+            >
+              {access.canWrite ? (
+                <Plus size={14} strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <Lock size={13} strokeWidth={2} aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">Issue Invoice</span>
+              <span className="sm:hidden">Issue</span>
+            </motion.button>
+          )}
+
           <div className="flex md:hidden items-center gap-1.5 shrink-0">
             {onEditProfile && (
               <button
                 type="button"
                 onClick={onEditProfile}
-                className="p-1 rounded-full hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
+                className="cf-top-bubble flex h-11 w-11 items-center justify-center cursor-pointer"
                 title="Open Profile Settings"
                 aria-label="Open Profile Settings"
               >
@@ -173,7 +161,7 @@ export default function GlobalHeader({
                   />
                 ) : (
                   <div className="w-7 h-7 rounded-full bg-avatar-bg text-avatar-fg flex items-center justify-center text-xs font-semibold">
-                    {(profile?.name || user?.displayName)?.charAt(0) || 'U'}
+                    {(profile?.name || user?.displayName)?.charAt(0) || "U"}
                   </div>
                 )}
               </button>
@@ -183,11 +171,11 @@ export default function GlobalHeader({
               <button
                 type="button"
                 onClick={onLogout}
-                className="p-1.5 rounded-lg text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
+                className="cf-top-bubble flex h-11 w-11 items-center justify-center text-pill-inactive-fg hover:text-text-primary cursor-pointer"
                 title="Sign Out"
                 aria-label="Sign Out"
               >
-                <LogOut size={16} strokeWidth={1.5} />
+                <LogOut size={16} strokeWidth={1.6} />
               </button>
             )}
           </div>
