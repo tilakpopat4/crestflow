@@ -10,6 +10,7 @@ interface JourneyStatusPopoverProps {
   onEditProfile?: () => void;
   onOpenAnniversaryModal?: () => void;
   menuRef: React.RefObject<HTMLDivElement | null>;
+  align?: 'left' | 'right';
 }
 
 /**
@@ -23,6 +24,7 @@ export default function JourneyStatusPopover({
   onEditProfile,
   onOpenAnniversaryModal,
   menuRef,
+  align = 'right',
 }: JourneyStatusPopoverProps) {
   return (
     <div className="relative shrink-0" ref={menuRef}>
@@ -41,7 +43,7 @@ export default function JourneyStatusPopover({
           </button>
 
           {isOpen && (
-            <div className="absolute right-0 top-full mt-2 w-72 md:w-80 max-w-[calc(100vw-1.5rem)] bg-bg-surface-raised text-text-primary rounded-lg border border-border-default p-4 z-50">
+            <div className={`absolute ${align === 'left' ? 'left-0' : 'right-0'} top-full mt-2 w-72 md:w-80 max-w-[calc(100vw-1.5rem)] bg-bg-surface-raised text-text-primary rounded-lg border border-border-default p-4 z-50`}>
               <div className="flex items-center justify-between pb-3 border-b border-border-default">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-lg bg-bg-surface text-text-primary flex items-center justify-center">

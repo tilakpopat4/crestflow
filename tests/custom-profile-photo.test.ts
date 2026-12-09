@@ -85,9 +85,9 @@ test('ProfileAvatarUploader does not permanently hide avatar behind an opaque ov
   assert.doesNotMatch(uploaderSrc, /text-accent-critical-critical/);
 });
 
-test('SidebarProfileFooter and GlobalHeader resolve custom profile photo before Google auth photo', () => {
+test('SidebarProfileFooter resolves custom profile photo before Google auth photo and GlobalHeader omits duplicate profile button', () => {
   const sidebarSrc = fs.readFileSync('src/components/layout/SidebarProfileFooter.tsx', 'utf8');
   const headerSrc = fs.readFileSync('src/components/GlobalHeader.tsx', 'utf8');
   assert.match(sidebarSrc, /resolveUserAvatarUrl\(profile\?\.photoURL,\s*user\?\.photoURL\)/);
-  assert.match(headerSrc, /resolveUserAvatarUrl\(profile\?\.photoURL,\s*user\?\.photoURL\)/);
+  assert.equal(headerSrc.includes('Open Profile Settings'), false);
 });

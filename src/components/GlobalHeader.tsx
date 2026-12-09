@@ -1,5 +1,5 @@
-import React from 'react';
-import { Search, X, LogOut } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { LogOut } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { useFirestore } from '../hooks/useFirestore';
 import { Client, WorkItem, Invoice, UserProfile } from '../types';
@@ -9,20 +9,17 @@ import { calculateWorkJourney } from '../lib/anniversary';
 import { SubscriptionState } from '../hooks/useSubscription';
 import { useAccess } from '../hooks/useAccess';
 import { SAMPLE_CLIENTS, SAMPLE_INVOICES, SAMPLE_WORK_ITEMS } from '../data/sampleWorkspaceData';
-import { useGlobalHeaderSearch } from '../hooks/useGlobalHeaderSearch';
 import NotificationBellPopover from './notifications/NotificationBellPopover';
-import GlobalSearchDropdown from './header/GlobalSearchDropdown';
 import JourneyStatusPopover from './header/JourneyStatusPopover';
 import { useTrialEndingNotifier } from '../hooks/useTrialEndingNotifier';
-import { resolveUserAvatarUrl } from '../shared/avatarUtils';
 
 interface GlobalHeaderProps {
   user: User | null;
   activeTab: Tab;
   setActiveTab: (tab: Tab, query?: string) => void;
   onSearchSelect?: (type: 'client' | 'work' | 'invoice', id: string, query?: string) => void;
-  globalQuery: string;
-  setGlobalQuery: (query: string) => void;
+  globalQuery?: string;
+  setGlobalQuery?: (query: string) => void;
   profile?: UserProfile | null;
   onEditProfile?: () => void;
   onOpenAnniversaryModal?: () => void;
@@ -37,9 +34,6 @@ interface GlobalHeaderProps {
 export default function GlobalHeader({
   user,
   setActiveTab,
-  onSearchSelect,
-  globalQuery,
-  setGlobalQuery,
   profile,
   onEditProfile,
   onOpenAnniversaryModal,
@@ -47,7 +41,6 @@ export default function GlobalHeader({
   onNavigateToPricing,
 }: GlobalHeaderProps) {
   const journey = calculateWorkJourney(profile?.freelanceStartDate);
-  const avatarUrl = resolveUserAvatarUrl(profile?.photoURL, user?.photoURL);
   const access = useAccess();
   useTrialEndingNotifier(user, access.state, access.validUntil);
   const isExploring = access.state === 'none';
@@ -61,19 +54,43 @@ export default function GlobalHeader({
   const workItems = isExploring ? SAMPLE_WORK_ITEMS : fsWorkItems;
   const invoices = isExploring ? SAMPLE_INVOICES : fsInvoices;
 
-  const search = useGlobalHeaderSearch({
-    clients,
-    workItems,
-    invoices,
-    globalQuery,
-    setActiveTab,
-    onSearchSelect,
-  });
+  const [showJourneyMenu, setShowJourneyMenu] = useState(false);
+  const journeyMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowJourneyMenu(false);
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (journeyMenuRef.current && !journeyMenuRef.current.contains(e.target as Node)) {
+        setShowJourneyMenu(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-30 bg-bg-app border-b border-border-default px-4 sm:px-8 lg:px-12 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 md:py-3 transition-colors duration-150">
-      <div className="max-w-7xl mx-auto flex flex-wrap md:flex-nowrap items-center gap-x-2.5 gap-y-2.5 md:gap-3">
-        <div className="flex items-center gap-2 shrink-0 md:flex-1 md:min-w-fit">
+      <div className="max-w-7xl mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 md:gap-3">
+        <div className="flex items-center justify-start min-w-0">
+          <JourneyStatusPopover
+            journey={journey}
+            isOpen={showJourneyMenu}
+            onToggle={() => setShowJourneyMenu((v) => !v)}
+            onClose={() => setShowJourneyMenu(false)}
+            onEditProfile={onEditProfile}
+            onOpenAnniversaryModal={onOpenAnniversaryModal}
+            menuRef={journeyMenuRef}
+            align="left"
+          />
+        </div>
+
+        <div className="flex items-center justify-center gap-2 shrink-0 min-w-fit">
           {access.isPaidSubscriber || access.state === 'active' || access.state === 'grace' || access.isLifetime ? (
             <BrandProLogo className="h-[29px]" />
           ) : (
@@ -87,54 +104,19 @@ export default function GlobalHeader({
           )}
         </div>
 
-        <div ref={search.searchRef} className="relative w-full md:flex-[0_1_36rem] md:mx-auto order-last md:order-none min-w-0">
-          <div className="relative flex items-center">
-            <Search size={16} strokeWidth={1.5} className="absolute left-4 text-text-secondary pointer-events-none shrink-0" />
-            <input
-              ref={search.inputRef}
-              type="text"
-              value={globalQuery}
-              onChange={(e) => {
-                setGlobalQuery(e.target.value);
-                search.setIsOpen(true);
-              }}
-              onFocus={() => search.setIsOpen(true)}
-              placeholder="Search clients, work items, video links, invoices..."
-              className={`w-full h-10 bg-bg-surface text-input-fg text-sm pl-11 ${globalQuery ? 'pr-10' : 'pr-4'} rounded-[9999px] [corner-shape:superellipse(1.5)] border border-input-border focus:bg-bg-app focus:border-input-border-focus focus:outline-none transition-colors duration-150 placeholder:text-input-placeholder`}
-            />
-            {globalQuery && (
-              <button
-                type="button"
-                onClick={() => {
-                  setGlobalQuery('');
-                  search.setIsOpen(false);
-                }}
-                className="absolute right-3 p-1 hover:bg-pill-hover-bg rounded-full text-pill-inactive-fg hover:text-pill-hover-fg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
-                title="Clear search"
-                aria-label="Clear search"
-              >
-                <X size={14} strokeWidth={1.5} />
-              </button>
-            )}
-          </div>
-
-          {search.isOpen && search.cleanQuery.length > 0 && (
-            <GlobalSearchDropdown
-              activeCategory={search.activeCategory}
-              setActiveCategory={search.setActiveCategory}
-              clients={clients}
-              filteredClients={search.filteredClients}
-              filteredWork={search.filteredWork}
-              filteredInvoices={search.filteredInvoices}
-              invoices={invoices}
-              onSelectClient={search.handleSelectClient}
-              onSelectWork={search.handleSelectWork}
-              onSelectInvoice={search.handleSelectInvoice}
-            />
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="flex md:hidden p-1.5 rounded-lg text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
+              title="Sign Out"
+              aria-label="Sign Out"
+            >
+              <LogOut size={16} strokeWidth={1.5} />
+            </button>
           )}
-        </div>
 
-        <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 ml-auto md:ml-0 md:flex-1 md:min-w-fit md:pl-3">
           <NotificationBellPopover
             user={user}
             clients={clients}
@@ -143,54 +125,6 @@ export default function GlobalHeader({
             onNavigateToClients={() => setActiveTab('clients')}
             onNavigateToPricing={onNavigateToPricing}
           />
-
-          <JourneyStatusPopover
-            journey={journey}
-            isOpen={search.showJourneyMenu}
-            onToggle={() => search.setShowJourneyMenu((v) => !v)}
-            onClose={() => search.setShowJourneyMenu(false)}
-            onEditProfile={onEditProfile}
-            onOpenAnniversaryModal={onOpenAnniversaryModal}
-            menuRef={search.journeyMenuRef}
-          />
-
-          <div className="flex md:hidden items-center gap-1.5 shrink-0">
-            {onEditProfile && (
-              <button
-                type="button"
-                onClick={onEditProfile}
-                className="p-1 rounded-full hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
-                title="Open Profile Settings"
-                aria-label="Open Profile Settings"
-              >
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt="Profile"
-                    className="w-7 h-7 rounded-full object-cover"
-                    referrerPolicy="no-referrer"
-                    decoding="async"
-                  />
-                ) : (
-                  <div className="w-7 h-7 rounded-full bg-avatar-bg text-avatar-fg flex items-center justify-center text-xs font-semibold">
-                    {(profile?.name || user?.displayName)?.charAt(0) || 'U'}
-                  </div>
-                )}
-              </button>
-            )}
-
-            {onLogout && (
-              <button
-                type="button"
-                onClick={onLogout}
-                className="p-1.5 rounded-lg text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg transition-colors duration-150 cursor-pointer border-0 bg-transparent"
-                title="Sign Out"
-                aria-label="Sign Out"
-              >
-                <LogOut size={16} strokeWidth={1.5} />
-              </button>
-            )}
-          </div>
         </div>
       </div>
     </header>
