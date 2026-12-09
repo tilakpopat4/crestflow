@@ -1,15 +1,27 @@
-import React, { useId, useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { Invoice } from '../../types';
-import {
-  MonthDataPoint,
-  buildMonthlyDataFromInvoices,
-  formatCurrency,
-  calculateChange,
-} from './chartUtils';
-import { RevenueScrubberColumns } from './RevenueScrubberColumns';
-import { RevenueChartEmptyState } from './RevenueChartEmptyState';
-import { RevenueChartHeader } from './RevenueChartHeader';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import type { Invoice } from "../../types";
+import { CorbelCount, usePlotSize } from "./CorbelCount";
+import type { RevenueSeriesMode } from "./CorbelRevenueTooltip";
+import { RevenueChartEmptyState } from "./RevenueChartEmptyState";
+import { RevenueChartHeader } from "./RevenueChartHeader";
+import { RevenueScrubberColumns, fillY } from "./RevenueScrubberColumns";
+import { buildMonthlyDataFromInvoices, formatCompact, formatCurrency } from "./chartUtils";
+import "./corbel-revenue-chart.css";
+import "./dashboard-hero-kpi.css";
+
+const EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const AXIS_STEPS = [
+  250, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 25000,
+  30000, 40000, 50000, 75000, 100000, 150000, 250000, 500000,
+];
+
+function computeAxisMax(values: number[]): number {
+  const peak = Math.max(...values, 1000);
+  const target = peak * 1.08;
+  const step = AXIS_STEPS.find((s) => s * 4 >= target) ?? Math.ceil(target / 4);
+  return step * 4;
+}
 
 interface RevenueComparisonChartProps {
   invoices?: Invoice[];
@@ -18,206 +30,170 @@ interface RevenueComparisonChartProps {
   onNavigateToInvoices?: () => void;
 }
 
-const EASE_OUT = [0.22, 1, 0.36, 1] as const;
-
 /**
- * Interactive Fernly-inspired monthly revenue capsule bar chart (semantic tokens: stroke-border-default, stroke-bg-surface-raised).
- * Omits Y-axis number/gridline clutter and animates bars smoothly on click or header replay.
+ * Corbel-inspired monochrome revenue chart adapted to live CrestFlow invoice data.
+ * Uses DM Serif Display headings, Inter subheadings, Allo tabular numerals, and G2 curves.
  */
-export default function RevenueComparisonChart({
-  invoices = [],
+export function RevenueComparisonChart({
+  invoices,
   freelanceStartDate,
   workItems,
   onNavigateToInvoices,
 }: RevenueComparisonChartProps) {
-  const chartId = useId().replace(/:/g, '');
-  const reduced = useReducedMotion();
-  const { data: months, hasData, hasPrevYearData } = useMemo(
+  const reduce = useReducedMotion();
+  const { data, hasData, hasPrevYearData } = useMemo(
     () => buildMonthlyDataFromInvoices(invoices, freelanceStartDate, workItems),
     [invoices, freelanceStartDate, workItems]
   );
 
-  const [pinned, setPinned] = useState<number | null>(null);
-  const [hovered, setHovered] = useState<number | null>(null);
-  const [replaySeed, setReplaySeed] = useState(0);
-  const [barPulse, setBarPulse] = useState<{ index: number; tick: number } | null>(null);
-  const end = months.length - 1;
-  const active = hovered ?? pinned;
+  const [series, setSeries] = useState<RevenueSeriesMode>("now");
+  const values = useMemo(() => data.map((point) => point[series]), [data, series]);
 
-  if (!hasData || months.length === 0) {
+  const defaultPinned = useMemo(() => {
+    for (let i = values.length - 1; i >= 0; i -= 1) {
+      if ((values[i] ?? 0) > 0) return i;
+    }
+    return Math.max(0, data.length - 1);
+  }, [values, data.length]);
+
+  const [pinned, setPinned] = useState<number>(defaultPinned);
+  const [shown, setShown] = useState<number>(defaultPinned);
+  const [capKey, setCapKey] = useState(0);
+  const [entered, setEntered] = useState(false);
+
+  const [plotRef, plotSize] = usePlotSize<HTMLDivElement>();
+  const colsRef = useRef<HTMLDivElement>(null);
+  const btnsRef = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    setPinned((prev) => (prev < data.length ? prev : defaultPinned));
+    setShown((prev) => (prev < data.length ? prev : defaultPinned));
+  }, [data.length, defaultPinned]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setEntered(true), reduce ? 0 : 950);
+    return () => window.clearTimeout(timer);
+  }, [reduce]);
+
+  if (!hasData || data.length === 0) {
     return <RevenueChartEmptyState onNavigateToInvoices={onNavigateToInvoices} />;
   }
 
-  const comparisonLabel = hasPrevYearData ? 'year before' : 'invoiced';
-  const peakVal = Math.max(...months.map((m) => Math.max(m.now, m.prev)), 1);
-  const totalNow = months.reduce((acc, m) => acc + m.now, 0);
-  const totalPrev = months.reduce((acc, m) => acc + m.prev, 0);
-  const overallChange = calculateChange(totalNow, totalPrev);
-  const last = months[months.length - 1];
+  const max = computeAxisMax(values);
+  const totalAmount = values.reduce((sum, v) => sum + v, 0);
+  const avg = totalAmount / Math.max(1, values.length);
+  const firstPoint = data[0];
+  const sinceLabel = firstPoint ? `Since ${firstPoint.shortMonth} ${firstPoint.year}` : "";
 
-  const labelOf = (p: MonthDataPoint) => {
-    const ch = calculateChange(p.now, p.prev);
-    return `${p.month} ${p.year}: ${formatCurrency(p.now)}. ${p.prev ? `${comparisonLabel}: ${formatCurrency(p.prev)}.` : ''} ${ch >= 0 ? 'Up' : 'Down'} ${Math.abs(ch).toFixed(1)}%.`;
-  };
+  const activeVal = values[shown] ?? 0;
+  const activePoint = data[shown] ?? firstPoint;
+  const H = plotSize.h || 236;
+  const barTop = (H * fillY(activeVal, max)) / 100;
+  const tipY = Math.max(-8, Math.min(H - 102, barTop - 104));
 
-  const handleBarClick = (i: number) => {
-    setPinned((prev) => (prev === i ? null : i));
-    setBarPulse((prev) => ({ index: i, tick: (prev?.tick ?? 0) + 1 }));
-  };
-
-  const handleReplay = () => {
-    setPinned(null);
-    setHovered(null);
-    setReplaySeed((c) => c + 1);
-  };
-
-  const handleBarKeyDown = (i: number, event: React.KeyboardEvent<HTMLButtonElement>) => {
-    const keyMap: Record<string, number> = {
-      ArrowRight: i + 1,
-      ArrowUp: i + 1,
-      ArrowLeft: i - 1,
-      ArrowDown: i - 1,
-      Home: 0,
-      End: end,
-    };
-    if (event.key === 'Escape') {
-      setPinned(null);
-      setHovered(null);
-      return;
-    }
-    const target = keyMap[event.key];
-    if (target === undefined) return;
-    event.preventDefault();
-    const clamped = Math.max(0, Math.min(end, target));
-    setPinned(clamped);
-    setBarPulse((prev) => ({ index: clamped, tick: (prev?.tick ?? 0) + 1 }));
-    const sibling = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button[data-bar-col]')[clamped];
-    sibling?.focus();
+  const handleKeyNav = (idx: number) => (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+    const last = data.length - 1;
+    const next =
+      e.key === "ArrowRight"
+        ? idx + 1
+        : e.key === "ArrowLeft"
+          ? idx - 1
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? last
+              : -1;
+    if (next < 0 || next > last) return;
+    e.preventDefault();
+    setPinned(next);
+    setShown(next);
+    btnsRef.current[next]?.focus();
   };
 
   return (
-    <div className="flex flex-col min-w-0">
+    <div className="cf-cb-chart-shell flex flex-col">
       <RevenueChartHeader
-        chartId={chartId}
-        overallChange={overallChange}
-        comparisonLabel={comparisonLabel}
-        totalNow={totalNow}
-        totalPrev={totalPrev}
-        monthsCount={months.length}
-        startMonthLabel={months[0] ? `${months[0].shortMonth} ${months[0].year}` : undefined}
-        selectedMonth={active !== null ? months[active] : null}
-        onReplay={handleReplay}
+        totalAmount={totalAmount}
+        sinceLabel={sinceLabel}
+        series={series}
+        hasPrevYearData={hasPrevYearData}
+        onSeriesChange={(next) => setSeries(next)}
       />
 
-      <div
-        id={`plot-${chartId}`}
-        role="region"
-        aria-label={`Monthly revenue chart from ${months[0]?.month} to ${last?.month}`}
-        onPointerLeave={() => setHovered(null)}
-        className="relative h-52 sm:h-56"
-      >
-        {/* Clean Fernly-style Vertical Capsule Bars (no Y-axis numbers or gridlines) */}
-        <div
-          key={replaySeed}
-          className="relative z-10 flex h-full items-end gap-2 sm:gap-3"
-        >
-          {months.map((p, i) => {
-            const paidPct = p.now > 0 ? Math.max(24, Math.min(92, (p.now / peakVal) * 90)) : 0;
-            const prevPct = p.prev > 0 ? Math.max(24, Math.min(92, (p.prev / peakVal) * 90)) : 0;
-            const isSelected = active === i;
-            const isPulsing = barPulse?.index === i;
-            const dimOthers = active !== null && !isSelected;
+      <div className="relative pb-8">
+        <div ref={plotRef} className="relative h-[236px] max-sm:h-[208px]">
+          {/* Animated 5-line dashed Y-axis scale */}
+          <div className="absolute inset-0 flex flex-col justify-between" aria-hidden="true">
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={i} className="relative h-0 pl-12 max-sm:pl-10">
+                <motion.i
+                  className="cf-cb-grid-line block origin-left"
+                  initial={reduce ? false : { scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={reduce ? { duration: 0 } : { duration: 0.85, ease: EXPO, delay: 0.1 + i * 0.04 }}
+                />
+                <span className="cf-dash-allo-inside absolute left-0 -top-2 w-10 text-right text-[11px] font-medium text-zinc-400 max-sm:w-8">
+                  <CorbelCount
+                    value={max * (1 - i / 4)}
+                    format={(n) => (n < 50 ? "₹0" : formatCompact(Math.round(n)))}
+                    duration={0.7}
+                  />
+                </span>
+              </div>
+            ))}
+          </div>
 
-            return (
-              <button
-                key={`${p.year}-${p.month}`}
-                type="button"
-                data-bar-col=""
-                aria-label={labelOf(p)}
-                aria-pressed={pinned === i}
-                onClick={() => handleBarClick(i)}
-                onPointerEnter={() => setHovered(i)}
-                onFocus={() => setHovered(i)}
-                onBlur={() => setHovered(null)}
-                onKeyDown={(e) => handleBarKeyDown(i, e)}
-                className={`group/bar relative flex h-full flex-1 items-end justify-center border-0 bg-transparent p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-lg transition-opacity duration-150 ${
-                  dimOthers ? 'cf-dash-col-dim' : ''
-                }`}
-              >
-                <div className="relative h-full w-full max-w-[38px] flex items-end justify-center">
-                  {paidPct === 0 && prevPct === 0 ? (
-                    <motion.div
-                      key={`empty-${p.year}-${p.month}-${isPulsing ? barPulse.tick : 0}`}
-                      initial={reduced ? undefined : { scaleY: isPulsing ? 0.25 : 0 }}
-                      animate={reduced ? undefined : { scaleY: 1 }}
-                      transition={
-                        isPulsing
-                          ? { type: 'spring', stiffness: 360, damping: 24 }
-                          : { duration: 0.45, ease: EASE_OUT, delay: 0.025 * i }
-                      }
-                      className="cf-dash-hatch h-10 w-full rounded-full transition-[filter] group-hover/bar:brightness-95"
-                      style={{ transformOrigin: 'bottom' }}
-                    />
-                  ) : (
-                    <>
-                      {prevPct > 0 && p.prev > p.now && (
-                        <motion.div
-                          key={`prev-${p.year}-${p.month}-${isPulsing ? barPulse.tick : 0}`}
-                          initial={reduced ? undefined : { scaleY: 0 }}
-                          animate={reduced ? undefined : { scaleY: 1 }}
-                          transition={{ duration: 0.45, ease: EASE_OUT, delay: isPulsing ? 0 : 0.025 * i }}
-                          className="cf-dash-hatch absolute inset-x-0 bottom-0 min-h-10 rounded-full"
-                          style={{ height: `${prevPct}%`, transformOrigin: 'bottom' }}
-                        />
-                      )}
-                      {paidPct > 0 && (
-                        <motion.div
-                          key={`paid-${p.year}-${p.month}-${isPulsing ? barPulse.tick : 0}`}
-                          initial={reduced ? undefined : { scaleY: isPulsing ? 0.15 : 0 }}
-                          animate={reduced ? undefined : { scaleY: 1 }}
-                          transition={
-                            isPulsing
-                              ? { type: 'spring', stiffness: 360, damping: 24 }
-                              : { duration: 0.55, ease: EASE_OUT, delay: 0.03 * i }
-                          }
-                          className={`relative z-[1] w-full min-h-10 rounded-full transition-colors duration-150 ${
-                            isSelected ? 'bg-btn-primary-bg' : 'bg-btn-primary-hover group-hover/bar:bg-btn-primary-bg'
-                          }`}
-                          style={{ height: `${paidPct}%`, transformOrigin: 'bottom' }}
-                        />
-                      )}
-                    </>
-                  )}
-                </div>
-              </button>
-            );
-          })}
+          {/* Semantic token baseline hairline marker */}
+          <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-px w-full opacity-0" aria-hidden="true">
+            <line className="stroke-border-default stroke-bg-surface-raised" x1="0" y1="0" x2="100%" y2="0" />
+          </svg>
+
+          {/* Animated horizontal average reference line */}
+          {avg > 0 && (
+            <motion.div
+              className="cf-cb-avg-line pointer-events-none absolute left-12 right-0 top-0 z-[2] h-0 max-sm:left-10"
+              initial={reduce ? false : { opacity: 0, y: H }}
+              animate={{ opacity: 1, y: H * (1 - avg / max) }}
+              transition={
+                reduce ? { duration: 0 } : { duration: 0.85, ease: EXPO, delay: entered ? 0.08 : 0.45 }
+              }
+              aria-hidden="true"
+            >
+              <span className="cf-cb-avg-badge cf-dash-allo-inside absolute -top-[22px] right-0 text-[11px] font-semibold">
+                avg {formatCompact(Math.round(avg))}
+              </span>
+            </motion.div>
+          )}
+
+          <RevenueScrubberColumns
+            data={data}
+            values={values}
+            series={series}
+            max={max}
+            pinned={pinned}
+            shown={shown}
+            capKey={capKey}
+            entered={entered}
+            tipY={tipY}
+            colsRef={colsRef}
+            btnsRef={btnsRef}
+            onHover={(idx) => setShown(idx)}
+            onLeave={() => setShown(pinned)}
+            onSelect={(idx) => {
+              setPinned(idx);
+              setShown(idx);
+              setCapKey((k) => k + 1);
+            }}
+            onKeyNav={handleKeyNav}
+          />
         </div>
 
-        <RevenueScrubberColumns
-          months={months}
-          active={active}
-          comparisonLabel={comparisonLabel}
-          hasPrevYearData={hasPrevYearData}
-        />
-      </div>
-
-      {/* X-Axis Month Labels */}
-      <div
-        aria-hidden="true"
-        className="mt-3 flex gap-2 sm:gap-3 text-xs font-medium text-text-secondary tabular-figures cf-dash-allo-inside"
-      >
-        {months.map((p, i) => (
-          <span
-            key={`${p.year}-${p.month}-lbl`}
-            className={`flex flex-1 min-w-0 justify-center whitespace-nowrap transition-colors ${
-              active === i ? 'font-semibold text-text-primary' : ''
-            }${months.length > 6 && (months.length - 1 - i) % 2 ? ' max-sm:invisible' : ''}`}
-          >
-            {p.shortMonth}
-          </span>
-        ))}
+        <p className="sr-only" aria-live="polite">
+          {activePoint ? `${activePoint.shortMonth} ${activePoint.year}: ${formatCurrency(activeVal)}` : ""}
+        </p>
       </div>
     </div>
   );
 }
+
+export default RevenueComparisonChart;

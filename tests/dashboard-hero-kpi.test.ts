@@ -11,6 +11,9 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     'src/components/dashboard/DashboardOverviewHero.tsx',
     'src/components/dashboard/DashboardKpiGrid.tsx',
     'src/components/dashboard/dashboard-hero-kpi.css',
+    'src/components/dashboard/corbel-revenue-chart.css',
+    'src/components/dashboard/CorbelCount.tsx',
+    'src/components/dashboard/CorbelRevenueTooltip.tsx',
     'src/components/dashboard/RevenueComparisonChart.tsx',
     'src/components/dashboard/RevenueChartHeader.tsx',
     'src/components/dashboard/RevenueChartEmptyState.tsx',
@@ -60,13 +63,17 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     assert.ok(recent.includes('cf-dash-surface-card') && recent.includes('cf-dash-allo-num'), 'Recent Invoices uses G2 card and Allo numerals');
   });
 
-  it('5. Minimalist Revenue chart strips extra footer/toggle chrome and animates on click', () => {
+  it('5. Corbel Revenue chart renders gliding solid lens, hatched bars, average line, odometer ticks, and G2 tooltip', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/corbel-revenue-chart.css'), 'utf8');
     const chart = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/RevenueComparisonChart.tsx'), 'utf8');
+    const cols = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/RevenueScrubberColumns.tsx'), 'utf8');
+    const tip = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/CorbelRevenueTooltip.tsx'), 'utf8');
     const header = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/RevenueChartHeader.tsx'), 'utf8');
 
-    assert.ok(!chart.includes('View table') && !chart.includes('Net of refunds'), 'Redundant chart footer chrome removed');
-    assert.ok(!chart.includes('formatCompact('), 'Y-axis currency tick labels removed to match Fernly minimal bars');
-    assert.ok(!header.includes('Series shown'), 'Redundant toggle buttons removed from header');
-    assert.ok(chart.includes('handleBarClick') && chart.includes('handleReplay'), 'Bars and header animate on click');
+    assert.ok(css.includes('.cf-cb-lens') && css.includes('.cf-cb-tip') && css.includes('superellipse(1.5)'), 'Corbel lens and G2 tooltip styles defined');
+    assert.ok(chart.includes('<CorbelCount') && chart.includes('cf-cb-avg-line') && chart.includes('useReducedMotion'), 'Chart renders animated odometer ticks, average line, and reduced-motion guard');
+    assert.ok(cols.includes('cf-cb-lens') && cols.includes('cf-cb-hatch') && cols.includes('gridTemplateColumns'), 'Columns render dynamic grid, hatched bars, and gliding lens');
+    assert.ok(tip.includes('cf-cb-tip') && tip.includes('edgeShift'), 'Floating dark tooltip dynamically prevents edge clipping');
+    assert.ok(header.includes('cf-cb-seg') && header.includes('cf-dash-hero-title'), 'Header pairs DM Serif Display title with sliding segmented series toggle');
   });
 });
