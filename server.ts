@@ -18,6 +18,13 @@ import {
   sanitizeUserMessage,
   type OnboardingChatContext,
 } from './src/shared/onboardingChatPrompt.ts';
+import {
+  buildWorkersAiLoraPayload,
+  invokeWorkersAiLoraRest,
+  isDeprecatedWorkersAiModelError,
+  resolveWorkersAiLoraConfig,
+  sanitizeWorkersAiValue,
+} from './src/shared/workersAiLora.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -80,12 +87,6 @@ function isRateLimited(ipKey: string): boolean {
   return entry.count > RATE_LIMIT_MAX_REQUESTS;
 }
 
-/**
- * Strips accidental surrounding quotes or whitespace from environment secrets.
- */
-function sanitizeApiKey(raw: string | undefined): string {
-  return (raw || '').trim().replace(/^["']+|["']+$/g, '').trim();
-}
 
 /**
  * Extracts visible text output from a GenerateContentResponse safely.
@@ -164,7 +165,29 @@ async function handleOnboardingChat(req: Request, res: Response): Promise<void> 
     return;
   }
 
-  const apiKey = sanitizeApiKey(process.env.GEMINI_API_KEY);
+  const history = sanitizeOnboardingHistory(body.history);
+  const systemInstruction = buildOnboardingSystemInstruction(body.context);
+  const loraConfig = resolveWorkersAiLoraConfig(process.env);
+  const cfAccountId = sanitizeWorkersAiValue(process.env.CLOUDFLARE_ACCOUNT_ID);
+  const cfApiToken = sanitizeWorkersAiValue(process.env.CLOUDFLARE_API_TOKEN);
+
+  if (loraConfig && cfAccountId && cfApiToken) {
+    try {
+      const payload = buildWorkersAiLoraPayload(loraConfig, systemInstruction, history, message);
+      const loraReply = await invokeWorkersAiLoraRest({ accountId: cfAccountId, apiToken: cfApiToken, config: loraConfig, payload });
+      if (loraReply) {
+        res.status(200).json({ reply: loraReply, model: `${loraConfig.baseModel}:${loraConfig.loraId}`, provider: 'cloudflare-workers-ai' });
+        return;
+      }
+      console.warn(`[OnboardingChat] Empty reply from Workers AI LoRA (${loraConfig.baseModel}:${loraConfig.loraId}); falling back to Gemini.`);
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : String(err || '');
+      const prefix = isDeprecatedWorkersAiModelError(err) ? 'Workers AI base model deprecated/410' : 'WorkersAI Error';
+      console.warn(`[OnboardingChat ${prefix} model=${loraConfig.baseModel} lora=${loraConfig.loraId}] ${errMsg}`);
+    }
+  }
+
+  const apiKey = sanitizeWorkersAiValue(process.env.GEMINI_API_KEY);
   if (!apiKey) {
     res.status(500).json({
       error: 'The onboarding guide assistant needs GEMINI_API_KEY configured in Settings > Secrets.',
@@ -172,8 +195,6 @@ async function handleOnboardingChat(req: Request, res: Response): Promise<void> 
     return;
   }
 
-  const history = sanitizeOnboardingHistory(body.history);
-  const systemInstruction = buildOnboardingSystemInstruction(body.context);
   const ai = new GoogleGenAI({
     apiKey,
     httpOptions: {
@@ -207,7 +228,7 @@ async function handleOnboardingChat(req: Request, res: Response): Promise<void> 
       const response = await chat.sendMessage({ message });
       const reply = extractReplyText(response);
       if (reply) {
-        res.status(200).json({ reply, model });
+        res.status(200).json({ reply, model, provider: 'gemini' });
         return;
       }
     } catch (err) {

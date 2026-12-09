@@ -48,16 +48,17 @@ export function CorbelRevenueTooltip({
     <motion.div
       className="pointer-events-none absolute left-0 top-0 z-[3]"
       style={{ width: colPct }}
-      initial={reduce ? false : { x: `${shown * 100}%`, y: tipY, opacity: 0, scale: 0.94 }}
+      initial={reduce ? false : { x: `${shown * 100}%`, y: tipY + 6, opacity: 0, scale: 0.96 }}
       animate={{ x: `${shown * 100}%`, y: tipY, opacity: 1, scale: 1 }}
+      exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
       transition={
         reduce
           ? { duration: 0 }
           : {
               x: glide,
               y: glide,
-              opacity: { duration: 0.32, delay: entered ? 0 : 0.4 },
-              scale: { duration: 0.4, ease: BACK, delay: entered ? 0 : 0.4 },
+              opacity: { duration: 0.16 },
+              scale: { duration: 0.18, ease: BACK },
             }
       }
       aria-hidden="true"

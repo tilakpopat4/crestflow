@@ -25,11 +25,13 @@ export function calculateChange(now: number, prev: number): number {
   return ((now - prev) / prev) * 100;
 }
 
+export const MAX_REVENUE_CHART_MONTHS = 6;
+
 /**
  * Computes calendar months of invoice earnings from live invoices starting strictly from
  * when the freelancer started their work (either explicit freelanceStartDate in profile,
  * or earliest month of actual paid/invoiced activity), up to the current month (capped
- * at a rolling 12 months max).
+ * at the most recent 6 months max).
  * Does not display empty months prior to the freelancer starting their work.
  * Returns hasData: false when the account has no paid or invoiced records yet.
  */
@@ -44,7 +46,11 @@ export function buildMonthlyDataFromInvoices(
 } {
   const now = new Date();
   const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const defaultTwelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+  const defaultSixMonthsAgo = new Date(
+    now.getFullYear(),
+    now.getMonth() - (MAX_REVENUE_CHART_MONTHS - 1),
+    1
+  );
 
   let effectiveStartMonth: Date;
 
@@ -63,13 +69,13 @@ export function buildMonthlyDataFromInvoices(
 
     if (dt && !isNaN(dt.getTime())) {
       const parsedMonthStart = new Date(dt.getFullYear(), dt.getMonth(), 1);
-      // Cap at rolling 12 months if they started earlier than 12 months ago
-      effectiveStartMonth = parsedMonthStart < defaultTwelveMonthsAgo ? defaultTwelveMonthsAgo : parsedMonthStart;
+      // Cap at the most recent 6 months if they started earlier than 6 months ago
+      effectiveStartMonth = parsedMonthStart < defaultSixMonthsAgo ? defaultSixMonthsAgo : parsedMonthStart;
       if (effectiveStartMonth > currentMonthStart) {
         effectiveStartMonth = currentMonthStart;
       }
     } else {
-      effectiveStartMonth = defaultTwelveMonthsAgo;
+      effectiveStartMonth = defaultSixMonthsAgo;
     }
   } else {
     // 2. No explicit profile start date: infer from earliest month of actual revenue/work activity
@@ -105,7 +111,7 @@ export function buildMonthlyDataFromInvoices(
       const earliestDate = new Date(earliestTimestamp);
       const earliestMonthStart = new Date(earliestDate.getFullYear(), earliestDate.getMonth(), 1);
 
-      effectiveStartMonth = earliestMonthStart < defaultTwelveMonthsAgo ? defaultTwelveMonthsAgo : earliestMonthStart;
+      effectiveStartMonth = earliestMonthStart < defaultSixMonthsAgo ? defaultSixMonthsAgo : earliestMonthStart;
       if (effectiveStartMonth > currentMonthStart) {
         effectiveStartMonth = currentMonthStart;
       }
@@ -120,7 +126,7 @@ export function buildMonthlyDataFromInvoices(
     (currentMonthStart.getMonth() - effectiveStartMonth.getMonth()) +
     1;
 
-  const monthsCount = Math.max(1, Math.min(12, totalMonthsDiff));
+  const monthsCount = Math.max(1, Math.min(MAX_REVENUE_CHART_MONTHS, totalMonthsDiff));
   const months: MonthDataPoint[] = [];
 
   for (let i = monthsCount - 1; i >= 0; i--) {

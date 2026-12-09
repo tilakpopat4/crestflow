@@ -26,6 +26,7 @@
     "deploy": "npm run build && npx wrangler deploy",
     "build:beta": "vite build --mode beta",
     "deploy:beta": "vite build --mode beta && npx wrangler deploy --env beta",
+    "lora:upload": "tsx scripts/upload-workers-ai-lora.ts",
     "android:sync": "npm run build && npx cap sync android",
     "desktop:build": "tsc -p electron/tsconfig.json && node -e \"require('fs').writeFileSync('dist-electron/package.json', JSON.stringify({type:'commonjs'}))\"",
     "desktop:pack": "npm run build && npm run desktop:build && npx electron-builder --win nsis --x64 --config electron-builder.yml"

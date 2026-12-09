@@ -217,4 +217,28 @@ describe('Tab Layout & Ratio Consistency Suite', () => {
     assert.strictEqual(multiMonthResult.data.some((m) => m.month === 'June' && m.year === 2026), false);
     assert.strictEqual(multiMonthResult.data.some((m) => m.year === 2025), false);
   });
+
+  it('buildMonthlyDataFromInvoices caps the chart window strictly at the most recent 6 months', () => {
+    const now = new Date();
+    const tenMonthsInvoices = Array.from({ length: 10 }, (_, idx) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - idx, 10);
+      const iso = d.toISOString().slice(0, 10);
+      return {
+        id: `inv_m_${idx}`,
+        totalAmount: 4000,
+        status: 'Paid',
+        date: iso,
+        lastPaymentDate: iso,
+      } as any;
+    });
+
+    const withoutStartDate = buildMonthlyDataFromInvoices(tenMonthsInvoices);
+    assert.strictEqual(withoutStartDate.data.length, 6, 'Must show at most 6 recent months');
+
+    const withOldStartDate = buildMonthlyDataFromInvoices(tenMonthsInvoices, '2024-01-01');
+    assert.strictEqual(withOldStartDate.data.length, 6, 'Old freelanceStartDate must still cap at 6 recent months');
+    const latestSlot = withOldStartDate.data[withOldStartDate.data.length - 1];
+    assert.strictEqual(latestSlot.year, now.getFullYear());
+    assert.strictEqual(latestSlot.month, now.toLocaleDateString('en-US', { month: 'long' }));
+  });
 });

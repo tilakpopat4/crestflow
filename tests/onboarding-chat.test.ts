@@ -24,6 +24,23 @@ import {
 import { handleOnboardingChat } from '../worker/routes/onboardingChat';
 import type { Env } from '../worker/types';
 
+import os from 'node:os';
+import {
+  DEFAULT_WORKERS_AI_LORA_BASE_MODEL,
+  buildCloudflareAiRestUrl,
+  buildWorkersAiLoraPayload,
+  buildWorkersAiMessages,
+  extractWorkersAiReply,
+  invokeWorkersAiLoraRest,
+  isDeprecatedWorkersAiModelError,
+  resolveWorkersAiLoraConfig,
+} from '../src/shared/workersAiLora';
+import {
+  createSanitizedUploadStagingDir,
+  sanitizePeftAdapterConfig,
+  validateLoraAdapterDir,
+} from '../scripts/upload-workers-ai-lora';
+
 describe('CrestFlow Onboarding Gemini Chatbot', () => {
   it('targets gemini-4-hydrogen with gemini-3.1-flash-lite fallback and includes core CrestFlow onboarding guidance', () => {
     assert.strictEqual(ONBOARDING_CHAT_MODEL, 'gemini-4-hydrogen');
@@ -118,6 +135,171 @@ describe('CrestFlow Onboarding Gemini Chatbot', () => {
     assert.strictEqual(noKeyData.reply, undefined);
   });
 
+  it('routes Cloudflare Worker requests through Gemma 2B LoRA first and falls back on 410/errors', async () => {
+    let capturedModel = '';
+    let capturedInput: Record<string, unknown> = {};
+    const loraEnv = {
+      BASE_URL: 'https://crestflow.space',
+      CLOUDFLARE_AI_LORA_ID: 'crestflow-gemma-guide',
+      AI: {
+        run: async (model: string, input: Record<string, unknown>) => {
+          capturedModel = model;
+          capturedInput = input;
+          return { response: 'Open Invoices and select a client to generate a UPI QR invoice.<end_of_turn>' };
+        },
+      },
+    } as unknown as Env;
+
+    const req = new Request('https://crestflow.space/api/onboarding-chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: 'How do I create an invoice?',
+        history: [
+          { role: 'user', text: 'Hi' },
+          { role: 'model', text: 'Hello! Ask me anything about CrestFlow.' },
+        ],
+        context: { route: 'invoices', isAuthenticated: true, isTrialOrNew: true },
+      }),
+    });
+
+    const res = await handleOnboardingChat(req, loraEnv);
+    assert.strictEqual(res.status, 200);
+    const data = (await res.json()) as { reply?: string; model?: string; provider?: string };
+    assert.strictEqual(capturedModel, DEFAULT_WORKERS_AI_LORA_BASE_MODEL);
+    assert.strictEqual(capturedInput.lora, 'crestflow-gemma-guide');
+    assert.ok(Array.isArray(capturedInput.messages));
+    const gemmaMsgs = capturedInput.messages as Array<{ role: string; content: string }>;
+    assert.strictEqual(gemmaMsgs.some((m) => m.role === 'system'), false);
+    assert.strictEqual(gemmaMsgs[0].role, 'user');
+    assert.ok(gemmaMsgs[0].content.includes('CrestFlow Product Guide'));
+    assert.ok(gemmaMsgs[0].content.endsWith('Hi'));
+    assert.strictEqual(gemmaMsgs[1].role, 'assistant');
+    assert.strictEqual(gemmaMsgs[2].role, 'user');
+    assert.strictEqual(gemmaMsgs[2].content, 'How do I create an invoice?');
+    assert.strictEqual(data.provider, 'cloudflare-workers-ai');
+    assert.strictEqual(data.model, '@cf/google/gemma-2b-it-lora:crestflow-gemma-guide');
+    assert.strictEqual(data.reply, 'Open Invoices and select a client to generate a UPI QR invoice.');
+
+    const mistralMsgs = buildWorkersAiMessages('Sys', [], 'Hello', '@cf/mistral/mistral-7b-instruct-v0.1');
+    assert.strictEqual(mistralMsgs[0].role, 'system');
+
+    const failingEnv = {
+      BASE_URL: 'https://crestflow.space',
+      CLOUDFLARE_AI_LORA_ID: 'crestflow-gemma-guide',
+      AI: {
+        run: async () => {
+          throw new Error('HTTP 410 Gone (code 5028): model deprecated');
+        },
+      },
+    } as unknown as Env;
+    const fallbackRes = await handleOnboardingChat(
+      new Request('https://crestflow.space/api/onboarding-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'How do I add a client?' }),
+      }),
+      failingEnv
+    );
+    assert.strictEqual(fallbackRes.status, 503);
+    const fallbackBody = (await fallbackRes.json()) as { error?: string };
+    assert.ok(fallbackBody.error && fallbackBody.error.includes('GEMINI_API_KEY'));
+  });
+
+  it('validates Workers AI LoRA config, raw Gemma prompt formatting, REST URLs, and adapter directory checks', async () => {
+    assert.strictEqual(resolveWorkersAiLoraConfig({ CLOUDFLARE_AI_LORA_ID: '' }), null);
+    assert.strictEqual(
+      resolveWorkersAiLoraConfig({ CLOUDFLARE_AI_LORA_ID: 'guide', CLOUDFLARE_AI_LORA_BASE_MODEL: '../evil' }),
+      null
+    );
+
+    const rawConfig = resolveWorkersAiLoraConfig({
+      CLOUDFLARE_AI_LORA_ID: 'crestflow-lora',
+      CLOUDFLARE_AI_LORA_RAW: 'true',
+      CLOUDFLARE_AI_LORA_MAX_TOKENS: '256',
+    });
+    assert.ok(rawConfig);
+    const rawPayload = buildWorkersAiLoraPayload(rawConfig, 'System rules', [], 'How do UPI QRs work?');
+    assert.strictEqual(rawPayload.raw, true);
+    assert.ok(rawPayload.prompt?.includes('<start_of_turn>user\nSystem rules\n\nHow do UPI QRs work?<end_of_turn>'));
+
+    assert.strictEqual(buildCloudflareAiRestUrl('not-a-hex-id', DEFAULT_WORKERS_AI_LORA_BASE_MODEL), null);
+    const validAccountId = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+    assert.strictEqual(
+      buildCloudflareAiRestUrl(validAccountId, DEFAULT_WORKERS_AI_LORA_BASE_MODEL),
+      `https://api.cloudflare.com/client/v4/accounts/${validAccountId}/ai/run/@cf/google/gemma-2b-it-lora`
+    );
+    assert.strictEqual(isDeprecatedWorkersAiModelError(new Error('410 Gone 5028')), true);
+    assert.strictEqual(extractWorkersAiReply({ result: { response: '  Done!<eos> ' } }), 'Done!');
+
+    const restReply = await invokeWorkersAiLoraRest({
+      accountId: validAccountId,
+      apiToken: 'cf-test-token',
+      config: rawConfig,
+      payload: rawPayload,
+      fetchImpl: (async () =>
+        new Response(JSON.stringify({ success: true, result: { response: 'REST LoRA answer' } }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })) as typeof fetch,
+    });
+    assert.strictEqual(restReply, 'REST LoRA answer');
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cf-lora-test-'));
+    let stagingDir = '';
+    try {
+      const unslothPeft022Config = {
+        alora_invocation_tokens: null,
+        alpha_pattern: {},
+        arrow_config: null,
+        auto_mapping: { base_model_class: 'GemmaForCausalLM', unsloth_fixed: true },
+        base_model_name_or_path: 'google/gemma-2b-it',
+        bias: 'none',
+        ensure_weight_tying: false,
+        lora_alpha: 16,
+        lora_dropout: 0,
+        peft_type: 'LORA',
+        peft_version: '0.22.0',
+        qalora_group_size: 16,
+        r: 8,
+        rank_pattern: {},
+        target_modules: ['q_proj', 'v_proj'],
+        task_type: 'CAUSAL_LM',
+        velora_config: null,
+        model_type: 'gemma',
+      };
+      fs.writeFileSync(path.join(tmpDir, 'adapter_config.json'), JSON.stringify(unslothPeft022Config));
+      fs.writeFileSync(path.join(tmpDir, 'adapter_model.safetensors'), Buffer.from('weights'));
+      const okCheck = validateLoraAdapterDir(tmpDir);
+      assert.strictEqual(okCheck.valid, true);
+      assert.strictEqual(okCheck.modelType, 'gemma');
+
+      const { sanitized, removedKeys } = sanitizePeftAdapterConfig(unslothPeft022Config);
+      assert.strictEqual(sanitized.auto_mapping, null);
+      assert.strictEqual(sanitized.model_type, 'gemma');
+      assert.strictEqual(sanitized.r, 8);
+      assert.strictEqual('ensure_weight_tying' in sanitized, false);
+      assert.strictEqual('velora_config' in sanitized, false);
+      assert.ok(removedKeys.includes('ensure_weight_tying'));
+      assert.ok(removedKeys.includes('auto_mapping (normalized to null)'));
+
+      stagingDir = createSanitizedUploadStagingDir(tmpDir, sanitized);
+      const stagedCfg = JSON.parse(fs.readFileSync(path.join(stagingDir, 'adapter_config.json'), 'utf-8'));
+      const origCfg = JSON.parse(fs.readFileSync(path.join(tmpDir, 'adapter_config.json'), 'utf-8'));
+      assert.strictEqual(stagedCfg.auto_mapping, null);
+      assert.strictEqual(origCfg.peft_version, '0.22.0');
+      assert.ok(fs.existsSync(path.join(stagingDir, 'adapter_model.safetensors')));
+
+      fs.writeFileSync(path.join(tmpDir, 'adapter_config.json'), JSON.stringify({ r: 8 }));
+      const badCheck = validateLoraAdapterDir(tmpDir);
+      assert.strictEqual(badCheck.valid, false);
+      assert.ok(badCheck.errors.some((e) => e.includes('model_type')));
+    } finally {
+      if (stagingDir) fs.rmSync(stagingDir, { recursive: true, force: true });
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   it('enforces server-side SDK isolation, User-Agent header, safe rendering, and 300-line ceiling', () => {
     const serverFiles = ['server.ts', 'worker/routes/onboardingChat.ts'];
     for (const rel of serverFiles) {
@@ -135,6 +317,7 @@ describe('CrestFlow Onboarding Gemini Chatbot', () => {
 
     const clientFiles = [
       'src/shared/onboardingChatPrompt.ts',
+      'src/shared/workersAiLora.ts',
       'src/lib/onboardingChatApi.ts',
       'src/hooks/useOnboardingChat.ts',
       'src/components/chat/OnboardingChatMessages.tsx',

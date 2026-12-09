@@ -30,9 +30,14 @@
 	//     "bucket_name": "crestflow-videos"
 	//   }
 	// ],
+	"ai": {
+		"binding": "AI"
+	},
 	"vars": {
 		"BASE_URL": "https://crestflow.space",
 		"FIREBASE_PROJECT_ID": "crestflow-92e2b",
+		"CLOUDFLARE_AI_LORA_BASE_MODEL": "@cf/google/gemma-2b-it-lora",
+		"CLOUDFLARE_AI_LORA_ID": "",
 		"RESEND_FROM_EMAIL": "CrestFlow <onboarding@resend.dev>",
 		"EMAILJS_SERVICE_ID": "service_u6nm96l",
 		"EMAILJS_TEMPLATE_ID": "template_g3ojhpa",
@@ -48,6 +53,9 @@
 	"env": {
 		"beta": {
 			"name": "crestflow-beta",
+			"ai": {
+				"binding": "AI"
+			},
 			"kv_namespaces": [
 				{
 					"binding": "RATE_LIMIT_KV",
@@ -63,6 +71,8 @@
 			"vars": {
 				"BASE_URL": "https://crestflow-beta.tilakpopat2007.workers.dev",
 				"FIREBASE_PROJECT_ID": "crestflow-beta-2026",
+				"CLOUDFLARE_AI_LORA_BASE_MODEL": "@cf/google/gemma-2b-it-lora",
+				"CLOUDFLARE_AI_LORA_ID": "",
 				"RESEND_FROM_EMAIL": "CrestFlow <onboarding@resend.dev>",
 				"EMAILJS_SERVICE_ID": "service_u6nm96l",
 				"EMAILJS_TEMPLATE_ID": "template_g3ojhpa",

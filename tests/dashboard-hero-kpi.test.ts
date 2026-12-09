@@ -74,6 +74,7 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     assert.ok(chart.includes('<CorbelCount') && chart.includes('cf-cb-avg-line') && chart.includes('useReducedMotion'), 'Chart renders animated odometer ticks, average line, and reduced-motion guard');
     assert.ok(cols.includes('cf-cb-lens') && cols.includes('cf-cb-hatch') && cols.includes('gridTemplateColumns'), 'Columns render dynamic grid, hatched bars, and gliding lens');
     assert.ok(tip.includes('cf-cb-tip') && tip.includes('edgeShift'), 'Floating dark tooltip dynamically prevents edge clipping');
+    assert.ok(chart.includes('useState(false)') && cols.includes('showTooltip && activePoint'), 'Tooltip preview must stay hidden until hovering a bar');
     assert.ok(header.includes('cf-cb-seg') && header.includes('cf-dash-hero-title'), 'Header pairs DM Serif Display title with sliding segmented series toggle');
   });
 });

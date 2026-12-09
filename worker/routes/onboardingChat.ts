@@ -1,5 +1,7 @@
 /**
- * Cloudflare Worker route handler for the CrestFlow new-user onboarding Gemini chatbot.
+ * Cloudflare Worker route handler for the CrestFlow new-user onboarding chatbot.
+ * Runs the configured Cloudflare Workers AI Gemma 2B LoRA adapter first, with
+ * automatic fallback to server-side Gemini (@google/genai).
  */
 
 import { GoogleGenAI, ThinkingLevel, type GenerateContentResponse } from '@google/genai';
@@ -13,6 +15,12 @@ import {
   sanitizeUserMessage,
   type OnboardingChatContext,
 } from '../../src/shared/onboardingChatPrompt';
+import {
+  buildWorkersAiLoraPayload,
+  extractWorkersAiReply,
+  isDeprecatedWorkersAiModelError,
+  resolveWorkersAiLoraConfig,
+} from '../../src/shared/workersAiLora';
 
 interface OnboardingChatBody {
   message?: unknown;
@@ -92,18 +100,57 @@ export async function handleOnboardingChat(request: Request, env: Env): Promise<
     return jsonResponse({ error: 'Please enter a question before sending.' }, 400, request, env);
   }
 
-  const apiKey = (env.GEMINI_API_KEY || '').trim().replace(/^["']+|["']+$/g, '').trim();
-  if (!apiKey) {
-    return jsonResponse(
-      { error: 'The onboarding guide assistant is not configured yet (missing GEMINI_API_KEY).' },
-      503,
-      request,
-      env
-    );
-  }
-
   const history = sanitizeOnboardingHistory(body?.history);
   const systemInstruction = buildOnboardingSystemInstruction(body?.context);
+
+  const loraConfig = resolveWorkersAiLoraConfig(env);
+  let loraAttempted = false;
+  if (env.AI && loraConfig) {
+    loraAttempted = true;
+    try {
+      const payload = buildWorkersAiLoraPayload(loraConfig, systemInstruction, history, message);
+      const aiResult = await env.AI.run(
+        loraConfig.baseModel,
+        payload as unknown as Record<string, unknown>
+      );
+      const loraReply = extractWorkersAiReply(aiResult);
+      if (loraReply) {
+        return jsonResponse(
+          {
+            reply: loraReply,
+            model: `${loraConfig.baseModel}:${loraConfig.loraId}`,
+            provider: 'cloudflare-workers-ai',
+          },
+          200,
+          request,
+          env
+        );
+      }
+      console.warn(
+        `[Worker OnboardingChat] Empty reply from Workers AI LoRA (${loraConfig.baseModel}:${loraConfig.loraId}); falling back to Gemini.`
+      );
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : String(err || '');
+      if (isDeprecatedWorkersAiModelError(err)) {
+        console.warn(
+          `[Worker OnboardingChat] Workers AI base model ${loraConfig.baseModel} returned deprecated/410 (${errMsg}); falling back to Gemini.`
+        );
+      } else {
+        console.error(
+          `[Worker OnboardingChat WorkersAI Error model=${loraConfig.baseModel} lora=${loraConfig.loraId}]`,
+          errMsg
+        );
+      }
+    }
+  }
+
+  const apiKey = (env.GEMINI_API_KEY || '').trim().replace(/^["']+|["']+$/g, '').trim();
+  if (!apiKey) {
+    const missingCopy = loraAttempted
+      ? 'Workers AI LoRA could not generate a reply and Gemini fallback is not configured (missing GEMINI_API_KEY).'
+      : 'The onboarding guide assistant is not configured yet (missing GEMINI_API_KEY).';
+    return jsonResponse({ error: missingCopy }, 503, request, env);
+  }
 
   const ai = new GoogleGenAI({
     apiKey,
@@ -138,7 +185,7 @@ export async function handleOnboardingChat(request: Request, env: Env): Promise<
       const response = await chat.sendMessage({ message });
       const reply = extractReplyText(response);
       if (reply) {
-        return jsonResponse({ reply, model }, 200, request, env);
+        return jsonResponse({ reply, model, provider: 'gemini' }, 200, request, env);
       }
     } catch (err) {
       lastMapped = classifyError(err);
