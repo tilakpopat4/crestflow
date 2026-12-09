@@ -7,6 +7,17 @@ const ROOT = process.cwd();
 
 describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
   const files = [
+    'src/components/GlobalHeader.tsx',
+    'src/components/header/ExpandableSearchPill.tsx',
+    'src/components/header/JourneyStatusPopover.tsx',
+    'src/components/header/floating-top-bar.css',
+    'src/components/ui/streak-badge.tsx',
+    'src/components/ui/liquid-glass-logo-reveal.tsx',
+    'src/components/ui/glass-logo-sdf.ts',
+    'src/components/ui/glass-logo-timeline.ts',
+    'src/components/ui/glass-logo-shader.ts',
+    'src/components/ui/glass-logo-glsl.ts',
+    'src/components/ui/glass-logo-engine.ts',
     'src/components/DashboardTab.tsx',
     'src/components/dashboard/DashboardOverviewHero.tsx',
     'src/components/dashboard/DashboardKpiGrid.tsx',
@@ -40,12 +51,12 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     assert.ok(css.includes('#111111'), 'Hero card and primary pill must match landing monochrome ink');
   });
 
-  it('3. Integrates Fernly RiseHeading + ArrowUpRight triggers and ObsidianUI slot-reel Digits animation', () => {
+  it('3. Minimal DashboardOverviewHero removes redundant chrome and KPI grid integrates Digits + ArrowUpRight', () => {
     const hero = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/DashboardOverviewHero.tsx'), 'utf8');
     const kpi = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/DashboardKpiGrid.tsx'), 'utf8');
     const num = fs.readFileSync(path.join(ROOT, 'src/components/ui/number-animation.tsx'), 'utf8');
 
-    assert.ok(hero.includes('RiseHeading') && hero.includes('useReducedMotion'), 'Hero must animate heading safely');
+    assert.ok(hero.includes('sr-only') && !hero.includes('Export CSV') && !hero.includes('Import'), 'Hero strips heading chrome and Export/Import buttons');
     assert.ok(kpi.includes('<Digits') && kpi.includes('ArrowUpRight'), 'KPI grid must use ObsidianUI Digits and Fernly arrow action');
     assert.ok(num.includes('AnimatePresence') && num.includes('LANDING'), 'NumberAnimation must use slot-reel physics');
   });
@@ -58,5 +69,19 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     assert.ok(css.includes('.cf-dash-surface-card') && css.includes('.cf-dash-hatch'), 'CSS defines borderless G2 surface card and hatched bars');
     assert.ok(chartEmpty.includes('cf-dash-hatch') && chartEmpty.includes('cf-dash-hero-title'), 'Chart empty state uses hatched bars and hero heading');
     assert.ok(recent.includes('cf-dash-surface-card') && recent.includes('cf-dash-allo-num'), 'Recent Invoices uses G2 card and Allo numerals');
+  });
+
+  it('5. Floating header uses Liquid Glass CrestFlow logo, expandable Search pill, Trophy StreakBadge, Bell, and Issue Invoice G2 bubbles', () => {
+    const header = fs.readFileSync(path.join(ROOT, 'src/components/GlobalHeader.tsx'), 'utf8');
+    const searchPill = fs.readFileSync(path.join(ROOT, 'src/components/header/ExpandableSearchPill.tsx'), 'utf8');
+    const streak = fs.readFileSync(path.join(ROOT, 'src/components/header/JourneyStatusPopover.tsx'), 'utf8');
+    const topCss = fs.readFileSync(path.join(ROOT, 'src/components/header/floating-top-bar.css'), 'utf8');
+
+    assert.ok(header.includes('bg-transparent') && !header.includes('border-b border-border-default'), 'Header must float transparently without bottom border strip');
+    assert.ok(header.includes('CrestFlowGlassLogo') && header.includes('ExpandableSearchPill') && header.includes('NotificationBellPopover'), 'Header integrates Liquid Glass logo, expandable Search pill, and Bell');
+    assert.ok(header.includes('Issue Invoice') && header.includes('handleIssueInvoice'), 'Header renders floating Issue Invoice G2 pill');
+    assert.ok(searchPill.includes('isExpanded') && searchPill.includes('useReducedMotion'), 'Search pill expands smoothly with reduced-motion support');
+    assert.ok(streak.includes('StreakBadge') && streak.includes('cf-top-bubble'), 'Streak badge uses Trophy StreakBadge and G2 floating bubble styling');
+    assert.ok(topCss.includes('corner-shape: superellipse(1.5)') && topCss.includes('border: 0'), 'Floating top controls use borderless G2 superellipse curvature');
   });
 });

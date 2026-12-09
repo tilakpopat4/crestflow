@@ -173,8 +173,11 @@ export default function NotificationBellPopover({
   return (
     <div className="relative shrink-0" ref={containerRef}>
       <button
-        type="button" onClick={handleToggle} title="Payment Notifications" aria-label="Payment Notifications"
-        className={`p-2 rounded-lg transition-colors duration-150 cursor-pointer relative border-0 ${isOpen ? 'bg-pill-active-bg text-pill-active-fg' : 'bg-transparent text-pill-inactive-fg hover:text-pill-hover-fg hover:bg-pill-hover-bg'}`}
+        type="button"
+        onClick={handleToggle}
+        title="Payment Notifications"
+        aria-label="Payment Notifications"
+        className={`cf-top-bubble relative flex h-11 w-11 items-center justify-center transition-transform duration-200 hover:-translate-y-0.5 hover:scale-[1.04] active:scale-95 cursor-pointer ${isOpen ? 'text-text-primary' : 'text-pill-inactive-fg hover:text-text-primary'}`}
       >
         <Bell size={18} strokeWidth={1.5} />
         {hasUnread && (

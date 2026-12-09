@@ -5,13 +5,6 @@ import { User } from 'firebase/auth';
 import { useFirestore } from '../hooks/useFirestore';
 import { useAccess } from '../hooks/useAccess';
 import { SAMPLE_CLIENTS, SAMPLE_INVOICES, SAMPLE_WORK_ITEMS } from '../data/sampleWorkspaceData';
-import { trackAccessEvent } from '../lib/analytics';
-import {
-  buildClientsCsv,
-  buildInvoicesCsv,
-  buildWorkItemsCsv,
-  downloadExportFile,
-} from '../lib/workspaceExport';
 import StickyNotesWidget from './StickyNotesWidget';
 import PaymentDateModal from './PaymentDateModal';
 import AISummarizer from './AISummarizer';
@@ -64,21 +57,11 @@ export default function DashboardTab({
   const journey = calculateWorkJourney(profile?.freelanceStartDate);
   const [paymentModalState, setPaymentModalState] = useState<{ invoiceId: string | null; isOpen: boolean }>({ invoiceId: null, isOpen: false });
 
-  const { fileInputRef, handleImport, migrateLocalData } = useDashboardBackup({
+  const { migrateLocalData } = useDashboardBackup({
     invoices,
     batchReplaceClients,
     batchReplaceAllInvoices: batchReplaceAll,
   });
-
-  const handleExportCsvFiles = () => {
-    trackAccessEvent('export_clicked', { format: 'csv', source: 'dashboard' });
-    const s = new Date().toISOString().slice(0, 10);
-    [
-      [`crestflow-clients-${s}.csv`, buildClientsCsv(clients)],
-      [`crestflow-work-items-${s}.csv`, buildWorkItemsCsv(workItems, clients)],
-      [`crestflow-invoices-${s}.csv`, buildInvoicesCsv(invoices, clients)],
-    ].forEach(([name, csv]) => downloadExportFile(name, csv, 'text/csv;charset=utf-8'));
-  };
 
   usePaymentDueNotifier(user, clients, invoices, workItems);
 
@@ -160,21 +143,11 @@ export default function DashboardTab({
   return (
     <div className="p-4 md:p-8 lg:px-12 lg:py-8 max-w-7xl mx-auto space-y-6 w-full min-w-0">
       <DashboardOverviewHero
-        isExploring={isExploring}
-        canWrite={access.canWrite}
         hasLegacyLocalData={Boolean(localStorage.getItem('clients') || localStorage.getItem('monthlyWork'))}
-        fileInputRef={fileInputRef}
         onMigrateLocalData={() => {
           if (!access.requireAccess('manage_onboarding', 'Migrate legacy local backups into your cloud workspace.')) return;
           void migrateLocalData();
         }}
-        onExportCsv={handleExportCsvFiles}
-        onTriggerImport={() => {
-          if (!access.requireAccess('manage_onboarding', 'Import backup JSON into your active workspace.')) return;
-          fileInputRef.current?.click();
-        }}
-        onImportFile={handleImport}
-        onNavigateToInvoices={onNavigateToInvoices}
       />
 
       {/* Metric Cards: Total Earned This Month, Total Due, Overdue Amount, Invoices Issued */}
