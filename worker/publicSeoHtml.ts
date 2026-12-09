@@ -5,6 +5,8 @@
  * before the React SPA hydrates (zero visual change to the hydrated React UI).
  */
 
+import { buildSubpageJsonLd, CONTACT_PREHYDRATION_HTML, PRICING_PREHYDRATION_HTML } from './publicSeoPages';
+
 interface PublicRouteMeta {
   title: string;
   description: string;
@@ -200,14 +202,23 @@ const PUBLIC_ROUTE_META: Record<string, PublicRouteMeta> = {
   },
   '/contact': {
     title: 'Contact & Support | CrestFlow',
-    description: 'Contact the CrestFlow support and grievance team at Tilak Popat Films.',
+    description: 'Contact the CrestFlow support and grievance team at Tilak Popat Films for CRM, UPI invoicing, or billing help.',
     canonicalPath: '/contact',
+    bodyHtml: CONTACT_PREHYDRATION_HTML,
   },
   '/pricing': {
     title: 'Pricing Plans | CrestFlow',
     description:
-      'Transparent, zero-commission pricing for freelancers. Start with a 7-day free trial, then choose CrestFlow Pro.',
+      'Transparent, zero-commission freelancer CRM pricing. Start a 7-day free trial, then choose CrestFlow Pro from ₹58/month.',
     canonicalPath: '/pricing',
+    bodyHtml: PRICING_PREHYDRATION_HTML,
+  },
+  '/plans': {
+    title: 'Pricing Plans | CrestFlow',
+    description:
+      'Transparent, zero-commission freelancer CRM pricing. Start a 7-day free trial, then choose CrestFlow Pro from ₹58/month.',
+    canonicalPath: '/pricing',
+    bodyHtml: PRICING_PREHYDRATION_HTML,
   },
 };
 
@@ -237,12 +248,20 @@ export function injectPublicRouteHtml(rawHtml: string, cleanPath: string, baseUr
     .replace(/<meta\s+name="title"\s+content="[^"]*"\s*\/?>/i, `<meta name="title" content="${safeTitle}" />`)
     .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, `<meta name="description" content="${safeDesc}" />`)
     .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${fullCanonical}" />`)
+    .replace(/<link\s+rel="alternate"\s+hreflang="en-IN"\s+href="[^"]*"\s*\/?>/i, `<link rel="alternate" hreflang="en-IN" href="${fullCanonical}" />`)
+    .replace(/<link\s+rel="alternate"\s+hreflang="en"\s+href="[^"]*"\s*\/?>/i, `<link rel="alternate" hreflang="en" href="${fullCanonical}" />`)
+    .replace(/<link\s+rel="alternate"\s+hreflang="x-default"\s+href="[^"]*"\s*\/?>/i, `<link rel="alternate" hreflang="x-default" href="${fullCanonical}" />`)
     .replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${fullCanonical}" />`)
     .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${safeTitle}" />`)
     .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${safeDesc}" />`)
     .replace(/<meta\s+name="twitter:url"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:url" content="${fullCanonical}" />`)
     .replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${safeTitle}" />`)
     .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${safeDesc}" />`);
+
+  if (meta.canonicalPath !== '/') {
+    const subpageSchema = buildSubpageJsonLd(meta.canonicalPath, meta.title, meta.description, normalizedOrigin);
+    html = html.replace('</head>', `    ${subpageSchema}\n  </head>`);
+  }
 
   if (meta.bodyHtml) {
     html = html.replace('<div id="root"></div>', `<div id="root">${meta.bodyHtml}</div>`);

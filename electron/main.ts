@@ -82,6 +82,7 @@ function createWindow(licensed: boolean, reason: string): BrowserWindow {
     minWidth: 960,
     minHeight: 640,
     title: 'Crestflow',
+    icon: path.join(__dirname, '..', 'build', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     backgroundColor: '#0B0B0E',
     autoHideMenuBar: true,
     webPreferences: {

@@ -193,6 +193,7 @@ export function injectPersonalizedOnboardingMeta(
   updated = updated.replace(/<meta\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${safeDesc}" />`);
 
   // Replace Open Graph tags
+  updated = updated.replace(/<meta\s+property=["']og:type["'][^>]*>/i, '<meta property="og:type" content="profile" />');
   updated = updated.replace(/<meta\s+property=["']og:title["'][^>]*>/i, `<meta property="og:title" content="${safeTitle}" />`);
   updated = updated.replace(/<meta\s+property=["']og:description["'][^>]*>/i, `<meta property="og:description" content="${safeDesc}" />`);
   updated = updated.replace(/<meta\s+property=["']og:image["'][^>]*>/i, `<meta property="og:image" content="${safePhoto}" />`);
@@ -209,6 +210,23 @@ export function injectPersonalizedOnboardingMeta(
   updated = updated.replace(/<meta\s+name=["']twitter:image["'][^>]*>/i, `<meta name="twitter:image" content="${safePhoto}" />`);
   updated = updated.replace(/<meta\s+name=["']twitter:image:alt["'][^>]*>/i, `<meta name="twitter:image:alt" content="${safeImageAlt}" />`);
   updated = updated.replace(/<meta\s+name=["']twitter:url["'][^>]*>/i, `<meta name="twitter:url" content="${safeUrl}" />`);
+
+  const profileSchema = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url: canonicalUrl,
+    name: `${title} | CrestFlow`,
+    description,
+    mainEntity: {
+      '@type': 'Person',
+      name,
+      jobTitle: profile.professionalTitle || 'Freelancer',
+      description: profile.workExperienceBio || description,
+      image: photoUrl,
+      url: canonicalUrl,
+    },
+  }).replace(/</g, '\\u003c');
+  updated = updated.replace('</head>', `    <script type="application/ld+json">${profileSchema}</script>\n  </head>`);
 
   return updated;
 }

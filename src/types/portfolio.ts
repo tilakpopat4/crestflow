@@ -100,3 +100,12 @@ export interface PortfolioWeeklyStatsBucket {
   views: number;
   submissions: number;
 }
+
+export interface PortfolioStatsSummary {
+  buckets: PortfolioWeeklyStatsBucket[];
+  totalViews: number;
+  totalSubmissions: number;
+  thisWeekViews: number;
+  thisWeekSubmissions: number;
+  currentWeekKey: string;
+}

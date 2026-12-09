@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { Copy, Check, QrCode, BarChart3, MessageCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Copy, Check, QrCode, BarChart3, MessageCircle, Eye, RefreshCw } from 'lucide-react';
 import { User } from 'firebase/auth';
 import QRCode from 'qrcode';
-import { PortfolioWeeklyStatsBucket } from '../../types/portfolio';
-import { safeReadJson } from '../../lib/safeJson';
+import { PortfolioStatsSummary } from '../../types/portfolio';
+import { loadOwnerPortfolioStats, summarizePortfolioStats } from '../../lib/portfolioStats';
 
 interface PortfolioSharePanelProps {
   user: User;
@@ -18,7 +18,9 @@ export const PortfolioSharePanel: React.FC<PortfolioSharePanelProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
-  const [buckets, setBuckets] = useState<PortfolioWeeklyStatsBucket[]>([]);
+  const [stats, setStats] = useState<PortfolioStatsSummary>(() => summarizePortfolioStats([]));
+  const [loadingStats, setLoadingStats] = useState(true);
+  const [refreshingStats, setRefreshingStats] = useState(false);
 
   useEffect(() => {
     if (!portfolioUrl) {
@@ -28,19 +30,42 @@ export const PortfolioSharePanel: React.FC<PortfolioSharePanelProps> = ({
     QRCode.toDataURL(portfolioUrl, { width: 160, margin: 1 }).then(setQrDataUrl).catch(() => {});
   }, [portfolioUrl]);
 
+  const fetchStats = useCallback(
+    async (isManual = false) => {
+      if (isManual) setRefreshingStats(true);
+      try {
+        const next = await loadOwnerPortfolioStats(user);
+        setStats(next);
+      } finally {
+        setLoadingStats(false);
+        setRefreshingStats(false);
+      }
+    },
+    [user],
+  );
+
   useEffect(() => {
     let active = true;
-    user.getIdToken()
-      .then((tok) => fetch('/api/portfolio/stats', { headers: { Authorization: `Bearer ${tok}` } }))
-      .then((r) => (r.ok ? safeReadJson<{ success?: boolean; buckets?: PortfolioWeeklyStatsBucket[] }>(r) : null))
-      .then((j) => {
-        if (active && j?.success && Array.isArray(j.buckets)) setBuckets(j.buckets);
+    setLoadingStats(true);
+    loadOwnerPortfolioStats(user)
+      .then((next) => {
+        if (active) setStats(next);
       })
-      .catch(() => {});
+      .finally(() => {
+        if (active) setLoadingStats(false);
+      });
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void fetchStats(false);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       active = false;
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [user]);
+  }, [user, fetchStats]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(portfolioUrl);
@@ -49,15 +74,25 @@ export const PortfolioSharePanel: React.FC<PortfolioSharePanelProps> = ({
   };
 
   const waShare = `https://wa.me/?text=${encodeURIComponent(`Hi! Here is my CrestFlow portfolio & project inquiry link (${freelancerName}): ${portfolioUrl}`)}`;
-  const latest = buckets[0];
 
   return (
     <div className="p-4 rounded-xl bg-bg-app border border-border-default space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-          <QrCode size={16} /> Share &amp; Weekly Stats
+          <QrCode size={16} /> Share &amp; Portfolio Visits
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void fetchStats(true)}
+            disabled={refreshingStats}
+            aria-label="Refresh portfolio visits"
+            title="Refresh visits"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-bg-surface-raised border border-border-default text-text-primary cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw size={13} className={refreshingStats ? 'animate-spin' : ''} />
+            Refresh
+          </button>
           <button
             type="button"
             onClick={handleCopy}
@@ -78,20 +113,43 @@ export const PortfolioSharePanel: React.FC<PortfolioSharePanelProps> = ({
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
-        {qrDataUrl && <img src={qrDataUrl} alt="Portfolio QR code" className="w-24 h-24 rounded-lg" />}
-        <div className="space-y-1.5 text-xs text-text-secondary">
-          <div className="flex items-center gap-1.5 text-text-primary font-medium">
-            <BarChart3 size={14} /> Cookie-free weekly activity
+        {qrDataUrl && <img src={qrDataUrl} alt="Portfolio QR code" className="w-24 h-24 rounded-lg shrink-0" />}
+        <div className="flex-1 min-w-[220px] space-y-3">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-text-primary font-medium">
+              <BarChart3 size={14} /> Cookie-free portfolio activity
+            </span>
+            <span className="text-[11px] font-mono text-text-secondary tabular-nums">
+              {stats.currentWeekKey}
+            </span>
           </div>
-          {latest ? (
-            <p className="font-mono">
-              {latest.weekKey}: <span className="text-text-primary">{latest.views}</span> views •{' '}
-              <span className="text-text-primary">{latest.submissions}</span> requests
-            </p>
-          ) : (
-            <p>No views recorded yet this week.</p>
-          )}
-          <p className="text-[11px] truncate max-w-xs font-mono">{portfolioUrl}</p>
+
+          <div className="grid grid-cols-3 gap-2">
+            <div className="px-3 py-2 rounded-lg bg-bg-surface border border-border-default">
+              <div className="flex items-center gap-1 text-[11px] text-text-secondary">
+                <Eye size={12} /> Total visits
+              </div>
+              <div className="mt-0.5 text-lg font-semibold font-mono tabular-nums text-text-primary">
+                {loadingStats ? '—' : stats.totalViews.toLocaleString()}
+              </div>
+            </div>
+
+            <div className="px-3 py-2 rounded-lg bg-bg-surface border border-border-default">
+              <div className="text-[11px] text-text-secondary">This week</div>
+              <div className="mt-0.5 text-lg font-semibold font-mono tabular-nums text-text-primary">
+                {loadingStats ? '—' : stats.thisWeekViews.toLocaleString()}
+              </div>
+            </div>
+
+            <div className="px-3 py-2 rounded-lg bg-bg-surface border border-border-default">
+              <div className="text-[11px] text-text-secondary">Requests</div>
+              <div className="mt-0.5 text-lg font-semibold font-mono tabular-nums text-text-primary">
+                {loadingStats ? '—' : stats.totalSubmissions.toLocaleString()}
+              </div>
+            </div>
+          </div>
+
+          <p className="text-[11px] truncate max-w-full font-mono text-text-secondary">{portfolioUrl}</p>
         </div>
       </div>
     </div>
