@@ -1,42 +1,32 @@
-import React, { useId } from 'react';
+import React from 'react';
 
 /**
  * Pure minimal 2D monochrome SVG illustration for Invoice Management.
  * Driven by GSAP: the dark charcoal invoice slip glides upward from the envelope pocket
- * while ledger lines and the settled checkmark draw cleanly above a soft elliptical floor shadow.
+ * while ledger lines and the settled checkmark draw cleanly.
  */
-export const InvoiceIllustration: React.FC = () => {
-  const shadowId = `${useId()}-inv-shadow`;
-
-  return (
-    <div
-      aria-hidden="true"
-      className="lt-art-invoice mx-auto flex w-full max-w-[15.75rem] sm:max-w-[16.75rem] items-center justify-center select-none"
+export const InvoiceIllustration: React.FC = () => (
+  <div
+    aria-hidden="true"
+    className="lt-art-invoice mx-auto flex w-full max-w-[15.75rem] sm:max-w-[16.75rem] items-center justify-center select-none"
+  >
+    <svg
+      viewBox="0 0 260 260"
+      className="h-auto w-full overflow-visible"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
     >
-      <svg
-        viewBox="0 0 260 260"
-        className="h-auto w-full overflow-visible"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <radialGradient id={shadowId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#111111" stopOpacity="0.25" />
-            <stop offset="48%" stopColor="#111111" stopOpacity="0.11" />
-            <stop offset="100%" stopColor="#111111" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        {/* Overhead (up-to-down) projected soft elliptical floor shadow */}
-        <ellipse
-          className="lt-inv-shadow"
-          cx="130"
-          cy="217"
-          rx="82"
-          ry="9.5"
-          opacity="0.86"
-          fill={`url(#${shadowId})`}
-        />
+      {/* Flat 2D baseline rule */}
+      <line
+        className="lt-inv-baseline"
+        x1="62"
+        y1="216"
+        x2="198"
+        y2="216"
+        stroke="#D4D4D8"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
 
       {/* 1. Back flat 2D envelope wall (inset slightly at bottom for a single crisp stroke) */}
       <g className="lt-inv-back">
@@ -161,7 +151,6 @@ export const InvoiceIllustration: React.FC = () => {
           strokeLinecap="round"
         />
       </g>
-      </svg>
-    </div>
-  );
-};
+    </svg>
+  </div>
+);

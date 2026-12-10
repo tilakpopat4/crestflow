@@ -4,22 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <script>
-      window.__CF_BOOT_ERRORS__ = [];
-      window.addEventListener('error', function (e) {
-        if (window.__CF_APP_BOOTED__) return;
-        var t = e && e.target;
-        if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) {
-          var u = t.src || t.href || '';
-          if (u) window.__CF_BOOT_ERRORS__.push('Failed to load ' + u);
-        } else if (e && e.message) {
-          window.__CF_BOOT_ERRORS__.push(e.message);
-        }
-      }, true);
-      window.addEventListener('unhandledrejection', function (e) {
-        if (window.__CF_APP_BOOTED__) return;
-        var r = e && e.reason;
-        window.__CF_BOOT_ERRORS__.push((r && r.message) ? r.message : String(r || 'Promise rejected'));
-      });
       try {
         const saved = localStorage.getItem('theme');
         const sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -368,111 +352,19 @@
     }
     </script>
   </head>
-  <body style="background-color:#FFFFFF;color:#111111;">
+  <body style="background-color:#0F0F0F;color:#F1F1F1;">
     <div id="root"></div>
-    <script>
-      (function () {
-        var RECOVERY_KEY = 'cf_boot_recovery_ts';
-        var recovered = false;
-
-        function clearStaleCachesAndReload() {
-          if (recovered) return;
-          recovered = true;
-          try {
-            var last = sessionStorage.getItem(RECOVERY_KEY);
-            var now = Date.now();
-            if (last && now - parseInt(last, 10) < 15000) {
-              showFallback();
-              return;
-            }
-            sessionStorage.setItem(RECOVERY_KEY, String(now));
-          } catch (_) {
-            if (location.search.indexOf('_cf_r=') !== -1) {
-              showFallback();
-              return;
-            }
-          }
-          var tasks = [];
-          try {
-            if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
-              tasks.push(
-                navigator.serviceWorker.getRegistrations().then(function (regs) {
-                  return Promise.all(regs.map(function (r) { return r.unregister(); }));
-                })
-              );
-            }
-            if (typeof caches !== 'undefined' && caches.keys) {
-              tasks.push(
-                caches.keys().then(function (keys) {
-                  return Promise.all(keys.map(function (k) { return caches.delete(k); }));
-                })
-              );
-            }
-          } catch (_) {}
-          Promise.all(tasks)
-            .catch(function () {})
-            .finally(function () {
-              var url = new URL(location.href);
-              url.searchParams.set('_cf_r', String(Date.now()));
-              location.replace(url.toString());
-            });
-        }
-
-        function showFallback() {
-          if (window.__CF_APP_BOOTED__) return;
-          var root = document.getElementById('root');
-          if (!root) return;
-          var errs = Array.isArray(window.__CF_BOOT_ERRORS__) ? window.__CF_BOOT_ERRORS__.slice(0, 3) : [];
-          var detail = errs.length ? errs.join(' | ') : 'App script timed out before booting (check Network tab for stalled /assets/*.js).';
-          var safeDetail = detail.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          root.innerHTML =
-            '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#FFFFFF;color:#111111;font-family:Inter,system-ui,-apple-system,sans-serif;text-align:center;">' +
-              '<div style="max-width:460px;border:1px solid #E4E4E7;border-radius:12px;padding:28px 24px;background:#F7F7F8;">' +
-                '<h1 style="margin:0 0 8px;font-size:20px;font-weight:600;color:#111111;">Unable to load CrestFlow</h1>' +
-                '<p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#52525B;">The application bundle did not finish loading. Refresh to retry.</p>' +
-                '<p style="margin:0 0 18px;font-size:12px;line-height:1.4;color:#71717A;word-break:break-word;">' + safeDetail + '</p>' +
-                '<button type="button" onclick="window.location.replace(window.location.pathname + \'?\x5fcf\x5fr=\' + Date.now())" style="padding:10px 18px;border:0;border-radius:8px;background:#111111;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer;">Reload CrestFlow</button>' +
-              '</div>' +
-            '</div>';
-        }
-
-        if (Array.isArray(window.__CF_BOOT_ERRORS__) && window.__CF_BOOT_ERRORS__.some(function (m) { return m.indexOf('/assets/') !== -1; })) {
-          clearStaleCachesAndReload();
-        }
-
-        window.addEventListener(
-          'error',
-          function (event) {
-            if (window.__CF_APP_BOOTED__) return;
-            var target = event && event.target;
-            if (target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
-              var src = target.src || target.href || '';
-              if (src.indexOf('/assets/') !== -1) {
-                clearStaleCachesAndReload();
-              }
-            }
-          },
-          true
-        );
-
-        window.setTimeout(function () {
-          if (!window.__CF_APP_BOOTED__) {
-            clearStaleCachesAndReload();
-          }
-        }, 12000);
-      })();
-    </script>
     <noscript>
-      <div style="background: #FFFFFF; color: #111111; padding: 2rem; max-width: 720px; margin: 0 auto;">
+      <div style="background: #0F0F0F; color: #F1F1F1; padding: 2rem; max-width: 720px; margin: 0 auto;">
         <h1>CrestFlow — End-to-End CRM for Freelancers &amp; UPI Invoicing</h1>
         <p>Manage freelance clients, track deliverables, issue GST-ready PDF invoices with zero-fee UPI QR codes, and publish your creator portfolio. Enable JavaScript to launch the CrestFlow workspace.</p>
         <nav style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
-          <a href="/pricing" style="color: #111111;">Pricing</a>
-          <a href="/contact" style="color: #111111;">Contact Us</a>
-          <a href="/privacy" style="color: #111111;">Privacy Policy</a>
-          <a href="/terms" style="color: #111111;">Terms of Service</a>
-          <a href="/refund" style="color: #111111;">Refund Policy</a>
-          <a href="/cookies" style="color: #111111;">Cookie Policy</a>
+          <a href="/pricing" style="color: #F1F1F1;">Pricing</a>
+          <a href="/contact" style="color: #F1F1F1;">Contact Us</a>
+          <a href="/privacy" style="color: #F1F1F1;">Privacy Policy</a>
+          <a href="/terms" style="color: #F1F1F1;">Terms of Service</a>
+          <a href="/refund" style="color: #F1F1F1;">Refund Policy</a>
+          <a href="/cookies" style="color: #F1F1F1;">Cookie Policy</a>
         </nav>
       </div>
     </noscript>

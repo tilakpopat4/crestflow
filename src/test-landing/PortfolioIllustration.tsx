@@ -1,42 +1,32 @@
-import React, { useId } from 'react';
+import React from 'react';
 
 /**
  * Pure minimal 2D monochrome SVG illustration for Personalized Portfolio.
  * Driven by GSAP: three tucked sheets fan outward and upward from the flat charcoal folder
- * while the pinned growth curve and arrow draw cleanly above a soft elliptical floor shadow.
+ * while the pinned growth curve and arrow draw cleanly.
  */
-export const PortfolioIllustration: React.FC = () => {
-  const shadowId = `${useId()}-port-shadow`;
-
-  return (
-    <div
-      aria-hidden="true"
-      className="lt-art-portfolio mx-auto flex w-full max-w-[15.75rem] sm:max-w-[16.75rem] items-center justify-center select-none"
+export const PortfolioIllustration: React.FC = () => (
+  <div
+    aria-hidden="true"
+    className="lt-art-portfolio mx-auto flex w-full max-w-[15.75rem] sm:max-w-[16.75rem] items-center justify-center select-none"
+  >
+    <svg
+      viewBox="0 0 260 260"
+      className="h-auto w-full overflow-visible"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
     >
-      <svg
-        viewBox="0 0 260 260"
-        className="h-auto w-full overflow-visible"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <radialGradient id={shadowId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#111111" stopOpacity="0.25" />
-            <stop offset="48%" stopColor="#111111" stopOpacity="0.11" />
-            <stop offset="100%" stopColor="#111111" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        {/* Overhead (up-to-down) projected soft elliptical floor shadow */}
-        <ellipse
-          className="lt-port-shadow"
-          cx="130"
-          cy="215"
-          rx="86"
-          ry="9.5"
-          opacity="0.86"
-          fill={`url(#${shadowId})`}
-        />
+      {/* Flat 2D baseline rule */}
+      <line
+        className="lt-port-baseline"
+        x1="58"
+        y1="214"
+        x2="202"
+        y2="214"
+        stroke="#D4D4D8"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
 
       {/* 1. Back flat 2D charcoal folder silhouette with top-left tab */}
       <path
@@ -171,7 +161,6 @@ export const PortfolioIllustration: React.FC = () => {
           strokeLinejoin="round"
         />
       </g>
-      </svg>
-    </div>
-  );
-};
+    </svg>
+  </div>
+);

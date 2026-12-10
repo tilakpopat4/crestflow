@@ -26,7 +26,6 @@ export function isKnownAppRoute(pathname: string): boolean {
   const clean = pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const known = new Set([
     '/',
-    '/index.html',
     '/dashboard',
     '/clients',
     '/work',
@@ -121,9 +120,9 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
       "frame-ancestors 'none'",
       "font-src 'self' https://fonts.gstatic.com data:",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.googletagmanager.com https://checkout.razorpay.com https://challenges.cloudflare.com https://static.cloudflareinsights.com",
+      "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.googletagmanager.com https://checkout.razorpay.com https://challenges.cloudflare.com",
       "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://*.firebaseapp.com https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
-      "connect-src 'self' https://*.googleapis.com https://*.googleusercontent.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://api.razorpay.com https://lumberjack.razorpay.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh https://cloudflareinsights.com",
+      "connect-src 'self' https://*.googleapis.com https://*.googleusercontent.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://api.razorpay.com https://lumberjack.razorpay.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
       "img-src 'self' data: blob: https://*.googleusercontent.com https://firebasestorage.googleapis.com https://i.ytimg.com https://i.vimeocdn.com https://vumbnail.com https://drive.google.com https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh",
       "media-src 'self' https://utfs.io https://*.ufs.sh https://n0ohengfxq.ufs.sh blob: data:",
       "object-src 'none'",
@@ -176,8 +175,7 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
       }
     }
 
-    const rawCleanPath = url.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-    const cleanPath = rawCleanPath === '/index.html' ? '/' : rawCleanPath;
+    const cleanPath = url.pathname.toLowerCase().replace(/\/+$/, '') || '/';
     const publicEnrichedRoutes = new Set([
       '/',
       '/landing',

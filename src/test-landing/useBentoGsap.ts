@@ -18,7 +18,6 @@ function addClientsHoverSnap(tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc)
 function addInvoiceHoverSnap(tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc): void {
   tl.to(q('.lt-inv-slip'), { y: -38, duration: 0.3, ease: 'power3.out' }, 0)
     .to(q('.lt-inv-front, .lt-inv-back'), { y: 3, duration: 0.28, ease: 'power2.out' }, 0)
-    .to(q('.lt-inv-shadow'), { scaleX: 1.07, scaleY: 1.08, opacity: 1, svgOrigin: '130 217', duration: 0.28, ease: 'power2.out' }, 0)
     .fromTo(q('.lt-inv-draw'), { drawSVG: '0%' }, { drawSVG: '100%', stagger: 0.035, duration: 0.18, ease: 'power2.out' }, 0.08)
     .fromTo(q('.lt-inv-draw-check'), { drawSVG: '0%' }, { drawSVG: '100%', stagger: 0.04, duration: 0.16, ease: 'power2.out' }, 0.18);
 }
@@ -28,7 +27,6 @@ function addPortfolioHoverSnap(tl: gsap.core.Timeline, q: gsap.utils.SelectorFun
     .to(q('.lt-port-sheet-left'), { x: -14, y: -26, rotation: -9, svgOrigin: '98 118', duration: 0.32, ease: 'power3.out' }, 0.02)
     .to(q('.lt-port-sheet-right'), { x: 14, y: -26, rotation: 9, svgOrigin: '162 118', duration: 0.32, ease: 'power3.out' }, 0.03)
     .to(q('.lt-port-front'), { y: 3, duration: 0.28, ease: 'power2.out' }, 0)
-    .to(q('.lt-port-shadow'), { scaleX: 1.07, scaleY: 1.08, opacity: 1, svgOrigin: '130 215', duration: 0.28, ease: 'power2.out' }, 0)
     .fromTo(q('.lt-port-draw-curve'), { drawSVG: '28%' }, { drawSVG: '100%', duration: 0.24, ease: 'power2.out' }, 0.06)
     .fromTo(q('.lt-port-draw-arrow'), { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.14, ease: 'power2.out' }, 0.21);
 }
@@ -36,10 +34,7 @@ function addPortfolioHoverSnap(tl: gsap.core.Timeline, q: gsap.utils.SelectorFun
 function addIntegrationsHoverSnap(tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc): void {
   tl.to(q('.lt-int-drive'), { y: -14, rotation: 9, svgOrigin: '86 88', duration: 0.32, ease: 'power3.out' }, 0)
     .to(q('.lt-int-whatsapp'), { y: -11, rotation: 3.5, svgOrigin: '180 163', duration: 0.32, ease: 'power3.out' }, 0.02)
-    .to(q('.lt-int-gmail'), { y: -15, rotation: -8.5, svgOrigin: '275 103', duration: 0.32, ease: 'power3.out' }, 0.03)
-    .to(q('.lt-int-shadow-drive'), { scaleX: 0.84, scaleY: 0.82, opacity: 0.58, svgOrigin: '86 222', duration: 0.32, ease: 'power3.out' }, 0)
-    .to(q('.lt-int-shadow-whatsapp'), { scaleX: 0.84, scaleY: 0.82, opacity: 0.56, svgOrigin: '180 222', duration: 0.32, ease: 'power3.out' }, 0.02)
-    .to(q('.lt-int-shadow-gmail'), { scaleX: 0.84, scaleY: 0.82, opacity: 0.58, svgOrigin: '275 222', duration: 0.32, ease: 'power3.out' }, 0.03);
+    .to(q('.lt-int-gmail'), { y: -15, rotation: -8.5, svgOrigin: '275 103', duration: 0.32, ease: 'power3.out' }, 0.03);
 }
 
 const TILE_SNAP_BUILDERS: Record<BentoTileKey, (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc) => void> = {
