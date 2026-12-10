@@ -48,9 +48,14 @@ describe('CrestFlow Comprehensive SEO & Crawler Verification Suite', () => {
     assert.ok(Array.isArray(parsed['@graph']));
 
     const types = parsed['@graph'].flatMap((node: any) => (Array.isArray(node['@type']) ? node['@type'] : [node['@type']]));
-    for (const requiredType of ['WebSite', 'SoftwareApplication', 'WebApplication', 'Organization', 'HowTo', 'BreadcrumbList', 'FAQPage']) {
+    for (const requiredType of ['WebSite', 'SoftwareApplication', 'WebApplication', 'Organization', 'HowTo', 'FAQPage']) {
       assert.ok(types.includes(requiredType), `JSON-LD @graph missing ${requiredType}`);
     }
+    assert.equal(
+      types.includes('BreadcrumbList'),
+      false,
+      'Homepage JSON-LD must omit BreadcrumbList so Google displays clean root URL without fake breadcrumb path',
+    );
 
     const faq = parsed['@graph'].find((n: any) => n['@type'] === 'FAQPage');
     assert.ok(faq.mainEntity.length >= 6, 'FAQPage should include at least 6 high-intent questions');
