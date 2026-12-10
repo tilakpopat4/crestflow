@@ -9,13 +9,30 @@ import ErrorBoundary from './components/ErrorBoundary.tsx';
 
 // Global handler for Vite dynamic preload errors (when chunk hash changes after deployment)
 if (typeof window !== 'undefined') {
+  (window as Window & { __CF_APP_BOOTED__?: boolean }).__CF_APP_BOOTED__ = true;
+
+  // Strip one-time cache-bust query parameter added by boot recovery
+  try {
+    const currentUrl = new URL(window.location.href);
+    if (currentUrl.searchParams.has('_cf_r')) {
+      currentUrl.searchParams.delete('_cf_r');
+      window.history.replaceState({}, '', currentUrl.pathname + currentUrl.search + currentUrl.hash);
+    }
+  } catch {
+    // Ignore history API restrictions
+  }
+
   window.addEventListener('vite:preloadError', (event) => {
     event.preventDefault();
     const reloadKey = 'crestflow_preload_reload';
-    const lastReload = sessionStorage.getItem(reloadKey);
     const now = Date.now();
-    if (!lastReload || now - parseInt(lastReload, 10) > 15000) {
-      sessionStorage.setItem(reloadKey, now.toString());
+    try {
+      const lastReload = sessionStorage.getItem(reloadKey);
+      if (!lastReload || now - parseInt(lastReload, 10) > 15000) {
+        sessionStorage.setItem(reloadKey, now.toString());
+        window.location.reload();
+      }
+    } catch {
       window.location.reload();
     }
   });
@@ -25,13 +42,13 @@ if (typeof window !== 'undefined') {
       for (const registration of registrations) {
         registration.unregister();
       }
-    });
+    }).catch(() => {});
     if (typeof caches !== 'undefined') {
       caches.keys().then((keys) => {
         for (const key of keys) {
           caches.delete(key);
         }
-      });
+      }).catch(() => {});
     }
   }
 }

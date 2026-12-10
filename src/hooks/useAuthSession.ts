@@ -20,7 +20,11 @@ export function useAuthSession() {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [isBlocked, setIsBlocked] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
-    return localStorage.getItem('crestflow_is_blocked') === 'true';
+    try {
+      return localStorage.getItem('crestflow_is_blocked') === 'true';
+    } catch {
+      return false;
+    }
   });
 
   useEffect(() => {

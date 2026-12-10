@@ -26,6 +26,7 @@ export function isKnownAppRoute(pathname: string): boolean {
   const clean = pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const known = new Set([
     '/',
+    '/index.html',
     '/dashboard',
     '/clients',
     '/work',
@@ -175,7 +176,8 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
       }
     }
 
-    const cleanPath = url.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+    const rawCleanPath = url.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+    const cleanPath = rawCleanPath === '/index.html' ? '/' : rawCleanPath;
     const publicEnrichedRoutes = new Set([
       '/',
       '/landing',
