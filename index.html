@@ -352,8 +352,45 @@
     }
     </script>
   </head>
-  <body style="background-color:#0F0F0F;color:#F1F1F1;">
+  <body style="background-color:#FFFFFF;color:#111111;">
     <div id="root"></div>
+    <script>
+      (function () {
+        var recovered = false;
+        window.addEventListener('error', function (event) {
+          if (recovered) return;
+          var target = event && event.target;
+          if (!target || (target.tagName !== 'SCRIPT' && target.tagName !== 'LINK')) return;
+          var src = target.src || target.href || '';
+          if (src.indexOf('/assets/') === -1) return;
+          recovered = true;
+          try {
+            var now = Date.now();
+            var last = sessionStorage.getItem('cf_asset_recovery_ts');
+            if (last && now - parseInt(last, 10) < 15000) return;
+            sessionStorage.setItem('cf_asset_recovery_ts', String(now));
+          } catch (_) {}
+          var tasks = [];
+          try {
+            if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+              tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (r) { return r.unregister(); }));
+              }));
+            }
+            if (typeof caches !== 'undefined' && caches.keys) {
+              tasks.push(caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+              }));
+            }
+          } catch (_) {}
+          Promise.all(tasks).catch(function () {}).finally(function () {
+            var url = new URL(location.href);
+            url.searchParams.set('_cf_r', String(Date.now()));
+            location.replace(url.toString());
+          });
+        }, true);
+      })();
+    </script>
     <noscript>
       <div style="background: #0F0F0F; color: #F1F1F1; padding: 2rem; max-width: 720px; margin: 0 auto;">
         <h1>CrestFlow — End-to-End CRM for Freelancers &amp; UPI Invoicing</h1>

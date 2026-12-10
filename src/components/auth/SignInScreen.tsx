@@ -82,7 +82,13 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
 
   if (!isAdminRoute && initialMode === 'promo') {
     return (
-      <Suspense fallback={<div className="min-h-screen w-full bg-[#FFFFFF]" />}>
+      <Suspense
+        fallback={
+          <div className="min-h-screen w-full bg-[#FFFFFF] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-full border-2 border-[#E4E4E7] border-t-[#111111] animate-spin" aria-label="Loading CrestFlow" />
+          </div>
+        }
+      >
         <TestLandingPage
           onSignIn={() => onSupportingNavigate('/login')}
           onStartTrial={(planId) => {
