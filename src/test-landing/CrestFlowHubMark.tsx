@@ -8,6 +8,7 @@ const CF_UPPER_ARC_PATH =
 
 interface CrestFlowHubMarkProps {
   className?: string;
+  flat?: boolean;
 }
 
 /**
@@ -16,14 +17,19 @@ interface CrestFlowHubMarkProps {
  */
 export const CrestFlowHubMark: React.FC<CrestFlowHubMarkProps> = ({
   className = 'h-12 w-12',
+  flat = false,
 }) => {
   return (
     <div
       className={`relative z-10 flex shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-[#18181B] bg-[#161619] ${className}`}
-      style={{
-        boxShadow:
-          '0 6px 14px -4px rgba(17, 17, 17, 0.28), 0 0 0 1px rgba(24, 24, 27, 0.9)',
-      }}
+      style={
+        flat
+          ? undefined
+          : {
+              boxShadow:
+                '0 6px 14px -4px rgba(17, 17, 17, 0.28), 0 0 0 1px rgba(24, 24, 27, 0.9)',
+            }
+      }
     >
       <svg
         viewBox="0 0 700 700"

@@ -102,5 +102,58 @@ describe('CrestFlow First Landing Page Integration Suite', () => {
     assert.ok(page.includes('shadow-[0_1px_3px_rgba(17,17,17,0.08),0_6px_14px_-6px_rgba(17,17,17,0.14)]'), 'Landing header logo pill must apply the minimal page drop shadow');
     assert.ok(!page.includes('<HoverBorderGradient'), 'Landing header must not render the animated HoverBorderGradient wrapper');
   });
+
+  it('9. Bento previews use snappy hover-triggered GSAP + DrawSVG vector snaps with zero continuous loops', () => {
+    const bento = fs.readFileSync(path.join(ROOT, 'src/test-landing/BentoBubbles.tsx'), 'utf-8');
+    const primary = fs.readFileSync(path.join(ROOT, 'src/test-landing/BubbleAnimations.tsx'), 'utf-8');
+    const extra = fs.readFileSync(path.join(ROOT, 'src/test-landing/BubblePreviewsExtra.tsx'), 'utf-8');
+    const gsapHook = fs.readFileSync(path.join(ROOT, 'src/test-landing/useBentoGsap.ts'), 'utf-8');
+    const clients = fs.readFileSync(path.join(ROOT, 'src/test-landing/ClientsIllustration.tsx'), 'utf-8');
+    const invoice = fs.readFileSync(path.join(ROOT, 'src/test-landing/InvoiceIllustration.tsx'), 'utf-8');
+    const portfolio = fs.readFileSync(path.join(ROOT, 'src/test-landing/PortfolioIllustration.tsx'), 'utf-8');
+    const integrations = fs.readFileSync(path.join(ROOT, 'src/test-landing/IntegrationsIllustration.tsx'), 'utf-8');
+    const preloader = fs.readFileSync(path.join(ROOT, 'src/test-landing/assetPreloader.ts'), 'utf-8');
+
+    assert.ok(!fs.existsSync(path.join(ROOT, 'src/test-landing/ManimPreviewVideo.tsx')), 'ManimPreviewVideo must be removed');
+    assert.ok(!fs.existsSync(path.join(ROOT, 'public/media/manim')), 'public/media/manim must be removed');
+    assert.ok(!fs.existsSync(path.join(ROOT, 'scripts/manim')), 'scripts/manim must be removed');
+    assert.ok(!preloader.includes('MANIM_PRELOAD_VIDEOS'), 'assetPreloader must not prefetch legacy Manim MP4s');
+
+    assert.ok(primary.includes('ClientsIllustration') && primary.includes('InvoiceIllustration'), 'BubbleAnimations must render pure SVG Clients and Invoice illustrations');
+    assert.ok(extra.includes('PortfolioIllustration') && extra.includes('IntegrationsIllustration'), 'BubblePreviewsExtra must render pure SVG Portfolio and Integrations illustrations');
+    assert.ok(clients.includes('lt-clients-gear'), 'Clients SVG must expose GSAP target classes');
+    assert.ok(invoice.includes('lt-inv-slip') && invoice.includes('lt-inv-draw') && invoice.includes('lt-inv-shadow') && !invoice.includes('lt-inv-baseline'), 'Invoice SVG must expose slip, DrawSVG hooks, and soft elliptical floor shadow');
+    assert.ok(portfolio.includes('lt-port-sheet-mid') && portfolio.includes('lt-port-draw-curve') && portfolio.includes('lt-port-shadow') && !portfolio.includes('lt-port-baseline'), 'Portfolio SVG must expose fanning sheets, DrawSVG hooks, and soft elliptical floor shadow');
+    assert.ok(
+      integrations.includes('lt-int-drive') &&
+        integrations.includes('lt-int-whatsapp') &&
+        integrations.includes('lt-int-gmail') &&
+        integrations.includes('lt-int-shadow-drive') &&
+        integrations.includes('lt-int-shadow-whatsapp') &&
+        integrations.includes('lt-int-shadow-gmail') &&
+        !integrations.includes('drop-shadow(') &&
+        !integrations.includes('lt-int-link') &&
+        !integrations.includes('lt-int-dot'),
+      'Integrations SVG must render Drive/WhatsApp/Gmail with projected bottom floor shadows and no connector lines'
+    );
+
+    assert.ok(!gsapHook.includes('repeat: -1'), 'useBentoGsap must not run continuous idle animation loops');
+    assert.ok(
+      gsapHook.includes('DrawSVGPlugin') &&
+        gsapHook.includes('TILE_SNAP_BUILDERS') &&
+        gsapHook.includes('prefers-reduced-motion: reduce') &&
+        gsapHook.includes('scale: 1.02') &&
+        gsapHook.includes('.play()') &&
+        gsapHook.includes('.reverse()'),
+      'useBentoGsap must wire snappy per-tile DrawSVG hover snaps, reduced-motion support, and reversible hover-enlarge timelines'
+    );
+    assert.ok(
+      bento.includes('useBentoHoverReveal') &&
+        bento.includes('lt-card-surface') &&
+        bento.includes('lt-card-hover-shadow'),
+      'BentoBubbles must wire unified hover-triggered GSAP artwork + reveal timelines'
+    );
+    assert.ok(!bento.includes('lt-card-hint'), 'Cards must not render a separate Details button or hint label');
+  });
 });
 
