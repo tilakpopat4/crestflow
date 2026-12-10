@@ -11,20 +11,14 @@
 		"not_found_handling": "single-page-application",
 		"binding": "ASSETS",
 		"run_worker_first": [
-			"/",
-			"/index.html",
-			"/sw.js",
-			"/pricing",
-			"/contact",
-			"/privacy",
-			"/terms",
-			"/refund",
-			"/cookies",
-			"/login",
-			"/signup",
-			"/dashboard",
-			"/robots.txt",
-			"/sitemap.xml"
+			"/*",
+			"!/assets/*",
+			"!/fonts/*",
+			"!/favicon*",
+			"!/icon-*",
+			"!/apple-touch-icon.png",
+			"!/app_logo_icon.png",
+			"!/manifest.json"
 		]
 	},
 	"kv_namespaces": [
