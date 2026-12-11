@@ -92,13 +92,13 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
       if (sec2Steps.length) {
         gsap.fromTo(
           sec2Steps,
-          { y: 18, opacity: 0 },
+          { y: 10, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.38,
-            stagger: 0.06,
-            ease: 'power3.out',
+            duration: 0.42,
+            stagger: 0.055,
+            ease: 'power2.out',
             clearProps: 'transform',
             scrollTrigger: {
               trigger: sec2Steps[0],

@@ -91,20 +91,20 @@ export function useBentoHoverReveal(
         .fromTo(
           q('.lt-reveal-rule'),
           { scaleX: 0 },
-          { scaleX: 1, duration: 0.2, ease: 'power3.out', transformOrigin: 'left center' },
+          { scaleX: 1, duration: 0.24, ease: 'power2.out', transformOrigin: 'left center' },
           handoffAt + 0.03
         )
         .fromTo(
           q('.lt-reveal-line'),
-          { y: 7, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.18, stagger: 0.035, ease: 'power3.out' },
-          handoffAt + 0.04
+          { y: 4, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.26, stagger: 0.045, ease: 'power2.out' },
+          handoffAt + 0.05
         )
         .fromTo(
           q('.lt-accent-underline'),
           { backgroundSize: '0% 2px' },
-          { backgroundSize: '100% 2px', duration: 0.26, stagger: 0.04, ease: 'power3.out' },
-          handoffAt + 0.1
+          { backgroundSize: '100% 2px', duration: 0.3, stagger: 0.04, ease: 'power2.out' },
+          handoffAt + 0.12
         );
 
       tlRef.current = tl;
