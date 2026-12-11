@@ -46,6 +46,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
   const smootherRef = useRef<ScrollSmoother | null>(null);
   const { setTheme } = useTheme();
   const [introBlocking, setIntroBlocking] = useState(() => shouldShowIntro());
+  const [introRevealing, setIntroRevealing] = useState(false);
   const [zoomPayload, setZoomPayload] = useState<PricingZoomPayload | null>(null);
   const [footerHeight, setFooterHeight] = useState(260);
 
@@ -55,11 +56,12 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
   }, [setTheme]);
 
   const handleIntroPartStart = useCallback(() => {
-    setIntroBlocking(false);
+    setIntroBlocking((wasBlocking) => { if (wasBlocking) setIntroRevealing(true); return false; });
     ScrollTrigger.refresh();
   }, []);
 
   const handleIntroComplete = useCallback(() => {
+    setIntroRevealing(false);
     ScrollTrigger.refresh();
   }, []);
 
@@ -149,12 +151,15 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
     return () => ro.disconnect();
   }, []);
 
+  const heroStageClass = introBlocking
+    ? 'lt-hero-stage lt-hero-stage-waiting'
+    : introRevealing
+      ? 'lt-hero-stage lt-hero-stage-revealed'
+      : '';
+
   return (
     <div className="lt-landing-root">
-      <IntroLoader
-        onPartStart={handleIntroPartStart}
-        onComplete={handleIntroComplete}
-      />
+      <IntroLoader onPartStart={handleIntroPartStart} onComplete={handleIntroComplete} />
 
       <StickyFooter ref={footerRef} onScrollTop={handleScrollTop} onNavigate={onNavigate} />
 
@@ -170,7 +175,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
           ref={pageRef}
           className="lt-landing-page relative min-h-screen w-full text-[#111111] selection:bg-[#111111] selection:text-[#FFFFFF]"
         >
-          <div className="pointer-events-auto relative bg-[#FFFFFF] shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)]">
+          <div className={`pointer-events-auto relative bg-[#FFFFFF] shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)] ${heroStageClass}`.trim()}>
       {/* Minimal top bar with static minimal drop-shadow CrestFlow logo pill pinned to the top-left corner */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[7.5rem]">
         <div className="flex h-full w-full items-center px-4 sm:px-6">

@@ -1,15 +1,55 @@
-/* IntroLoader pure-GPU video overlay transitions (opacity only, 60/120fps locked) */
+/* IntroLoader GPU-composited cross-fade + subtle scale reveal (60/120fps locked) */
 .lt-intro-overlay {
   opacity: 1;
-  will-change: opacity;
-  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(1) translateZ(0);
+  transform-origin: center center;
+  will-change: opacity, transform;
+  transition:
+    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .lt-intro-overlay.lt-intro-exiting {
   opacity: 0;
+  transform: scale(1.03) translateZ(0);
 }
 
 .lt-intro-video {
-  opacity: 1;
+  opacity: 0;
   backface-visibility: hidden;
+  transform: translateZ(0);
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-intro-video.lt-intro-video-ready {
+  opacity: 1;
+}
+
+/* Synchronized landing hero micro-scale settle as the intro video cross-fades out */
+.lt-hero-stage {
+  transform-origin: center 35vh;
+  will-change: opacity, transform;
+  transition:
+    opacity 640ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-hero-stage.lt-hero-stage-waiting {
+  opacity: 0.92;
+  transform: scale(0.985) translateZ(0);
+}
+
+.lt-hero-stage.lt-hero-stage-revealed {
+  opacity: 1;
+  transform: scale(1) translateZ(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-intro-overlay,
+  .lt-intro-video,
+  .lt-hero-stage {
+    transition: none;
+    transform: none;
+    will-change: auto;
+  }
 }

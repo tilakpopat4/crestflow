@@ -2,19 +2,23 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { hasPlayedAnimation, markAnimationPlayed } from './animationCache';
 import { warmLandingAssets, warmNextRouteResources } from './assetPreloader';
+import { resolveIntroDeviceVariant, resolveIntroVideoSrc } from './introDeviceResolver';
 import { siteConfig } from '../config/site';
 
-const INTRO_CACHE_KEY = 'lt-intro-video-v2';
+const INTRO_CACHE_KEY = 'lt-intro-video-v3';
 const ASSET_MAX_WAIT_MS = 3200;
 const START_TIMEOUT_MS = 6000;
 const MAX_PLAYBACK_MS = 15000;
-const EXIT_FADE_MS = 420;
+const EXIT_FADE_MS = 580;
+const END_HANDOFF_LEAD_SEC = 0.06;
 
-/** Canonical URL for the pre-landing intro MP4 video (UploadThing CDN, env-overridable). */
+/** Canonical desktop URL for the pre-landing intro MP4 video (UploadThing CDN, env-overridable). */
 export const INTRO_VIDEO_SRC = siteConfig.introVideoMp4;
+export const INTRO_VIDEO_DESKTOP_SRC = siteConfig.introVideoDesktopMp4;
+export const INTRO_VIDEO_MOBILE_PORTRAIT_SRC = siteConfig.introVideoMobilePortraitMp4;
 
 export interface IntroLoaderProps {
-  /** Optional override URL for the intro MP4 video. Defaults to siteConfig.introVideoMp4. */
+  /** Optional explicit override URL for the intro MP4 video. Defaults to device-resolved URL. */
   videoSrc?: string;
   /** Fires when the intro begins fading out or immediately if skipped. */
   onPartStart?: () => void;
@@ -39,17 +43,24 @@ export function shouldShowIntro(): boolean {
 }
 
 /**
- * Full-viewport, zero-chrome MP4 video intro overlay that plays automatically once
- * per browser session while pre-warming landing fonts, images, and downstream chunks.
+ * Full-viewport, zero-chrome device-aware MP4 intro overlay (desktop/laptop vs mobile portrait)
+ * that plays once per browser session on a crisp white backdrop and cross-fades smoothly into the hero.
  */
 export const IntroLoader: React.FC<IntroLoaderProps> = ({
-  videoSrc = INTRO_VIDEO_SRC,
+  videoSrc,
   onPartStart,
   onComplete,
 }) => {
   const prefersReduced = useReducedMotion();
   const [visible, setVisible] = useState(() => shouldShowIntro());
   const [exiting, setExiting] = useState(false);
+  const [frameReady, setFrameReady] = useState(false);
+
+  // Lock the resolved device variant and video URL at mount so mid-playback rotation never restarts it.
+  const [resolvedMedia] = useState(() => ({
+    variant: resolveIntroDeviceVariant(),
+    src: videoSrc ?? resolveIntroVideoSrc(),
+  }));
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const callbacksRef = useRef({ onPartStart, onComplete });
@@ -156,12 +167,19 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({
     };
   }, [visible, prefersReduced, finishIntro, clearTimers, attemptPlay]);
 
+  const handleLoadedData = useCallback(() => {
+    setFrameReady(true);
+    attemptPlay();
+  }, [attemptPlay]);
+
   const handleCanPlay = useCallback(() => {
+    setFrameReady(true);
     attemptPlay();
   }, [attemptPlay]);
 
   const handlePlaying = useCallback(() => {
     playedRef.current = true;
+    setFrameReady(true);
     window.clearTimeout(startTimerRef.current);
 
     const durationSec = videoRef.current?.duration;
@@ -174,11 +192,23 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({
 
   const handleTimeUpdate = useCallback(() => {
     const video = videoRef.current;
-    if (video && video.currentTime > 0 && !playedRef.current) {
+    if (!video) return;
+    if (video.currentTime > 0 && !playedRef.current) {
       playedRef.current = true;
+      setFrameReady(true);
       window.clearTimeout(startTimerRef.current);
     }
-  }, []);
+    // Begin the smooth cross-fade right as the final frame lands to avoid an end-of-stream freeze.
+    if (
+      !exitingRef.current &&
+      Number.isFinite(video.duration) &&
+      video.duration >= 1 &&
+      video.duration - video.currentTime <= END_HANDOFF_LEAD_SEC
+    ) {
+      playedRef.current = true;
+      finishIntro(false);
+    }
+  }, [finishIntro]);
 
   const handleEnded = useCallback(() => {
     playedRef.current = true;
@@ -194,16 +224,20 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({
   const overlayClass = exiting
     ? 'lt-intro-overlay lt-intro-exiting pointer-events-none'
     : 'lt-intro-overlay pointer-events-auto';
+  const videoClass = frameReady
+    ? 'lt-intro-video lt-intro-video-ready'
+    : 'lt-intro-video';
 
   return (
     <div
       role="presentation"
       aria-label="CrestFlow intro animation"
-      className={`${overlayClass} fixed inset-0 z-50 overflow-hidden bg-[#FFFFFF]`}
+      data-intro-variant={resolvedMedia.variant}
+      className={`${overlayClass} fixed inset-0 z-50 h-[100dvh] w-screen overflow-hidden bg-[#FFFFFF]`}
     >
       <video
         ref={videoRef}
-        src={videoSrc}
+        src={resolvedMedia.src}
         autoPlay
         muted
         playsInline
@@ -212,12 +246,13 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({
         disablePictureInPicture
         disableRemotePlayback
         aria-hidden="true"
+        onLoadedData={handleLoadedData}
         onCanPlay={handleCanPlay}
         onPlaying={handlePlaying}
         onTimeUpdate={handleTimeUpdate}
         onEnded={handleEnded}
         onError={handleError}
-        className="lt-intro-video h-full w-full object-cover select-none pointer-events-none"
+        className={`${videoClass} h-full w-full object-cover select-none pointer-events-none`}
       />
     </div>
   );
