@@ -15,10 +15,12 @@ export interface MarkerHighlightProps {
   className?: string;
 }
 
+const CINEMATIC_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
 /**
- * Inline spring-animated highlighter sweep adapted for CrestFlow hero typography.
- * Sweeps left-to-right behind `highlight` using GPU-composited scaleX with
- * reduced-motion support and zero video-player bundle overhead.
+ * Inline cinematic highlighter sweep adapted for CrestFlow hero typography.
+ * Uses a fast-attack, long-settle exponential stroke paired with a soft specular
+ * sheen pass, GPU-composited transforms, and reduced-motion support.
  */
 export const MarkerHighlight: React.FC<MarkerHighlightProps> = ({
   before = '',
@@ -27,7 +29,7 @@ export const MarkerHighlight: React.FC<MarkerHighlightProps> = ({
   markerColor = '#facc15',
   baseColor = '#171717',
   highlightedTextColor = '#171717',
-  delay = 0.5,
+  delay = 0.35,
   active = true,
   className = '',
 }) => {
@@ -40,39 +42,60 @@ export const MarkerHighlight: React.FC<MarkerHighlightProps> = ({
       <span className="relative inline-block">
         <motion.span
           aria-hidden="true"
-          initial={{ scaleX: reducedMotion ? 1 : 0 }}
-          animate={{ scaleX: shouldShow ? 1 : 0 }}
+          initial={{ scaleX: reducedMotion ? 1 : 0, opacity: reducedMotion ? 1 : 0.85 }}
+          animate={{ scaleX: shouldShow ? 1 : 0, opacity: shouldShow ? 1 : 0.85 }}
           transition={
             reducedMotion
               ? { duration: 0 }
               : {
-                  type: 'spring',
-                  stiffness: 180,
-                  damping: 14,
-                  mass: 0.9,
-                  delay,
+                  scaleX: { duration: 0.95, delay, ease: CINEMATIC_EASE },
+                  opacity: { duration: 0.35, delay, ease: 'easeOut' },
                 }
           }
+          className="overflow-hidden"
           style={{
             position: 'absolute',
-            inset: '0.06em -0.08em 0.02em',
-            background: markerColor,
+            inset: '0.07em -0.09em 0.02em',
+            background: `linear-gradient(104deg, color-mix(in srgb, ${markerColor} 88%, #ffffff) 0%, ${markerColor} 60%, color-mix(in srgb, ${markerColor} 90%, #ca8a04) 100%)`,
             transformOrigin: 'left center',
-            borderRadius: '0.04em',
+            borderRadius: '0.05em',
             zIndex: 0,
           }}
-        />
+        >
+          {!reducedMotion && (
+            <motion.span
+              initial={{ x: '-120%', opacity: 0 }}
+              animate={shouldShow ? { x: '220%', opacity: [0, 0.55, 0] } : { x: '-120%', opacity: 0 }}
+              transition={{
+                duration: 0.85,
+                delay: delay + 0.32,
+                ease: CINEMATIC_EASE,
+              }}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '45%',
+                background: 'linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.65) 50%, transparent 100%)',
+              }}
+            />
+          )}
+        </motion.span>
         <motion.span
-          className="relative z-10"
-          initial={{ color: reducedMotion ? highlightedTextColor : baseColor }}
-          animate={{ color: shouldShow ? highlightedTextColor : baseColor }}
+          className="relative z-10 inline-block"
+          initial={{
+            color: reducedMotion ? highlightedTextColor : baseColor,
+            y: reducedMotion ? 0 : 1.5,
+          }}
+          animate={{
+            color: shouldShow ? highlightedTextColor : baseColor,
+            y: shouldShow ? 0 : 1.5,
+          }}
           transition={
             reducedMotion
               ? { duration: 0 }
               : {
-                  duration: 0.25,
-                  delay: delay + 0.14,
-                  ease: [0.22, 1, 0.36, 1],
+                  color: { duration: 0.5, delay: delay + 0.18, ease: CINEMATIC_EASE },
+                  y: { duration: 0.7, delay, ease: CINEMATIC_EASE },
                 }
           }
         >

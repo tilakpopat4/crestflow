@@ -203,7 +203,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
                     baseColor="#111111"
                     highlightedTextColor="#111111"
                     active={!introBlocking}
-                    delay={0.45}
+                    delay={0.35}
                   />
                 </span>
                 <span className="block">For those who</span>
