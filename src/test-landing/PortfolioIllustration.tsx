@@ -164,7 +164,7 @@ export const PortfolioIllustration: React.FC = () => {
         />
         <path
           className="lt-port-draw-arrow"
-          d="M146 144.8 L154.5 145.8 L151.2 153.4"
+          d="M145.5 144.8 L154 146 L150.5 153.8"
           stroke="#18181B"
           strokeWidth="3.5"
           strokeLinecap="round"

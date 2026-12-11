@@ -29,8 +29,7 @@ function addPortfolioHoverSnap(tl: gsap.core.Timeline, q: gsap.utils.SelectorFun
     .to(q('.lt-port-sheet-right'), { x: 14, y: -26, rotation: 9, svgOrigin: '162 118', duration: 0.32, ease: 'power3.out' }, 0.03)
     .to(q('.lt-port-front'), { y: 3, duration: 0.28, ease: 'power2.out' }, 0)
     .to(q('.lt-port-shadow'), { scaleX: 1.05, scaleY: 1.06, opacity: 1, svgOrigin: '130 215', duration: 0.28, ease: 'power2.out' }, 0)
-    .fromTo(q('.lt-port-draw-curve'), { drawSVG: '28%' }, { drawSVG: '100%', duration: 0.24, ease: 'power2.out' }, 0.06)
-    .fromTo(q('.lt-port-draw-arrow'), { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.14, ease: 'power2.out' }, 0.21);
+    .to(q('.lt-port-draw-curve, .lt-port-draw-arrow'), { y: -1.5, scale: 1.06, svgOrigin: '130 158', duration: 0.24, ease: 'power3.out' }, 0.04);
 }
 
 function addIntegrationsHoverSnap(tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc): void {
@@ -79,7 +78,8 @@ export function useBentoHoverReveal(
           drawSVG: '100%',
         });
       } else {
-        tl.to(card, { y: -4, scale: 1.02, duration: 0.24, ease: 'power3.out' }, 0);
+        gsap.set(q('.lt-port-draw-curve, .lt-port-draw-arrow'), { drawSVG: '100%' });
+        tl.to(card, { y: -8, scale: 1.06, duration: 0.26, ease: 'power3.out' }, 0);
         TILE_SNAP_BUILDERS[tileKey](tl, q);
       }
 

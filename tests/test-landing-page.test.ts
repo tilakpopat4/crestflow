@@ -142,7 +142,7 @@ describe('CrestFlow First Landing Page Integration Suite', () => {
       gsapHook.includes('DrawSVGPlugin') &&
         gsapHook.includes('TILE_SNAP_BUILDERS') &&
         gsapHook.includes('prefers-reduced-motion: reduce') &&
-        gsapHook.includes('scale: 1.02') &&
+        gsapHook.includes('scale: 1.06') &&
         gsapHook.includes('.play()') &&
         gsapHook.includes('.reverse()'),
       'useBentoGsap must wire snappy per-tile DrawSVG hover snaps, reduced-motion support, and reversible hover-enlarge timelines'

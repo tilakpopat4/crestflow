@@ -104,14 +104,14 @@ export const IntegrationsIllustration: React.FC = () => {
         <g className="lt-int-whatsapp">
           <g transform="translate(180 163) rotate(-3)">
             <path
-              d="M0 -34.5 A34.5 34.5 0 1 1 -23.8 25 L-34 33.8 L-28.4 19.6 A34.5 34.5 0 0 1 0 -34.5 Z"
+              d="M0 -34.5 A34.5 34.5 0 1 1 -19.29 28.60 L-32.53 32.53 L-28.60 19.29 A34.5 34.5 0 0 1 0 -34.5 Z"
               fill="#FFFFFF"
               stroke="#18181B"
               strokeWidth="1.65"
               strokeLinejoin="round"
             />
             <path
-              d="M0 -26.8 A26.8 26.8 0 1 1 -18.2 19.5 L-25.8 26 L-21.6 15.2 A26.8 26.8 0 0 1 0 -26.8 Z"
+              d="M0 -27.2 A27.2 27.2 0 1 1 -15.41 22.41 L-25.46 25.46 L-22.41 15.41 A27.2 27.2 0 0 1 0 -27.2 Z"
               fill="#71717A"
               stroke="#18181B"
               strokeWidth="1.1"

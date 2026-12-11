@@ -58,8 +58,8 @@ export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({
 
       <div className="relative z-10 mx-auto w-full max-w-[78.75rem] px-6 sm:px-10 lg:px-12">
         {/* Top Row: Crisp CrestFlow Brand Lockup on Left, Team RGB dev Mascot on Right */}
-        <div className="flex flex-col justify-between gap-6 border-b border-[#27272A] py-7 sm:flex-row sm:items-center">
-          <div className="flex flex-1 flex-col justify-between gap-4">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#27272A] py-4 sm:flex-row sm:items-center">
+          <div className="flex flex-1 flex-col justify-between gap-2.5">
             <div>
               <div className="flex flex-wrap items-center gap-4">
                 <a
@@ -81,12 +81,12 @@ export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({
                 </span>
               </div>
 
-              <p className="lt-font-sub mt-3 max-w-[33.75rem] text-[0.8125rem] leading-[1.55] text-[#A1A1AA]">
+              <p className="lt-font-sub mt-2 max-w-[33.75rem] text-[0.8125rem] leading-[1.5] text-[#A1A1AA]">
                 CrestFlow is an end-to-end freelancer CRM and invoicing workspace for solo video editors &amp; creators — manage clients, track deliverables with optional Google Drive uploads, send PDF invoices via Gmail, and collect zero-commission UPI payouts.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#27272A]/80 pt-3.5 text-[0.75rem] text-[#A1A1AA] lt-font-sub">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#27272A]/80 pt-2.5 text-[0.75rem] text-[#A1A1AA] lt-font-sub">
               <span>© 2026 CrestFlow · Version 1.1.0</span>
               {LEGAL_LINKS.map((link) => (
                 <a
@@ -109,7 +109,7 @@ export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({
         </div>
 
         {/* Bottom Row: Tilted Sticker Badges below + Support & Origin metadata */}
-        <div className="flex flex-wrap items-center justify-between gap-5 py-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 py-3">
           <FooterStickerIcons />
 
           <div className="lt-font-sub flex flex-wrap items-center gap-4 text-[0.75rem] text-[#A1A1AA]">

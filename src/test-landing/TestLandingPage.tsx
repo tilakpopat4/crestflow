@@ -46,7 +46,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
   const { setTheme } = useTheme();
   const [introBlocking, setIntroBlocking] = useState(() => shouldShowIntro());
   const [zoomPayload, setZoomPayload] = useState<PricingZoomPayload | null>(null);
-  const [footerHeight, setFooterHeight] = useState(430);
+  const [footerHeight, setFooterHeight] = useState(260);
 
   // Landing page is strictly bright; keep global theme aligned so outgoing pages open bright too
   useEffect(() => {

@@ -92,7 +92,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
       id="pricing"
       ref={sectionRef}
       aria-label="Pricing plans"
-      className="mx-auto w-full max-w-[76.25rem] bg-[#FFFFFF] px-6 pt-6 pb-20 sm:px-10 sm:pt-10 sm:pb-24"
+      className="mx-auto w-full max-w-[76.25rem] bg-[#FFFFFF] px-6 pt-6 pb-12 sm:px-10 sm:pt-10 sm:pb-16"
     >
       {/* 4 side-by-side pricing cards sharing identical height & shape */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
