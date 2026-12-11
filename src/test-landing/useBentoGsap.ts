@@ -28,8 +28,7 @@ function addPortfolioHoverSnap(tl: gsap.core.Timeline, q: gsap.utils.SelectorFun
     .to(q('.lt-port-sheet-left'), { x: -14, y: -26, rotation: -9, svgOrigin: '98 118', duration: 0.32, ease: 'power3.out' }, 0.02)
     .to(q('.lt-port-sheet-right'), { x: 14, y: -26, rotation: 9, svgOrigin: '162 118', duration: 0.32, ease: 'power3.out' }, 0.03)
     .to(q('.lt-port-front'), { y: 3, duration: 0.28, ease: 'power2.out' }, 0)
-    .to(q('.lt-port-shadow'), { scaleX: 1.05, scaleY: 1.06, opacity: 1, svgOrigin: '130 215', duration: 0.28, ease: 'power2.out' }, 0)
-    .to(q('.lt-port-draw-curve, .lt-port-draw-arrow'), { y: -1.5, scale: 1.06, svgOrigin: '130 158', duration: 0.24, ease: 'power3.out' }, 0.04);
+    .to(q('.lt-port-shadow'), { scaleX: 1.05, scaleY: 1.06, opacity: 1, svgOrigin: '130 215', duration: 0.28, ease: 'power2.out' }, 0);
 }
 
 function addIntegrationsHoverSnap(tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc): void {
@@ -119,15 +118,32 @@ export function useBentoHoverReveal(
 
   useEffect(() => {
     const tl = tlRef.current;
-    if (!tl) return;
+    const card = cardRef.current;
+    if (!tl || !card) return;
     if (reducedMotionRef.current) {
       tl.progress(isOpen ? 1 : 0).pause();
       return;
     }
+    const q = gsap.utils.selector(card);
     if (isOpen) {
+      if (tileKey === 'portfolio') {
+        gsap.fromTo(
+          q('.lt-port-draw-curve'),
+          { drawSVG: '0%' },
+          { drawSVG: '100%', duration: 0.22, ease: 'power2.out', overwrite: 'auto' }
+        );
+        gsap.fromTo(
+          q('.lt-port-draw-arrow'),
+          { drawSVG: '0%' },
+          { drawSVG: '100%', duration: 0.14, delay: 0.16, ease: 'power2.out', overwrite: 'auto' }
+        );
+      }
       tl.timeScale(1).play();
     } else {
+      if (tileKey === 'portfolio') {
+        gsap.set(q('.lt-port-draw-curve, .lt-port-draw-arrow'), { drawSVG: '100%', overwrite: 'auto' });
+      }
       tl.timeScale(1.45).reverse();
     }
-  }, [isOpen]);
+  }, [isOpen, cardRef, tileKey]);
 }
