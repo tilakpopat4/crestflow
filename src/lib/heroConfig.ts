@@ -95,8 +95,8 @@ export const DEFAULT_HERO_CONFIG: HeroConfig = {
     },
     {
       id: 'b3',
-      title: 'Automated Delivery',
-      description: 'Scheduled WhatsApp-ready and email invoices at 6:00 AM sharp.',
+      title: 'One-Click Delivery',
+      description: 'Send WhatsApp-ready reminders and PDF invoices directly via Gmail.',
     },
   ],
   showBenefits: true,
@@ -115,6 +115,7 @@ export const DEFAULT_HERO_CONFIG: HeroConfig = {
 
 const STORAGE_KEY = 'crestflow_hero_config_v1';
 const EVENT_NAME = 'crestflow:hero-config-changed';
+const LEGACY_6AM_RE = /\b6(?::00)?\s*am\b/i;
 
 /**
  * Safely merges partial remote or cached hero data with canonical defaults.
@@ -130,11 +131,13 @@ export function mergeHeroConfig(raw?: Partial<HeroConfig> | null): HeroConfig {
   const cleanBenefits: HeroBenefit[] = Array.isArray(raw.benefits)
     ? raw.benefits
         .filter((b) => b && typeof b === 'object' && typeof b.title === 'string')
-        .map((b, idx) => ({
-          id: String(b.id || `b-${idx + 1}`),
-          title: String(b.title || '').trim(),
-          description: String(b.description || '').trim(),
-        }))
+        .map((b, idx) => {
+          const title = String(b.title || '').trim();
+          const description = String(b.description || '').trim();
+          const isLegacy = LEGACY_6AM_RE.test(title) || LEGACY_6AM_RE.test(description);
+          const fallback = DEFAULT_HERO_CONFIG.benefits[2];
+          return { id: String(b.id || `b-${idx + 1}`), title: isLegacy ? fallback.title : title, description: isLegacy ? fallback.description : description };
+        })
     : DEFAULT_HERO_CONFIG.benefits.map((b) => ({ ...b }));
 
   const validTypes: HeroBackgroundType[] = ['color', 'image', 'video'];

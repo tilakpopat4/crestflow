@@ -21,7 +21,7 @@ export const PRICING_PREHYDRATION_HTML = `<div style="max-width:960px;margin:0 a
       <h2>Transparent Plans (INR)</h2>
       <ul>
         <li><strong>7-Day Free Trial — &#8377;0:</strong> Explore client management, deliverable tracking, and GST/UPI PDF invoicing with no credit card required.</li>
-        <li><strong>CrestFlow Pro Monthly — &#8377;79/month:</strong> Unlimited clients, GST &amp; UPI QR invoices, automated 6:00 AM reminders, Google Drive &amp; Gmail integrations, and public creator portfolio.</li>
+        <li><strong>CrestFlow Pro Monthly — &#8377;79/month:</strong> Unlimited clients, GST &amp; UPI QR invoices, Google Drive &amp; Gmail integrations, and public creator portfolio.</li>
         <li><strong>CrestFlow Pro Quarterly — &#8377;199/quarter (~&#8377;66/month):</strong> Save 16% with full CrestFlow Pro workspace access.</li>
         <li><strong>CrestFlow Pro Yearly — &#8377;699/year (~&#8377;58/month):</strong> Best value annual plan, save 26% with 0% commission on client payouts.</li>
       </ul>

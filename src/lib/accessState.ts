@@ -45,7 +45,7 @@ export const ACTION_BENEFIT_COPY: Record<string, string> = {
   ai_summary: 'Summarize deliverables and draft client status notes with AI.',
   manage_onboarding: 'Convert incoming onboarding leads directly into active clients.',
   manage_reviews: 'Approve and feature verified client testimonials on your portal.',
-  schedule_email: 'Schedule automated 6:00 AM invoice emails and due reminders.',
+  schedule_email: 'Send invoice emails and payment due reminders.',
 };
 
 /**

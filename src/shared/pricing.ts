@@ -57,7 +57,7 @@ export const TRIAL_PLAN: PlanPricing = {
   features: [
     'Unlimited clients, deliverables, and UPI QR invoices',
     'Token-scoped client invoice links and review portals',
-    'Automated 6:00 AM billing and email reminders',
+    'Direct Gmail invoice delivery and due payment reminders',
   ],
 };
 
@@ -80,7 +80,7 @@ export const PRO_PLANS: PlanPricing[] = [
     features: [
       'Unlimited clients, retainers, and deliverables',
       'Branded UPI QR invoices and token-shared links',
-      'Automated 6:00 AM scheduling & due reminders',
+      'Direct Gmail invoice delivery and due reminders',
     ],
   },
   {

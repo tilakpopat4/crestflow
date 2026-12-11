@@ -34,9 +34,17 @@ export const DEFAULT_PRICING_CONFIG: PricingWallConfig = {
   })),
 };
 
+const LEGACY_6AM_PATTERN = /\b6(?::00)?\s*am\b|morning\s+invoice/i;
+
 function sanitizeLegacyTrialText(input: string, fallback: string): string {
   const lower = input.toLowerCase();
-  if (lower.includes('₹1') || lower.includes('rs. 1') || lower.includes('rs.1') || lower.includes('1 verification')) {
+  if (
+    lower.includes('₹1') ||
+    lower.includes('rs. 1') ||
+    lower.includes('rs.1') ||
+    lower.includes('1 verification') ||
+    LEGACY_6AM_PATTERN.test(input)
+  ) {
     return fallback;
   }
   return input;
@@ -44,7 +52,7 @@ function sanitizeLegacyTrialText(input: string, fallback: string): string {
 
 /**
  * Merges remote Firestore pricing copy safely over current canonical 4-plan defaults
- * (`trial`, `monthly`, `quarterly`, `yearly`) and strips any stale ₹1 trial copy.
+ * (`trial`, `monthly`, `quarterly`, `yearly`) and strips any stale ₹1 trial or 6 AM scheduling copy.
  */
 export function mergePricingConfig(raw?: Partial<PricingWallConfig> | null): PricingWallConfig {
   if (!raw || typeof raw !== 'object') {
@@ -61,7 +69,10 @@ export function mergePricingConfig(raw?: Partial<PricingWallConfig> | null): Pri
 
     const isTrial = defPlan.id === 'trial';
     const rawFeatures = Array.isArray(inc.features)
-      ? inc.features.filter((f): f is string => typeof f === 'string' && f.trim().length > 0 && !f.includes('₹1'))
+      ? inc.features.filter(
+          (f): f is string =>
+            typeof f === 'string' && f.trim().length > 0 && !f.includes('₹1') && !LEGACY_6AM_PATTERN.test(f),
+        )
       : [];
 
     const parsedPrice = Number(inc.price);

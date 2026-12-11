@@ -2,7 +2,7 @@
   "id": "/",
   "name": "CrestFlow | Freelancing Client Manager",
   "short_name": "CrestFlow",
-  "description": "Manage clients, track deliverables, automate morning invoices, and collect zero-fee direct UPI QR payments.",
+  "description": "Manage clients, track deliverables, send GST & PDF invoices, and collect zero-fee direct UPI QR payments.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

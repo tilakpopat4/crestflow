@@ -142,7 +142,7 @@ Sitemap: ${origin}/sitemap.xml
 - Freelancer CRM: Track client retainers, sub-clients, billing cycles, revenue analytics, and approval history.
 - Deliverable Work Log & Google Drive Integration: Log videos, edits, and deliverables with optional Google Drive previews.
 - GST & Zero-Fee Direct UPI QR Invoicing: Print-ready PDF invoices with GSTIN/HSN/SAC/CGST/SGST/IGST and embedded UPI QR codes (0% platform commission).
-- Optional Gmail Delivery: Compose and send PDF invoices and morning reminders directly from your own Gmail account.
+- Optional Gmail Delivery: Compose and send PDF invoices and payment reminders directly from your own Gmail account.
 - Public Creator Portfolio: Custom portfolio URL (${origin}/portfolio/<username>) with work gallery, verified testimonials, inquiry form, and visit analytics.
 
 ## Pricing

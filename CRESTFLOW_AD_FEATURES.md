@@ -7,7 +7,7 @@
 
 1. **"Stop Chasing Payments on WhatsApp — Manage Clients, Work Logs & Invoices in One Place."**
 2. **"Built for Video Editors & Creators: Invoices with Instant UPI QR Codes & 0% Payment Fees."**
-3. **"Automate Your Retainers: Dynamic Billing, Work Delivery Previews, and 6 AM Auto-Invoices."**
+3. **"Simplify Your Retainers: Dynamic Billing, Work Delivery Previews, and 1-Click UPI Invoices."**
 4. **"From Intake to Paid in Minutes: The Clean, Professional CRM That Respects Your Time."**
 
 ---
@@ -20,7 +20,6 @@
 * **Dynamic Cycle Dates**: Default billing cycle starts from the client's **Previous Payment Date** up to the **Present Date**, eliminating billing overlaps.
 * **Smart Auto-Sizing Work Log**: Invoices dynamically scale layout and row heights to fit all project deliverables with zero awkward white space.
 * **Clean Invoice Numbering**: Standardized `<CF>-00001` format for clean accounting.
-* **Scheduled 6:00 AM Auto-Invoicing**: Automatically prepares cycle invoices at 6:00 AM on scheduled monthly dates.
 * **Direct Gmail Dispatch**: Send invoices as official PDF attachments straight from your connected Google account in 1 click.
 
 ---
