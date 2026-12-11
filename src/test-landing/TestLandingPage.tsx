@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import './landing-styles.css';
 import Logo from '../components/Logo';
+import { MarkerHighlight } from '../components/ui/marker-highlight';
 import { BentoBubbles } from './BentoBubbles';
 import { FallingLetter } from './FallingLetter';
 import { IntroLoader, shouldShowIntro } from './IntroLoader';
@@ -194,7 +195,17 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
             {/* Left Hero Copy */}
             <div className="flex flex-col justify-center">
               <h1 className="lt-font-hero text-[2.75rem] leading-[1.08] tracking-[-0.02em] text-[#111111] sm:text-[3.5rem] lg:text-[4rem]">
-                <span className="block">Meet CrestFlow</span>
+                <span className="block" aria-label="Meet CrestFlow">
+                  Meet{' '}
+                  <MarkerHighlight
+                    highlight="CrestFlow"
+                    markerColor="#facc15"
+                    baseColor="#111111"
+                    highlightedTextColor="#111111"
+                    active={!introBlocking}
+                    delay={0.45}
+                  />
+                </span>
                 <span className="block">For those who</span>
                 <span className="block">strive for</span>
                 <span className="block">
