@@ -37,6 +37,7 @@ describe('Google OAuth Verification Compliance Suite', () => {
     assert.ok(html.includes('Google APIs Terms of Service'), 'Must state Google APIs Terms of Service compliance');
     assert.ok(html.includes('AI NCII'), 'Must explicitly affirm no AI NCII usage');
     assert.ok(html.includes('href="/privacy"'), 'Must link directly to Privacy Policy');
+    assert.ok(html.includes('<div id="root"></div>'), 'Root mount must stay empty so browsers never flash unstyled pre-hydration HTML');
     assert.strictEqual(resolveUnauthenticatedRedirect('/', resolveRoute('/').route), null, 'Homepage must never redirect unauthenticated visitors to login');
   });
 

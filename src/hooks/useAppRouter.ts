@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { AppRoute, RouteMatch, resolveRoute, getRoutePath } from '../lib/router';
+import { initStrictScrollTopPolicy, scheduleScrollReset } from '../lib/scrollReset';
 
 export function useAppRouter() {
   const [routeMatch, setRouteMatch] = useState<RouteMatch>(() => {
@@ -12,10 +13,12 @@ export function useAppRouter() {
   // Keep state in sync with browser navigation (back/forward, direct URL changes)
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    initStrictScrollTopPolicy();
 
     const handleLocationChange = () => {
       const match = resolveRoute(window.location.pathname, window.location.search);
       setRouteMatch(match);
+      scheduleScrollReset();
     };
 
     window.addEventListener('popstate', handleLocationChange);
@@ -55,6 +58,7 @@ export function useAppRouter() {
 
     const nextMatch = resolveRoute(window.location.pathname, window.location.search);
     setRouteMatch(nextMatch);
+    scheduleScrollReset();
     window.dispatchEvent(new Event('crestflow:routechange'));
   }, []);
 

@@ -122,15 +122,19 @@ describe('CrestFlow First Landing Page Integration Suite', () => {
     assert.ok(primary.includes('ClientsIllustration') && primary.includes('InvoiceIllustration'), 'BubbleAnimations must render pure SVG Clients and Invoice illustrations');
     assert.ok(extra.includes('PortfolioIllustration') && extra.includes('IntegrationsIllustration'), 'BubblePreviewsExtra must render pure SVG Portfolio and Integrations illustrations');
     assert.ok(clients.includes('lt-clients-gear'), 'Clients SVG must expose GSAP target classes');
-    assert.ok(invoice.includes('lt-inv-slip') && invoice.includes('lt-inv-draw') && invoice.includes('lt-inv-baseline'), 'Invoice SVG must expose slip, DrawSVG hooks, and baseline');
-    assert.ok(portfolio.includes('lt-port-sheet-mid') && portfolio.includes('lt-port-draw-curve') && portfolio.includes('lt-port-baseline'), 'Portfolio SVG must expose fanning sheets, DrawSVG hooks, and baseline');
+    assert.ok(invoice.includes('lt-inv-slip') && invoice.includes('lt-inv-draw') && invoice.includes('lt-inv-shadow') && !invoice.includes('lt-inv-baseline'), 'Invoice SVG must expose slip, DrawSVG hooks, and minimal elliptical floor shadow');
+    assert.ok(portfolio.includes('lt-port-sheet-mid') && portfolio.includes('lt-port-draw-curve') && portfolio.includes('lt-port-shadow') && !portfolio.includes('lt-port-baseline'), 'Portfolio SVG must expose fanning sheets, DrawSVG hooks, and minimal elliptical floor shadow');
     assert.ok(
       integrations.includes('lt-int-drive') &&
         integrations.includes('lt-int-whatsapp') &&
         integrations.includes('lt-int-gmail') &&
+        integrations.includes('lt-int-shadow-drive') &&
+        integrations.includes('lt-int-shadow-whatsapp') &&
+        integrations.includes('lt-int-shadow-gmail') &&
+        !integrations.includes('drop-shadow(') &&
         !integrations.includes('lt-int-link') &&
         !integrations.includes('lt-int-dot'),
-      'Integrations SVG must render Drive/WhatsApp/Gmail with no connector lines'
+      'Integrations SVG must render Drive/WhatsApp/Gmail with minimal top-down floor shadows and no connector lines'
     );
 
     assert.ok(!gsapHook.includes('repeat: -1'), 'useBentoGsap must not run continuous idle animation loops');

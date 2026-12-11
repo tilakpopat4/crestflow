@@ -264,7 +264,11 @@ export function injectPublicRouteHtml(rawHtml: string, cleanPath: string, baseUr
   }
 
   if (meta.bodyHtml) {
-    html = html.replace('<div id="root"></div>', `<div id="root">${meta.bodyHtml}</div>`);
+    if (/<noscript>[\s\S]*?<\/noscript>/i.test(html)) {
+      html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, `<noscript>${meta.bodyHtml}</noscript>`);
+    } else {
+      html = html.replace('<div id="root"></div>', `<div id="root"></div><noscript>${meta.bodyHtml}</noscript>`);
+    }
   }
 
   return html;

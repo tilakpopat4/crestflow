@@ -90,7 +90,12 @@ export function resolveUnauthenticatedRedirect(
     return null;
   }
 
-  if (route === 'not_found' || route === 'admin' || isPublicSupportingRoute(route)) {
+  if (
+    route === 'not_found' ||
+    route === 'admin' ||
+    route === 'feature_tile' ||
+    isPublicSupportingRoute(route)
+  ) {
     return null;
   }
 

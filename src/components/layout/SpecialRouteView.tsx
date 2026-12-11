@@ -5,6 +5,7 @@ import { lazyWithRetry } from '../../lib/lazyWithRetry';
 const PublicFreelancerProfile = lazyWithRetry(() => import('../PublicFreelancerProfile'));
 const ClientFeedbackForm = lazyWithRetry(() => import('../ClientFeedbackForm'));
 const PublicInvoicePage = lazyWithRetry(() => import('../invoice/PublicInvoicePage'));
+const FeatureTilePreview = lazyWithRetry(() => import('../FeatureTile'));
 const NotFoundScreen = lazyWithRetry(() => import('../NotFoundScreen'));
 
 interface SpecialRouteViewProps {
@@ -47,6 +48,14 @@ export const SpecialRouteView: React.FC<SpecialRouteViewProps> = ({
     return (
       <Suspense fallback={fallback}>
         <PublicFreelancerProfile freelancerId={targetHandle} />
+      </Suspense>
+    );
+  }
+
+  if (currentRoute === 'feature_tile') {
+    return (
+      <Suspense fallback={fallback}>
+        <FeatureTilePreview />
       </Suspense>
     );
   }

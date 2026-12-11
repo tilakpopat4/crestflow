@@ -5,15 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <script>
       try {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        window.scrollTo(0, 0);
+      } catch {}
+      try {
         const saved = localStorage.getItem('theme');
-        const sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        const theme = saved || sys;
+        const theme = saved === 'dark' ? 'dark' : 'light';
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
       } catch {
-        const sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = sys;
-        document.documentElement.style.colorScheme = sys;
+        document.documentElement.dataset.theme = 'light';
+        document.documentElement.style.colorScheme = 'light';
       }
     </script>
     <title>CrestFlow | End-to-End CRM for Freelancers &amp; UPI Invoicing</title>
@@ -77,10 +79,8 @@
     <link rel="shortcut icon" href="/favicon.ico?v=20261209-2" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261209-2" />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#0B0B0E" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0B0E" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="color-scheme" content="light" />
     <meta name="application-name" content="CrestFlow" />
     <meta name="apple-mobile-web-app-title" content="CrestFlow" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -91,7 +91,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=Spectral:ital,wght@1,400;1,500;1,600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Spectral:ital,wght@1,400;1,500;1,600&display=swap"
       rel="stylesheet"
     />
     <link rel="preconnect" href="https://n0ohengfxq.ufs.sh" crossorigin />

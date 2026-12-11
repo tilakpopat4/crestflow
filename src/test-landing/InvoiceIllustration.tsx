@@ -1,32 +1,42 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 /**
  * Pure minimal 2D monochrome SVG illustration for Invoice Management.
  * Driven by GSAP: the dark charcoal invoice slip glides upward from the envelope pocket
- * while ledger lines and the settled checkmark draw cleanly.
+ * while ledger lines and the settled checkmark draw cleanly above a whisper elliptical floor shadow.
  */
-export const InvoiceIllustration: React.FC = () => (
-  <div
-    aria-hidden="true"
-    className="lt-art-invoice mx-auto flex w-full max-w-[15.75rem] sm:max-w-[16.75rem] items-center justify-center select-none"
-  >
-    <svg
-      viewBox="0 0 260 260"
-      className="h-auto w-full overflow-visible"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
+export const InvoiceIllustration: React.FC = () => {
+  const shadowId = `${useId()}-inv-shadow`;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="lt-art-invoice mx-auto flex w-full max-w-[15.75rem] sm:max-w-[16.75rem] items-center justify-center select-none"
     >
-      {/* Flat 2D baseline rule */}
-      <line
-        className="lt-inv-baseline"
-        x1="62"
-        y1="216"
-        x2="198"
-        y2="216"
-        stroke="#D4D4D8"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
+      <svg
+        viewBox="0 0 260 260"
+        className="h-auto w-full overflow-visible"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <radialGradient id={shadowId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#111111" stopOpacity="0.11" />
+            <stop offset="50%" stopColor="#111111" stopOpacity="0.045" />
+            <stop offset="100%" stopColor="#111111" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        {/* Minimal overhead (top-down) projected whisper elliptical floor shadow */}
+        <ellipse
+          className="lt-inv-shadow"
+          cx="130"
+          cy="217"
+          rx="78"
+          ry="7.5"
+          opacity="0.85"
+          fill={`url(#${shadowId})`}
+        />
 
       {/* 1. Back flat 2D envelope wall (inset slightly at bottom for a single crisp stroke) */}
       <g className="lt-inv-back">
@@ -38,7 +48,7 @@ export const InvoiceIllustration: React.FC = () => (
           rx="12"
           fill="#D4D4D8"
           stroke="#18181B"
-          strokeWidth="3.6"
+          strokeWidth="1.8"
         />
       </g>
 
@@ -52,7 +62,7 @@ export const InvoiceIllustration: React.FC = () => (
           rx="11"
           fill="#27272A"
           stroke="#18181B"
-          strokeWidth="3.6"
+          strokeWidth="1.8"
         />
         {/* Resting top header bars visible above the envelope V-cut */}
         <line
@@ -129,7 +139,7 @@ export const InvoiceIllustration: React.FC = () => (
           d="M48 119 C48 111.5 54 107.5 60.5 110.5 L125.5 138.8 C128.4 140 131.6 140 134.5 138.8 L199.5 110.5 C206 107.5 212 111.5 212 119 L212 192 C212 199.2 206.2 205 199 205 L61 205 C53.8 205 48 199.2 48 192 Z"
           fill="#FFFFFF"
           stroke="#18181B"
-          strokeWidth="3.8"
+          strokeWidth="1.9"
           strokeLinejoin="round"
         />
         <line
@@ -151,6 +161,7 @@ export const InvoiceIllustration: React.FC = () => (
           strokeLinecap="round"
         />
       </g>
-    </svg>
-  </div>
-);
+      </svg>
+    </div>
+  );
+};

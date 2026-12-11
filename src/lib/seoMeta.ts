@@ -126,6 +126,12 @@ export const ROUTE_METADATA: Record<string, PageMeta> = {
     canonicalPath: '/admin',
     robots: NOINDEX_ROBOTS,
   },
+  feature_tile: {
+    title: 'Clients Management | FeatureTile Preview',
+    description: 'Monochrome FeatureTile component preview for Clients Management.',
+    canonicalPath: '/feature-tile',
+    robots: NOINDEX_ROBOTS,
+  },
   not_found: {
     title: 'Page Not Found | CrestFlow',
     description: 'The requested page could not be found on CrestFlow.',

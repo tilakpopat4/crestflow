@@ -1,39 +1,49 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 /**
  * Pure minimal 2D monochrome SVG illustration for Personalized Portfolio.
  * Driven by GSAP: three tucked sheets fan outward and upward from the flat charcoal folder
- * while the pinned growth curve and arrow draw cleanly.
+ * while the pinned growth curve and arrow draw cleanly above a whisper elliptical floor shadow.
  */
-export const PortfolioIllustration: React.FC = () => (
-  <div
-    aria-hidden="true"
-    className="lt-art-portfolio mx-auto flex w-full max-w-[15.75rem] sm:max-w-[16.75rem] items-center justify-center select-none"
-  >
-    <svg
-      viewBox="0 0 260 260"
-      className="h-auto w-full overflow-visible"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
+export const PortfolioIllustration: React.FC = () => {
+  const shadowId = `${useId()}-port-shadow`;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="lt-art-portfolio mx-auto flex w-full max-w-[15.75rem] sm:max-w-[16.75rem] items-center justify-center select-none"
     >
-      {/* Flat 2D baseline rule */}
-      <line
-        className="lt-port-baseline"
-        x1="58"
-        y1="214"
-        x2="202"
-        y2="214"
-        stroke="#D4D4D8"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
+      <svg
+        viewBox="0 0 260 260"
+        className="h-auto w-full overflow-visible"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <radialGradient id={shadowId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#111111" stopOpacity="0.11" />
+            <stop offset="50%" stopColor="#111111" stopOpacity="0.045" />
+            <stop offset="100%" stopColor="#111111" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        {/* Minimal overhead (top-down) projected whisper elliptical floor shadow */}
+        <ellipse
+          className="lt-port-shadow"
+          cx="130"
+          cy="215"
+          rx="82"
+          ry="7.5"
+          opacity="0.85"
+          fill={`url(#${shadowId})`}
+        />
 
       {/* 1. Back flat 2D charcoal folder silhouette with top-left tab */}
       <path
         d="M44 92 C44 85 49.5 80 56 80 L96 80 C101 80 105 82 108.5 85.5 L116 93 C118.5 95.5 121.8 97 125.5 97 L204 97 C210.6 97 216 102.4 216 109 L216 190 C216 196.6 210.6 202 204 202 L56 202 C49.4 202 44 196.6 44 190 Z"
         fill="#232327"
         stroke="#18181B"
-        strokeWidth="3.6"
+        strokeWidth="1.8"
         strokeLinejoin="round"
       />
 
@@ -47,7 +57,7 @@ export const PortfolioIllustration: React.FC = () => (
           rx="6"
           fill="#FFFFFF"
           stroke="#18181B"
-          strokeWidth="3"
+          strokeWidth="1.5"
         />
         <line x1="108" y1="86" x2="152" y2="86" stroke="#18181B" strokeWidth="3.6" strokeLinecap="round" />
         <line x1="108" y1="98" x2="152" y2="98" stroke="#71717A" strokeWidth="2" />
@@ -68,7 +78,7 @@ export const PortfolioIllustration: React.FC = () => (
             rx="6"
             fill="#E4E4E7"
             stroke="#18181B"
-            strokeWidth="3"
+            strokeWidth="1.5"
           />
           <circle cx="89" cy="105" r="12.5" fill="#52525B" stroke="#18181B" strokeWidth="2.2" />
           <path
@@ -95,7 +105,7 @@ export const PortfolioIllustration: React.FC = () => (
             rx="6"
             fill="#D4D4D8"
             stroke="#18181B"
-            strokeWidth="3"
+            strokeWidth="1.5"
           />
           <line x1="141" y1="94" x2="170" y2="94" stroke="#18181B" strokeWidth="3.2" strokeLinecap="round" />
           <line x1="141" y1="102" x2="182" y2="102" stroke="#52525B" strokeWidth="2.4" strokeLinecap="round" />
@@ -116,7 +126,7 @@ export const PortfolioIllustration: React.FC = () => (
           rx="12"
           fill="#2E2E33"
           stroke="#18181B"
-          strokeWidth="3.8"
+          strokeWidth="1.9"
         />
         <line
           x1="58"
@@ -135,7 +145,7 @@ export const PortfolioIllustration: React.FC = () => (
           rx="7"
           fill="#E4E4E7"
           stroke="#18181B"
-          strokeWidth="3"
+          strokeWidth="1.5"
         />
         <path
           d="M101 144 V172 H159"
@@ -161,6 +171,7 @@ export const PortfolioIllustration: React.FC = () => (
           strokeLinejoin="round"
         />
       </g>
-    </svg>
-  </div>
-);
+      </svg>
+    </div>
+  );
+};

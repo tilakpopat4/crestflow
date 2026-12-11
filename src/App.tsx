@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, Suspense, type ComponentType } from 'react';
+import { useState, useEffect, useLayoutEffect, Suspense, type ComponentType } from 'react';
 import { User } from 'firebase/auth';
 import { useAuthSession } from './hooks/useAuthSession';
 import { AccessProvider } from './context/AccessContext';
@@ -20,6 +20,7 @@ import { SignInScreen } from './components/auth/SignInScreen';
 import { lazyWithRetry } from './lib/lazyWithRetry';
 import { WorkspaceShellSkeleton } from './components/skeletons';
 import { updatePageMeta } from './lib/seoMeta';
+import { scheduleScrollReset } from './lib/scrollReset';
 
 const BlockedUserScreen: ComponentType<any> = lazyWithRetry(() => import('./components/auth/BlockedUserScreen'), m => ({ default: m.BlockedUserScreen }));
 const AccessPaywallGate: ComponentType<any> = lazyWithRetry(() => import('./components/access/AccessPaywallGate'), m => ({ default: m.AccessPaywallGate }));
@@ -60,7 +61,7 @@ function AppWorkspace({
   handleEmailSignIn,
   handleLogout,
 }: AppWorkspaceProps) {
-  const { currentRoute, params, isSpecialMode, navigate } = useAppRouter();
+  const { currentRoute, currentPath, params, isSpecialMode, navigate } = useAppRouter();
   const access = useAccess();
   const subscriptionState = useSubscription(user?.uid, user?.email || undefined);
   const { isCollapsed: isSidebarCollapsed, toggleSidebar, collapseSidebar, expandSidebar } = useSidebarCollapse();
@@ -80,6 +81,10 @@ function AppWorkspace({
     updatePageMeta(currentRoute);
   }, [currentRoute]);
 
+  useLayoutEffect(() => {
+    scheduleScrollReset();
+  }, [currentRoute, currentPath, isSpecialMode, user?.uid]);
+
   const { redirectPortfolioToPricing } = useWorkspaceRedirects({
     authLoading,
     user,
@@ -95,6 +100,7 @@ function AppWorkspace({
     (isSpecialMode === 'public_invoice' && Boolean(params.invoiceId)) ||
     isSpecialMode === 'feedback' ||
     (isSpecialMode === 'freelancer_profile' && Boolean(params.freelancerId || params.username)) ||
+    currentRoute === 'feature_tile' ||
     currentRoute === 'not_found';
 
   if (isSpecialRender) {

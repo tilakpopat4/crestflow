@@ -10,18 +10,35 @@ interface ThemeContextType {
   isDark: boolean;
 }
 
-function getInitialTheme(): Theme {
-  if (typeof document !== 'undefined') {
-    const attr = document.documentElement.dataset.theme;
-    if (attr === 'dark' || attr === 'light') return attr;
+function syncThemeDocumentMeta(theme: Theme): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', theme === 'dark' ? '#09090B' : '#FFFFFF');
   }
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  if (colorSchemeMeta) {
+    colorSchemeMeta.setAttribute('content', theme);
+  }
+}
+
+/**
+ * Strictly resolves the initial theme: defaults to bright ('light') whenever no
+ * explicit preference exists, ignoring OS dark mode. Only returns 'dark' if the
+ * user previously toggled dark mode manually.
+ */
+function getInitialTheme(): Theme {
   try {
     const saved = localStorage.getItem('theme');
-    if (saved === 'dark' || saved === 'light') return saved;
+    if (saved === 'dark') return 'dark';
+    if (saved === 'light') return 'light';
   } catch {
-    // Ignore storage errors
+    // Ignore storage errors and fall back to bright default
   }
-  if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+  if (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark') {
     return 'dark';
   }
   return 'light';
@@ -40,24 +57,32 @@ const ThemeContext = createContext<ThemeContextType>({
  * CSS transitions for one frame during theme switches to eliminate logo flicker.
  */
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>(() => getInitialTheme());
+  const [theme, setThemeState] = useState<Theme>(() => {
+    const initial = getInitialTheme();
+    syncThemeDocumentMeta(initial);
+    return initial;
+  });
 
   const applyTheme = useCallback((next: Theme) => {
     const root = document.documentElement;
-    root.classList.add('theme-switching');
-    root.dataset.theme = next;
-    root.style.colorScheme = next;
+    const isChanging = root.dataset.theme !== next;
+    if (isChanging) {
+      root.classList.add('theme-switching');
+    }
+    syncThemeDocumentMeta(next);
     try {
       localStorage.setItem('theme', next);
     } catch {
       // Ignore storage errors
     }
     setThemeState(next);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        root.classList.remove('theme-switching');
-      }),
-    );
+    if (isChanging) {
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          root.classList.remove('theme-switching');
+        }),
+      );
+    }
   }, []);
 
   const toggleTheme = useCallback(() => {

@@ -6,9 +6,11 @@ import './index.css';
 import { ThemeProvider } from './context/ThemeContext.tsx';
 import { ToastProvider } from './context/ToastContext.tsx';
 import ErrorBoundary from './components/ErrorBoundary.tsx';
+import { initStrictScrollTopPolicy } from './lib/scrollReset.ts';
 
 // Global handler for Vite dynamic preload errors (when chunk hash changes after deployment)
 if (typeof window !== 'undefined') {
+  initStrictScrollTopPolicy();
   window.addEventListener('vite:preloadError', (event) => {
     event.preventDefault();
     const reloadKey = 'crestflow_preload_reload';

@@ -61,6 +61,7 @@ export function isKnownAppRoute(pathname: string): boolean {
     '/register',
     '/landing',
     '/promo',
+    '/feature-tile',
     '/404',
   ]);
 

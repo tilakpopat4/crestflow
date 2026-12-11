@@ -11,6 +11,8 @@ import { PricingSection, type PricingZoomPayload } from './PricingSection';
 import { PricingZoomModal } from './PricingZoomModal';
 import { StickyFooter, type FooterPublicRoute } from './StickyFooter';
 import { TrueFocus } from './TrueFocus';
+import { useTheme } from '../context/ThemeContext';
+import { registerScrollResetter, resetAllScrollPositions } from '../lib/scrollReset';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -41,9 +43,15 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
   const anchorORef = useRef<HTMLSpanElement>(null);
   const footerRef = useRef<HTMLElement>(null);
   const smootherRef = useRef<ScrollSmoother | null>(null);
+  const { setTheme } = useTheme();
   const [introBlocking, setIntroBlocking] = useState(() => shouldShowIntro());
   const [zoomPayload, setZoomPayload] = useState<PricingZoomPayload | null>(null);
   const [footerHeight, setFooterHeight] = useState(430);
+
+  // Landing page is strictly bright; keep global theme aligned so outgoing pages open bright too
+  useEffect(() => {
+    setTheme('light');
+  }, [setTheme]);
 
   const handleIntroPartStart = useCallback(() => {
     setIntroBlocking(false);
@@ -66,6 +74,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
 
   useLayoutEffect(() => {
     if (typeof window === 'undefined' || !wrapperRef.current || !pageRef.current) return;
+    resetAllScrollPositions();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
@@ -77,6 +86,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
         smoothTouch: false,
         normalizeScroll: false,
       });
+      smootherRef.current.scrollTop(0);
 
       const sec2Steps = gsap.utils.toArray<HTMLElement>('.lt-sec2-reveal', pageRef.current);
       if (sec2Steps.length) {
@@ -100,13 +110,20 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
       }
     }, wrapperRef);
 
+    const unregisterResetter = registerScrollResetter(() => {
+      smootherRef.current?.scrollTop(0);
+    });
+
     void document.fonts?.ready.then(() => {
       ScrollTrigger.refresh();
     });
 
     return () => {
+      unregisterResetter();
+      smootherRef.current?.scrollTop(0);
       smootherRef.current = null;
       ctx.revert();
+      resetAllScrollPositions();
     };
   }, []);
 

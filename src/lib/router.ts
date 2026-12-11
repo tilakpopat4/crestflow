@@ -21,6 +21,7 @@ export type AppRoute =
   | 'refund'
   | 'cookies'
   | 'contact'
+  | 'feature_tile'
   | 'not_found';
 
 export interface RouteMatch {
@@ -47,6 +48,7 @@ export const ROUTE_PATHS: Record<AppRoute, string> = {
   refund: '/refund',
   cookies: '/cookies',
   contact: '/contact',
+  feature_tile: '/feature-tile',
   not_found: '/404',
 };
 
@@ -167,6 +169,9 @@ export function resolveRoute(pathname: string, search: string = ''): RouteMatch 
     case '/cookies':
     case '/cookie-policy':
       return { route: 'cookies', path: '/cookies', params };
+
+    case '/feature-tile':
+      return { route: 'feature_tile', path: '/feature-tile', params };
 
     case '/404':
     case '/not-found':
