@@ -81,8 +81,8 @@ export const StickyFooter = forwardRef<HTMLElement, StickyFooterProps>(({
                 </span>
               </div>
 
-              <p className="lt-font-sub mt-2 max-w-[33.75rem] text-[0.8125rem] leading-[1.5] text-[#A1A1AA]">
-                CrestFlow is an end-to-end freelancer CRM and invoicing workspace for solo video editors &amp; creators — manage clients, track deliverables with optional Google Drive uploads, send PDF invoices via Gmail, and collect zero-commission UPI payouts.
+              <p className="lt-font-sub mt-2 max-w-[42rem] text-[0.8125rem] leading-[1.45] text-[#A1A1AA]">
+                End-to-end freelancer CRM, deliverables, and zero-commission UPI invoicing.
               </p>
             </div>
 
