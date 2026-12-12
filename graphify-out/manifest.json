@@ -434,10 +434,10 @@
     "semantic_hash": "765caf95cb0a07148940fa62fc1137f6"
   },
   "src/components/DashboardTab.tsx": {
-    "mtime": 1797088414.753764,
-    "seen": 1797088430.4072409,
-    "ast_hash": "2a4b8784cb41dd2c68ed86c00a4b2cd2",
-    "semantic_hash": "2a4b8784cb41dd2c68ed86c00a4b2cd2"
+    "mtime": 1797091228.5757768,
+    "seen": 1797091259.2120187,
+    "ast_hash": "38081f9a01f338bfdb32c5d899920bff",
+    "semantic_hash": "38081f9a01f338bfdb32c5d899920bff"
   },
   "src/components/DateInput.tsx": {
     "mtime": 1796243120.1806545,
@@ -896,22 +896,22 @@
     "semantic_hash": "e80783e5566c2e19c6951e389e9dc3f4"
   },
   "src/components/dashboard/RevenueChartEmptyState.tsx": {
-    "mtime": 1796751268.981558,
-    "seen": 1796751324.3186305,
-    "ast_hash": "32a20bd27ac26566e0885835db98779a",
-    "semantic_hash": "32a20bd27ac26566e0885835db98779a"
+    "mtime": 1797091250.7430005,
+    "seen": 1797091259.2231271,
+    "ast_hash": "43d4ab56e82183307251efd36ad58594",
+    "semantic_hash": "43d4ab56e82183307251efd36ad58594"
   },
   "src/components/dashboard/RevenueChartHeader.tsx": {
-    "mtime": 1796843516.7296846,
-    "seen": 1796843530.5942867,
-    "ast_hash": "b6e3ebed36dfdec90f748ffbdb52e3b1",
-    "semantic_hash": "b6e3ebed36dfdec90f748ffbdb52e3b1"
+    "mtime": 1797091228.4747128,
+    "seen": 1797091259.2231302,
+    "ast_hash": "45d570edd25fb71a70309b664c008f54",
+    "semantic_hash": "45d570edd25fb71a70309b664c008f54"
   },
   "src/components/dashboard/RevenueComparisonChart.tsx": {
-    "mtime": 1796843751.7076657,
-    "seen": 1796843849.3178546,
-    "ast_hash": "87ba9d30f262a35c634a4c5060be5182",
-    "semantic_hash": "87ba9d30f262a35c634a4c5060be5182"
+    "mtime": 1797091228.2763247,
+    "seen": 1797091259.2231326,
+    "ast_hash": "d487d524bd0265f27d8d39ed6adaeec1",
+    "semantic_hash": "d487d524bd0265f27d8d39ed6adaeec1"
   },
   "src/components/dashboard/RevenueComparisonTable.tsx": {
     "mtime": 1796751268.9837074,
@@ -5064,10 +5064,10 @@
     "semantic_hash": "fdfafa00627ff0075f85606da980bbb3"
   },
   "src/components/dashboard/SubscriptionHoverCard.tsx": {
-    "mtime": 1797087934.3139484,
-    "seen": 1797087953.7351499,
-    "ast_hash": "686297663008f8cd1491b82e161f1a57",
-    "semantic_hash": "686297663008f8cd1491b82e161f1a57"
+    "mtime": 1797091326.2083013,
+    "seen": 1797091344.8599148,
+    "ast_hash": "a3ee8c584a69dc7bcbb2bbce093a70ae",
+    "semantic_hash": "a3ee8c584a69dc7bcbb2bbce093a70ae"
   },
   "src/components/ui/GlareHover.tsx": {
     "mtime": 1797088503.1621945,

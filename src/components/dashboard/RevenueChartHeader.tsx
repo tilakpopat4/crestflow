@@ -56,13 +56,13 @@ export function RevenueChartHeader({
   };
 
   return (
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+    <header className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 shrink-0">
       <div className="min-w-0">
-        <p className="cf-dash-hero-sub text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+        <p className="cf-dash-allo-sub text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
           {eyebrow}
         </p>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="cf-dash-hero-title text-[26px] text-[#111111] sm:text-[30px]">
+          <h2 className="cf-dash-allo-heading text-[24px] text-[#111111] sm:text-[28px]">
             {title}
           </h2>
           <span className="cf-dash-allo-inside text-[13.5px] font-medium text-zinc-500">

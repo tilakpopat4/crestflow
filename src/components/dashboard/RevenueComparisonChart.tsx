@@ -113,7 +113,7 @@ export function RevenueComparisonChart({
   };
 
   return (
-    <div className="cf-cb-chart-shell flex flex-col">
+    <div className="cf-cb-chart-shell flex flex-1 h-full flex-col">
       <RevenueChartHeader
         totalAmount={totalAmount}
         sinceLabel={sinceLabel}
@@ -122,8 +122,8 @@ export function RevenueComparisonChart({
         onSeriesChange={(next) => setSeries(next)}
       />
 
-      <div className="relative pb-8">
-        <div ref={plotRef} className="relative h-[236px] max-sm:h-[208px]">
+      <div className="relative flex-1 flex flex-col pb-7">
+        <div ref={plotRef} className="relative flex-1 min-h-[260px] max-sm:min-h-[210px]">
           {/* Animated 5-line dashed Y-axis scale */}
           <div className="absolute inset-0 flex flex-col justify-between" aria-hidden="true">
             {Array.from({ length: 5 }, (_, i) => (

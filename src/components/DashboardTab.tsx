@@ -174,12 +174,12 @@ export default function DashboardTab({
       {/* Metric Cards: Total Earned This Month, Total Due, Overdue Amount, Invoices Issued */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch !mt-0">
         <div className="lg:col-span-5 flex flex-col gap-4 min-w-0">
-          <SubscriptionHoverCard />
+          <SubscriptionHoverCard memberName={profile?.name || user?.displayName} />
 
           <DashboardKpiGrid metrics={metrics} onNavigateToInvoices={onNavigateToInvoices} />
         </div>
 
-        <div className="lg:col-span-7 cf-dash-bubble cf-dash-surface-card p-5 sm:p-6 flex flex-col justify-between min-w-0">
+        <div className="lg:col-span-7 cf-dash-bubble cf-dash-surface-card p-5 sm:p-6 flex flex-col min-w-0">
           <RevenueComparisonChart invoices={invoices} freelanceStartDate={profile?.freelanceStartDate} workItems={workItems} onNavigateToInvoices={onNavigateToInvoices} />
         </div>
       </div>

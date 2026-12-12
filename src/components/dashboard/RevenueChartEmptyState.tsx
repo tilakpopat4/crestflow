@@ -18,13 +18,13 @@ export const RevenueChartEmptyState: React.FC<RevenueChartEmptyStateProps> = ({
     <div className="flex flex-col min-w-0 h-full">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
         <div>
-          <span className="cf-dash-hero-sub block text-[11px] font-semibold uppercase tracking-[0.12em] text-text-secondary mb-1">
+          <span className="cf-dash-allo-sub block text-[11px] font-semibold uppercase tracking-[0.12em] text-text-secondary mb-1">
             Monthly Earnings Trend
           </span>
-          <h3 className="cf-dash-hero-title text-xl sm:text-2xl font-normal leading-tight tracking-[-0.015em] text-text-primary">
+          <h3 className="cf-dash-allo-heading text-xl sm:text-2xl font-normal leading-tight tracking-[-0.015em] text-text-primary">
             Net Revenue
           </h3>
-          <p className="cf-dash-hero-sub text-xs sm:text-sm text-text-secondary mt-1">
+          <p className="cf-dash-allo-sub text-xs sm:text-sm text-text-secondary mt-1">
             Track paid earnings vs total invoiced revenue over time
           </p>
         </div>
