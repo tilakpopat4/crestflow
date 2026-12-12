@@ -28,6 +28,7 @@ export function isKnownAppRoute(pathname: string): boolean {
     '/',
     '/index.html',
     '/dashboard',
+    '/utils',
     '/clients',
     '/work',
     '/work-log',

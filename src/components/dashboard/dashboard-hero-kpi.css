@@ -1,25 +1,55 @@
 /* Dashboard Element 1 (Header + 4 KPI Cards): Landing-page Hero & Allo typography + G2 superellipse curves */
 
-.cf-dash-hero-title {
-  font-family: "DM Serif Display", Georgia, serif;
+.cf-dash-hero-title,
+.cf-dash-allo-heading {
+  font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  font-variation-settings: "ROND" 10;
+  letter-spacing: -0.025em;
 }
 
-.cf-dash-hero-sub {
-  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+.cf-dash-hero-sub,
+.cf-dash-allo-sub {
+  font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
+  font-weight: 520;
+  font-variation-settings: "ROND" 45;
+  letter-spacing: -0.01em;
 }
 
 .cf-dash-allo-inside {
   font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
-  font-variation-settings: "ROND" 35;
+  font-variation-settings: "ROND" 65;
 }
 
 .cf-dash-allo-num {
   font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
   font-weight: 760;
-  font-variation-settings: "ROND" 35;
+  font-variation-settings: "ROND" 45;
   font-variant-numeric: tabular-nums;
   line-height: 1.05;
   letter-spacing: -0.02em;
+}
+
+.cf-dash-bubble {
+  border: 0;
+  border-radius: 26px;
+  corner-shape: superellipse(1.5);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    0 2px 8px -2px rgba(17, 17, 17, 0.05),
+    0 12px 24px -10px rgba(17, 17, 17, 0.08);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cf-dash-bubble-float {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 6px 14px -3px rgba(17, 17, 17, 0.08),
+    0 22px 44px -12px rgba(17, 17, 17, 0.16);
 }
 
 .cf-dash-kpi-card {

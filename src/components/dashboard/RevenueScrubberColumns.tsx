@@ -60,8 +60,8 @@ export function RevenueScrubberColumns({
   const glide = reduce
     ? { duration: 0 }
     : entered
-      ? { duration: 0.45, ease: EXPO }
-      : { duration: 0.65, ease: EXPO, delay: 0.35 };
+      ? { duration: 0.22, ease: EXPO }
+      : { duration: 0.5, ease: EXPO, delay: 0.2 };
 
   return (
     <div
@@ -96,17 +96,15 @@ export function RevenueScrubberColumns({
               reduce
                 ? { duration: 0 }
                 : entered
-                  ? { duration: 0.5, ease: EXPO }
-                  : { duration: 0.75, ease: EXPO, delay: 0.25 }
+                  ? { duration: 0.24, ease: EXPO }
+                  : { duration: 0.55, ease: EXPO, delay: 0.18 }
             }
           >
             {activeVal > 0 && (
               <motion.span
-                key={capKey}
                 className="cf-cb-lens-dot absolute left-1/2 top-[7px] -ml-[5px] h-2.5 w-2.5 rounded-full"
-                initial={reduce ? false : { scale: capKey ? 1.8 : 1 }}
                 animate={{ scale: 1 }}
-                transition={reduce ? { duration: 0 } : { duration: 0.55, ease: BACK }}
+                transition={reduce ? { duration: 0 } : { duration: 0.25, ease: BACK }}
               />
             )}
           </motion.span>
@@ -127,20 +125,15 @@ export function RevenueScrubberColumns({
             tabIndex={i === pinned ? 0 : -1}
             aria-label={`${point.month} ${point.year}: ${formatCompact(val)}`}
             onClick={() => onSelect(i)}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") onHover(i);
+            }}
             onFocus={() => onHover(i)}
             onBlur={onLeave}
             onKeyDown={onKeyNav(i)}
             className="group relative flex h-full justify-center rounded-[10px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#111111]"
           >
-            <span
-              className="relative h-full w-[min(30px,68%)] overflow-hidden rounded-full"
-              onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") onHover(i);
-              }}
-              onPointerLeave={(e) => {
-                if (e.pointerType === "mouse") onLeave();
-              }}
-            >
+            <span className="relative h-full w-[min(30px,68%)] overflow-hidden rounded-full">
               <motion.span
                 className="cf-cb-hatch absolute inset-0"
                 initial={reduce ? false : { y: "100%" }}
@@ -149,9 +142,9 @@ export function RevenueScrubberColumns({
                   reduce
                     ? { duration: 0 }
                     : {
-                        duration: entered ? 0.65 : 0.9,
+                        duration: entered ? 0.28 : 0.65,
                         ease: EXPO,
-                        delay: (entered ? 0.04 : 0.12) + i * (entered ? 0.025 : 0.035),
+                        delay: entered ? 0 : 0.08 + i * 0.025,
                       }
                 }
               />

@@ -132,6 +132,12 @@ export const ROUTE_METADATA: Record<string, PageMeta> = {
     canonicalPath: '/feature-tile',
     robots: NOINDEX_ROBOTS,
   },
+  utils: {
+    title: 'Utils | CrestFlow',
+    description: 'CrestFlow workspace utilities.',
+    canonicalPath: '/utils',
+    robots: NOINDEX_ROBOTS,
+  },
   not_found: {
     title: 'Page Not Found | CrestFlow',
     description: 'The requested page could not be found on CrestFlow.',

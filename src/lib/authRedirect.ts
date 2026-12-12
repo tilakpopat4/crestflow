@@ -22,6 +22,7 @@ const PROTECTED_WORKSPACE_ROUTES = new Set<AppRoute>([
   'profile',
   'pricing',
   'billing',
+  'utils',
 ]);
 
 export type AuthenticatedView = 'blocked' | 'admin' | 'paywall' | 'onboarding' | 'crm';

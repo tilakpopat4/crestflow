@@ -22,6 +22,7 @@ const TermsOfServicePage = lazyWithRetry(() => import('../TermsOfServicePage'));
 const ContactPage = lazyWithRetry(() => import('../ContactPage'));
 const RefundPolicyPage = lazyWithRetry(() => import('../RefundPolicyPage'));
 const CookiePolicyPage = lazyWithRetry(() => import('../CookiePolicyPage'));
+const UtilsPage = lazyWithRetry(() => import('../UtilsPage'));
 const NotFoundScreen = lazyWithRetry(() => import('../NotFoundScreen'));
 import {
   DashboardSkeleton,
@@ -125,6 +126,8 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                     onNavigateToWork={() => onNavigate('work')}
                     onNavigateToInvoices={() => onNavigate('invoices')}
                     onEditProfile={() => onNavigate('profile')}
+                    onNavigateToUtils={() => onNavigate('utils')}
+                    onNavigateToReviews={() => onNavigate('reviews')}
                   />
                 )}
 
@@ -205,6 +208,9 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                 )}
 
                 {currentRoute === 'admin' && <AdminTab user={user} />}
+                {currentRoute === 'utils' && (
+                  <UtilsPage onBackToDashboard={() => onNavigate('dashboard')} />
+                )}
                 {currentRoute === 'not_found' && (
                   <NotFoundScreen onBack={() => onNavigate('dashboard')} />
                 )}

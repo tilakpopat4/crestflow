@@ -40,8 +40,8 @@ describe('CrestFlow Core Promise, Dashboard & Onboarding Suite', () => {
   it('DashboardTab moves secondary widgets into collapsible Workspace Tools', () => {
     const content = fs.readFileSync(dashboardPath, 'utf8');
     assert.ok(content.includes('Workspace Tools'), 'Must have Workspace Tools drawer');
-    assert.ok(content.includes('activeWorkspaceTool === \'milestones\''), 'Career milestones moved into tools');
-    assert.ok(content.includes('activeWorkspaceTool === \'notes\''), 'Sticky notes in tools');
+    assert.ok(content.includes('Utils'), 'Utils navigation link present in tools');
+    assert.ok(content.includes('activeWorkspaceTool === \'notes\''), 'Notes editor in tools');
     assert.ok(content.includes('activeWorkspaceTool === \'ai\''), 'AI summarizer in tools');
   });
 

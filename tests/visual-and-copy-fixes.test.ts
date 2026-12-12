@@ -19,8 +19,8 @@ describe('Visual & Copy Fixes Verification Suite', () => {
     assert.ok(!sidebarContent.includes('<>CrestFlow<span'), 'Sidebar must not concatenate raw CrestFlowPro');
     assert.ok(!headerContent.includes('<>CrestFlow<span'), 'GlobalHeader must not concatenate raw CrestFlowPro');
 
-    // GlobalHeader renders floating CrestFlowGlassLogo pill; floating dock omits brand logos
-    assert.ok(headerContent.includes('CrestFlowGlassLogo') && headerContent.includes('CrestFlow'));
+    // GlobalHeader renders flat Logo pill; floating dock omits brand logos
+    assert.ok(headerContent.includes('<Logo') && headerContent.includes('CrestFlow'));
     assert.ok(!sidebarContent.includes('BrandWordmark') && !sidebarContent.includes('BrandProLogo') && !sidebarContent.includes('CrestFlowGlassLogo'));
   });
 

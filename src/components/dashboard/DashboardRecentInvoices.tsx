@@ -1,8 +1,9 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Plus } from 'lucide-react';
+import { ArrowUpRight, Check, Clock, FileText, Plus, Trash2 } from 'lucide-react';
 import { Invoice } from '../../types';
 import StatusBadge from '../StatusBadge';
+import { AnimatedList } from '../ui/AnimatedList';
 import './dashboard-hero-kpi.css';
 
 interface DashboardRecentInvoicesProps {
@@ -15,7 +16,8 @@ interface DashboardRecentInvoicesProps {
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Dashboard Element 2 (Recent Invoices): Borderless G2 card with Hero heading & Allo table copy.
+ * Dashboard Element 2 (Recent Invoices): Borderless G2 bubble with fast vertical AnimatedList
+ * and direct, uncongested status & delete actions.
  */
 export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = ({
   recentInvoices,
@@ -27,17 +29,17 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
 
   return (
     <motion.section
-      initial={reduced ? undefined : { opacity: 0, y: 14 }}
+      initial={reduced ? undefined : { opacity: 0, y: 12 }}
       animate={reduced ? undefined : { opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.12 }}
-      className="cf-dash-surface-card p-5 sm:p-7 flex flex-col space-y-5"
+      transition={{ duration: 0.38, ease: EASE_OUT, delay: 0.08 }}
+      className="flex flex-col space-y-4 h-full min-w-0"
     >
       <div className="flex flex-wrap justify-between items-end gap-3">
         <div>
-          <span className="cf-dash-hero-sub block text-[11px] font-semibold uppercase tracking-[0.12em] text-text-secondary mb-1">
+          <span className="cf-dash-allo-sub block text-[11px] uppercase tracking-[0.12em] text-text-secondary mb-0.5">
             Billing Ledger
           </span>
-          <h3 className="cf-dash-hero-title text-xl sm:text-2xl font-normal tracking-[-0.015em] text-text-primary leading-tight">
+          <h3 className="cf-dash-allo-heading text-lg sm:text-xl text-text-primary leading-tight">
             Recent Invoices
           </h3>
         </div>
@@ -55,98 +57,98 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
         )}
       </div>
 
-      <div className="cf-dash-table-card overflow-hidden flex flex-col">
-        <div className="overflow-x-auto w-full">
-          <table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 bg-table-header-bg border-b border-table-divider">
-              <tr className="cf-dash-hero-sub text-[11px] uppercase tracking-[0.06em] text-table-header-fg font-semibold">
-                <th className="px-4 sm:px-5 py-3.5 whitespace-nowrap">Date</th>
-                <th className="px-4 sm:px-5 py-3.5">Client</th>
-                <th className="px-4 sm:px-5 py-3.5 text-right whitespace-nowrap">Amount</th>
-                <th className="px-4 sm:px-5 py-3.5 text-center whitespace-nowrap">Status</th>
-                <th className="px-4 sm:px-5 py-3.5 text-right whitespace-nowrap">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-table-divider cf-dash-allo-inside">
-              {recentInvoices.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-4 sm:px-6 py-12 text-center text-text-secondary">
-                    <div className="flex flex-col items-center justify-center space-y-3">
-                      <p className="cf-dash-allo-inside text-sm text-text-secondary">
-                        No invoices yet.
-                      </p>
-                      {onNavigateToInvoices && (
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.97 }}
-                          onClick={onNavigateToInvoices}
-                          className="cf-dash-action-pill-primary cf-dash-allo-inside inline-flex h-9 items-center gap-1.5 px-4 text-xs font-medium cursor-pointer"
-                        >
-                          <Plus size={14} strokeWidth={2} />
-                          Create Invoice
-                        </motion.button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                recentInvoices.slice(0, 8).map((inv, idx) => (
-                  <motion.tr
-                    key={inv.id}
-                    initial={reduced ? undefined : { opacity: 0, y: 6 }}
-                    animate={reduced ? undefined : { opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, ease: EASE_OUT, delay: Math.min(idx * 0.03, 0.24) }}
-                    className="h-14 hover:bg-table-row-hover transition-colors duration-150"
-                  >
-                    <td className="px-4 sm:px-5 py-3.5 whitespace-nowrap text-xs sm:text-[13.5px] tabular-figures text-text-secondary">
-                      {new Date(inv.date).toLocaleDateString('en-IN', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
-                    </td>
-                    <td className="px-4 sm:px-5 py-3.5 text-xs sm:text-[13.5px] font-medium text-text-primary">
-                      <div className="truncate max-w-[140px] sm:max-w-none">{inv.clientName}</div>
-                      {inv.discountAmount ? (
-                        <div className="text-xs text-text-secondary font-normal mt-0.5 truncate">
-                          -₹{inv.discountAmount.toLocaleString('en-IN')}
-                          {inv.discountDescription ? ` (${inv.discountDescription})` : ''}
-                        </div>
-                      ) : null}
-                    </td>
-                    <td className="cf-dash-allo-num px-4 sm:px-5 py-3.5 text-right text-xs sm:text-[14px] tabular-figures text-text-primary whitespace-nowrap">
-                      ₹{inv.totalAmount.toLocaleString('en-IN')}
-                    </td>
-                    <td className="px-2 sm:px-5 py-3.5 text-center whitespace-nowrap">
-                      <StatusBadge
-                        status={inv.status}
-                        onClick={() => toggleInvoiceStatus(inv.id)}
-                        title="Toggle payment status"
-                      />
-                    </td>
-                    <td className="px-3 sm:px-5 py-3.5 text-right whitespace-nowrap space-x-1.5 text-xs">
-                      <button
-                        type="button"
-                        onClick={() => toggleInvoiceStatus(inv.id)}
-                        className="cf-dash-row-pill cf-dash-allo-inside inline-flex h-7 items-center px-3 text-xs font-medium cursor-pointer"
-                      >
-                        {inv.status === 'Paid' ? 'Mark Pending' : 'Mark Paid'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteInvoice(inv.id)}
-                        className="cf-dash-row-pill cf-dash-allo-inside inline-flex h-7 items-center px-2.5 text-xs font-medium text-text-secondary hover:text-accent-critical cursor-pointer"
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </motion.tr>
-                ))
-              )}
-            </tbody>
-          </table>
+      {recentInvoices.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-10 text-center space-y-3 rounded-[18px] bg-bg-app/60">
+          <p className="cf-dash-allo-inside text-sm text-text-secondary">
+            No invoices yet.
+          </p>
+          {onNavigateToInvoices && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.97 }}
+              onClick={onNavigateToInvoices}
+              className="cf-dash-action-pill-primary cf-dash-allo-inside inline-flex h-9 items-center gap-1.5 px-4 text-xs font-medium cursor-pointer"
+            >
+              <Plus size={14} strokeWidth={2} />
+              Create Invoice
+            </motion.button>
+          )}
         </div>
-      </div>
+      ) : (
+        <AnimatedList
+          items={recentInvoices}
+          theme="crestflow"
+          animation="pop"
+          stagger={0.025}
+          maxHeight={300}
+          radius={16}
+          gap={8}
+          frame={false}
+          showGradients
+          fadeSize={32}
+          onItemSelect={(inv) => toggleInvoiceStatus(inv.id)}
+          renderItem={(inv) => {
+            const formattedDate = new Date(inv.date).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+            });
+            const isPaid = inv.status === 'Paid';
+            return (
+              <div className="flex items-center justify-between gap-3 w-full min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <span className="animated-list__lead shrink-0">
+                    <FileText size={15} strokeWidth={1.8} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="cf-dash-allo-heading text-[13.5px] text-text-primary truncate">
+                      {inv.clientName}
+                    </div>
+                    <div className="cf-dash-allo-inside text-[11.5px] text-text-secondary truncate">
+                      {formattedDate}
+                      {inv.discountAmount ? ` · -₹${inv.discountAmount.toLocaleString('en-IN')}` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="cf-dash-allo-num text-[13.5px] text-text-primary">
+                    ₹{inv.totalAmount.toLocaleString('en-IN')}
+                  </span>
+                  <StatusBadge
+                    status={inv.status}
+                    onClick={() => toggleInvoiceStatus(inv.id)}
+                    title="Toggle payment status"
+                  />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleInvoiceStatus(inv.id);
+                    }}
+                    title={isPaid ? 'Mark Pending' : 'Mark Paid'}
+                    aria-label={isPaid ? 'Mark Pending' : 'Mark Paid'}
+                    className="cf-dash-row-pill inline-flex h-7 w-7 items-center justify-center rounded-full cursor-pointer"
+                  >
+                    {isPaid ? <Clock size={12} strokeWidth={2} /> : <Check size={12} strokeWidth={2.2} />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteInvoice(inv.id);
+                    }}
+                    title="Delete invoice"
+                    aria-label="Delete invoice"
+                    className="cf-dash-row-pill inline-flex h-7 w-7 items-center justify-center rounded-full text-text-secondary hover:text-accent-critical cursor-pointer"
+                  >
+                    <Trash2 size={12} strokeWidth={1.9} />
+                  </button>
+                </div>
+              </div>
+            );
+          }}
+        />
+      )}
     </motion.section>
   );
 };

@@ -1,23 +1,23 @@
 import React, { useState, useMemo } from 'react';
 import { Invoice, WorkItem, Client, UserProfile } from '../types';
-import { StickyNote as StickyNoteIcon, FileText, Award } from 'lucide-react';
+import { StickyNote as StickyNoteIcon, FileText, Wrench } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { useFirestore } from '../hooks/useFirestore';
 import { useAccess } from '../hooks/useAccess';
 import { SAMPLE_CLIENTS, SAMPLE_INVOICES, SAMPLE_WORK_ITEMS } from '../data/sampleWorkspaceData';
-import StickyNotesWidget from './StickyNotesWidget';
 import PaymentDateModal from './PaymentDateModal';
 import AISummarizer from './AISummarizer';
-import { calculateWorkJourney } from '../lib/anniversary';
 import RevenueComparisonChart from './dashboard/RevenueComparisonChart';
 import DashboardRecentInvoices from './dashboard/DashboardRecentInvoices';
-import DashboardMilestoneBanner from './dashboard/DashboardMilestoneBanner';
+import DashboardNotesPanel from './dashboard/DashboardNotesPanel';
+import DashboardReviewsCupCard from './dashboard/DashboardReviewsCupCard';
 import { formatInvoiceNumber } from '../lib/invoiceUtils';
 import { usePaymentDueNotifier } from '../hooks/usePaymentDueNotifier';
 import { DashboardSkeleton } from './skeletons';
 import { useAiSummarizerConfig } from '../lib/aiConfig';
 import { DashboardOverviewHero } from './dashboard/DashboardOverviewHero';
 import { DashboardKpiGrid } from './dashboard/DashboardKpiGrid';
+import { SubscriptionHoverCard } from './dashboard/SubscriptionHoverCard';
 import { useDashboardBackup } from '../hooks/useDashboardBackup';
 
 // Theme tokens reference for dashboard charts: semantic tokens (bg-bg-surface-raised, border-border-default)
@@ -28,6 +28,8 @@ interface DashboardTabProps {
   onNavigateToWork?: () => void;
   onNavigateToInvoices?: () => void;
   onEditProfile?: () => void;
+  onNavigateToUtils?: () => void;
+  onNavigateToReviews?: () => void;
 }
 
 export default function DashboardTab({
@@ -37,6 +39,8 @@ export default function DashboardTab({
   onNavigateToWork,
   onNavigateToInvoices,
   onEditProfile,
+  onNavigateToUtils,
+  onNavigateToReviews,
 }: DashboardTabProps) {
   const access = useAccess();
   const isExploring = access.state === 'none';
@@ -52,9 +56,24 @@ export default function DashboardTab({
   const workItems = isExploring ? SAMPLE_WORK_ITEMS : fsWorkItems;
   const loading = isExploring ? false : fsLoading;
 
-  const [activeWorkspaceTool, setActiveWorkspaceTool] = useState<'none' | 'notes' | 'ai' | 'milestones'>('none');
+  const [activeWorkspaceTool, setActiveWorkspaceTool] = useState<'none' | 'notes' | 'ai'>('notes');
   const { isEnabled: isAiEnabled } = useAiSummarizerConfig();
-  const journey = calculateWorkJourney(profile?.freelanceStartDate);
+  const handleOpenUtils = () => {
+    if (onNavigateToUtils) {
+      onNavigateToUtils();
+      return;
+    }
+    window.history.pushState({}, '', '/utils');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
+  const handleOpenReviews = () => {
+    if (onNavigateToReviews) {
+      onNavigateToReviews();
+      return;
+    }
+    window.history.pushState({}, '', '/reviews');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
   const [paymentModalState, setPaymentModalState] = useState<{ invoiceId: string | null; isOpen: boolean }>({ invoiceId: null, isOpen: false });
 
   const { migrateLocalData } = useDashboardBackup({
@@ -143,7 +162,7 @@ export default function DashboardTab({
   const hasLegacyLocalData = Boolean(localStorage.getItem('clients') || localStorage.getItem('monthlyWork'));
 
   return (
-    <div className="p-4 md:p-8 pt-1.5 md:pt-2 max-w-7xl mx-auto space-y-6 w-full min-w-0">
+    <div className="cf-dash-allo-inside p-4 md:p-8 pt-2 pb-24 max-w-7xl mx-auto space-y-6 w-full min-w-0">
       <DashboardOverviewHero
         hasLegacyLocalData={hasLegacyLocalData}
         onMigrateLocalData={() => {
@@ -153,46 +172,65 @@ export default function DashboardTab({
       />
 
       {/* Metric Cards: Total Earned This Month, Total Due, Overdue Amount, Invoices Issued */}
-      <div className={hasLegacyLocalData ? '' : '!mt-0'}>
-        <DashboardKpiGrid metrics={metrics} onNavigateToInvoices={onNavigateToInvoices} />
-      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch !mt-0">
+        <div className="lg:col-span-5 flex flex-col gap-4 min-w-0">
+          <SubscriptionHoverCard />
 
-      <div className="cf-dash-surface-card p-6 sm:p-8 flex flex-col min-w-0">
-        <RevenueComparisonChart invoices={invoices} freelanceStartDate={profile?.freelanceStartDate} workItems={workItems} onNavigateToInvoices={onNavigateToInvoices} />
-      </div>
-
-      <DashboardRecentInvoices recentInvoices={recentInvoices} toggleInvoiceStatus={toggleInvoiceStatus} deleteInvoice={deleteInvoice} onNavigateToInvoices={onNavigateToInvoices} />
-
-      <div className="bg-bg-surface border border-border-default p-5 sm:p-6 rounded-[12px]">
-        <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 ${activeWorkspaceTool !== 'none' ? 'mb-4' : ''}`}>
-          <div>
-            <span className="cf-editorial-label opacity-65 block mb-0.5">Utilities</span>
-            <h3 className="font-sans text-base sm:text-lg font-semibold tracking-[-0.02em] text-text-primary">Workspace Tools</h3>
-          </div>
-          <div className="inline-flex gap-1 p-1 bg-bg-app border border-border-default rounded-[8px] shrink-0 self-start sm:self-auto flex-wrap">
-            <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'notes' ? 'none' : 'notes'))} className={`px-3 py-1.5 rounded-[6px] text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'notes' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg font-normal hover:bg-pill-hover-bg hover:text-pill-hover-fg'}`}>
-              <StickyNoteIcon size={13} strokeWidth={1.5} /> Notes
-            </button>
-            {isAiEnabled && (
-              <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'ai' ? 'none' : 'ai'))} className={`px-3 py-1.5 rounded-[6px] text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'ai' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg font-normal hover:bg-pill-hover-bg hover:text-pill-hover-fg'}`}>
-                <FileText size={13} strokeWidth={1.5} /> AI Summarizer
-              </button>
-            )}
-            {journey && (
-              <button type="button" onClick={() => setActiveWorkspaceTool((p) => (p === 'milestones' ? 'none' : 'milestones'))} className={`px-3 py-1.5 rounded-[6px] text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'milestones' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg font-normal hover:bg-pill-hover-bg hover:text-pill-hover-fg'}`}>
-                <Award size={13} strokeWidth={1.5} /> Milestones
-              </button>
-            )}
-          </div>
+          <DashboardKpiGrid metrics={metrics} onNavigateToInvoices={onNavigateToInvoices} />
         </div>
-        {activeWorkspaceTool === 'notes' && <div className="animate-in fade-in duration-200"><StickyNotesWidget user={user} clients={clients} /></div>}
-        {isAiEnabled && activeWorkspaceTool === 'ai' && (
-          <div className="animate-in fade-in duration-200">
-            <AISummarizer clients={clients} workItems={workItems} profile={profile} />
-          </div>
-        )}
-        {activeWorkspaceTool === 'milestones' && journey && <DashboardMilestoneBanner journey={journey} />}
+
+        <div className="lg:col-span-7 cf-dash-bubble cf-dash-surface-card p-5 sm:p-6 flex flex-col justify-between min-w-0">
+          <RevenueComparisonChart invoices={invoices} freelanceStartDate={profile?.freelanceStartDate} workItems={workItems} onNavigateToInvoices={onNavigateToInvoices} />
+        </div>
       </div>
+
+      {/* Row 2 (Image Ref 2): Left = Recent Invoice | Right = NOTE and Utils */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-6 cf-dash-bubble p-5 sm:p-6 min-w-0 flex flex-col">
+          <DashboardRecentInvoices recentInvoices={recentInvoices} toggleInvoiceStatus={toggleInvoiceStatus} deleteInvoice={deleteInvoice} onNavigateToInvoices={onNavigateToInvoices} />
+        </div>
+
+        <div aria-label="Workspace Tools" className="lg:col-span-6 cf-dash-bubble p-5 sm:p-6 min-w-0 flex flex-col">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span className="cf-dash-allo-sub text-[11px] uppercase tracking-[0.12em] opacity-60 block">Workspace</span>
+              <h3 className="cf-dash-allo-heading text-base sm:text-lg text-text-primary">Notes &amp; Utils</h3>
+            </div>
+            <div className="inline-flex gap-1 p-1 bg-bg-app rounded-full shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveWorkspaceTool('notes')}
+                className={`cf-dash-allo-inside px-3 py-1 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'notes' || activeWorkspaceTool === 'none' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg hover:bg-pill-hover-bg'}`}
+              >
+                <StickyNoteIcon size={13} strokeWidth={1.6} /> Notes
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenUtils}
+                className="cf-dash-allo-inside px-3 py-1 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 bg-transparent text-pill-inactive-fg hover:bg-pill-hover-bg"
+              >
+                <Wrench size={13} strokeWidth={1.6} /> Utils
+              </button>
+              {isAiEnabled && (
+                <button
+                  type="button"
+                  onClick={() => setActiveWorkspaceTool('ai')}
+                  className={`cf-dash-allo-inside px-3 py-1 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'ai' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg hover:bg-pill-hover-bg'}`}
+                >
+                  <FileText size={13} strokeWidth={1.6} /> AI Summarizer
+                </button>
+              )}
+            </div>
+          </div>
+          {(activeWorkspaceTool === 'notes' || activeWorkspaceTool === 'none') && <DashboardNotesPanel user={user} />}
+          {isAiEnabled && activeWorkspaceTool === 'ai' && (
+            <AISummarizer clients={clients} workItems={workItems} profile={profile} />
+          )}
+        </div>
+      </div>
+
+      {/* Row 3 (Image Ref 2): Full-width Client Reviews Bubble with GSAP Monochrome Filling Glass Coffee Cup */}
+      <DashboardReviewsCupCard uid={user?.uid} onOpenReviews={handleOpenReviews} />
 
       <PaymentDateModal
         isOpen={paymentModalState.isOpen} onClose={() => setPaymentModalState({ invoiceId: null, isOpen: false })}
