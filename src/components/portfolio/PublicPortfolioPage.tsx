@@ -132,6 +132,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, 
         <PortfolioHireSection
           profile={profile}
           acceptingRequests={acceptingRequests}
+          turnstileSiteKey={data.turnstileSiteKey}
           tokens={tokens}
           accent={accent}
           onAccent={onAccent}

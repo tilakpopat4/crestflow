@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { FernlyMagneticButton } from './ui/fernly-matte';
+import { TurnstileWidget } from './ui/TurnstileWidget';
 import {
   getLegalTheme,
   LegalDocumentShell,
@@ -17,44 +18,17 @@ interface ContactPageProps {
  */
 export default function ContactPage({ dark = false, embedded = false }: ContactPageProps) {
   const t = getLegalTheme(dark);
-  const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+  const siteKey = ((import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || '').trim();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
-  const widgetRef = useRef<HTMLDivElement>(null);
+  const [turnstileResetNonce, setTurnstileResetNonce] = useState(0);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!siteKey || !widgetRef.current) return;
-    let mounted = true;
-    const renderWidget = () => {
-      if (mounted && (window as any).turnstile && widgetRef.current) {
-        widgetRef.current.innerHTML = '';
-        (window as any).turnstile.render(widgetRef.current, {
-          sitekey: siteKey,
-          theme: dark ? 'dark' : 'light',
-          callback: (tok: string) => setTurnstileToken(tok),
-        });
-      }
-    };
-    if ((window as any).turnstile) {
-      renderWidget();
-    } else {
-      const script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.async = true;
-      script.onload = renderWidget;
-      document.head.appendChild(script);
-    }
-    return () => {
-      mounted = false;
-    };
-  }, [siteKey, dark]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,8 +78,16 @@ export default function ContactPage({ dark = false, embedded = false }: ContactP
       setEmail('');
       setSubject('');
       setMessage('');
+      if (siteKey) {
+        setTurnstileToken('');
+        setTurnstileResetNonce((n) => n + 1);
+      }
     } catch (err: any) {
       console.warn('API submission failed, falling back to mailto:', err);
+      if (siteKey) {
+        setTurnstileToken('');
+        setTurnstileResetNonce((n) => n + 1);
+      }
       const supportEmail = 'support.crestflow@gmail.com';
       const emailSubject = encodeURIComponent(`[CrestFlow Contact] ${subject.trim()}`);
       const emailBody = encodeURIComponent(
@@ -216,7 +198,17 @@ export default function ContactPage({ dark = false, embedded = false }: ContactP
 
       {siteKey && (
         <div>
-          <div ref={widgetRef} />
+          <TurnstileWidget
+            siteKey={siteKey}
+            theme={dark ? 'dark' : 'light'}
+            resetNonce={turnstileResetNonce}
+            onTokenChange={(tok) => {
+              setTurnstileToken(tok);
+              if (tok && errors.turnstile) {
+                setErrors((prev) => ({ ...prev, turnstile: '' }));
+              }
+            }}
+          />
           {errors.turnstile && <p className={`text-xs font-medium mt-1 ${t.strong}`}>{errors.turnstile}</p>}
         </div>
       )}

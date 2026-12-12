@@ -69,6 +69,7 @@ export interface Env {
   FIREBASE_DATABASE_ID?: string;
   TRIAL_LEDGER_PEPPER?: string;
   TURNSTILE_SECRET_KEY?: string;
+  VITE_TURNSTILE_SITE_KEY?: string;
   CSP_REPORT_ONLY?: string;
 
   RESEND_API_KEY?: string;

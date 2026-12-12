@@ -91,6 +91,7 @@ export interface PublicPortfolioResponse {
   testimonials: PortfolioTestimonial[];
   acceptingRequests: boolean;
   expiryGraceActive?: boolean;
+  turnstileSiteKey?: string;
   firebaseProjectId?: string;
   firebaseDatabaseId?: string;
 }

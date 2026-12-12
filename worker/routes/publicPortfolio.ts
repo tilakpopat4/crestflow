@@ -171,6 +171,7 @@ export async function handleGetPublicPortfolio(
       testimonials,
       acceptingRequests,
       expiryGraceActive,
+      turnstileSiteKey: (env.VITE_TURNSTILE_SITE_KEY || '').trim() || undefined,
       firebaseProjectId: creds.project_id,
       firebaseDatabaseId: databaseId,
     },
