@@ -84,8 +84,8 @@ export default function GlobalHeader({
   };
 
   return (
-    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 md:px-8 pt-[max(env(safe-area-inset-top),0.65rem)] pb-1 transition-colors duration-150">
-      <div className="mx-auto w-full max-w-[1040px] px-2 sm:px-6 lg:px-10 flex items-center justify-end gap-2.5 sm:gap-3">
+    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 sm:px-6 lg:px-8 pt-[max(env(safe-area-inset-top),0.65rem)] pb-1 transition-colors duration-150">
+      <div className="mx-auto w-full max-w-[92rem] flex items-center justify-end gap-2.5 sm:gap-3">
         <div className="pointer-events-auto flex items-center justify-end gap-2 shrink-0 min-w-0">
           <ExpandableSearchPill
             search={search}
