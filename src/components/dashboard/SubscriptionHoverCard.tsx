@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import gsap from 'gsap';
 import Logo from '../Logo';
 import { CreditCard3D } from '../ui/CreditCard3D';
+import { GlareHover } from '../ui/GlareHover';
 import { useAccess } from '../../hooks/useAccess';
 import {
   ContactlessSvg,
@@ -17,8 +18,9 @@ interface SubscriptionHoverCardProps {
 }
 
 /**
- * 3D-tilting American Express-inspired Membership Card synced to CrestFlow main landing palette
- * and active subscription tier, featuring our CrestFlow Logo and GSAP interior animations.
+ * ISO credit-card ratio (1.586:1) American Express-inspired Membership Card combining
+ * 3D pointer tilt, original React Bits GlareHover sheen, brushed metal finish by tier,
+ * CrestFlow logo, EMV chip, and GSAP interior guilloche/emblem animations.
  */
 export function SubscriptionHoverCard({ memberName, onOpenPricing }: SubscriptionHoverCardProps) {
   const access = useAccess();
@@ -73,9 +75,9 @@ export function SubscriptionHoverCard({ memberName, onOpenPricing }: Subscriptio
       );
 
       const tl = gsap.timeline({ paused: true });
-      tl.to(emblem, { scale: 1.12, rotation: 8, opacity: 0.14, duration: 0.45, ease: 'power3.out' }, 0)
-        .to(rings, { scale: 1.04, rotation: -6, transformOrigin: '50% 50%', opacity: 1, duration: 0.45, ease: 'power3.out' }, 0)
-        .fromTo(chipSheen, { xPercent: -40 }, { xPercent: 320, duration: 0.7, ease: 'power2.inOut' }, 0.04);
+      tl.to(emblem, { scale: 1.1, rotation: 8, opacity: 0.14, duration: 0.45, ease: 'power3.out' }, 0)
+        .to(rings, { scale: 1.03, rotation: -6, transformOrigin: '50% 50%', opacity: 1, duration: 0.45, ease: 'power3.out' }, 0)
+        .fromTo(chipSheen, { xPercent: -40 }, { xPercent: 320, duration: 0.72, ease: 'power2.inOut' }, 0.04);
 
       hoverTlRef.current = tl;
     }, rootRef);
@@ -91,122 +93,145 @@ export function SubscriptionHoverCard({ memberName, onOpenPricing }: Subscriptio
       ref={rootRef}
       onMouseEnter={() => hoverTlRef.current?.play()}
       onMouseLeave={() => hoverTlRef.current?.reverse()}
-      className="cf-dash-bubble-float rounded-[26px]"
+      className="w-full aspect-[1.586/1] rounded-[24px]"
       style={{ '--logo-color': palette.ink } as CSSProperties}
     >
       <CreditCard3D
         background={palette.background}
-        borderRadius={26}
+        borderRadius={24}
         maxTilt={11}
-        glareOpacity={palette.glareOpacity}
+        glareOpacity={0.28}
+        className="w-full h-full"
       >
-        <button
-          type="button"
-          onClick={() => (onOpenPricing ? onOpenPricing() : access.openUpgradeSheet({ action: 'upgrade' }))}
-          style={{ color: palette.ink }}
-          className="relative w-full h-full min-h-[192px] p-5 sm:p-6 flex flex-col justify-between text-left bg-transparent border-0 cursor-pointer overflow-hidden"
+        <GlareHover
+          width="100%"
+          height="100%"
+          borderRadius="24px"
+          mode="hover"
+          variant="twin"
+          glareColor={palette.glareColor}
+          glareOpacity={palette.glareOpacity}
+          glareSize={36}
+          softness={0.58}
+          glareAngle={-42}
+          blendMode="screen"
+          rimGlint
+          transitionDuration={650}
+          background="transparent"
+          style={{ boxShadow: palette.bevelShadow }}
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 400 220"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 w-full h-full"
+          <button
+            type="button"
+            onClick={() => (onOpenPricing ? onOpenPricing() : access.openUpgradeSheet({ action: 'upgrade' }))}
+            style={{ color: palette.ink }}
+            className="relative w-full h-full p-5 flex flex-col justify-between text-left bg-transparent border-0 cursor-pointer overflow-hidden"
           >
-            <rect
-              data-card-ring
-              x="10"
-              y="10"
-              width="380"
-              height="200"
-              rx="18"
-              fill="none"
-              stroke={palette.filigree}
-              strokeWidth="1"
-              strokeDasharray="4 3"
-            />
-            <circle
-              data-card-ring
-              cx="200"
-              cy="110"
-              r="70"
-              fill="none"
-              stroke={palette.filigree}
-              strokeWidth="0.9"
-              strokeDasharray="3 3"
-            />
-            <circle
-              data-card-ring
-              cx="200"
-              cy="110"
-              r="54"
-              fill="none"
-              stroke={palette.filigree}
-              strokeWidth="0.75"
-              strokeDasharray="2 4"
-            />
-          </svg>
-
-          <span
-            data-card-emblem
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.075]"
-          >
-            <Logo className="w-28 h-28" />
-          </span>
-
-          <div data-card-reveal className="relative z-[1] flex items-center justify-between gap-2 w-full">
-            <div className="flex items-center gap-2">
-              <Logo className="w-6 h-6" />
-              <span className="cf-dash-allo-heading text-[13px] tracking-[0.22em]">
-                CRESTFLOW
-              </span>
-            </div>
-
-            <span className={`cf-dash-allo-num text-[10px] tracking-[0.14em] px-2.5 py-0.5 rounded-full ${palette.badgeClass}`}>
-              {statusChip}
-            </span>
-          </div>
-
-          <div data-card-reveal className="relative z-[1] flex items-center justify-between gap-3 w-full my-2">
-            <div className="flex items-center gap-3 min-w-0">
-              <EmvChipSvg strokeTone={palette.filigree} isDark={access.isLifetime} />
-              <span className="cf-dash-allo-heading text-[17px] sm:text-[18px] tracking-[-0.01em] truncate">
-                {planLabel}
-              </span>
-            </div>
-            <ContactlessSvg strokeColor={palette.ink} />
-          </div>
-
-          <div data-card-reveal className="relative z-[1] flex items-end justify-between gap-4 w-full">
-            <span
-              style={{ color: palette.muted }}
-              className="cf-dash-allo-num block text-[11px] tracking-[0.14em] truncate"
+            {/* Geometric Amex guilloche frame calibrated strictly to 380x240 ISO card ratio */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 380 240"
+              className="pointer-events-none absolute inset-0 w-full h-full"
             >
-              {cardholder}
+              <rect
+                data-card-ring
+                x="10"
+                y="10"
+                width="360"
+                height="220"
+                rx="16"
+                fill="none"
+                stroke={palette.filigree}
+                strokeWidth="1"
+                strokeDasharray="4 3"
+              />
+              <circle
+                data-card-ring
+                cx="190"
+                cy="120"
+                r="76"
+                fill="none"
+                stroke={palette.filigree}
+                strokeWidth="0.9"
+                strokeDasharray="3 3"
+              />
+              <circle
+                data-card-ring
+                cx="190"
+                cy="120"
+                r="58"
+                fill="none"
+                stroke={palette.filigree}
+                strokeWidth="0.75"
+                strokeDasharray="2 4"
+              />
+            </svg>
+
+            {/* Centered embossed CrestFlow emblem */}
+            <span
+              data-card-emblem
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.08]"
+            >
+              <Logo className="w-28 h-28" />
             </span>
 
-            <div className="flex items-end gap-4 shrink-0 text-right">
-              {purchasedText && (
-                <div>
-                  <span style={{ color: palette.muted }} className="cf-dash-allo-sub block text-[8px] uppercase tracking-[0.16em]">
-                    Since
-                  </span>
-                  <span className="cf-dash-allo-num mt-0.5 block text-[11px] tracking-[0.08em]">
-                    {purchasedText}
-                  </span>
-                </div>
-              )}
-              <div>
-                <span style={{ color: palette.muted }} className="cf-dash-allo-sub block text-[8px] uppercase tracking-[0.16em]">
-                  Expires
-                </span>
-                <span className="cf-dash-allo-num mt-0.5 block text-[11px] tracking-[0.08em]">
-                  {expiresText}
+            {/* Top Bar: CrestFlow logo + wordmark & Member Badge */}
+            <div data-card-reveal className="relative z-[1] flex items-center justify-between gap-2 w-full">
+              <div className="flex items-center gap-2">
+                <Logo className="w-6 h-6" />
+                <span className="cf-dash-allo-heading text-[13px] tracking-[0.22em]">
+                  CRESTFLOW
                 </span>
               </div>
+
+              <span className={`cf-dash-allo-num text-[10px] tracking-[0.14em] px-2.5 py-1 rounded-full ${palette.badgeClass}`}>
+                {statusChip}
+              </span>
             </div>
-          </div>
-        </button>
+
+            {/* Middle Bar: Brushed Metallic EMV Chip & Contactless Wave */}
+            <div data-card-reveal className="relative z-[1] flex items-center justify-between gap-3 w-full">
+              <div className="flex items-center gap-3 min-w-0">
+                <EmvChipSvg strokeTone={palette.filigree} isDark={access.isLifetime} />
+                <span className="cf-dash-allo-heading text-[17px] tracking-[-0.01em] truncate">
+                  {planLabel}
+                </span>
+              </div>
+              <ContactlessSvg strokeColor={palette.ink} />
+            </div>
+
+            {/* Bottom Bar: Cardholder & Real Subscription Dates */}
+            <div data-card-reveal className="relative z-[1] flex items-end justify-between gap-4 w-full">
+              <span
+                style={{ color: palette.muted }}
+                className="cf-dash-allo-num block text-[11px] tracking-[0.14em] truncate"
+              >
+                {cardholder}
+              </span>
+
+              <div className="flex items-end gap-4 shrink-0 text-right">
+                {purchasedText && (
+                  <div>
+                    <span style={{ color: palette.muted }} className="cf-dash-allo-sub block text-[8px] uppercase tracking-[0.16em]">
+                      Since
+                    </span>
+                    <span className="cf-dash-allo-num mt-0.5 block text-[11px] tracking-[0.08em]">
+                      {purchasedText}
+                    </span>
+                  </div>
+                )}
+                <div>
+                  <span style={{ color: palette.muted }} className="cf-dash-allo-sub block text-[8px] uppercase tracking-[0.16em]">
+                    Expires
+                  </span>
+                  <span className="cf-dash-allo-num mt-0.5 block text-[11px] tracking-[0.08em]">
+                    {expiresText}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </button>
+        </GlareHover>
       </CreditCard3D>
     </div>
   );

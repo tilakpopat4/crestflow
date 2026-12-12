@@ -434,10 +434,10 @@
     "semantic_hash": "765caf95cb0a07148940fa62fc1137f6"
   },
   "src/components/DashboardTab.tsx": {
-    "mtime": 1797092756.1212933,
-    "seen": 1797092824.9176257,
-    "ast_hash": "38081f9a01f338bfdb32c5d899920bff",
-    "semantic_hash": "38081f9a01f338bfdb32c5d899920bff"
+    "mtime": 1797093316.719886,
+    "seen": 1797093339.7157056,
+    "ast_hash": "a88e152c11db4e92a064a0540e4d0fcd",
+    "semantic_hash": "a88e152c11db4e92a064a0540e4d0fcd"
   },
   "src/components/DateInput.tsx": {
     "mtime": 1796243120.1806545,
@@ -5064,10 +5064,10 @@
     "semantic_hash": "fdfafa00627ff0075f85606da980bbb3"
   },
   "src/components/dashboard/SubscriptionHoverCard.tsx": {
-    "mtime": 1797092801.4316292,
-    "seen": 1797092824.9252696,
-    "ast_hash": "ab3b5e99ce18dadcb60b8ed58ffc5032",
-    "semantic_hash": "ab3b5e99ce18dadcb60b8ed58ffc5032"
+    "mtime": 1797093316.5875835,
+    "seen": 1797093339.7292283,
+    "ast_hash": "9174e272bce3ff45be57b52f9de3c737",
+    "semantic_hash": "9174e272bce3ff45be57b52f9de3c737"
   },
   "src/components/ui/GlareHover.tsx": {
     "mtime": 1797088503.1621945,
@@ -5130,10 +5130,10 @@
     "semantic_hash": "5237204efb5b6893b8857633c1dcab42"
   },
   "src/components/dashboard/subscriptionCardTheme.tsx": {
-    "mtime": 1797091805.6534219,
-    "seen": 1797091827.828607,
-    "ast_hash": "b0b05e55ac4e92c783ec29cec11abc13",
-    "semantic_hash": "b0b05e55ac4e92c783ec29cec11abc13"
+    "mtime": 1797093316.4496007,
+    "seen": 1797093339.7293065,
+    "ast_hash": "9a9102100a83b2768a85b86646841ab3",
+    "semantic_hash": "9a9102100a83b2768a85b86646841ab3"
   },
   "src/components/ui/CreditCard3D.tsx": {
     "mtime": 1797092800.576153,
