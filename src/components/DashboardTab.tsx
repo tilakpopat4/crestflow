@@ -162,83 +162,85 @@ export default function DashboardTab({
   const hasLegacyLocalData = Boolean(localStorage.getItem('clients') || localStorage.getItem('monthlyWork'));
 
   return (
-    <div className="cf-dash-allo-inside p-4 md:p-8 pt-2 pb-24 max-w-7xl mx-auto space-y-6 w-full min-w-0">
-      <DashboardOverviewHero
-        hasLegacyLocalData={hasLegacyLocalData}
-        onMigrateLocalData={() => {
-          if (!access.requireAccess('manage_onboarding', 'Migrate legacy local backups into your cloud workspace.')) return;
-          void migrateLocalData();
-        }}
-      />
+    <div className="cf-dash-allo-inside p-4 md:p-8 pt-1 pb-24 max-w-7xl mx-auto space-y-6 w-full min-w-0">
+      <div className="max-w-[1040px] mx-auto px-2 sm:px-6 lg:px-10 space-y-4">
+        <DashboardOverviewHero
+          hasLegacyLocalData={hasLegacyLocalData}
+          onMigrateLocalData={() => {
+            if (!access.requireAccess('manage_onboarding', 'Migrate legacy local backups into your cloud workspace.')) return;
+            void migrateLocalData();
+          }}
+        />
 
-      {/* Metric Cards: Total Earned This Month, Total Due, Overdue Amount, Invoices Issued */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch !mt-0">
-        <div className="lg:col-span-5 flex flex-col gap-4 min-w-0">
-          <SubscriptionHoverCard memberName={profile?.name || user?.displayName} />
+        {/* Metric Cards: Total Earned This Month, Total Due, Overdue Amount, Invoices Issued */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch !mt-0">
+          <div className="lg:col-span-5 flex flex-col gap-3 min-w-0">
+            <SubscriptionHoverCard memberName={profile?.name || user?.displayName} />
 
-          <DashboardKpiGrid metrics={metrics} onNavigateToInvoices={onNavigateToInvoices} />
+            <DashboardKpiGrid metrics={metrics} onNavigateToInvoices={onNavigateToInvoices} />
+          </div>
+
+          <div className="lg:col-span-7 cf-dash-bubble cf-dash-surface-card p-4 sm:p-5 flex flex-col min-w-0">
+            <RevenueComparisonChart invoices={invoices} freelanceStartDate={profile?.freelanceStartDate} workItems={workItems} onNavigateToInvoices={onNavigateToInvoices} />
+          </div>
         </div>
 
-        <div className="lg:col-span-7 cf-dash-bubble cf-dash-surface-card p-5 sm:p-6 flex flex-col min-w-0">
-          <RevenueComparisonChart invoices={invoices} freelanceStartDate={profile?.freelanceStartDate} workItems={workItems} onNavigateToInvoices={onNavigateToInvoices} />
-        </div>
-      </div>
+        {/* Row 2 (Image Ref 2): Left = Recent Invoice | Right = NOTE and Utils */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div className="lg:col-span-6 cf-dash-bubble p-4 sm:p-5 min-w-0 flex flex-col">
+            <DashboardRecentInvoices recentInvoices={recentInvoices} toggleInvoiceStatus={toggleInvoiceStatus} deleteInvoice={deleteInvoice} onNavigateToInvoices={onNavigateToInvoices} />
+          </div>
 
-      {/* Row 2 (Image Ref 2): Left = Recent Invoice | Right = NOTE and Utils */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <div className="lg:col-span-6 cf-dash-bubble p-5 sm:p-6 min-w-0 flex flex-col">
-          <DashboardRecentInvoices recentInvoices={recentInvoices} toggleInvoiceStatus={toggleInvoiceStatus} deleteInvoice={deleteInvoice} onNavigateToInvoices={onNavigateToInvoices} />
-        </div>
-
-        <div aria-label="Workspace Tools" className="lg:col-span-6 cf-dash-bubble p-5 sm:p-6 min-w-0 flex flex-col">
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <span className="cf-dash-allo-sub text-[11px] uppercase tracking-[0.12em] opacity-60 block">Workspace</span>
-              <h3 className="cf-dash-allo-heading text-base sm:text-lg text-text-primary">Notes &amp; Utils</h3>
-            </div>
-            <div className="inline-flex gap-1 p-1 bg-bg-app rounded-full shrink-0">
-              <button
-                type="button"
-                onClick={() => setActiveWorkspaceTool('notes')}
-                className={`cf-dash-allo-inside px-3 py-1 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'notes' || activeWorkspaceTool === 'none' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg hover:bg-pill-hover-bg'}`}
-              >
-                <StickyNoteIcon size={13} strokeWidth={1.6} /> Notes
-              </button>
-              <button
-                type="button"
-                onClick={handleOpenUtils}
-                className="cf-dash-allo-inside px-3 py-1 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 bg-transparent text-pill-inactive-fg hover:bg-pill-hover-bg"
-              >
-                <Wrench size={13} strokeWidth={1.6} /> Utils
-              </button>
-              {isAiEnabled && (
+          <div aria-label="Workspace Tools" className="lg:col-span-6 cf-dash-bubble p-4 sm:p-5 min-w-0 flex flex-col">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <span className="cf-dash-allo-sub text-[11px] uppercase tracking-[0.12em] opacity-60 block">Workspace</span>
+                <h3 className="cf-dash-allo-heading text-base sm:text-lg text-text-primary">Notes &amp; Utils</h3>
+              </div>
+              <div className="inline-flex gap-1 p-1 bg-bg-app rounded-full shrink-0">
                 <button
                   type="button"
-                  onClick={() => setActiveWorkspaceTool('ai')}
-                  className={`cf-dash-allo-inside px-3 py-1 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'ai' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg hover:bg-pill-hover-bg'}`}
+                  onClick={() => setActiveWorkspaceTool('notes')}
+                  className={`cf-dash-allo-inside px-3 py-1 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'notes' || activeWorkspaceTool === 'none' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg hover:bg-pill-hover-bg'}`}
                 >
-                  <FileText size={13} strokeWidth={1.6} /> AI Summarizer
+                  <StickyNoteIcon size={13} strokeWidth={1.6} /> Notes
                 </button>
-              )}
+                <button
+                  type="button"
+                  onClick={handleOpenUtils}
+                  className="cf-dash-allo-inside px-3 py-1 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 bg-transparent text-pill-inactive-fg hover:bg-pill-hover-bg"
+                >
+                  <Wrench size={13} strokeWidth={1.6} /> Utils
+                </button>
+                {isAiEnabled && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveWorkspaceTool('ai')}
+                    className={`cf-dash-allo-inside px-3 py-1 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'ai' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg hover:bg-pill-hover-bg'}`}
+                  >
+                    <FileText size={13} strokeWidth={1.6} /> AI Summarizer
+                  </button>
+                )}
+              </div>
             </div>
+            {(activeWorkspaceTool === 'notes' || activeWorkspaceTool === 'none') && <DashboardNotesPanel user={user} />}
+            {isAiEnabled && activeWorkspaceTool === 'ai' && (
+              <AISummarizer clients={clients} workItems={workItems} profile={profile} />
+            )}
           </div>
-          {(activeWorkspaceTool === 'notes' || activeWorkspaceTool === 'none') && <DashboardNotesPanel user={user} />}
-          {isAiEnabled && activeWorkspaceTool === 'ai' && (
-            <AISummarizer clients={clients} workItems={workItems} profile={profile} />
-          )}
         </div>
+
+        {/* Row 3 (Image Ref 2): Full-width Client Reviews Bubble with GSAP Monochrome Filling Glass Coffee Cup */}
+        <DashboardReviewsCupCard uid={user?.uid} onOpenReviews={handleOpenReviews} />
+
+        <PaymentDateModal
+          isOpen={paymentModalState.isOpen} onClose={() => setPaymentModalState({ invoiceId: null, isOpen: false })}
+          onConfirm={(ts) => handleConfirmPaymentDate(paymentModalState.invoiceId!, ts)}
+          onUnmark={() => handleConfirmPaymentDate(paymentModalState.invoiceId!, null)}
+          defaultDate={modalInv?.lastPaymentDate} isAlreadyPaid={modalInv?.status === 'Paid'}
+          invoiceNumber={formatInvoiceNumber(modalInv || { id: paymentModalState.invoiceId || '' }, invoices)}
+        />
       </div>
-
-      {/* Row 3 (Image Ref 2): Full-width Client Reviews Bubble with GSAP Monochrome Filling Glass Coffee Cup */}
-      <DashboardReviewsCupCard uid={user?.uid} onOpenReviews={handleOpenReviews} />
-
-      <PaymentDateModal
-        isOpen={paymentModalState.isOpen} onClose={() => setPaymentModalState({ invoiceId: null, isOpen: false })}
-        onConfirm={(ts) => handleConfirmPaymentDate(paymentModalState.invoiceId!, ts)}
-        onUnmark={() => handleConfirmPaymentDate(paymentModalState.invoiceId!, null)}
-        defaultDate={modalInv?.lastPaymentDate} isAlreadyPaid={modalInv?.status === 'Paid'}
-        invoiceNumber={formatInvoiceNumber(modalInv || { id: paymentModalState.invoiceId || '' }, invoices)}
-      />
     </div>
   );
 }

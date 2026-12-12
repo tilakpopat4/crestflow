@@ -122,8 +122,8 @@ export function RevenueComparisonChart({
         onSeriesChange={(next) => setSeries(next)}
       />
 
-      <div className="relative flex-1 flex flex-col pb-7">
-        <div ref={plotRef} className="relative flex-1 min-h-[260px] max-sm:min-h-[210px]">
+      <div className="relative flex-1 flex flex-col pb-6">
+        <div ref={plotRef} className="relative flex-1 min-h-[210px] max-sm:min-h-[190px]">
           {/* Animated 5-line dashed Y-axis scale */}
           <div className="absolute inset-0 flex flex-col justify-between" aria-hidden="true">
             {Array.from({ length: 5 }, (_, i) => (

@@ -98,11 +98,11 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     const topCss = fs.readFileSync(path.join(ROOT, 'src/components/header/floating-top-bar.css'), 'utf8');
 
     assert.ok(header.includes('bg-transparent') && !header.includes('border-b border-border-default'), 'Header must float transparently without bottom border strip');
-    assert.ok(header.includes('<Logo') && header.includes('ExpandableSearchPill') && header.includes('NotificationBellPopover'), 'Header integrates flat Logo pill, expandable Search pill, and Bell');
+    assert.ok(!header.includes('<Logo') && header.includes('ExpandableSearchPill') && header.includes('NotificationBellPopover'), 'Header omits left Logo pill and renders right-aligned Search pill and Bell');
     assert.ok(header.includes('Issue Invoice') && header.includes('handleIssueInvoice'), 'Header renders floating Issue Invoice G2 pill');
     assert.ok(searchPill.includes('isExpanded') && searchPill.includes('useReducedMotion'), 'Search pill expands smoothly with reduced-motion support');
     assert.ok(streak.includes('StreakBadge') && streak.includes('cf-top-bubble'), 'Streak badge uses Trophy StreakBadge and G2 floating bubble styling');
-    assert.ok(header.includes('w-full flex items-center justify-between'), 'Header spans full viewport width so logo pins flush left');
+    assert.ok(header.includes('w-full max-w-[1040px]') && header.includes('justify-end'), 'Header aligns floating action controls flush right above Graph bubble');
     assert.ok(topCss.includes('corner-shape: superellipse(1.5)') && topCss.includes('border: 0'), 'Floating top controls use borderless G2 superellipse curvature');
   });
 

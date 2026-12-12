@@ -80,7 +80,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3.5 sm:gap-4 flex-1">
+    <div className="grid grid-cols-2 gap-3 flex-1">
       {items.map((item, i) => {
         const Icon = item.icon;
         const isHero = Boolean(item.hero);
@@ -93,7 +93,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
             animate={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.06 + i * 0.05 }}
             whileHover={reduced ? undefined : { y: -4, scale: 1.015, transition: { duration: 0.28, ease: EASE_OUT } }}
-            className={`group/kpi relative flex min-h-[126px] flex-col p-4 sm:p-5 ${
+            className={`group/kpi relative flex min-h-[108px] flex-col p-3.5 sm:p-4 ${
               isHero ? 'cf-dash-kpi-hero cf-dash-bubble-float' : 'cf-dash-kpi-card'
             }`}
           >
@@ -111,7 +111,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
                   }
                 />
                 <span
-                  className={`cf-dash-hero-sub truncate text-[12px] font-semibold uppercase tracking-[0.07em] ${
+                  className={`cf-dash-allo-sub truncate text-[11px] font-semibold uppercase tracking-[0.07em] ${
                     isHero ? 'text-white/75' : 'text-text-secondary'
                   }`}
                 >
@@ -133,9 +133,9 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
               )}
             </div>
 
-            <div className="mt-auto pt-4 pb-2.5">
+            <div className="mt-auto pt-2.5 pb-1.5">
               <div
-                className={`cf-dash-allo-num text-[2rem] sm:text-[2.35rem] leading-none ${
+                className={`cf-dash-allo-num text-[1.6rem] sm:text-[1.9rem] leading-none ${
                   isHero
                     ? 'text-white'
                     : isCritical

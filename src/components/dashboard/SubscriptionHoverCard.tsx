@@ -1,68 +1,32 @@
-import type { CSSProperties } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, type CSSProperties } from 'react';
+import gsap from 'gsap';
 import Logo from '../Logo';
 import { GlareHover } from '../ui/GlareHover';
 import { useAccess } from '../../hooks/useAccess';
+import {
+  ContactlessSvg,
+  EmvChipSvg,
+  fmtShortDate,
+  resolveCardPalette,
+  resolvePlanLabel,
+} from './subscriptionCardTheme';
 
 interface SubscriptionHoverCardProps {
   memberName?: string | null;
   onOpenPricing?: () => void;
 }
 
-const fmtShortDate = (iso?: string | null): string | null => {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString('en-US', { month: '2-digit', year: '2-digit' });
-};
-
-function resolvePlanLabel(plan: string, state: string, isLifetime: boolean): string {
-  if (isLifetime) return 'Founder Lifetime';
-  if (state === 'trialing' || plan === 'pro_trial') return '7-Day Pro Trial';
-  if (plan === 'pro_yearly') return 'Pro Yearly';
-  if (plan === 'pro_quarterly') return 'Pro Quarterly';
-  if (plan === 'pro_monthly') return 'Pro Monthly';
-  if (state === 'grace') return 'Grace Period';
-  if (state === 'expired') return 'Expired';
-  return 'Free Preview';
-}
-
-function EmvChipSvg() {
-  return (
-    <svg width="40" height="29" viewBox="0 0 40 29" fill="none" aria-hidden="true" className="shrink-0">
-      <defs>
-        <linearGradient id="cf-amex-chip" x1="0" y1="0" x2="40" y2="29" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#F4F4F5" />
-          <stop offset="48%" stopColor="#A1A1AA" />
-          <stop offset="100%" stopColor="#52525B" />
-        </linearGradient>
-      </defs>
-      <rect x="0.75" y="0.75" width="38.5" height="27.5" rx="5.5" fill="url(#cf-amex-chip)" stroke="rgba(255,255,255,0.4)" strokeWidth="0.9" />
-      <path d="M13 1V28M27 1V28M1 10H13M27 10H39M1 19H13M27 19H39M13 14.5H27" stroke="rgba(11,11,14,0.44)" strokeWidth="1" />
-      <rect x="15" y="10" width="10" height="9" rx="2" stroke="rgba(11,11,14,0.44)" strokeWidth="1" fill="none" />
-    </svg>
-  );
-}
-
-function ContactlessSvg() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="opacity-70 shrink-0">
-      <path d="M6.5 15.5a6.5 6.5 0 0 0 0-7" stroke="#E4E4E7" strokeWidth="1.7" strokeLinecap="round" />
-      <path d="M10.2 17.5a10 10 0 0 0 0-11" stroke="#E4E4E7" strokeWidth="1.7" strokeLinecap="round" />
-      <path d="M13.9 19.5a13.5 13.5 0 0 0 0-15" stroke="#E4E4E7" strokeWidth="1.7" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 /**
- * Monochrome American Express Centurion / Platinum inspired Membership Card
- * with GlareHover sheen, CrestFlow brand mark, guilloche filigree SVG frame, EMV chip, and live dates.
+ * Compact American Express-inspired Membership Card synced to CrestFlow main landing palette
+ * and active subscription tier, with GSAP interior filigree, medallion, and EMV chip animations.
  */
 export function SubscriptionHoverCard({ memberName, onOpenPricing }: SubscriptionHoverCardProps) {
   const access = useAccess();
-  const reduced = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const hoverTlRef = useRef<gsap.core.Timeline | null>(null);
 
   const planLabel = resolvePlanLabel(access.plan, access.state, access.isLifetime);
+  const palette = resolveCardPalette(access.state, access.isLifetime);
   const purchasedText = fmtShortDate(access.trialStartedAt);
   const expiresText = access.isLifetime ? 'NEVER' : (fmtShortDate(access.validUntil) ?? 'ACTIVE');
   const statusChip = access.isLifetime
@@ -72,17 +36,64 @@ export function SubscriptionHoverCard({ memberName, onOpenPricing }: Subscriptio
       : access.state === 'none'
         ? 'PREVIEW'
         : 'RENEW';
-
   const cardholder = (memberName?.trim() || 'CRESTFLOW MEMBER').toUpperCase();
 
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const ctx = gsap.context(() => {
+      const rings = el.querySelectorAll('[data-card-ring]');
+      const emblem = el.querySelector('[data-card-emblem]');
+      const chipSheen = el.querySelector('[data-card-chip-sheen]');
+      const meta = el.querySelectorAll('[data-card-reveal]');
+
+      if (reduced) {
+        gsap.set(meta, { opacity: 1, y: 0 });
+        return;
+      }
+
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 10, scale: 0.985 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'power3.out' },
+      );
+
+      gsap.fromTo(
+        meta,
+        { opacity: 0, y: 5 },
+        { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, ease: 'power2.out', delay: 0.08 },
+      );
+
+      gsap.fromTo(
+        rings,
+        { strokeDashoffset: 38, opacity: 0.4 },
+        { strokeDashoffset: 0, opacity: 0.9, duration: 0.95, stagger: 0.08, ease: 'power3.out' },
+      );
+
+      const tl = gsap.timeline({ paused: true });
+      tl.to(el, { y: -3, duration: 0.28, ease: 'power3.out' }, 0)
+        .to(emblem, { scale: 1.12, rotation: 8, opacity: 0.14, duration: 0.45, ease: 'power3.out' }, 0)
+        .to(rings, { scale: 1.04, rotation: -6, transformOrigin: '50% 50%', opacity: 1, duration: 0.45, ease: 'power3.out' }, 0)
+        .fromTo(chipSheen, { xPercent: -40 }, { xPercent: 320, duration: 0.7, ease: 'power2.inOut' }, 0.04);
+
+      hoverTlRef.current = tl;
+    }, rootRef);
+
+    return () => {
+      hoverTlRef.current = null;
+      ctx.revert();
+    };
+  }, [access.state, access.plan, access.isLifetime]);
+
   return (
-    <motion.div
-      initial={reduced ? undefined : { opacity: 0, y: 12, scale: 0.985 }}
-      animate={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={reduced ? undefined : { y: -3, transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] } }}
+    <div
+      ref={rootRef}
+      onMouseEnter={() => hoverTlRef.current?.play()}
+      onMouseLeave={() => hoverTlRef.current?.reverse()}
       className="cf-dash-bubble cf-dash-bubble-float overflow-hidden"
-      style={{ '--logo-color': '#F7F7F8' } as CSSProperties}
+      style={{ '--logo-color': palette.ink } as CSSProperties}
     >
       <GlareHover
         width="100%"
@@ -90,89 +101,117 @@ export function SubscriptionHoverCard({ memberName, onOpenPricing }: Subscriptio
         borderRadius="26px"
         mode="hover"
         variant="twin"
-        glareColor="#ffffff"
-        glareOpacity={0.44}
+        glareColor={palette.glareColor}
+        glareOpacity={palette.glareOpacity}
         glareSize={36}
         softness={0.55}
         glareAngle={-42}
         blendMode="screen"
         rimGlint
-        transitionDuration={620}
-        background="linear-gradient(138deg, #212128 0%, #09090C 52%, #191920 100%)"
+        transitionDuration={600}
+        background={palette.background}
       >
         <button
           type="button"
           onClick={() => (onOpenPricing ? onOpenPricing() : access.openUpgradeSheet({ action: 'upgrade' }))}
-          className="relative w-full h-full min-h-[208px] p-6 flex flex-col justify-between text-left bg-transparent border-0 text-[#F7F7F8] cursor-pointer overflow-hidden"
+          style={{ color: palette.ink }}
+          className="relative w-full h-full min-h-[164px] p-4 sm:p-5 flex flex-col justify-between text-left bg-transparent border-0 cursor-pointer overflow-hidden"
         >
-          {/* SVG American Express guilloche inner filigree & concentric texture */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 400 240"
+            viewBox="0 0 400 200"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 w-full h-full opacity-90"
+            className="pointer-events-none absolute inset-0 w-full h-full"
           >
-            <rect x="10" y="10" width="380" height="220" rx="18" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1" strokeDasharray="3 2" />
-            <rect x="14" y="14" width="372" height="212" rx="15" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="0.75" />
-            <circle cx="200" cy="120" r="76" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
-            <circle cx="200" cy="120" r="64" fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="0.75" strokeDasharray="2 3" />
+            <rect
+              data-card-ring
+              x="10"
+              y="10"
+              width="380"
+              height="180"
+              rx="18"
+              fill="none"
+              stroke={palette.filigree}
+              strokeWidth="1"
+              strokeDasharray="4 3"
+            />
+            <circle
+              data-card-ring
+              cx="200"
+              cy="100"
+              r="64"
+              fill="none"
+              stroke={palette.filigree}
+              strokeWidth="0.9"
+              strokeDasharray="3 3"
+            />
+            <circle
+              data-card-ring
+              cx="200"
+              cy="100"
+              r="50"
+              fill="none"
+              stroke={palette.filigree}
+              strokeWidth="0.75"
+              strokeDasharray="2 4"
+            />
           </svg>
 
-          {/* Centered watermark CrestFlow emblem (Amex Centurion motif) */}
           <span
+            data-card-emblem
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.09]"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.075]"
           >
-            <Logo className="w-28 h-28" />
+            <Logo className="w-24 h-24" />
           </span>
 
-          {/* Top Bar: Crisp CF Logo + CRESTFLOW brand + Tier Chip */}
-          <div className="relative z-[1] flex items-center justify-between gap-2 w-full">
+          <div data-card-reveal className="relative z-[1] flex items-center justify-between gap-2 w-full">
             <div className="flex items-center gap-2">
-              <Logo className="w-6 h-6" />
-              <span className="cf-dash-allo-heading text-[13px] tracking-[0.22em] text-[#F7F7F8]">
+              <Logo className="w-5 h-5" />
+              <span className="cf-dash-allo-heading text-[12px] tracking-[0.22em]">
                 CRESTFLOW
               </span>
             </div>
 
-            <span className="cf-dash-allo-num text-[10px] tracking-[0.14em] px-2.5 py-1 rounded-full bg-white/10 text-[#F4F4F5]">
+            <span className={`cf-dash-allo-num text-[9.5px] tracking-[0.14em] px-2.5 py-0.5 rounded-full ${palette.badgeClass}`}>
               {statusChip}
             </span>
           </div>
 
-          {/* Middle Bar: Metallic EMV Chip + Plan Tier + Contactless */}
-          <div className="relative z-[1] flex items-center justify-between gap-3 w-full my-2">
-            <div className="flex items-center gap-3 min-w-0">
-              <EmvChipSvg />
-              <span className="cf-dash-allo-heading text-[17px] sm:text-[18px] tracking-[-0.01em] text-[#F7F7F8] truncate">
+          <div data-card-reveal className="relative z-[1] flex items-center justify-between gap-3 w-full my-1.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <EmvChipSvg strokeTone={palette.filigree} isDark={access.isLifetime} />
+              <span className="cf-dash-allo-heading text-[16px] sm:text-[17px] tracking-[-0.01em] truncate">
                 {planLabel}
               </span>
             </div>
-            <ContactlessSvg />
+            <ContactlessSvg strokeColor={palette.ink} />
           </div>
 
-          {/* Bottom Bar: Engraved Cardholder + Purchase / Expiry Dates */}
-          <div className="relative z-[1] flex items-end justify-between gap-4 w-full pt-1">
-            <span className="cf-dash-allo-num block text-[11.5px] tracking-[0.14em] text-[#D4D4D8] truncate">
+          <div data-card-reveal className="relative z-[1] flex items-end justify-between gap-4 w-full">
+            <span
+              style={{ color: palette.muted }}
+              className="cf-dash-allo-num block text-[10.5px] tracking-[0.14em] truncate"
+            >
               {cardholder}
             </span>
 
-            <div className="flex items-end gap-4 shrink-0 text-right">
+            <div className="flex items-end gap-3.5 shrink-0 text-right">
               {purchasedText && (
                 <div>
-                  <span className="cf-dash-allo-sub block text-[8px] uppercase tracking-[0.18em] text-[#A1A1AA]">
+                  <span style={{ color: palette.muted }} className="cf-dash-allo-sub block text-[7.5px] uppercase tracking-[0.16em]">
                     Since
                   </span>
-                  <span className="cf-dash-allo-num mt-0.5 block text-[11px] tracking-[0.08em] text-[#F7F7F8]">
+                  <span className="cf-dash-allo-num mt-0.5 block text-[10.5px] tracking-[0.08em]">
                     {purchasedText}
                   </span>
                 </div>
               )}
               <div>
-                <span className="cf-dash-allo-sub block text-[8px] uppercase tracking-[0.18em] text-[#A1A1AA]">
+                <span style={{ color: palette.muted }} className="cf-dash-allo-sub block text-[7.5px] uppercase tracking-[0.16em]">
                   Expires
                 </span>
-                <span className="cf-dash-allo-num mt-0.5 block text-[11px] tracking-[0.08em] text-[#F7F7F8]">
+                <span className="cf-dash-allo-num mt-0.5 block text-[10.5px] tracking-[0.08em]">
                   {expiresText}
                 </span>
               </div>
@@ -180,6 +219,6 @@ export function SubscriptionHoverCard({ memberName, onOpenPricing }: Subscriptio
           </div>
         </button>
       </GlareHover>
-    </motion.div>
+    </div>
   );
 }

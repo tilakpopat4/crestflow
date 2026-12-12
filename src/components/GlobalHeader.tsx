@@ -15,7 +15,6 @@ import JourneyStatusPopover from "./header/JourneyStatusPopover";
 import { ExpandableSearchPill } from "./header/ExpandableSearchPill";
 import { useTrialEndingNotifier } from "../hooks/useTrialEndingNotifier";
 import { useViewportScale } from "../lib/viewportScale";
-import Logo from "./Logo";
 import "./ui/bubble-dock-nav.css";
 import "./header/floating-top-bar.css";
 import "./dashboard/dashboard-hero-kpi.css";
@@ -85,20 +84,8 @@ export default function GlobalHeader({
   };
 
   return (
-    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 sm:px-6 lg:px-8 pt-[max(env(safe-area-inset-top),0.65rem)] pb-1 transition-colors duration-150">
-      <div className="mx-auto w-full max-w-[92rem] flex items-center justify-between gap-2.5 sm:gap-3">
-        <div className="pointer-events-auto flex items-center shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveTab("dashboard")}
-            aria-label="CrestFlow dashboard"
-            className="inline-flex h-11 sm:h-12 px-4 items-center justify-center rounded-full bg-bg-surface text-text-primary shadow-[0_1px_3px_rgba(17,17,17,0.08),0_6px_14px_-6px_rgba(17,17,17,0.14)] border-0 cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
-          >
-            <Logo className="h-6 sm:h-7 w-auto" />
-          </button>
-          <span className="sr-only">CrestFlow</span>
-        </div>
-
+    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 md:px-8 pt-[max(env(safe-area-inset-top),0.65rem)] pb-1 transition-colors duration-150">
+      <div className="mx-auto w-full max-w-[1040px] px-2 sm:px-6 lg:px-10 flex items-center justify-end gap-2.5 sm:gap-3">
         <div className="pointer-events-auto flex items-center justify-end gap-2 shrink-0 min-w-0">
           <ExpandableSearchPill
             search={search}
