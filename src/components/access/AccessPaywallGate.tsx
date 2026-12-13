@@ -3,6 +3,8 @@ import { User } from 'firebase/auth';
 import { useReducedMotion } from 'motion/react';
 import { UserProfile } from '../../types';
 import { AppRoute } from '../../lib/router';
+import { SITE_URL } from '../../lib/siteConfig';
+import { isDedicatedAdminHostname } from '../../shared/adminHost';
 import { useTheme } from '../../context/ThemeContext';
 import { lazyWithRetry } from '../../lib/lazyWithRetry';
 import { StickyFooter } from '../../test-landing/StickyFooter';
@@ -138,10 +140,20 @@ export const OnboardingGateView: React.FC<OnboardingGateViewProps> = ({ user, pr
   </div>
 );
 
-export const AdminGateView: React.FC<{ user: User; fallback: React.ReactNode; onNavigate: (route: AppRoute) => void }> = ({ user, fallback, onNavigate }) => (
-  <div data-scroll-root="true" className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto overflow-x-hidden relative">
-    <div className="relative min-h-full flex flex-col bg-bg-app">
-      <div className="flex-1"><Suspense fallback={fallback}><AdminTab user={user} onNavigateBack={() => onNavigate('dashboard')} /></Suspense></div>
+export const AdminGateView: React.FC<{ user: User; fallback: React.ReactNode; onNavigate: (route: AppRoute) => void }> = ({ user, fallback, onNavigate }) => {
+  const handleNavigateBack = () => {
+    if (typeof window !== 'undefined' && isDedicatedAdminHostname(window.location.hostname)) {
+      window.location.assign(SITE_URL);
+      return;
+    }
+    onNavigate('dashboard');
+  };
+
+  return (
+    <div data-scroll-root="true" className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto overflow-x-hidden relative">
+      <div className="relative min-h-full flex flex-col bg-bg-app">
+        <div className="flex-1"><Suspense fallback={fallback}><AdminTab user={user} onNavigateBack={handleNavigateBack} /></Suspense></div>
+      </div>
     </div>
-  </div>
-);
+  );
+};

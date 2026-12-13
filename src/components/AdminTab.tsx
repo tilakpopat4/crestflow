@@ -95,7 +95,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
   };
 
   const handleSignOut = async () => {
-    try { await signOut(auth); onNavigateBack?.(); }
+    try { await signOut(auth); }
     catch (err) { console.error('Error signing out:', err); }
   };
 

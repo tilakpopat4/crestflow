@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, Loader2 } from 'lucide-react';
 import type { PlanPricing } from '../../shared/pricing';
+import { PlanPriceLockup } from './PlanPriceLockup';
 import {
   TrialModalBg,
   SquishyBgCircles,
@@ -150,10 +151,15 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
       </div>
 
       <div className="relative z-10 mt-9 mb-auto">
-        <div className="lt-font-number text-[2.875rem]">
-          ₹{plan.price}/
-        </div>
-        <div className="lt-font-other mt-1 text-[1.9375rem]">
+        <PlanPriceLockup
+          price={plan.price}
+          originalPrice={plan.originalPrice}
+          discountQualifier={plan.discountQualifier}
+          highlight={isBest}
+          isDark={isBest || dark}
+          size="card"
+        />
+        <div className="lt-font-other mt-1.5 text-[1.9375rem]">
           {plan.interval}
         </div>
         <p

@@ -1,3 +1,5 @@
+import { ADMIN_URL } from '../../lib/siteConfig';
+
 export type PageCategory = 'public' | 'client' | 'workspace' | 'admin';
 
 export interface SitemapPageItem {
@@ -192,10 +194,10 @@ export const SITEMAP_PAGES: SitemapPageItem[] = [
   {
     id: 'admin_center',
     name: 'Admin Command Center',
-    path: '/admin',
-    samplePath: '/admin',
+    path: ADMIN_URL,
+    samplePath: ADMIN_URL,
     category: 'admin',
-    description: 'Master platform controls: user subscriptions, VIP whitelist, platform history, email mailers, and sitemaps.',
+    description: 'Standalone admin subdomain: user subscriptions, VIP whitelist, platform history, email mailers, and sitemaps.',
     accessLevel: 'Super Admin',
     inXmlSitemap: false,
   },

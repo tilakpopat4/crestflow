@@ -5,6 +5,7 @@ import path from 'node:path';
 import { handleSeoRoutes } from '../worker/routes/seo';
 import { handleStaticAsset } from '../worker/staticHandler';
 import { injectPersonalizedOnboardingMeta } from '../worker/onboardingMeta';
+import { resolveCorsOrigin } from '../worker/routes/subscription';
 
 const ROOT = process.cwd();
 const INDEX_HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
@@ -137,7 +138,53 @@ describe('CrestFlow Comprehensive SEO & Crawler Verification Suite', () => {
     assert.equal(html.includes('Tilak </script><script>'), false, 'JSON-LD must escape < to prevent script breakout');
   });
 
-  it('5. All touched SEO files remain <= 300 lines per AGENTS.md', () => {
+  it('5. Standalone admin.crestflow.space serves Admin Console with noindex & CORS while crestflow.space/admin returns 404', async () => {
+    const env = createMockAssetsEnv();
+
+    const mainAdminRes = await handleStaticAsset(new Request('https://crestflow.space/admin'), env);
+    assert.equal(mainAdminRes.status, 404);
+    assert.equal(mainAdminRes.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+
+    const mainSitemapRes = await handleStaticAsset(new Request('https://crestflow.space/sitemap'), env);
+    assert.equal(mainSitemapRes.status, 404);
+
+    const subdomainRootRes = await handleStaticAsset(new Request('https://admin.crestflow.space/'), env);
+    assert.equal(subdomainRootRes.status, 200);
+    assert.equal(subdomainRootRes.headers.get('X-Robots-Tag'), 'noindex, nofollow, noarchive');
+    const subdomainHtml = await subdomainRootRes.text();
+    assert.ok(subdomainHtml.includes('<title>Admin Console | CrestFlow</title>'));
+    assert.ok(subdomainHtml.includes('content="noindex, nofollow, noarchive"'));
+
+    const subdomainLegacyRes = await handleStaticAsset(new Request('https://admin.crestflow.space/admin'), env);
+    assert.equal(subdomainLegacyRes.status, 302);
+    assert.equal(subdomainLegacyRes.headers.get('Location'), 'https://admin.crestflow.space/');
+
+    const adminRobots = await handleSeoRoutes(new URL('https://admin.crestflow.space/robots.txt'), 'https://crestflow.space');
+    assert.ok(adminRobots);
+    assert.equal(adminRobots.status, 200);
+    assert.equal(adminRobots.headers.get('X-Robots-Tag'), 'noindex, nofollow, noarchive');
+    assert.ok((await adminRobots.text()).includes('Disallow: /'));
+
+    const adminSitemap = await handleSeoRoutes(new URL('https://admin.crestflow.space/sitemap.xml'), 'https://crestflow.space');
+    assert.ok(adminSitemap);
+    assert.equal(adminSitemap.status, 404);
+
+    const adminLlms = await handleSeoRoutes(new URL('https://admin.crestflow.space/llms.txt'), 'https://crestflow.space');
+    assert.ok(adminLlms);
+    assert.equal(adminLlms.status, 404);
+
+    const adminCorsReq = new Request('https://admin.crestflow.space/api/admin/settings', {
+      headers: { Origin: 'https://admin.crestflow.space' },
+    });
+    assert.equal(resolveCorsOrigin(adminCorsReq, env), 'https://admin.crestflow.space');
+
+    const evilCorsReq = new Request('https://admin.crestflow.space/api/admin/settings', {
+      headers: { Origin: 'https://evil.example.com' },
+    });
+    assert.notEqual(resolveCorsOrigin(evilCorsReq, env), 'https://evil.example.com');
+  });
+
+  it('6. All touched SEO files remain <= 300 lines per AGENTS.md', () => {
     for (const rel of [
       'worker/routes/seo.ts',
       'worker/publicSeoHtml.ts',
@@ -145,6 +192,7 @@ describe('CrestFlow Comprehensive SEO & Crawler Verification Suite', () => {
       'worker/staticHandler.ts',
       'worker/onboardingMeta.ts',
       'src/lib/seoMeta.ts',
+      'src/shared/adminHost.ts',
     ]) {
       const lines = fs.readFileSync(path.join(ROOT, rel), 'utf-8').split(/\r?\n/).length;
       assert.ok(lines <= 300, `${rel} exceeded 300 lines (${lines})`);

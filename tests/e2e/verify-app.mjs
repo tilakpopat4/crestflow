@@ -216,7 +216,7 @@ async function run() {
     const viewports = [360, 768, 1280, 1920];
     const routesToCheck = [
       { path: '/', waitFor: "document.body.innerText.includes('Invoice. Scan.')" },
-      { path: '/pricing', waitFor: "document.body.innerText.includes('₹699') && document.body.innerText.includes('7-day free trial, no card needed, no automatic charge.')" },
+      { path: '/pricing', waitFor: "document.body.innerText.includes('₹1,109') && document.body.innerText.includes('7-day free trial, no card needed, no automatic charge.')" },
       { path: '/refund', waitFor: "document.body.innerText.includes('Cancellation')" },
       { path: '/invoice/demo_inv_1?t=demo_secret_token_2026', waitFor: "document.body.innerText.includes('INV-DEMO-01') && document.body.innerText.includes('demo@okaxis')" },
     ];
@@ -263,12 +263,12 @@ async function run() {
     const refreshTrace = [];
     for (let i = 1; i <= 20; i++) {
       await cdp.send('Page.navigate', { url: `${baseUrl}/pricing` });
-      await waitForSettledUi(cdp, "document.body.innerText.includes('₹699')");
+      await waitForSettledUi(cdp, "document.body.innerText.includes('₹1,109')");
       const clsEval = await cdp.send('Runtime.evaluate', {
         expression: `(() => {
           const text = document.body.innerText;
           const hasBanned = text.includes('₹449') || text.includes('₹899') || text.includes('Pro • 999d');
-          return { len: text.length, hasYearly: text.includes('₹699'), hasBanned };
+          return { len: text.length, hasYearly: text.includes('₹1,109'), hasBanned };
         })()`,
         returnByValue: true,
       });

@@ -39,7 +39,7 @@ export function useWorkspaceRedirects({
       if (target) navigate(target, undefined, true);
       return;
     }
-    const authTarget = resolveAuthenticatedRedirect(rawPathname, isSpecialMode);
+    const authTarget = resolveAuthenticatedRedirect(rawPathname, isSpecialMode, currentRoute);
     if (authTarget) navigate(authTarget, undefined, true);
   }, [authLoading, user, rawPathname, currentRoute, isSpecialMode, navigate]);
 

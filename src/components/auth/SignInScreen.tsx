@@ -5,6 +5,9 @@ import { StickyFooter, type FooterPublicRoute } from '../../test-landing/StickyF
 import { auth } from '../../firebase';
 import { readChosenPlan, saveChosenPlan } from '../../lib/chosenPlan';
 import { lazyWithRetry } from '../../lib/lazyWithRetry';
+import { getRoutePath, type AppRoute } from '../../lib/router';
+import { SITE_URL } from '../../lib/siteConfig';
+import { isDedicatedAdminHostname } from '../../shared/adminHost';
 import type { TestLandingPageProps } from '../../test-landing/TestLandingPage';
 import { MonochromeFloatingHeader } from './MonochromeFloatingHeader';
 import { OrganisedHeroLead } from './OrganisedHeroLead';
@@ -54,8 +57,10 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
   }, []);
 
   useEffect(() => {
-    if (user || auth.currentUser) onSupportingNavigate('dashboard');
-  }, [user, onSupportingNavigate]);
+    if (!isAdminRoute && (user || auth.currentUser)) {
+      onSupportingNavigate('dashboard');
+    }
+  }, [isAdminRoute, user, onSupportingNavigate]);
 
   useEffect(() => {
     const el = footerRef.current;
@@ -70,12 +75,29 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
     return () => ro.disconnect();
   }, [initialMode, isAdminRoute]);
 
+  const handleSupportingNavigate = useCallback(
+    (route: FooterPublicRoute | string) => {
+      if (
+        isAdminRoute &&
+        typeof window !== 'undefined' &&
+        isDedicatedAdminHostname(window.location.hostname)
+      ) {
+        const targetPath =
+          route === '/' ? '/' : route.startsWith('/') ? route : getRoutePath(route as AppRoute);
+        window.location.assign(`${SITE_URL}${targetPath}`);
+        return;
+      }
+      onSupportingNavigate(route);
+    },
+    [isAdminRoute, onSupportingNavigate],
+  );
+
   const handleGoOverview = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
       e.preventDefault();
-      onSupportingNavigate('/');
+      handleSupportingNavigate('/');
     },
-    [onSupportingNavigate],
+    [handleSupportingNavigate],
   );
 
   if (user || auth.currentUser) return null;
@@ -110,7 +132,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
       <StickyFooter
         ref={footerRef}
         onScrollTop={handleGoOverview}
-        onNavigate={(route) => onSupportingNavigate(route)}
+        onNavigate={(route) => handleSupportingNavigate(route)}
       />
 
       <div
@@ -164,7 +186,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
                   onLogin={onLogin}
                   onEmailSignUp={onEmailSignUp}
                   onEmailSignIn={onEmailSignIn}
-                  onSupportingNavigate={(r) => onSupportingNavigate(r)}
+                  onSupportingNavigate={(r) => handleSupportingNavigate(r)}
                   initialMode={initialAuthTab}
                   dark={isDark}
                 />

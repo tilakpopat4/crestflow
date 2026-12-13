@@ -9,6 +9,7 @@ import {
   getPlanDisclosureText,
 } from '../../shared/pricing';
 import { launchPlanCheckout } from '../../lib/razorpay';
+import { PlanPriceLockup } from '../subscription/PlanPriceLockup';
 
 /**
  * Dismissible slide-over upgrade & trial activation sheet opened only on explicit gated action.
@@ -239,7 +240,10 @@ export function UpgradeSheet() {
                           {plan.savingsBadge && <span className="text-[11px] font-semibold text-text-primary">{plan.savingsBadge}</span>}
                         </div>
                         <div className="text-right">
-                          <div className="text-sm font-semibold text-text-primary tabular-figures">₹{plan.price}<span className="text-xs font-normal text-text-secondary">/{plan.interval}</span></div>
+                          <div className="flex items-baseline justify-end gap-1">
+                            <PlanPriceLockup price={plan.price} originalPrice={plan.originalPrice} discountQualifier={plan.discountQualifier} highlight={isBestValue} size="compact" />
+                            <span className="text-xs font-normal text-text-secondary">{plan.interval}</span>
+                          </div>
                           <div className="text-[11px] text-text-secondary tabular-figures">~₹{plan.monthlyEquivalent}/mo</div>
                         </div>
                       </div>

@@ -149,14 +149,14 @@ describe('Server Entitlements, Worker Enforcement, Razorpay Verify & Public Invo
     // Webhook arrives before verify-payment for a fallback Order
     const uidOrd = 'u_ord_wh_first';
     const tokOrd = createMockIdToken(uidOrd, 'ord@gmail.com', rsaKey);
-    state.razorpayPayments!.set('pay_ord1', { id: 'pay_ord1', status: 'captured', amount: 19900, method: 'upi', notes: { uid: uidOrd, planKey: 'quarterly' } });
+    state.razorpayPayments!.set('pay_ord1', { id: 'pay_ord1', status: 'captured', amount: 29900, method: 'upi', notes: { uid: uidOrd, planKey: 'quarterly' } });
     const whBody = JSON.stringify({
       event: 'order.paid',
       event_id: 'evt_ord_first_1',
       created_at: Math.floor(Date.now() / 1000),
       payload: {
-        order: { entity: { id: 'order_q1', amount: 19900, notes: { uid: uidOrd, planKey: 'quarterly' } } },
-        payment: { entity: { id: 'pay_ord1', order_id: 'order_q1', amount: 19900, status: 'captured' } },
+        order: { entity: { id: 'order_q1', amount: 29900, notes: { uid: uidOrd, planKey: 'quarterly' } } },
+        payment: { entity: { id: 'pay_ord1', order_id: 'order_q1', amount: 29900, status: 'captured' } },
       },
     });
     await worker.fetch(

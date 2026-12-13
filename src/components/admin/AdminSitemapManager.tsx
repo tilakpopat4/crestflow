@@ -8,6 +8,8 @@ import {
   FileCode,
 } from 'lucide-react';
 import { SITEMAP_PAGES, PageCategory } from './sitemapData';
+import { SITE_URL } from '../../lib/siteConfig';
+import { isDedicatedAdminHostname } from '../../shared/adminHost';
 
 /**
  * AdminSitemapManager renders a complete live directory of all pages and routes
@@ -19,6 +21,14 @@ export const AdminSitemapManager: React.FC = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const origin = typeof window !== 'undefined' && window.location.origin ? window.location.origin : '';
+  const publicOrigin =
+    typeof window !== 'undefined' && isDedicatedAdminHostname(window.location.hostname)
+      ? SITE_URL
+      : origin;
+  const resolveFullUrl = (samplePath: string) =>
+    samplePath.startsWith('http://') || samplePath.startsWith('https://')
+      ? samplePath
+      : `${publicOrigin}${samplePath}`;
 
   const filteredPages = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -35,7 +45,7 @@ export const AdminSitemapManager: React.FC = () => {
   }, [search, selectedCategory]);
 
   const copyUrl = async (samplePath: string, id: string) => {
-    const fullUrl = `${origin}${samplePath}`;
+    const fullUrl = resolveFullUrl(samplePath);
     try {
       await navigator.clipboard.writeText(fullUrl);
       setCopiedId(id);
@@ -83,7 +93,7 @@ export const AdminSitemapManager: React.FC = () => {
           </div>
 
           <a
-            href="/sitemap.xml"
+            href={`${publicOrigin}/sitemap.xml`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bg-surface hover:bg-bg-surface-raised text-xs font-semibold text-text-secondary transition-colors self-start sm:self-auto cursor-pointer"
@@ -167,7 +177,7 @@ export const AdminSitemapManager: React.FC = () => {
         <div className="divide-y divide-border-default">
           {filteredPages.map((page) => {
             const isCopied = copiedId === page.id;
-            const fullUrl = `${origin}${page.samplePath}`;
+            const fullUrl = resolveFullUrl(page.samplePath);
             return (
               <div
                 key={page.id}
@@ -223,7 +233,7 @@ export const AdminSitemapManager: React.FC = () => {
                   </button>
 
                   <a
-                    href={page.samplePath}
+                    href={fullUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary text-xs font-semibold transition-colors cursor-pointer"

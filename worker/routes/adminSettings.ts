@@ -73,7 +73,7 @@ export async function handleGetFooterConfig(env: Env): Promise<Response> {
 export async function handleAdminSettings(request: Request, env: Env): Promise<Response> {
   const token = getBearerToken(request);
   if (!token) {
-    return jsonResponse({ error: 'Missing Authorization header' }, 401);
+    return jsonResponse({ error: 'Missing Authorization header' }, 401, request, env);
   }
 
   let user;
@@ -85,23 +85,23 @@ export async function handleAdminSettings(request: Request, env: Env): Promise<R
   } catch (err: any) {
     const msg = err?.message || 'Forbidden: Admin access required';
     const status = msg.includes('Missing') || msg.includes('JWT') || msg.includes('token') ? 401 : 403;
-    return jsonResponse({ error: msg }, status);
+    return jsonResponse({ error: msg }, status, request, env);
   }
 
   let body: { settingId?: string; data?: any };
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: 'Invalid JSON payload' }, 400);
+    return jsonResponse({ error: 'Invalid JSON payload' }, 400, request, env);
   }
 
   const { settingId, data } = body;
   if (!settingId || !ALLOWED_SETTINGS.has(settingId)) {
-    return jsonResponse({ error: `Invalid settingId. Allowed: ${Array.from(ALLOWED_SETTINGS).join(', ')}` }, 400);
+    return jsonResponse({ error: `Invalid settingId. Allowed: ${Array.from(ALLOWED_SETTINGS).join(', ')}` }, 400, request, env);
   }
 
   if (!data || typeof data !== 'object') {
-    return jsonResponse({ error: 'Invalid or missing data payload' }, 400);
+    return jsonResponse({ error: 'Invalid or missing data payload' }, 400, request, env);
   }
 
   try {
@@ -110,8 +110,8 @@ export async function handleAdminSettings(request: Request, env: Env): Promise<R
       updatedAt: Date.now(),
       updatedBy: user.email || user.uid,
     });
-    return jsonResponse({ success: true, settingId });
+    return jsonResponse({ success: true, settingId }, 200, request, env);
   } catch (err: any) {
-    return jsonResponse({ error: `Failed to update ${settingId}: ${err.message}` }, 500);
+    return jsonResponse({ error: `Failed to update ${settingId}: ${err.message}` }, 500, request, env);
   }
 }

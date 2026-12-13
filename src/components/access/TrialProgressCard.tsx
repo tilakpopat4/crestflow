@@ -70,7 +70,7 @@ export function TrialProgressCard({
             ? onUpgradeClick()
             : access.openUpgradeSheet({
                 action: 'upgrade',
-                benefit: 'Lock in CrestFlow Pro from ₹58/month with Yearly billing.',
+                benefit: 'Lock in CrestFlow Pro from ₹79/month with zero client payout commission.',
               })
         }
         className="px-4 py-2 rounded-[8px] bg-bg-app hover:bg-bg-surface border border-border-default text-xs font-medium text-text-primary shrink-0 cursor-pointer transition-colors"
