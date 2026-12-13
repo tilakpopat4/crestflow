@@ -50,6 +50,7 @@ import { handleSaveGstProfile, handleIssueGstInvoice, handleCancelGstInvoice } f
 import { handleWindowsUpdateFeed } from './routes/windowsUpdates';
 import { handleLicenseRequest } from './routes/license';
 import { handleOnboardingChat } from './routes/onboardingChat';
+import { handleGuideChat } from './routes/guideChat';
 
 async function handleRequest(request: Request, env: Env, ctx?: { waitUntil?: (promise: Promise<unknown>) => void }): Promise<Response> {
   const url = new URL(request.url);
@@ -256,6 +257,9 @@ async function handleRequest(request: Request, env: Env, ctx?: { waitUntil?: (pr
       }
       if (url.pathname === '/api/onboarding-chat' && request.method === 'POST') {
         return await handleOnboardingChat(request, env);
+      }
+      if (url.pathname === '/api/chat' && request.method === 'POST') {
+        return await handleGuideChat(request, env);
       }
 
       return jsonResponse({ error: 'Endpoint not found' }, 404, request, env);

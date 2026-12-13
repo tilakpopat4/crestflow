@@ -87,6 +87,8 @@ export interface Env {
   GOOGLE_DRIVE_CLIENT_ID?: string;
   GOOGLE_DRIVE_CLIENT_SECRET?: string;
   GEMINI_API_KEY?: string;
+  NVIDIA_API_KEY?: string;
+  NVIDIA_MODEL?: string;
   CLOUDFLARE_AI_LORA_ID?: string;
   CLOUDFLARE_AI_LORA_BASE_MODEL?: string;
   CLOUDFLARE_AI_LORA_RAW?: string;

@@ -22,6 +22,7 @@ import {
   shouldHideOnboardingChat,
 } from '../src/components/chat/OnboardingChatHost';
 import { handleOnboardingChat } from '../worker/routes/onboardingChat';
+import workerEntry from '../worker/index';
 import type { Env } from '../worker/types';
 
 import os from 'node:os';
@@ -365,6 +366,67 @@ describe('CrestFlow Onboarding Gemini Chatbot', () => {
         () => sendOnboardingChatMessage({ message: 'How does CrestFlow work?', history: [] }),
         /not responding with JSON/
       );
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('handles POST /api/chat on main Cloudflare Worker instead of returning 404 Endpoint not found', async () => {
+    const mockEnv = {
+      BASE_URL: 'https://crestflow.space',
+      NVIDIA_API_KEY: 'test-key-not-real',
+      NVIDIA_MODEL: 'nvidia/nemotron-3.5-lightning-30b-a3b',
+      ASSETS: {
+        fetch: async () =>
+          new Response(
+            JSON.stringify([
+              {
+                id: 'chunk-1',
+                doc_type: 'how_to_guide',
+                feature: 'invoices',
+                page: 'Invoices',
+                priority: 'high',
+                priority_rank: 1,
+                hinglish_keywords: 'upi qr',
+                text: 'Go to Invoices and click Issue Invoice to generate a UPI QR code.',
+              },
+            ]),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          ),
+      },
+    } as unknown as Env;
+
+    const originalFetch = globalThis.fetch;
+    let capturedUrl = '';
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      capturedUrl = String(input);
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: 'Go to Invoices and click Issue Invoice.' } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }) as typeof fetch;
+
+    try {
+      const res = await workerEntry.fetch(
+        new Request('https://crestflow.space/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: [{ role: 'user', content: 'How do I generate a UPI QR?' }],
+            activeTab: 'Invoices',
+            sessionId: 'sess-main-1',
+          }),
+        }),
+        mockEnv
+      );
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(capturedUrl, 'https://integrate.api.nvidia.com/v1/chat/completions');
+      const data = (await res.json()) as { reply?: string; provider?: string; model?: string };
+      assert.strictEqual(data.provider, 'nvidia');
+      assert.strictEqual(data.model, 'nvidia/nemotron-3.5-lightning-30b-a3b');
+      assert.ok(data.reply?.includes('Issue Invoice'));
     } finally {
       globalThis.fetch = originalFetch;
     }
