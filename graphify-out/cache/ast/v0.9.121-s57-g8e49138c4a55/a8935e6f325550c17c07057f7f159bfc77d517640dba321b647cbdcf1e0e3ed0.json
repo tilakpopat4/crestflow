@@ -1,1 +1,0 @@
-{"nodes": [{"id": "$graphify-root$_agents_skills_ui_skill_md", "label": "SKILL.md", "file_type": "document", "node_kind": "page", "source_file": ".agents/skills/ui/SKILL.md", "source_location": "L1", "frontmatter": {"name": "ui", "description": "Explore, build, and refine UI."}}], "edges": [], "raw_calls": [], "input_tokens": 0, "output_tokens": 0}
