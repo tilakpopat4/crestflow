@@ -150,6 +150,17 @@ export const SERVER_PLAN_CATALOG: Record<PaidPlanKey, {
 };
 
 /**
+ * Computes the rounded whole-number discount percentage against a plan's stroked reference price.
+ */
+export function getPlanDiscountPercent(price: number, originalPrice?: number): number | null {
+  if (!originalPrice || !Number.isFinite(originalPrice) || originalPrice <= price || price < 0) {
+    return null;
+  }
+  const pct = Math.round(((originalPrice - price) / originalPrice) * 100);
+  return pct > 0 ? pct : null;
+}
+
+/**
  * Resolves a paid plan key from arbitrary user/config input; returns null for unknown or 'trial'.
  */
 export function resolvePaidPlanKey(planKey?: string | null): PaidPlanKey | null {
