@@ -78,7 +78,7 @@ export const MembershipBanner: React.FC<MembershipBannerProps> = ({
       <div
         role="region"
         aria-label="Explorer mode banner"
-        className="relative z-20 w-full bg-bg-surface border-b border-border-default px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        className="sticky top-0 z-20 w-full bg-bg-surface border-b border-border-default px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
       >
         <div className="flex items-center gap-2 text-xs text-text-primary">
           <Sparkles size={14} className="text-text-primary shrink-0" />

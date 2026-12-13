@@ -40,9 +40,7 @@ describe('Auth Redirection, Session Cookie & Paywall Fuzz Suite', () => {
     assert.equal(resolveUnauthenticatedRedirect('/login', 'dashboard', 'auth'), null);
     assert.equal(resolveUnauthenticatedRedirect('/signup', 'dashboard', 'auth'), null);
     assert.equal(resolveUnauthenticatedRedirect('/privacy', 'privacy', undefined), null);
-    assert.equal(resolveUnauthenticatedRedirect('/', 'admin', undefined), null);
-    assert.equal(resolveAuthenticatedRedirect('/', undefined, 'admin'), null);
-    assert.equal(resolveAuthenticatedRedirect('/', undefined, 'dashboard'), 'dashboard');
+    assert.equal(resolveUnauthenticatedRedirect('/admin', 'admin', undefined), null);
     assert.equal(
       resolveUnauthenticatedRedirect('/portfolio/a1b2c3d4e5f67890', 'portfolio', 'freelancer_profile'),
       null,
@@ -231,10 +229,11 @@ describe('Auth Redirection, Session Cookie & Paywall Fuzz Suite', () => {
           );
         }
       } else {
-        const authRedirect = resolveAuthenticatedRedirect(rawPath, match.isSpecialMode, match.route);
+        const authRedirect = resolveAuthenticatedRedirect(rawPath, match.isSpecialMode);
         if (
-          match.route !== 'admin' &&
-          (rawPath === '/' || match.isSpecialMode === 'auth' || match.isSpecialMode === 'promo')
+          rawPath === '/' ||
+          match.isSpecialMode === 'auth' ||
+          match.isSpecialMode === 'promo'
         ) {
           assert.equal(authRedirect, 'dashboard');
         } else {
@@ -275,7 +274,6 @@ describe('Auth Redirection, Session Cookie & Paywall Fuzz Suite', () => {
       'src/App.tsx',
       'src/lib/authRedirect.ts',
       'src/lib/router.ts',
-      'src/shared/adminHost.ts',
       'src/components/access/AccessPaywallGate.tsx',
       'src/components/layout/SpecialRouteView.tsx',
       'src/components/auth/SignInScreen.tsx',

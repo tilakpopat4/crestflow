@@ -1,65 +1,85 @@
 /**
- * Stateful hook managing multi-turn conversation history, sessionStorage persistence,
- * request cancellation, retry handling, and first-visit nudge state for the CrestFlow Guide.
+ * Stateful hook managing CrestFlow Guide conversation turns, Layer 3 screen detection,
+ * client-side screenshot attachment, Gmail ticket badges, and Live Developer WebSocket handoff.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getStarterPrompts } from '../shared/onboardingChatPrompt';
 import {
-  MAX_CHAT_HISTORY_TURNS,
-  MAX_CHAT_MESSAGE_CHARS,
-  getStarterPrompts,
-  sanitizeOnboardingHistory,
-  type OnboardingChatMessage,
-} from '../shared/onboardingChatPrompt';
-import { sendOnboardingChatMessage } from '../lib/onboardingChatApi';
+  MAX_CHAT_CHARS,
+  MAX_CHAT_TURNS,
+  resolveCrestFlowTabLabel,
+  type GuideChatTurn,
+} from '../shared/crestflowGuideRag';
+import { compressImageToBase64, sendGuideChatMessage } from '../lib/onboardingChatApi';
+import {
+  GUIDE_NUDGE_DISMISSED_KEY,
+  GUIDE_STORAGE_KEY,
+  GUIDE_WELCOME_MESSAGE,
+  loadGuideMessages,
+  useGuideLiveSocket,
+  type GuideUiMessage,
+} from './useGuideLiveSocket';
 
-const STORAGE_KEY = 'crestflow_onboarding_guide_chat_v1';
-const NUDGE_DISMISSED_KEY = 'crestflow_onboarding_guide_nudge_dismissed_v1';
+export type { GuideUiMessage };
 
 export interface UseOnboardingChatOptions {
   currentRoute: string;
+  activeTab?: string;
+  userEmail?: string;
   isAuthenticated: boolean;
   isTrialOrNew: boolean;
 }
 
 /**
- * Loads saved conversation turns from sessionStorage safely.
- */
-function loadSavedMessages(): OnboardingChatMessage[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.sessionStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    return sanitizeOnboardingHistory(JSON.parse(raw));
-  } catch {
-    return [];
-  }
-}
-
-/**
- * Encapsulates multi-turn onboarding chatbot state and server-side Gemini calls.
+ * Encapsulates multi-turn RAG chat, multimodal screenshot compression, and live developer WebSocket mode.
  */
 export function useOnboardingChat({
   currentRoute,
+  activeTab,
+  userEmail = '',
   isAuthenticated,
   isTrialOrNew,
 }: UseOnboardingChatOptions) {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<OnboardingChatMessage[]>(loadSavedMessages);
+  const [messages, setMessages] = useState<GuideUiMessage[]>(loadGuideMessages);
   const [inputValue, setInputValue] = useState('');
+  const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
+  const [lastFailedPayload, setLastFailedPayload] = useState<{
+    text: string;
+    img: string | null;
+  } | null>(null);
   const [showNudge, setShowNudge] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
-      return window.sessionStorage.getItem(NUDGE_DISMISSED_KEY) !== 'true';
+      return window.sessionStorage.getItem(GUIDE_NUDGE_DISMISSED_KEY) !== 'true';
     } catch {
       return true;
     }
   });
 
+  const sessionIdRef = useRef<string>(
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `cf-${Date.now()}`
+  );
   const abortRef = useRef<AbortController | null>(null);
+
+  const appendMessage = useCallback((msg: GuideUiMessage) => {
+    setMessages((prev) => [...prev, msg]);
+  }, []);
+
+  const { isLiveDevMode, connectLiveSocket, disconnectLiveSocket, sendLiveMessage } =
+    useGuideLiveSocket(appendMessage);
+
+  const currentScreen = useMemo(() => {
+    if (activeTab) return resolveCrestFlowTabLabel(activeTab);
+    if (currentRoute) return resolveCrestFlowTabLabel(currentRoute);
+    if (typeof window !== 'undefined') return resolveCrestFlowTabLabel(window.location.pathname);
+    return 'Dashboard';
+  }, [activeTab, currentRoute]);
 
   const starterPrompts = useMemo(
     () => getStarterPrompts(currentRoute, isAuthenticated),
@@ -69,7 +89,11 @@ export function useOnboardingChat({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-MAX_CHAT_HISTORY_TURNS)));
+      const persistable = messages
+        .filter((m) => !m.isError)
+        .slice(-MAX_CHAT_TURNS * 2)
+        .map(({ imagePreview: _omit, ...rest }) => rest);
+      window.sessionStorage.setItem(GUIDE_STORAGE_KEY, JSON.stringify(persistable));
     } catch {
       // Ignore storage quota errors in restricted browsing modes.
     }
@@ -84,84 +108,143 @@ export function useOnboardingChat({
   const dismissNudge = useCallback(() => {
     setShowNudge(false);
     try {
-      window.sessionStorage.setItem(NUDGE_DISMISSED_KEY, 'true');
+      window.sessionStorage.setItem(GUIDE_NUDGE_DISMISSED_KEY, 'true');
     } catch {
       // Ignore storage errors.
     }
   }, []);
 
   const submitPrompt = useCallback(
-    async (rawPrompt: string, baseHistory?: OnboardingChatMessage[]) => {
-      const prompt = rawPrompt.trim().slice(0, MAX_CHAT_MESSAGE_CHARS);
-      if (!prompt || isLoading) return;
+    async (overrideText?: string, overrideImg?: string | null) => {
+      const textToSend = (overrideText ?? inputValue).trim().slice(0, MAX_CHAT_CHARS);
+      const imgToSend = overrideImg !== undefined ? overrideImg : imageBase64;
+      if ((!textToSend && !imgToSend) || isLoading) return;
 
-      const historySnapshot = baseHistory ?? messages;
-      const nextMessages: OnboardingChatMessage[] = [
-        ...historySnapshot,
-        { role: 'user' as const, text: prompt },
-      ].slice(-MAX_CHAT_HISTORY_TURNS);
+      const userMsg: GuideUiMessage = {
+        id: `u-${Date.now()}`,
+        role: 'user',
+        content: textToSend || '(Attached screenshot)',
+        imagePreview: imgToSend || undefined,
+      };
 
-      setMessages(nextMessages);
-      setInputValue('');
-      setErrorMessage(null);
-      setLastFailedPrompt(null);
-      setIsLoading(true);
+      const cleanedHistory = messages.filter((m) => !m.isError);
+      setMessages([...cleanedHistory, userMsg]);
+      if (overrideText === undefined) {
+        setInputValue('');
+        setImageBase64(null);
+      }
+      setAttachmentError(null);
+      setLastFailedPayload(null);
       dismissNudge();
 
+      const sentViaWs = sendLiveMessage({
+        sessionId: sessionIdRef.current,
+        userEmail,
+        activeTab: currentScreen,
+        content: textToSend,
+        imageBase64: imgToSend,
+      });
+      if (sentViaWs) return;
+
+      setIsLoading(true);
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
 
       try {
-        const result = await sendOnboardingChatMessage({
-          message: prompt,
-          history: historySnapshot,
-          context: {
-            route: currentRoute,
-            isAuthenticated,
-            isTrialOrNew,
-          },
+        const historyForApi: GuideChatTurn[] = [
+          ...cleanedHistory.filter((m) => m.id !== 'welcome-msg' && m.role !== 'system'),
+          userMsg,
+        ]
+          .slice(-MAX_CHAT_TURNS)
+          .map((m) => ({
+            role: m.role === 'user' ? 'user' : 'assistant',
+            content: m.content,
+          }));
+
+        const data = await sendGuideChatMessage({
+          messages: historyForApi,
+          activeTab: currentScreen,
+          imageBase64: imgToSend,
+          userEmail,
+          sessionId: sessionIdRef.current,
           signal: controller.signal,
         });
 
-        setMessages((prev) =>
-          [...prev, { role: 'model' as const, text: result.reply }].slice(-MAX_CHAT_HISTORY_TURNS)
-        );
+        appendMessage({
+          id: `ai-${Date.now()}`,
+          role: 'assistant',
+          content: data.reply,
+          ticketCreated: Boolean(data.ticketCreated),
+        });
+
+        if (data.handoff && data.wsUrl) {
+          connectLiveSocket(data.wsUrl);
+        }
       } catch (err) {
         if ((err as Error)?.name === 'AbortError') return;
-        setErrorMessage(err instanceof Error ? err.message : 'Unable to send your question right now.');
-        setLastFailedPrompt(prompt);
+        setLastFailedPayload({ text: textToSend, img: imgToSend });
+        appendMessage({
+          id: `err-${Date.now()}`,
+          role: 'assistant',
+          content:
+            err instanceof Error
+              ? err.message
+              : 'Could not reach CrestFlow Guide right now. Click Retry to resend.',
+          isError: true,
+        });
       } finally {
         setIsLoading(false);
       }
     },
-    [currentRoute, dismissNudge, isAuthenticated, isLoading, isTrialOrNew, messages]
+    [
+      appendMessage,
+      connectLiveSocket,
+      currentScreen,
+      dismissNudge,
+      imageBase64,
+      inputValue,
+      isLoading,
+      messages,
+      sendLiveMessage,
+      userEmail,
+    ]
   );
 
-  const handleRetry = useCallback(() => {
-    if (!lastFailedPrompt || isLoading) return;
-    const historyWithoutLastUser =
-      messages.length > 0 && messages[messages.length - 1].role === 'user'
-        ? messages.slice(0, -1)
-        : messages;
-    void submitPrompt(lastFailedPrompt, historyWithoutLastUser);
-  }, [isLoading, lastFailedPrompt, messages, submitPrompt]);
-
-  const handleReset = useCallback(() => {
-    abortRef.current?.abort();
-    setIsLoading(false);
-    setMessages([]);
-    setErrorMessage(null);
-    setLastFailedPrompt(null);
+  const handleAttachFile = useCallback(async (file: File | undefined) => {
+    if (!file) return;
+    setAttachmentError(null);
     try {
-      window.sessionStorage.removeItem(STORAGE_KEY);
+      const compressed = await compressImageToBase64(file);
+      setImageBase64(compressed);
     } catch {
-      // Ignore storage errors.
+      setAttachmentError('Could not attach image. Please select a valid PNG, JPG, or WebP screenshot.');
     }
   }, []);
 
-  const shouldDisplayNudge =
-    !isOpen && showNudge && (!isAuthenticated || isTrialOrNew) && messages.length === 0;
+  const handleRetry = useCallback(() => {
+    if (!lastFailedPayload || isLoading) return;
+    void submitPrompt(lastFailedPayload.text, lastFailedPayload.img);
+  }, [isLoading, lastFailedPayload, submitPrompt]);
+
+  const handleReset = useCallback(() => {
+    abortRef.current?.abort();
+    disconnectLiveSocket();
+    setIsLoading(false);
+    setLastFailedPayload(null);
+    setImageBase64(null);
+    setAttachmentError(null);
+    setInputValue('');
+    setMessages([GUIDE_WELCOME_MESSAGE]);
+    try {
+      window.sessionStorage.removeItem(GUIDE_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors.
+    }
+  }, [disconnectLiveSocket]);
+
+  const hasUserMessages = messages.some((m) => m.role === 'user');
+  const shouldDisplayNudge = !isOpen && showNudge && (!isAuthenticated || isTrialOrNew) && !hasUserMessages;
 
   return {
     isOpen,
@@ -169,12 +252,20 @@ export function useOnboardingChat({
     messages,
     inputValue,
     setInputValue,
+    imageBase64,
+    setImageBase64,
+    attachmentError,
+    setAttachmentError,
     isLoading,
-    errorMessage,
+    isLiveDevMode,
+    currentScreen,
+    hasUserMessages,
+    lastFailedPayload,
     starterPrompts,
     shouldDisplayNudge,
     dismissNudge,
     submitPrompt,
+    handleAttachFile,
     handleRetry,
     handleReset,
   };

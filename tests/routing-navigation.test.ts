@@ -27,6 +27,7 @@ describe('CrestFlow Multi-Page Routing Architecture', () => {
     assert.strictEqual(resolveRoute('/reviews').route, 'reviews');
     assert.strictEqual(resolveRoute('/onboarding').route, 'onboarding');
     assert.strictEqual(resolveRoute('/profile').route, 'profile');
+    assert.strictEqual(resolveRoute('/admin').route, 'admin');
     assert.strictEqual(resolveRoute('/pricing').route, 'pricing');
     assert.strictEqual(resolveRoute('/billing').route, 'billing');
     assert.strictEqual(resolveRoute('/privacy').route, 'privacy');
@@ -142,31 +143,5 @@ describe('CrestFlow Multi-Page Routing Architecture', () => {
     assert.strictEqual(resolveRoute('/foobar').route, 'not_found');
     assert.strictEqual(resolveRoute('/404').route, 'not_found');
     assert.strictEqual(resolveRoute('/not-found').route, 'not_found');
-  });
-
-  it('isolates Admin Panel to admin.crestflow.space and ?host=admin on dev/preview while returning not_found for /admin on main domain', () => {
-    assert.strictEqual(resolveRoute('/admin').route, 'not_found');
-    assert.strictEqual(resolveRoute('/admin', '', 'crestflow.space').route, 'not_found');
-    assert.strictEqual(resolveRoute('/admin/', '', 'crestflow.space').route, 'not_found');
-    assert.strictEqual(resolveRoute('/sitemap', '', 'crestflow.space').route, 'not_found');
-    assert.strictEqual(resolveRoute('/admin', '?host=admin', 'crestflow.space').route, 'not_found');
-    assert.strictEqual(resolveRoute('/', '?host=admin', 'crestflow.space').route, 'dashboard');
-    assert.strictEqual(resolveRoute('/', '?host=admin', 'www.crestflow.space').route, 'dashboard');
-
-    const prodAdminRoot = resolveRoute('/', '', 'admin.crestflow.space');
-    assert.strictEqual(prodAdminRoot.route, 'admin');
-    assert.strictEqual(prodAdminRoot.path, '/');
-
-    const prodAdminLegacy = resolveRoute('/admin', '', 'admin.crestflow.space');
-    assert.strictEqual(prodAdminLegacy.route, 'admin');
-    assert.strictEqual(prodAdminLegacy.path, '/');
-
-    const localPreviewAdmin = resolveRoute('/', '?host=admin', 'localhost');
-    assert.strictEqual(localPreviewAdmin.route, 'admin');
-    assert.strictEqual(localPreviewAdmin.path, '/');
-
-    const cloudPreviewAdmin = resolveRoute('/', '?host=admin', 'ais-dev-preview.run.app');
-    assert.strictEqual(cloudPreviewAdmin.route, 'admin');
-    assert.strictEqual(cloudPreviewAdmin.path, '/');
   });
 });

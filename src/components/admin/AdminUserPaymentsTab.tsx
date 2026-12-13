@@ -25,11 +25,13 @@ export default function AdminUserPaymentsTab({ user, subscription }: AdminUserPa
   // Compute payment amount based on plan and recorded data
   const amountPaid = sub.lastPaymentAmount ?? user.last_payment_amount ?? (
     status === 'trialing' || cycle === 'trial'
-      ? 0
+      ? 1
       : cycle === 'yearly'
-      ? 1109
+      ? 899
+      : cycle === 'half'
+      ? 449
       : cycle === 'quarterly'
-      ? 299
+      ? 199
       : status === 'active'
       ? 79
       : 0

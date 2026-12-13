@@ -1,0 +1,40 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "crestflow-bot-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "ai": {
+    "binding": "AI"
+  },
+  "vectorize": [
+    {
+      "binding": "VECTORIZE",
+      "index_name": "crestflow-kb"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "crestflow-kb-db",
+      "database_id": "<YOUR_D1_ID>"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "LIVE_CHAT",
+        "class_name": "LiveSupportRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["LiveSupportRoom"]
+    }
+  ],
+  "vars": {
+    "NVIDIA_MODEL": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "DEVELOPER_EMAIL": "support.crestflow@gmail.com"
+  }
+}

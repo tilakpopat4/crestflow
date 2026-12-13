@@ -63,21 +63,18 @@ export async function handleAdminGrantSubscription(request: Request, env: Env): 
   try {
     const { creds } = await verifyAdminCaller(request, env);
     const body = (await request.json().catch(() => ({}))) as any;
-    const { userId, days = 30, lifetime = false, plan, grantLifetime = false } = body;
+    const { userId, days = 30, lifetime = false } = body;
     if (!userId) return jsonResponse({ error: 'Missing userId parameter' }, 400, request, env);
 
-    const isLifetime = lifetime === true || grantLifetime === true || plan === 'lifetime';
     const now = Date.now();
     const existing = await getEntitlementFromFirestore(creds, userId).catch(() => null);
 
-    if (isLifetime) {
+    if (lifetime === true) {
       const rec = buildLifetimeEntitlement(userId, existing?.userEmail, existing?.userName);
       await writeEntitlement(creds, userId, rec);
-      const lifetimeEndMs = rec.validUntil ? Date.parse(rec.validUntil) : Date.parse('2099-12-31T23:59:59.000Z');
       await updateProfileMirror(creds, userId, {
         subscriptionStatus: 'active',
         subscriptionPlan: 'lifetime',
-        currentPeriodEnd: Number.isFinite(lifetimeEndMs) ? lifetimeEndMs : Date.parse('2099-12-31T23:59:59.000Z'),
         updatedAt: now,
       });
       return jsonResponse({ success: true, userId, status: 'active', plan: 'lifetime', validUntil: rec.validUntil }, 200, request, env);
@@ -96,7 +93,6 @@ export async function handleAdminGrantSubscription(request: Request, env: Env): 
       validUntil,
       graceUntil: null,
       cancelAtPeriodEnd: false,
-      duePayment: false,
       trialUsed: Boolean(existing?.trialUsed),
       updatedAt: new Date(now).toISOString(),
     });
@@ -108,7 +104,7 @@ export async function handleAdminGrantSubscription(request: Request, env: Env): 
       updatedAt: now,
     });
 
-    return jsonResponse({ success: true, userId, status: 'active', plan: 'pro_monthly', validUntil }, 200, request, env);
+    return jsonResponse({ success: true, userId, status: 'active', validUntil }, 200, request, env);
   } catch (err: any) {
     return jsonResponse({ error: err.message || 'Failed to grant entitlement' }, 403, request, env);
   }

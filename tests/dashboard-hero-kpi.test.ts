@@ -97,18 +97,13 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     const streak = fs.readFileSync(path.join(ROOT, 'src/components/header/JourneyStatusPopover.tsx'), 'utf8');
     const topCss = fs.readFileSync(path.join(ROOT, 'src/components/header/floating-top-bar.css'), 'utf8');
 
-    assert.ok(header.includes('bg-transparent') && !header.includes('sticky top-0') && !header.includes('border-b border-border-default'), 'Header must float transparently without sticky lock or bottom border strip');
-    assert.ok(header.includes('<Logo') && header.includes('<BrandWordmark') && header.includes('cf-top-logo-pill') && header.includes('CrestFlow') && header.includes('ExpandableSearchPill') && header.includes('NotificationBellPopover'), 'Header integrates CrestFlow Logo lockup inside a floating G2 cf-top-logo-pill alongside Search pill and Bell');
+    assert.ok(header.includes('bg-transparent') && !header.includes('border-b border-border-default'), 'Header must float transparently without bottom border strip');
+    assert.ok(header.includes('<Logo') && header.includes('CrestFlow') && header.includes('ExpandableSearchPill') && header.includes('NotificationBellPopover'), 'Header integrates CrestFlow Logo lockup, Search pill, and Bell');
     assert.ok(header.includes('Issue Invoice') && header.includes('handleIssueInvoice'), 'Header renders floating Issue Invoice G2 pill');
     assert.ok(searchPill.includes('isExpanded') && searchPill.includes('useReducedMotion'), 'Search pill expands smoothly with reduced-motion support');
     assert.ok(streak.includes('StreakBadge') && streak.includes('cf-top-bubble'), 'Streak badge uses Trophy StreakBadge and G2 floating bubble styling');
     assert.ok(header.includes('w-full max-w-7xl') && header.includes('justify-end'), 'Header aligns floating action controls flush with dashboard bubble grid');
     assert.ok(topCss.includes('corner-shape: superellipse(1.5)') && topCss.includes('border: 0'), 'Floating top controls use borderless G2 superellipse curvature');
-
-    const shell = fs.readFileSync(path.join(ROOT, 'src/components/layout/WorkspaceShell.tsx'), 'utf8');
-    const hook = fs.readFileSync(path.join(ROOT, 'src/hooks/useGsapScrollSmoother.ts'), 'utf8');
-    assert.ok(shell.includes('useGsapScrollSmoother') && shell.includes('id="smooth-wrapper"') && shell.includes('id="smooth-content"'), 'WorkspaceShell uses GSAP ScrollSmoother across entire workspace');
-    assert.ok(hook.includes('ScrollSmoother.create') && hook.includes('ResizeObserver') && hook.includes('prefers-reduced-motion: reduce'), 'GSAP ScrollSmoother hook syncs dynamic heights and respects reduced-motion');
   });
 
   it('7. Dynamic JS viewportScale scales desktop root zoom proportionally without altering mobile screens', () => {

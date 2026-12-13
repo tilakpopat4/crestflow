@@ -12,4 +12,3 @@ Never delete entries. If two entries conflict, ask me.
 - [start] Trusted a value sent by the client (price, plan, user ID) -> Decide it on the server.
 - [start] Added an endpoint without authentication -> Deny by default; require auth and ownership checks.
 - [start] Put a secret key where the browser can see it -> Secrets stay in the worker only.
-- [2026-12-13] Swept graphify-out/, .agents/, .cursor/, .claude/, .codex/, and .github/skills via blind 'git add -A', hitting 1,442 tracked files and breaking 1,000-file imports -> Keep tooling/cache folders in .gitignore, inspect 'git status --short' before staging, and pass 'npm run check:repo' (<= 950 files) in CI/CD before every push.

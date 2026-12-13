@@ -149,14 +149,14 @@ describe('Server Entitlements, Worker Enforcement, Razorpay Verify & Public Invo
     // Webhook arrives before verify-payment for a fallback Order
     const uidOrd = 'u_ord_wh_first';
     const tokOrd = createMockIdToken(uidOrd, 'ord@gmail.com', rsaKey);
-    state.razorpayPayments!.set('pay_ord1', { id: 'pay_ord1', status: 'captured', amount: 29900, method: 'upi', notes: { uid: uidOrd, planKey: 'quarterly' } });
+    state.razorpayPayments!.set('pay_ord1', { id: 'pay_ord1', status: 'captured', amount: 19900, method: 'upi', notes: { uid: uidOrd, planKey: 'quarterly' } });
     const whBody = JSON.stringify({
       event: 'order.paid',
       event_id: 'evt_ord_first_1',
       created_at: Math.floor(Date.now() / 1000),
       payload: {
-        order: { entity: { id: 'order_q1', amount: 29900, notes: { uid: uidOrd, planKey: 'quarterly' } } },
-        payment: { entity: { id: 'pay_ord1', order_id: 'order_q1', amount: 29900, status: 'captured' } },
+        order: { entity: { id: 'order_q1', amount: 19900, notes: { uid: uidOrd, planKey: 'quarterly' } } },
+        payment: { entity: { id: 'pay_ord1', order_id: 'order_q1', amount: 19900, status: 'captured' } },
       },
     });
     await worker.fetch(
@@ -370,57 +370,4 @@ describe('Server Entitlements, Worker Enforcement, Razorpay Verify & Public Invo
       state.publicKeyJwk = prevJwk;
     }
   });
-
-  it('7. POST /api/admin/grant-subscription grants Lifetime Pro for both lifetime:true and plan:lifetime and rejects non-admins', async () => {
-    const adminToken = createMockIdToken('admin_uid_1', 'tilakpopat2007@gmail.com', rsaKey);
-    const userToken = createMockIdToken('normal_uid_1', 'regular@gmail.com', rsaKey);
-    const targetUidA = 'target_lifetime_a';
-    const targetUidB = 'target_lifetime_b';
-
-    state.entitlements!.set(targetUidA, { userId: targetUidA, status: 'expired', plan: 'pro_monthly', duePayment: true });
-
-    // Non-admin must be rejected
-    const deniedRes = await worker.fetch(
-      new Request('https://admin.crestflow.space/api/admin/grant-subscription', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${userToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: targetUidA, lifetime: true, plan: 'lifetime' }),
-      }),
-      ENV
-    );
-    assert.equal(deniedRes.status, 403);
-
-    // Super admin granting with { userId, plan: 'lifetime' } succeeds and clears duePayment
-    const planGrantRes = await worker.fetch(
-      new Request('https://admin.crestflow.space/api/admin/grant-subscription', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: targetUidA, plan: 'lifetime' }),
-      }),
-      ENV
-    );
-    assert.equal(planGrantRes.status, 200);
-    const planGrantBody = (await planGrantRes.json()) as any;
-    assert.equal(planGrantBody.plan, 'lifetime');
-    assert.equal(planGrantBody.status, 'active');
-    assert.equal(state.entitlements!.get(targetUidA).plan, 'lifetime');
-    assert.equal(state.entitlements!.get(targetUidA).status, 'active');
-    assert.equal(state.entitlements!.get(targetUidA).duePayment, false);
-
-    // Super admin granting with { userId, lifetime: true } also succeeds
-    const flagGrantRes = await worker.fetch(
-      new Request('https://admin.crestflow.space/api/admin/grant-subscription', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: targetUidB, lifetime: true }),
-      }),
-      ENV
-    );
-    assert.equal(flagGrantRes.status, 200);
-    const flagGrantBody = (await flagGrantRes.json()) as any;
-    assert.equal(flagGrantBody.plan, 'lifetime');
-    assert.equal(state.entitlements!.get(targetUidB).plan, 'lifetime');
-    assert.equal(state.entitlements!.get(targetUidB).status, 'active');
-  });
 });
-

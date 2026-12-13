@@ -114,7 +114,6 @@ describe('CrestFlow Onboarding Gemini Chatbot', () => {
     assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/portfolio/rahul99'), true), true);
     assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/invoice/inv_12345'), true), true);
     assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/', '?feedback=true'), true), true);
-    assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/', '', 'admin.crestflow.space'), true), true);
     assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/admin'), true), true);
     assert.strictEqual(shouldHideOnboardingChat(resolveRoute('/404'), true), true);
 

@@ -6,7 +6,6 @@ import { SubscriptionState } from '../../hooks/useSubscription';
 import { AppRoute } from '../../lib/router';
 import ErrorBoundary from '../ErrorBoundary';
 import { lazyWithRetry } from '../../lib/lazyWithRetry';
-import { resetAllScrollPositions } from '../../lib/scrollReset';
 
 const DashboardTab = lazyWithRetry(() => import('../DashboardTab'));
 const ClientsTab = lazyWithRetry(() => import('../ClientsTab'));
@@ -91,7 +90,6 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
     if (scroller) {
       scroller.scrollTop = 0;
     }
-    resetAllScrollPositions();
   }, [currentRoute]);
 
   return (

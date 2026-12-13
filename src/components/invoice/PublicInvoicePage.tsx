@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Clock, ArrowLeft, Loader2 } from 'lucide-react';
+import { CheckCircle2, Clock, AlertCircle, Loader2 } from 'lucide-react';
 import { generateUpiQrCodeDataUrl, isValidUpiId } from '../../lib/upiQr';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
 import { PublicInvoicePaymentBox } from './PublicInvoicePaymentBox';
-import { RetroTvNotFound } from '../admin/RetroTvNotFound';
 
 interface PublicInvoiceData {
   id: string;
@@ -114,24 +113,15 @@ export function PublicInvoicePage({ invoiceId, token }: PublicInvoicePageProps) 
 
   if (error || !invoice) {
     return (
-      <main className="min-h-screen w-full bg-bg-app text-text-primary flex flex-col items-center justify-center px-4 py-8 text-center select-none overflow-x-hidden transition-colors duration-150">
-        <RetroTvNotFound />
-        <div className="-mt-4 flex flex-col items-center space-y-4 max-w-md relative z-10">
-          <div className="space-y-1.5">
-            <h1 className="text-xl font-semibold tracking-tight text-text-primary">Invoice Link Unavailable</h1>
-            <p className="text-sm text-text-secondary leading-relaxed">
-              {error || 'Ask your freelancer to share a new invoice payment link.'}
-            </p>
-          </div>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-btn-primary-bg text-btn-primary-fg hover:bg-btn-primary-hover text-sm font-semibold transition-colors duration-150 cursor-pointer no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-          >
-            <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-            <span>Return to CrestFlow</span>
-          </a>
+      <div className="min-h-screen bg-bg-app text-text-primary flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-xl bg-bg-surface border border-border-default p-6 text-center space-y-3">
+          <AlertCircle size={24} className="text-accent-critical-critical mx-auto" />
+          <h1 className="text-base font-semibold text-text-primary">Invoice link unavailable</h1>
+          <p className="text-xs text-text-secondary leading-relaxed">
+            {error || 'Ask your freelancer to share a new invoice payment link.'}
+          </p>
         </div>
-      </main>
+      </div>
     );
   }
 

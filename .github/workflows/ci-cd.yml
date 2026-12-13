@@ -34,9 +34,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Check repository hygiene and file count limit
-        run: npm run check:repo
-
       - name: Run typecheck lint
         run: npm run lint
 

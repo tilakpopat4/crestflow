@@ -1,4 +1,4 @@
-import React, { type CSSProperties } from "react";
+import React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Lock, LogOut, Plus } from "lucide-react";
 import { User } from "firebase/auth";
@@ -85,22 +85,18 @@ export default function GlobalHeader({
   };
 
   return (
-    <header className="cf-bubble-g2-scope pointer-events-none relative z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2 transition-colors duration-150">
+    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),0.5rem)] pb-1 transition-colors duration-150">
       <div className="mx-auto w-full max-w-7xl px-4 md:px-8 flex items-center justify-between gap-3">
         <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
-          <motion.button
+          <button
             type="button"
             onClick={() => setActiveTab("dashboard")}
             aria-label="CrestFlow dashboard"
-            style={{ "--logo-color": "var(--cf-dock-ink)" } as CSSProperties}
-            whileHover={reduced ? undefined : { y: -2, scale: 1.03 }}
-            whileTap={reduced ? undefined : { scale: 0.96 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="cf-top-logo-pill inline-flex h-12 sm:h-[3.5rem] items-center justify-center gap-2 sm:gap-2.5 px-4 sm:px-6 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+            className="inline-flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary rounded-xl transition-transform duration-200 hover:scale-[1.02]"
           >
-            <Logo className="h-[22px] sm:h-7 w-auto" />
-            <BrandWordmark className="h-[15px] sm:h-[21px]" />
-          </motion.button>
+            <Logo className="h-7 sm:h-8 w-auto" />
+            <BrandWordmark className="h-6 sm:h-7" />
+          </button>
         </div>
 
         <div className="pointer-events-auto flex items-center justify-end gap-2.5 shrink-0 min-w-0">

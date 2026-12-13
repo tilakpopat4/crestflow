@@ -73,7 +73,7 @@ function normalizeCleanPath(pathname: string): string {
 
 /**
  * Determines whether an unauthenticated visitor on the current URL must be redirected to `/login`.
- * Allows public landing (`/`), promo, `/login`, `/signup`, standalone admin subdomain, legal pages,
+ * Allows public landing (`/`), promo, `/login`, `/signup`, `/admin`, legal pages,
  * `/404`, and tokenized public share views; blocks direct unauthenticated access to workspace/pricing URLs.
  */
 export function resolveUnauthenticatedRedirect(
@@ -127,16 +127,11 @@ export function resolveAuthCardModeFromPath(
 
 /**
  * Determines whether an authenticated visitor on landing/auth/promo URLs should be redirected to `/dashboard`.
- * Never redirects away from the standalone Admin Panel host (`route === 'admin'`).
  */
 export function resolveAuthenticatedRedirect(
   pathname: string,
   isSpecialMode?: RouteMatch['isSpecialMode'],
-  route?: AppRoute,
 ): AppRoute | null {
-  if (route === 'admin') {
-    return null;
-  }
   if (isSpecialMode === 'auth' || isSpecialMode === 'promo') {
     return 'dashboard';
   }

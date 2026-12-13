@@ -33,7 +33,7 @@ export const ROUTE_METADATA: Record<string, PageMeta> = {
   pricing: {
     title: 'Pricing Plans | CrestFlow',
     description:
-      'Transparent, zero-commission freelancer CRM pricing. Start a 7-day free trial, then choose CrestFlow Pro from ₹79/month.',
+      'Transparent, zero-commission freelancer CRM pricing. Start a 7-day free trial, then choose CrestFlow Pro from ₹58/month.',
     canonicalPath: '/pricing',
     robots: INDEX_ROBOTS,
   },
@@ -123,7 +123,7 @@ export const ROUTE_METADATA: Record<string, PageMeta> = {
   admin: {
     title: 'Admin Console | CrestFlow',
     description: 'CrestFlow administrative workspace.',
-    canonicalPath: '/',
+    canonicalPath: '/admin',
     robots: NOINDEX_ROBOTS,
   },
   feature_tile: {

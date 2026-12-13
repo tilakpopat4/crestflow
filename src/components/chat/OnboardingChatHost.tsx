@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { useAccess } from '../../hooks/useAccess';
 import { resolveRoute, type AppRoute, type RouteMatch } from '../../lib/router';
+import { resolveCrestFlowTabLabel } from '../../shared/crestflowGuideRag';
 import { OnboardingChatWidget } from './OnboardingChatWidget';
 
 export const ROUTE_CHANGE_EVENT = 'crestflow:routechange';
@@ -98,9 +99,13 @@ export const OnboardingChatHost: React.FC<OnboardingChatHostProps> = ({ user }) 
     access.justStartedTrial ||
     !hasCompletedOnboarding;
 
+  const contextRoute = resolveGuideContextRoute(routeMatch, isAuthenticated);
+
   return (
     <OnboardingChatWidget
-      currentRoute={resolveGuideContextRoute(routeMatch, isAuthenticated)}
+      currentRoute={contextRoute}
+      activeTab={resolveCrestFlowTabLabel(contextRoute)}
+      userEmail={user?.email || ''}
       isAuthenticated={isAuthenticated}
       isTrialOrNew={isTrialOrNew}
     />

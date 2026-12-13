@@ -1,38 +1,12 @@
 import React, { useState } from 'react';
-import { X, Check, AlertCircle, RefreshCw, UserPlus } from 'lucide-react';
+import { X, Upload, Check, AlertCircle, RefreshCw, UserPlus } from 'lucide-react';
 import { db } from '../../firebase';
 import { doc, setDoc } from 'firebase/firestore';
-import { handleFirestoreError, OperationType } from '../../lib/firestoreError';
 
 interface AdminSyncAuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSynced: () => void;
-}
-
-function sanitizeSyncUid(rawUid: string): string {
-  const cleaned = rawUid.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
-  return cleaned || `usr_${Math.random().toString(36).slice(2, 12)}`;
-}
-
-function buildSyncedProfilePayload(input: { uid: string; email: string; name?: string; photoURL?: string; createdAt?: number }) {
-  const uid = sanitizeSyncUid(input.uid);
-  const email = input.email.trim().toLowerCase().slice(0, 200);
-  const name = (input.name?.trim() || email.split('@')[0] || 'Freelancer').slice(0, 200);
-  const now = Date.now();
-  const payload: Record<string, unknown> = {
-    id: uid,
-    userId: uid,
-    name,
-    email,
-    isPublicProfile: true,
-    createdAt: Number.isFinite(input.createdAt) ? Number(input.createdAt) : now,
-    updatedAt: now,
-  };
-  if (typeof input.photoURL === 'string' && input.photoURL.trim()) {
-    payload.photoURL = input.photoURL.trim().slice(0, 2000);
-  }
-  return { uid, payload };
 }
 
 // Known Firebase Auth accounts from project console
@@ -50,8 +24,9 @@ const KNOWN_AUTH_USERS = [
 ];
 
 /**
- * AdminSyncAuthModal: Enables admins to sync Firebase Authentication accounts
- * into Cloud Firestore `profiles` documents.
+ * AdminSyncAuthModal: Enables the superadmin to sync accounts from Firebase Authentication
+ * (which are stored separately from Firestore) into Cloud Firestore `profiles` collection.
+ * Adheres strictly to GEMINI.md: flat, restrained SaaS aesthetic.
  */
 export default function AdminSyncAuthModal({ isOpen, onClose, onSynced }: AdminSyncAuthModalProps) {
   const [pasteData, setPasteData] = useState('');
@@ -59,96 +34,142 @@ export default function AdminSyncAuthModal({ isOpen, onClose, onSynced }: AdminS
   const [singleName, setSingleName] = useState('');
   const [singleUid, setSingleUid] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const reportSyncError = (prefix: string, err: unknown) => {
-    try { handleFirestoreError(err, OperationType.WRITE, 'profiles'); } catch { /* logged via handleFirestoreError */ }
-    setStatusMessage({ text: `${prefix}: ${err instanceof Error ? err.message : String(err)}`, isError: true });
-  };
-
+  // 1. One-click sync known auth accounts from console screenshot
   const handleSyncKnownUsers = async () => {
     setIsProcessing(true);
-    setStatusMessage({ text: 'Syncing known Firebase Auth users to Firestore...', isError: false });
+    setStatusMessage('Syncing known Firebase Auth users to Firestore...');
     try {
       let count = 0;
       for (const u of KNOWN_AUTH_USERS) {
-        const { uid, payload } = buildSyncedProfilePayload(u);
-        await setDoc(doc(db, 'profiles', uid), payload, { merge: true });
+        await setDoc(
+          doc(db, 'profiles', u.uid),
+          {
+            id: u.uid,
+            userId: u.uid,
+            name: u.name,
+            email: u.email,
+            isPublicProfile: true,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          },
+          { merge: true }
+        );
         count++;
       }
-      setStatusMessage({ text: `Successfully synced ${count} Firebase Auth accounts to Firestore.`, isError: false });
+      setStatusMessage(`Successfully synced ${count} Firebase Auth accounts to Firestore.`);
       onSynced();
-    } catch (err: unknown) {
-      reportSyncError('Sync error', err);
+    } catch (err: any) {
+      setStatusMessage(`Sync error: ${err?.message || err}`);
     } finally {
       setIsProcessing(false);
     }
   };
 
+  // 2. Parse pasted JSON or CSV from Firebase Console Export (Users -> 3 dots -> Export users)
   const handleImportPasted = async () => {
     if (!pasteData.trim()) return;
     setIsProcessing(true);
-    setStatusMessage({ text: 'Parsing and importing accounts...', isError: false });
+    setStatusMessage('Parsing and importing accounts...');
     try {
       let imported = 0;
       const text = pasteData.trim();
+
+      // Check if JSON
       if (text.startsWith('[') || text.startsWith('{')) {
         const parsed = JSON.parse(text);
         const list = Array.isArray(parsed) ? parsed : parsed.users || [];
         for (const item of list) {
-          const rawUid = String(item.localId || item.uid || item.id || '');
-          const email = String(item.email || '').trim();
-          if (rawUid && email.length >= 3 && email.includes('@')) {
-            const { uid, payload } = buildSyncedProfilePayload({
-              uid: rawUid, email, name: item.displayName, photoURL: item.photoUrl,
-              createdAt: item.createdAt ? Number(item.createdAt) : undefined,
-            });
-            await setDoc(doc(db, 'profiles', uid), payload, { merge: true });
+          const uid = item.localId || item.uid || item.id;
+          const email = item.email;
+          if (uid && email) {
+            await setDoc(
+              doc(db, 'profiles', uid),
+              {
+                id: uid,
+                userId: uid,
+                name: item.displayName || email.split('@')[0],
+                email,
+                photoURL: item.photoUrl || '',
+                isPublicProfile: true,
+                createdAt: item.createdAt ? Number(item.createdAt) : Date.now(),
+                updatedAt: Date.now(),
+              },
+              { merge: true }
+            );
             imported++;
           }
         }
       } else {
-        for (const line of text.split('\n')) {
+        // Assume CSV or plain lines (UID, Email or Email, UID or just emails)
+        const lines = text.split('\n');
+        for (const line of lines) {
           const parts = line.split(/[,\t]/).map((p) => p.trim().replace(/^"|"$/g, ''));
           if (parts.length >= 2) {
             const [p1, p2, p3] = parts;
-            const rawUid = p1.length > 20 ? p1 : p2.length > 20 ? p2 : '';
+            const uid = p1.length > 20 ? p1 : p2.length > 20 ? p2 : `usr_${Math.random().toString(36).slice(2, 10)}`;
             const email = p1.includes('@') ? p1 : p2.includes('@') ? p2 : '';
-            if (email.length >= 3) {
-              const { uid, payload } = buildSyncedProfilePayload({ uid: rawUid, email, name: p3 });
-              await setDoc(doc(db, 'profiles', uid), payload, { merge: true });
+            const name = p3 || (email ? email.split('@')[0] : 'Freelancer');
+            if (email) {
+              await setDoc(
+                doc(db, 'profiles', uid),
+                {
+                  id: uid,
+                  userId: uid,
+                  name,
+                  email,
+                  isPublicProfile: true,
+                  createdAt: Date.now(),
+                  updatedAt: Date.now(),
+                },
+                { merge: true }
+              );
               imported++;
             }
           }
         }
       }
-      setStatusMessage({ text: `Successfully imported ${imported} accounts into Firestore.`, isError: false });
+
+      setStatusMessage(`Successfully imported ${imported} accounts into Firestore.`);
       setPasteData('');
       onSynced();
-    } catch (err: unknown) {
-      reportSyncError('Import error', err);
+    } catch (err: any) {
+      setStatusMessage(`Import error: ${err?.message || err}`);
     } finally {
       setIsProcessing(false);
     }
   };
 
+  // 3. Add single user manually
   const handleAddSingle = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmedEmail = singleEmail.trim();
-    if (trimmedEmail.length < 3 || !trimmedEmail.includes('@')) return;
+    if (!singleEmail.trim()) return;
     setIsProcessing(true);
     try {
-      const { uid, payload } = buildSyncedProfilePayload({ uid: singleUid, email: trimmedEmail, name: singleName });
-      await setDoc(doc(db, 'profiles', uid), payload, { merge: true });
-      setStatusMessage({ text: `Added user ${trimmedEmail} to Firestore.`, isError: false });
+      const uid = singleUid.trim() || `usr_${Math.random().toString(36).slice(2, 12)}`;
+      await setDoc(
+        doc(db, 'profiles', uid),
+        {
+          id: uid,
+          userId: uid,
+          name: singleName.trim() || singleEmail.split('@')[0],
+          email: singleEmail.trim().toLowerCase(),
+          isPublicProfile: true,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        },
+        { merge: true }
+      );
+      setStatusMessage(`Added user ${singleEmail} to Firestore.`);
       setSingleEmail('');
       setSingleName('');
       setSingleUid('');
       onSynced();
-    } catch (err: unknown) {
-      reportSyncError('Error adding user', err);
+    } catch (err: any) {
+      setStatusMessage(`Error adding user: ${err?.message || err}`);
     } finally {
       setIsProcessing(false);
     }
@@ -181,20 +202,9 @@ export default function AdminSyncAuthModal({ isOpen, onClose, onSynced }: AdminS
         <div className="p-5 space-y-6 overflow-y-auto text-xs">
           {/* Status Message */}
           {statusMessage && (
-            <div
-              role="status"
-              className={`p-3 bg-bg-surface border rounded-lg font-medium flex items-center gap-2 ${
-                statusMessage.isError
-                  ? 'border-input-border-error text-accent-critical'
-                  : 'border-border-default text-text-primary'
-              }`}
-            >
-              {statusMessage.isError ? (
-                <AlertCircle className="w-4 h-4 text-accent-critical shrink-0" />
-              ) : (
-                <Check className="w-4 h-4 text-text-primary shrink-0" />
-              )}
-              <span>{statusMessage.text}</span>
+            <div className="p-3 bg-bg-surface border border-border-default rounded-lg text-text-primary font-medium flex items-center gap-2">
+              <Check className="w-4 h-4 text-accent-critical-critical shrink-0" />
+              <span>{statusMessage}</span>
             </div>
           )}
 
@@ -222,7 +232,7 @@ export default function AdminSyncAuthModal({ isOpen, onClose, onSynced }: AdminS
               Import from Firebase Console Export (JSON or CSV)
             </div>
             <p className="text-text-secondary leading-relaxed">
-              In Firebase Console &rarr; Authentication &rarr; Users &rarr; click the three dots (&#8942;) menu &rarr; <strong>Export users</strong>. Paste the downloaded JSON or CSV below:
+              In Firebase Console $\rightarrow$ Authentication $\rightarrow$ Users $\rightarrow$ click the three dots (`⋮`) menu $\rightarrow$ <strong>Export users</strong>. Paste the downloaded JSON or CSV below:
             </p>
             <textarea
               rows={4}

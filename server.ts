@@ -6,10 +6,14 @@
 
 import express from 'express';
 import type { Request, Response } from 'express';
+import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, type GenerateContentResponse } from '@google/genai';
+import { handleGuideChatRequest } from './server/guideChatHandler.ts';
+import { attachLiveChatWebSocket } from './server/liveChatHub.ts';
+import { renderDevConsoleHtml } from './crestflow-bot-worker/src/devConsoleHtml.ts';
 import {
   ONBOARDING_CHAT_MODEL,
   ONBOARDING_CHAT_FALLBACK_MODEL,
@@ -255,36 +259,29 @@ async function startServer(): Promise<void> {
   loadLocalEnvFiles();
   const port = resolveListenPort();
   const app = express();
-
+  app.get('/api/health', (_req, res) => { res.status(200).json({ ok: true }); });
+  app.post('/api/chat', express.json({ limit: '2mb' }), handleGuideChatRequest);
   app.use(express.json({ limit: '64kb' }));
-  app.get('/api/health', (_req, res) => {
-    res.status(200).json({ ok: true });
-  });
   app.post('/api/onboarding-chat', handleOnboardingChat);
-  app.use('/api', (_req, res) => {
-    res.status(404).json({ error: 'API endpoint not found on local preview server.' });
-  });
+  app.get('/dev-console', (_req, res) => { res.status(200).type('html').send(renderDevConsoleHtml()); });
+  app.use('/api', (_req, res) => { res.status(404).json({ error: 'API endpoint not found on local preview server.' }); });
 
   if (process.env.NODE_ENV === 'production') {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
     app.use((req, res, next) => {
-      if (req.method !== 'GET' || req.path.startsWith('/api/')) {
-        next();
-        return;
-      }
+      if (req.method !== 'GET' || req.path.startsWith('/api/')) { next(); return; }
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
     const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
+    const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
     app.use(vite.middlewares);
   }
 
-  app.listen(port, '0.0.0.0', () => {
+  const httpServer = http.createServer(app);
+  attachLiveChatWebSocket(httpServer);
+  httpServer.listen(port, '0.0.0.0', () => {
     console.log(`[CrestFlow Server] Listening on http://0.0.0.0:${port}`);
   });
 }

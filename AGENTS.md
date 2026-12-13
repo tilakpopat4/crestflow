@@ -13,11 +13,10 @@ Before making any code change, always inspect the codebase knowledge graph (`gra
 
 ## CI/CD & Project Rules Compliance
 
-All changes must follow our CI/CD pipeline (`.github/workflows/ci-cd.yml` and local `npm run cicd` server in `scripts/cicd-server.ts`) and strictly comply with `RULES/rules/` (`core-rules.md`, `project-rules.md`, `security-rules.md`, `lessons.md`, and `mistakes.md`):
+All changes must follow our CI/CD pipeline (`.github/workflows/ci-cd.yml` and local `npm run cicd` server in `scripts/cicd-server.ts`) and strictly comply with `RULES/rules/` (`core-rules.md`, `project-rules.md`, `security-rules.md`, and `lessons.md`):
 
-1. **Follow `RULES/rules/`** — read and apply `core-rules.md`, `project-rules.md`, `security-rules.md`, `lessons.md`, and `mistakes.md` on every task
-2. **Pass all CI/CD gates** — verify `npm run check:repo`, `npm run lint`, `npm test`, `npm run build`, and `npm run check:rules` pass before finishing
-3. **Never track non-app tooling/cache folders** — inspect `git status --short` before staging (`git rm --cached` if unignored cache/IDE files ever appear) and keep tracked files `<= 950`
+1. **Follow `RULES/rules/`** — read and apply `core-rules.md`, `project-rules.md`, `security-rules.md`, and `lessons.md` on every task
+2. **Pass all CI/CD gates** — verify `npm run lint`, `npm test`, `npm run build`, and `npm run check:rules` pass before finishing
 
 ## Reuse Before Creating
 

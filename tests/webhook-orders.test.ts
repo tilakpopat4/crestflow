@@ -100,7 +100,7 @@ describe('Razorpay Fallback Order Webhooks (TEST Mode Verification)', () => {
     assert.strictEqual(saved.checkoutMode, 'order');
   });
 
-  it('2. payment.captured: rejects legacy ₹1 fee orders and activates paid ₹1,109 yearly orders', async () => {
+  it('2. payment.captured: rejects legacy ₹1 fee orders and activates paid ₹699 yearly orders', async () => {
     const legacyBody = JSON.stringify({
       event: 'payment.captured',
       event_id: 'evt_legacy_1rs',
@@ -136,10 +136,10 @@ describe('Razorpay Fallback Order Webhooks (TEST Mode Verification)', () => {
       payload: {
         payment: {
           entity: {
-            id: 'pay_yearly_1109',
-            order_id: 'order_yearly_1109',
+            id: 'pay_yearly_699',
+            order_id: 'order_yearly_699',
             status: 'captured',
-            amount: 110900,
+            amount: 69900,
             notes: { uid: 'usr_yearly_buyer', planKey: 'yearly', userEmail: 'yearly@crestflow.dev' },
           },
         },

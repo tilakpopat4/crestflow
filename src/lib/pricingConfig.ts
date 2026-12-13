@@ -76,31 +76,14 @@ export function mergePricingConfig(raw?: Partial<PricingWallConfig> | null): Pri
       : [];
 
     const parsedPrice = Number(inc.price);
-    const parsedOriginalPrice = Number(inc.originalPrice);
     const parsedDays = Number(inc.durationDays);
     const parsedMonthlyEq = Number(inc.monthlyEquivalent);
-    const isStaleLegacyPlanPrice =
-      (defPlan.id === 'monthly' && parsedPrice === 79 && parsedOriginalPrice === 149) ||
-      (defPlan.id === 'quarterly' && parsedPrice === 199) ||
-      (defPlan.id === 'yearly' && (parsedPrice === 699 || (parsedPrice === 1109 && parsedOriginalPrice === 1799)));
-
-    if (isStaleLegacyPlanPrice) {
-      return { ...defPlan, features: [...defPlan.features] };
-    }
-
-    const nextPrice = isTrial ? 0 : (Number.isFinite(parsedPrice) && parsedPrice > 1 ? parsedPrice : defPlan.price);
-    const nextOriginalPrice = isTrial
-      ? undefined
-      : Number.isFinite(parsedOriginalPrice) && parsedOriginalPrice > nextPrice
-        ? parsedOriginalPrice
-        : defPlan.originalPrice;
 
     return {
       ...defPlan,
       name: typeof inc.name === 'string' && inc.name.trim() ? inc.name.trim() : defPlan.name,
       tabLabel: typeof inc.tabLabel === 'string' && inc.tabLabel.trim() ? inc.tabLabel.trim() : defPlan.tabLabel,
-      price: nextPrice,
-      originalPrice: nextOriginalPrice,
+      price: isTrial ? 0 : (Number.isFinite(parsedPrice) && parsedPrice > 1 ? parsedPrice : defPlan.price),
       interval: typeof inc.interval === 'string' && inc.interval.trim() ? inc.interval.trim() : defPlan.interval,
       durationDays: Number.isFinite(parsedDays) && parsedDays > 0 ? parsedDays : defPlan.durationDays,
       periodLabel: typeof inc.periodLabel === 'string' && inc.periodLabel.trim() ? inc.periodLabel.trim() : defPlan.periodLabel,
@@ -165,7 +148,7 @@ export async function savePricingConfig(config: PricingWallConfig): Promise<Pric
   const token = await user.getIdToken();
   const normalized = mergePricingConfig(config);
 
-  const res = await fetch('/api/admin/settings', {
+  const res = await fetch('/api/admin/update-settings', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

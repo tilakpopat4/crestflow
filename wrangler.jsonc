@@ -45,7 +45,6 @@
 	},
 	"vars": {
 		"BASE_URL": "https://crestflow.space",
-		"ADMIN_URL": "https://admin.crestflow.space",
 		"FIREBASE_PROJECT_ID": "crestflow-92e2b",
 		"CLOUDFLARE_AI_LORA_BASE_MODEL": "@cf/google/gemma-2b-it-lora",
 		"CLOUDFLARE_AI_LORA_ID": "",

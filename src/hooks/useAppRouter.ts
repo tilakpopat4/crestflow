@@ -7,7 +7,7 @@ export function useAppRouter() {
     if (typeof window === 'undefined') {
       return { route: 'dashboard', path: '/dashboard', params: {} };
     }
-    return resolveRoute(window.location.pathname, window.location.search, window.location.hostname);
+    return resolveRoute(window.location.pathname, window.location.search);
   });
 
   // Keep state in sync with browser navigation (back/forward, direct URL changes)
@@ -16,7 +16,7 @@ export function useAppRouter() {
     initStrictScrollTopPolicy();
 
     const handleLocationChange = () => {
-      const match = resolveRoute(window.location.pathname, window.location.search, window.location.hostname);
+      const match = resolveRoute(window.location.pathname, window.location.search);
       setRouteMatch(match);
       scheduleScrollReset();
     };
@@ -56,7 +56,7 @@ export function useAppRouter() {
       window.history.pushState({}, '', targetPath);
     }
 
-    const nextMatch = resolveRoute(window.location.pathname, window.location.search, window.location.hostname);
+    const nextMatch = resolveRoute(window.location.pathname, window.location.search);
     setRouteMatch(nextMatch);
     scheduleScrollReset();
     window.dispatchEvent(new Event('crestflow:routechange'));

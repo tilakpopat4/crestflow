@@ -91,7 +91,7 @@ export default function UserSubscriptionRow({
           </div>
         ) : isLifetime ? (
           <div className="inline-flex items-center gap-1.5 text-sm font-medium text-text-primary">
-            <span className="w-2 h-2 rounded-full bg-badge-paid-bg" />
+            <span className="w-2 h-2 rounded-full bg-bg-surface-raised" />
             <span>Lifetime Pro</span>
           </div>
         ) : isSubActive ? (
@@ -107,7 +107,7 @@ export default function UserSubscriptionRow({
         )}
       </td>
       <td className="p-4 text-text-secondary text-xs font-medium">
-        {isLifetime ? 'Lifetime' : expiryDate ? expiryDate.toLocaleDateString() : '—'}
+        {expiryDate ? expiryDate.toLocaleDateString() : '—'}
       </td>
       <td className="p-4 text-right">
         <div className="inline-flex items-center gap-1.5">

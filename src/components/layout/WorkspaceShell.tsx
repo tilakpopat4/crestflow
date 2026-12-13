@@ -1,4 +1,4 @@
-import { Suspense, useRef } from 'react';
+import { Suspense } from 'react';
 import { User } from 'firebase/auth';
 import Sidebar from '../Sidebar';
 import GlobalHeader from '../GlobalHeader';
@@ -7,7 +7,6 @@ import { MembershipBanner } from '../subscription/MembershipBanner';
 import { AppRouterView } from './AppRouterView';
 import { PwaInstallPrompt } from '../pwa/PwaInstallPrompt';
 import { OnboardingChatHost } from '../chat/OnboardingChatHost';
-import { useGsapScrollSmoother } from '../../hooks/useGsapScrollSmoother';
 import { lazyWithRetry } from '../../lib/lazyWithRetry';
 import { AppRoute } from '../../lib/router';
 import { SubscriptionState } from '../../hooks/useSubscription';
@@ -69,13 +68,8 @@ export function WorkspaceShell({
   closeAnniversaryModal,
   journey,
 }: WorkspaceShellProps) {
-  const wrapperRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  useGsapScrollSmoother(wrapperRef, contentRef, { smooth: 0.55, resetKey: currentRoute });
-
   return (
-    <div className="flex flex-col min-h-[100dvh] w-full bg-bg-app text-text-primary overflow-x-clip font-sans relative">
+    <div className="flex flex-col h-[100dvh] max-h-[100dvh] w-full bg-bg-app text-text-primary overflow-hidden font-sans relative">
       <SidebarSwipeReveal isCollapsed={isSidebarCollapsed} onExpand={expandSidebar} />
 
       <Sidebar
@@ -92,63 +86,52 @@ export function WorkspaceShell({
         onCollapse={toggleSidebar}
       />
 
-      <main
-        id="smooth-wrapper"
-        ref={wrapperRef}
-        data-scroll-root="true"
-        className="flex-1 w-full min-h-[100dvh] bg-bg-app overflow-x-clip relative"
-      >
-        <div
-          id="smooth-content"
-          ref={contentRef}
-          className="flex flex-col min-h-[100dvh] w-full bg-bg-app"
-        >
-          <GlobalHeader
-            user={user}
-            activeTab={activeNavTab}
-            setActiveTab={handleTabSelect}
-            onSearchSelect={(type, id, query) => {
-              if (query !== undefined) setGlobalSearchQuery(query);
-              if (type === 'client') {
-                setSelectedClientIdFromSearch(id);
-                navigate('clients', { id });
-              } else if (type === 'work') {
-                navigate('work');
-              } else if (type === 'invoice') {
-                navigate('invoices');
-              }
-            }}
-            globalQuery={globalSearchQuery}
-            setGlobalQuery={setGlobalSearchQuery}
-            profile={profile}
-            onEditProfile={() => navigate('profile')}
-            onOpenAnniversaryModal={openAnniversaryModal}
-            onLogout={handleLogout}
-            subscriptionState={subscriptionState}
-            onOpenSubscriptionModal={openUpgrade}
-            onNavigateToPricing={() => navigate('pricing')}
-            isSidebarCollapsed={isSidebarCollapsed}
-            onToggleSidebar={toggleSidebar}
-          />
+      <main data-scroll-root="true" className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto overflow-x-hidden relative bg-bg-app">
+        <GlobalHeader
+          user={user}
+          activeTab={activeNavTab}
+          setActiveTab={handleTabSelect}
+          onSearchSelect={(type, id, query) => {
+            if (query !== undefined) setGlobalSearchQuery(query);
+            if (type === 'client') {
+              setSelectedClientIdFromSearch(id);
+              navigate('clients', { id });
+            } else if (type === 'work') {
+              navigate('work');
+            } else if (type === 'invoice') {
+              navigate('invoices');
+            }
+          }}
+          globalQuery={globalSearchQuery}
+          setGlobalQuery={setGlobalSearchQuery}
+          profile={profile}
+          onEditProfile={() => navigate('profile')}
+          onOpenAnniversaryModal={openAnniversaryModal}
+          onLogout={handleLogout}
+          subscriptionState={subscriptionState}
+          onOpenSubscriptionModal={openUpgrade}
+          onNavigateToPricing={() => navigate('pricing')}
+          isSidebarCollapsed={isSidebarCollapsed}
+          onToggleSidebar={toggleSidebar}
+        />
 
-          <MembershipBanner
-            subscriptionState={subscriptionState}
-            profile={profile}
-            onOpenPricing={() => navigate('pricing')}
-            onOpenBilling={() => navigate('billing')}
-          />
-          <AppRouterView
-            currentRoute={currentRoute}
-            user={user}
-            profile={profile}
-            subscriptionState={subscriptionState}
-            globalSearchQuery={globalSearchQuery}
-            selectedClientId={selectedClientId}
-            onNavigate={(r) => navigate(r)}
-            onSaveProfile={handleSaveProfile}
-            onOpenSubscriptionModal={openUpgrade}
-          />
-        </div>
+        <MembershipBanner
+          subscriptionState={subscriptionState}
+          profile={profile}
+          onOpenPricing={() => navigate('pricing')}
+          onOpenBilling={() => navigate('billing')}
+        />
+        <AppRouterView
+          currentRoute={currentRoute}
+          user={user}
+          profile={profile}
+          subscriptionState={subscriptionState}
+          globalSearchQuery={globalSearchQuery}
+          selectedClientId={selectedClientId}
+          onNavigate={(r) => navigate(r)}
+          onSaveProfile={handleSaveProfile}
+          onOpenSubscriptionModal={openUpgrade}
+        />
       </main>
       {user && isAnniversaryModalOpen && (
         <Suspense fallback={null}>

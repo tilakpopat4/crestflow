@@ -5,7 +5,6 @@ import {
   injectPersonalizedOnboardingMeta,
 } from './onboardingMeta';
 import { injectPublicRouteHtml } from './publicSeoHtml';
-import { isAdminHostContext, isDedicatedAdminHostname } from '../src/shared/adminHost';
 
 const CSP_REPORT_ONLY_DEFAULT = false;
 
@@ -45,6 +44,8 @@ export function isKnownAppRoute(pathname: string): boolean {
     '/plans',
     '/billing',
     '/subscription',
+    '/admin',
+    '/sitemap',
     '/privacy',
     '/privacy-policy',
     '/terms',
@@ -73,14 +74,6 @@ export function isKnownAppRoute(pathname: string): boolean {
 
 export async function handleStaticAsset(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-  const cleanPathRaw = url.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-  const isDedicatedAdmin = isDedicatedAdminHostname(url.hostname);
-  const isAdminHost = isAdminHostContext(url.hostname, url.search);
-
-  if (isDedicatedAdmin && (cleanPathRaw === '/admin' || cleanPathRaw === '/sitemap' || cleanPathRaw === '/login' || cleanPathRaw === '/signin')) {
-    return Response.redirect(`${url.origin}/`, 302);
-  }
-
   const response = await env.ASSETS.fetch(request);
 
   if (url.pathname === '/sw.js') {
@@ -141,23 +134,8 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
     const useReportOnly = CSP_REPORT_ONLY_DEFAULT || env.CSP_REPORT_ONLY === 'true' || env.CSP_REPORT_ONLY === '1';
     headers.set(useReportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', csp);
 
-    if (isAdminHost) {
-      headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
-      try {
-        const rawHtml = await response.text();
-        const adminHtml = rawHtml
-          .replace(/<title>[\s\S]*?<\/title>/i, '<title>Admin Console | CrestFlow</title>')
-          .replace(/<meta\s+name=["']robots["'][^>]*>/i, '<meta name="robots" content="noindex, nofollow, noarchive" />');
-        headers.set('Content-Type', 'text/html; charset=utf-8');
-        return new Response(adminHtml, { status: 200, statusText: 'OK', headers });
-      } catch {
-        return new Response(response.body, { status: 200, statusText: 'OK', headers });
-      }
-    }
-
     const isKnown = isKnownAppRoute(url.pathname);
     if (!isKnown) {
-      headers.set('X-Robots-Tag', 'noindex, nofollow');
       return new Response(response.body, {
         status: 404,
         statusText: 'Not Found',

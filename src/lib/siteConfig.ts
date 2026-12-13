@@ -1,8 +1,5 @@
-import { ADMIN_APP_URL, MAIN_APP_URL } from '../shared/adminHost';
-
 /**
  * Centralized site configuration.
- * Points to the official CrestFlow custom domain and standalone Admin subdomain.
+ * Points to the official CrestFlow custom domain.
  */
-export const SITE_URL = MAIN_APP_URL;
-export const ADMIN_URL = ADMIN_APP_URL;
+export const SITE_URL = 'https://crestflow.space';

@@ -2,7 +2,6 @@
  * Canonical route definitions and path resolution for CrestFlow multi-page architecture.
  */
 import { validatePortfolioUsername } from '../shared/portfolioValidation';
-import { isAdminHostContext } from '../shared/adminHost';
 
 export type AppRoute =
   | 'dashboard'
@@ -15,6 +14,7 @@ export type AppRoute =
   | 'profile'
   | 'pricing'
   | 'billing'
+  | 'pricing'
   | 'admin'
   | 'privacy'
   | 'terms'
@@ -43,7 +43,7 @@ export const ROUTE_PATHS: Record<AppRoute, string> = {
   profile: '/profile',
   pricing: '/pricing',
   billing: '/billing',
-  admin: '/',
+  admin: '/admin',
   privacy: '/privacy',
   terms: '/terms',
   refund: '/refund',
@@ -55,10 +55,9 @@ export const ROUTE_PATHS: Record<AppRoute, string> = {
 };
 
 /**
- * Resolves the canonical AppRoute from the current pathname, search parameters, and hostname.
- * Admin Panel is strictly bound to the standalone admin subdomain (or `?host=admin` on dev/preview hosts).
+ * Resolves the canonical AppRoute from the current pathname and search parameters.
  */
-export function resolveRoute(pathname: string, search: string = '', hostname?: string): RouteMatch {
+export function resolveRoute(pathname: string, search: string = ''): RouteMatch {
   const rawPath = pathname.replace(/\/+$/, '') || '/';
   const cleanPath = rawPath.toLowerCase();
   const searchParams = new URLSearchParams(search);
@@ -66,17 +65,6 @@ export function resolveRoute(pathname: string, search: string = '', hostname?: s
   searchParams.forEach((val, key) => {
     params[key] = val;
   });
-
-  const effectiveHost =
-    hostname !== undefined
-      ? hostname
-      : typeof window !== 'undefined' && window.location
-        ? window.location.hostname
-        : '';
-
-  if (isAdminHostContext(effectiveHost, search)) {
-    return { route: 'admin', path: '/', params };
-  }
 
   // Check special URL modes first
   if (searchParams.get('feedback') === 'true') {
@@ -150,6 +138,10 @@ export function resolveRoute(pathname: string, search: string = '', hostname?: s
     case '/subscription':
       return { route: 'billing', path: '/billing', params };
 
+    case '/admin':
+    case '/sitemap':
+      return { route: 'admin', path: '/admin', params };
+
     case '/privacy':
       return { route: 'privacy', path: '/privacy', params };
 
@@ -193,8 +185,10 @@ export function resolveRoute(pathname: string, search: string = '', hostname?: s
     default:
       // Fallback: check hash routes for backwards compatibility
       const hash = (typeof window !== 'undefined' ? window.location.hash : '').toLowerCase();
+      if (hash.includes('admin') || hash.includes('sitemap')) return { route: 'admin', path: '/admin', params };
       if (hash.includes('pricing') || hash.includes('plans')) return { route: 'pricing', path: '/pricing', params };
       if (hash.includes('billing') || hash.includes('subscription')) return { route: 'billing', path: '/billing', params };
+      if (hash.includes('pricing') || hash.includes('plans')) return { route: 'pricing', path: '/pricing', params };
       if (hash.includes('privacy')) return { route: 'privacy', path: '/privacy', params };
       if (hash.includes('terms')) return { route: 'terms', path: '/terms', params };
       if (hash.includes('contact')) return { route: 'contact', path: '/contact', params };

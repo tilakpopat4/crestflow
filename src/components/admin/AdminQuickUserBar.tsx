@@ -1,12 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search, UserCheck, UserMinus, ShieldBan, ShieldCheck, Copy, Eye, Check } from 'lucide-react';
 import { AdminUserUnified } from '../../hooks/useAdminUsersAndHistory';
-import {
-  executeAdminEntitlementGrant,
-  executeAdminEntitlementRevoke,
-  executeToggleBlockUser,
-  executeToggleWhitelist,
-} from '../../lib/adminExecutionService';
+import { executeToggleBlockUser, executeToggleWhitelist } from '../../lib/adminExecutionService';
 
 interface AdminQuickUserBarProps {
   users: AdminUserUnified[];
@@ -56,17 +51,10 @@ export default function AdminQuickUserBar({
     setBusyKey(key);
     try {
       await executeToggleWhitelist(user.email, !currentlyVip);
-      if (user.id && user.id !== 'unknown') {
-        if (!currentlyVip) {
-          await executeAdminEntitlementGrant(user.id, user.name || user.email, true);
-        } else if (user.subscription_plan === 'lifetime') {
-          await executeAdminEntitlementRevoke(user.id, user.name || user.email);
-        }
-      }
       onNotify(
         currentlyVip
-          ? `Revoked VIP lifetime access for ${user.email}.`
-          : `Granted VIP Lifetime Pro access to ${user.email}.`,
+          ? `Revoked VIP whitelist for ${user.email}.`
+          : `Granted VIP whitelist access to ${user.email}.`,
         'success',
       );
       onRefresh();

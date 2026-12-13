@@ -55,7 +55,6 @@ export interface Env {
   UPLOADTHING_TOKEN?: string;
   LICENSE_ED25519_PRIVATE_KEY?: string;
   BASE_URL?: string;
-  ADMIN_URL?: string;
   CRON_SECRET?: string;
 
   RAZORPAY_KEY_ID: string;

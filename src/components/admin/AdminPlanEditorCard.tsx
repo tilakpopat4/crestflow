@@ -95,37 +95,22 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
             type="text"
             value={plan.savingsBadge || ''}
             onChange={(e) => updateField('savingsBadge', e.target.value)}
-            placeholder="e.g. Biggest Discount or 100% Free"
+            placeholder="e.g. Save 16% or 100% Free"
             className={inputClass}
           />
         </div>
       </div>
 
       {/* Row 2: Pricing & Billing Interval */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div>
-          <label className="block text-xs font-medium text-text-secondary mb-1">Selling Price (₹)</label>
+          <label className="block text-xs font-medium text-text-secondary mb-1">Price (₹ INR)</label>
           <input
             type="number"
             min={0}
             disabled={isTrial}
             value={isTrial ? 0 : plan.price}
             onChange={(e) => updateField('price', Math.max(0, Number(e.target.value) || 0))}
-            className={`${inputClass} ${isTrial ? ' cursor-not-allowed' : ''}`}
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-text-secondary mb-1">Stroked Price (₹)</label>
-          <input
-            type="number"
-            min={0}
-            disabled={isTrial}
-            value={isTrial ? '' : (plan.originalPrice ?? '')}
-            onChange={(e) => {
-              const val = Number(e.target.value);
-              updateField('originalPrice', Number.isFinite(val) && val > 0 ? val : undefined);
-            }}
-            placeholder="e.g. 109"
             className={`${inputClass} ${isTrial ? ' cursor-not-allowed' : ''}`}
           />
         </div>
@@ -140,7 +125,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-text-secondary mb-1">Monthly Equiv. (₹)</label>
+          <label className="block text-xs font-medium text-text-secondary mb-1">Monthly Equivalent (₹)</label>
           <input
             type="number"
             min={0}
@@ -151,7 +136,7 @@ export default function AdminPlanEditorCard({ plan, onChange }: AdminPlanEditorC
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-text-secondary mb-1">Billing Interval</label>
+          <label className="block text-xs font-medium text-text-secondary mb-1">Billing Interval Text</label>
           <input
             type="text"
             value={plan.interval}

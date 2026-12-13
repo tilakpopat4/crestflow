@@ -7,7 +7,6 @@ import {
   resolveFirestoreDatabaseId,
 } from '../firestore';
 import { validatePortfolioUsername } from '../../src/shared/portfolioValidation';
-import { isDedicatedAdminHostname } from '../../src/shared/adminHost';
 
 const SITEMAP_LASTMOD = '2026-12-09';
 
@@ -91,28 +90,6 @@ async function fetchIndexablePortfolioEntries(baseUrl: string, env?: Env): Promi
  * Serves SEO crawler files (/robots.txt, /sitemap.xml, /llms.txt) directly with proper headers.
  */
 export async function handleSeoRoutes(url: URL, baseUrl: string, env?: Env): Promise<Response | null> {
-  if (isDedicatedAdminHostname(url.hostname)) {
-    if (url.pathname === '/robots.txt') {
-      return new Response('User-agent: *\nDisallow: /\n', {
-        headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'Cache-Control': 'public, max-age=86400',
-          'X-Robots-Tag': 'noindex, nofollow, noarchive',
-        },
-      });
-    }
-    if (url.pathname === '/sitemap.xml' || url.pathname === '/llms.txt') {
-      return new Response('Not Found', {
-        status: 404,
-        headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'X-Robots-Tag': 'noindex, nofollow, noarchive',
-        },
-      });
-    }
-    return null;
-  }
-
   const origin = baseUrl.replace(/\/+$/, '');
 
   if (url.pathname === '/robots.txt') {
@@ -170,7 +147,7 @@ Sitemap: ${origin}/sitemap.xml
 
 ## Pricing
 - 7-Day Free Trial: INR 0 (no card required, no automatic charge)
-- Monthly: INR 79 1st month (28% off INR 109/mo) | Quarterly: INR 299/3 months (9% off INR 327) | Yearly: INR 1,109/year (15% off INR 1,308 · Save INR 199)
+- Monthly: INR 79/month | Quarterly: INR 199/quarter | Yearly: INR 699/year
 
 ## Public Pages
 - Home: ${origin}/
