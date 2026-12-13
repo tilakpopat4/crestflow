@@ -19,8 +19,8 @@ describe('Visual & Copy Fixes Verification Suite', () => {
     assert.ok(!sidebarContent.includes('<>CrestFlow<span'), 'Sidebar must not concatenate raw CrestFlowPro');
     assert.ok(!headerContent.includes('<>CrestFlow<span'), 'GlobalHeader must not concatenate raw CrestFlowPro');
 
-    // GlobalHeader renders CrestFlow Logo lockup; floating dock omits brand logos
-    assert.ok(headerContent.includes('<Logo') && headerContent.includes('CrestFlow'));
+    // GlobalHeader & floating dock omit left-pinned brand logos; brand lives on the Amex card
+    assert.ok(!headerContent.includes('<Logo') && headerContent.includes('Issue Invoice'));
     assert.ok(!sidebarContent.includes('BrandWordmark') && !sidebarContent.includes('BrandProLogo') && !sidebarContent.includes('CrestFlowGlassLogo'));
   });
 

@@ -1,4 +1,4 @@
-import React, { type CSSProperties } from "react";
+import React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Lock, LogOut, Plus } from "lucide-react";
 import { User } from "firebase/auth";
@@ -13,7 +13,7 @@ import { useGlobalHeaderSearch } from "../hooks/useGlobalHeaderSearch";
 import NotificationBellPopover from "./notifications/NotificationBellPopover";
 import JourneyStatusPopover from "./header/JourneyStatusPopover";
 import { ExpandableSearchPill } from "./header/ExpandableSearchPill";
-import Logo from "./Logo";
+import { SubscriptionHoverCard } from "./dashboard/SubscriptionHoverCard";
 import { useTrialEndingNotifier } from "../hooks/useTrialEndingNotifier";
 import { useViewportScale } from "../lib/viewportScale";
 import "./ui/bubble-dock-nav.css";
@@ -85,51 +85,12 @@ export default function GlobalHeader({
   };
 
   return (
-    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),0.65rem)] pb-1 transition-colors duration-150">
+    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),0.5rem)] pb-1 transition-colors duration-150">
       <div className="mx-auto w-full max-w-7xl px-4 md:px-8 flex items-center justify-between gap-3">
         <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
-          <button
-            type="button"
-            onClick={() => setActiveTab("dashboard")}
-            aria-label="CrestFlow dashboard"
-            style={{ "--logo-color": "#FFFFFF" } as CSSProperties}
-            className="inline-flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary rounded-xl"
-          >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#111111] shadow-[0_6px_16px_-6px_rgba(17,17,17,0.4)] transition-transform duration-200 group-hover:scale-105">
-              <Logo className="h-5 w-5" />
-            </span>
-            <span className="cf-dash-allo-heading text-lg tracking-[-0.02em] text-text-primary">
-              CrestFlow
-            </span>
-          </button>
-        </div>
-
-        <div className="pointer-events-auto flex items-center justify-end gap-2.5 shrink-0 min-w-0">
-          <ExpandableSearchPill
-            search={search}
-            clients={clients}
-            invoices={invoices}
-            globalQuery={globalQuery}
-            setGlobalQuery={setGlobalQuery}
-          />
-
-          <JourneyStatusPopover
-            journey={journey}
-            isOpen={search.showJourneyMenu}
-            onToggle={() => search.setShowJourneyMenu((v) => !v)}
-            onClose={() => search.setShowJourneyMenu(false)}
-            onEditProfile={onEditProfile}
-            onOpenAnniversaryModal={onOpenAnniversaryModal}
-            menuRef={search.journeyMenuRef}
-          />
-
-          <NotificationBellPopover
-            user={user}
-            clients={clients}
-            invoices={invoices}
-            workItems={workItems}
-            onNavigateToClients={() => setActiveTab("clients")}
-            onNavigateToPricing={onNavigateToPricing}
+          <SubscriptionHoverCard
+            memberName={profile?.name || user?.displayName}
+            onOpenPricing={onNavigateToPricing}
           />
 
           {activeTab !== "invoice" && (
@@ -151,6 +112,35 @@ export default function GlobalHeader({
               <span className="sm:hidden">Issue</span>
             </motion.button>
           )}
+        </div>
+
+        <div className="pointer-events-auto flex items-center justify-end gap-2.5 shrink-0 min-w-0">
+          <ExpandableSearchPill
+            search={search}
+            clients={clients}
+            invoices={invoices}
+            globalQuery={globalQuery}
+            setGlobalQuery={setGlobalQuery}
+          />
+
+          <NotificationBellPopover
+            user={user}
+            clients={clients}
+            invoices={invoices}
+            workItems={workItems}
+            onNavigateToClients={() => setActiveTab("clients")}
+            onNavigateToPricing={onNavigateToPricing}
+          />
+
+          <JourneyStatusPopover
+            journey={journey}
+            isOpen={search.showJourneyMenu}
+            onToggle={() => search.setShowJourneyMenu((v) => !v)}
+            onClose={() => search.setShowJourneyMenu(false)}
+            onEditProfile={onEditProfile}
+            onOpenAnniversaryModal={onOpenAnniversaryModal}
+            menuRef={search.journeyMenuRef}
+          />
 
           {onLogout && (
             <button
