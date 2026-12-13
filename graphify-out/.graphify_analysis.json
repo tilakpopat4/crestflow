@@ -9485,6 +9485,39 @@
   ],
   "surprises": [
     {
+      "source": "Task 4: Root Application Decomposition (`App.tsx`)",
+      "target": "useAppRouter()",
+      "source_files": [
+        ".planning/phases/05-multi-page-routing-and-profile-page/PLAN.md",
+        "src/hooks/useAppRouter.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "references",
+      "why": "inferred connection - not explicitly stated in source; crosses file types (code \u2194 doc); connects across different repos/directories; bridges separate communities; peripheral node `Task 4: Root Application Decomposition (`App.tsx`)` unexpectedly reaches hub `useAppRouter()`"
+    },
+    {
+      "source": "Atomic Leases & Worker Crash Recovery",
+      "target": "claimDueEmailJobs()",
+      "source_files": [
+        "docs/EMAIL_SYSTEM.md",
+        "worker/emailQueue.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "references",
+      "why": "inferred connection - not explicitly stated in source; crosses file types (code \u2194 doc); connects across different repos/directories; bridges separate communities; peripheral node `Atomic Leases & Worker Crash Recovery` unexpectedly reaches hub `claimDueEmailJobs()`"
+    },
+    {
+      "source": "Task 3: Monthly Billing Cycle Email Integration (`worker/routes/webhook.ts`)",
+      "target": "handleRazorpayWebhook()",
+      "source_files": [
+        ".planning/phases/06-automated-freelancer-email-notifications/PLAN.md",
+        "worker/routes/webhook.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "references",
+      "why": "inferred connection - not explicitly stated in source; crosses file types (code \u2194 doc); connects across different repos/directories; bridges separate communities; peripheral node `Task 3: Monthly Billing Cycle Email Integration (`worker/routes/webhook.ts`)` unexpectedly reaches hub `handleRazorpayWebhook()`"
+    },
+    {
       "source": "Use cn() for conditional classes",
       "target": "cn()",
       "source_files": [
@@ -9505,39 +9538,6 @@
       "confidence": "INFERRED",
       "relation": "references",
       "why": "inferred connection - not explicitly stated in source; crosses file types (code \u2194 doc); connects across different repos/directories; bridges separate communities; peripheral node `Styling & Tailwind \u2192 [styling.md](./rules/styling.md)` unexpectedly reaches hub `cn()`"
-    },
-    {
-      "source": "Use cn() for conditional classes",
-      "target": "cn()",
-      "source_files": [
-        ".codex/skills/shadcn/rules/styling.md",
-        "src/lib/utils.ts"
-      ],
-      "confidence": "INFERRED",
-      "relation": "references",
-      "why": "inferred connection - not explicitly stated in source; crosses file types (code \u2194 doc); connects across different repos/directories; bridges separate communities; peripheral node `Use cn() for conditional classes` unexpectedly reaches hub `cn()`"
-    },
-    {
-      "source": "Styling & Tailwind \u2192 [styling.md](./rules/styling.md)",
-      "target": "cn()",
-      "source_files": [
-        ".codex/skills/shadcn/SKILL.md",
-        "src/lib/utils.ts"
-      ],
-      "confidence": "INFERRED",
-      "relation": "references",
-      "why": "inferred connection - not explicitly stated in source; crosses file types (code \u2194 doc); connects across different repos/directories; bridges separate communities; peripheral node `Styling & Tailwind \u2192 [styling.md](./rules/styling.md)` unexpectedly reaches hub `cn()`"
-    },
-    {
-      "source": "Use cn() for conditional classes",
-      "target": "cn()",
-      "source_files": [
-        ".cursor/skills/shadcn/rules/styling.md",
-        "src/lib/utils.ts"
-      ],
-      "confidence": "INFERRED",
-      "relation": "references",
-      "why": "inferred connection - not explicitly stated in source; crosses file types (code \u2194 doc); connects across different repos/directories; bridges separate communities; peripheral node `Use cn() for conditional classes` unexpectedly reaches hub `cn()`"
     }
   ],
   "tokens": {

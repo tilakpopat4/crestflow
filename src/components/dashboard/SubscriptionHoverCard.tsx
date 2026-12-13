@@ -46,6 +46,7 @@ export function SubscriptionHoverCard({ memberName, onOpenPricing }: Subscriptio
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const ctx = gsap.context(() => {
+      const frame = el.querySelector('[data-card-frame]');
       const rings = el.querySelectorAll('[data-card-ring]');
       const emblem = el.querySelector('[data-card-emblem]');
       const chipSheen = el.querySelector('[data-card-chip-sheen]');
@@ -69,14 +70,15 @@ export function SubscriptionHoverCard({ memberName, onOpenPricing }: Subscriptio
       );
 
       gsap.fromTo(
-        rings,
-        { strokeDashoffset: 38, opacity: 0.4 },
-        { strokeDashoffset: 0, opacity: 0.9, duration: 0.95, stagger: 0.08, ease: 'power3.out' },
+        [frame, ...Array.from(rings)].filter(Boolean),
+        { strokeDashoffset: 32, opacity: 0.45 },
+        { strokeDashoffset: 0, opacity: 0.85, duration: 0.85, stagger: 0.06, ease: 'power3.out' },
       );
 
       const tl = gsap.timeline({ paused: true });
-      tl.to(emblem, { scale: 1.1, rotation: 8, opacity: 0.14, duration: 0.45, ease: 'power3.out' }, 0)
-        .to(rings, { scale: 1.03, rotation: -6, transformOrigin: '50% 50%', opacity: 1, duration: 0.45, ease: 'power3.out' }, 0)
+      tl.to(emblem, { scale: 1.04, opacity: 0.13, duration: 0.38, ease: 'power3.out' }, 0)
+        .to(frame, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 0)
+        .to(rings, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 0)
         .fromTo(chipSheen, { xPercent: -40 }, { xPercent: 320, duration: 0.72, ease: 'power2.inOut' }, 0.04);
 
       hoverTlRef.current = tl;
@@ -133,7 +135,7 @@ export function SubscriptionHoverCard({ memberName, onOpenPricing }: Subscriptio
               className="pointer-events-none absolute inset-0 w-full h-full"
             >
               <rect
-                data-card-ring
+                data-card-frame
                 x="10"
                 y="10"
                 width="360"

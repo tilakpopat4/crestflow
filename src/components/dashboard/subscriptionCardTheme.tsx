@@ -29,8 +29,8 @@ export function resolvePlanLabel(plan: string, state: string, isLifetime: boolea
 
 const BRUSHED_DARK_METAL = [
   'repeating-linear-gradient(96deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px)',
-  'linear-gradient(125deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.02) 22%, rgba(255,255,255,0.12) 44%, rgba(0,0,0,0.28) 64%, rgba(255,255,255,0.14) 84%, rgba(0,0,0,0.2) 100%)',
-  'conic-gradient(from 210deg at 30% 25%, #27272e, #0c0c10, #34343d, #111116, #27272e)',
+  'linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.02) 24%, rgba(255,255,255,0.11) 48%, rgba(0,0,0,0.28) 70%, rgba(255,255,255,0.13) 88%, rgba(0,0,0,0.2) 100%)',
+  'linear-gradient(132deg, #1b1b20 0%, #2a2a32 28%, #101014 55%, #25252d 82%, #121216 100%)',
 ].join(', ');
 
 const BRUSHED_PLATINUM_METAL = [
