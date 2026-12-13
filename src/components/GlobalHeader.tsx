@@ -85,7 +85,7 @@ export default function GlobalHeader({
   };
 
   return (
-    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),0.5rem)] pb-1 transition-colors duration-150">
+    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2 transition-colors duration-150">
       <div className="mx-auto w-full max-w-7xl px-4 md:px-8 flex items-center justify-between gap-3">
         <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
           <motion.button
@@ -96,10 +96,10 @@ export default function GlobalHeader({
             whileHover={reduced ? undefined : { y: -2, scale: 1.03 }}
             whileTap={reduced ? undefined : { scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="cf-top-bubble inline-flex h-11 sm:h-12 items-center gap-1.5 sm:gap-2.5 px-3.5 sm:px-5 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+            className="cf-top-logo-pill inline-flex h-12 sm:h-[3.5rem] items-center justify-center gap-2 sm:gap-2.5 px-4 sm:px-6 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
           >
-            <Logo className="h-[19px] sm:h-6 w-auto" />
-            <BrandWordmark className="h-[14px] sm:h-[20px]" />
+            <Logo className="h-[22px] sm:h-7 w-auto" />
+            <BrandWordmark className="h-[15px] sm:h-[21px]" />
           </motion.button>
         </div>
 
