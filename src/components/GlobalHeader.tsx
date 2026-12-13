@@ -1,4 +1,4 @@
-import React, { type CSSProperties } from "react";
+import React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Lock, LogOut, Plus } from "lucide-react";
 import { User } from "firebase/auth";
@@ -13,7 +13,7 @@ import { useGlobalHeaderSearch } from "../hooks/useGlobalHeaderSearch";
 import NotificationBellPopover from "./notifications/NotificationBellPopover";
 import JourneyStatusPopover from "./header/JourneyStatusPopover";
 import { ExpandableSearchPill } from "./header/ExpandableSearchPill";
-import Logo from "./Logo";
+import Logo, { BrandWordmark } from "./Logo";
 import { useTrialEndingNotifier } from "../hooks/useTrialEndingNotifier";
 import { useViewportScale } from "../lib/viewportScale";
 import "./ui/bubble-dock-nav.css";
@@ -92,15 +92,10 @@ export default function GlobalHeader({
             type="button"
             onClick={() => setActiveTab("dashboard")}
             aria-label="CrestFlow dashboard"
-            style={{ "--logo-color": "#FFFFFF" } as CSSProperties}
-            className="inline-flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary rounded-xl"
+            className="inline-flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary rounded-xl transition-transform duration-200 hover:scale-[1.02]"
           >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#111111] shadow-[0_6px_16px_-6px_rgba(17,17,17,0.4)] transition-transform duration-200 group-hover:scale-105">
-              <Logo className="h-5 w-5" />
-            </span>
-            <span className="cf-dash-allo-heading text-lg tracking-[-0.02em] text-text-primary">
-              CrestFlow
-            </span>
+            <Logo className="h-7 sm:h-8 w-auto" />
+            <BrandWordmark className="h-6 sm:h-7" />
           </button>
         </div>
 
