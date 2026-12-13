@@ -187,11 +187,16 @@ export function useAnimatedListEngine<T>({
 
     sync();
 
+    let resizeRaf = 0;
     const resizeObserver = new ResizeObserver(() => {
-      place(true);
-      updateFades();
-      measure();
-      reveal(false);
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        place(true);
+        updateFades();
+        measure();
+        reveal(false);
+      });
     });
     resizeObserver.observe(viewport);
     resizeObserver.observe(track);
@@ -256,6 +261,7 @@ export function useAnimatedListEngine<T>({
     engineRef.current = { place, syncRing, updateFades, sync };
     return () => {
       cancelAnimationFrame(raf);
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeObserver.disconnect();
       viewport.removeEventListener('scroll', onScroll);
       window.removeEventListener('keydown', onKey);

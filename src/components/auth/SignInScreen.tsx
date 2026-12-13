@@ -60,14 +60,24 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
   useEffect(() => {
     const el = footerRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
+    let rafId = 0;
     const sync = () => {
       const h = Math.ceil(el.getBoundingClientRect().height);
-      if (h > 0) setFooterHeight(h);
+      if (h > 0) setFooterHeight((prev) => (prev === h ? prev : h));
     };
     sync();
-    const ro = new ResizeObserver(sync);
+    const ro = new ResizeObserver(() => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        sync();
+      });
+    });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
   }, [initialMode, isAdminRoute]);
 
   const handleGoOverview = useCallback(

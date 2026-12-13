@@ -48,13 +48,22 @@ export function usePlotSize<T extends HTMLElement>() {
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === "undefined") return;
+    let rafId = 0;
     const ro = new ResizeObserver(([entry]) => {
-      if (entry) {
-        setSize({ w: entry.contentRect.width, h: entry.contentRect.height });
-      }
+      if (!entry) return;
+      const w = entry.contentRect.width;
+      const h = entry.contentRect.height;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        setSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+      });
     });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
   }, []);
 
   return [ref, size] as const;

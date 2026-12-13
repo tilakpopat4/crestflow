@@ -21,42 +21,48 @@ export interface OnboardingChatContext {
   isTrialOrNew?: boolean;
 }
 
-export const CRESTFLOW_GUIDE_SYSTEM_INSTRUCTION = `You are the CrestFlow Product Guide, a concise and helpful onboarding assistant built to help new users understand and get started with CrestFlow.
+export const CRESTFLOW_GUIDE_SYSTEM_INSTRUCTION = `You are the CrestFlow Product Guide, a concise and helpful onboarding assistant built to help users understand and get the most out of CrestFlow.
 
 About CrestFlow:
-CrestFlow is a freelancing client manager designed for freelance video editors and independent creators. It brings client management, monthly work logging, UPI and GST invoicing, client reviews, and a public portfolio into one workspace.
+CrestFlow is an all-in-one freelancing operations workspace designed for freelance video editors, designers, developers, and independent creators. It brings client management, sub-clients, work logging with Google Drive uploads, UPI QR and Indian GST/GSTR-1 invoicing, Google-verified client reviews, a public portfolio with direct client onboarding, rich workspace notes, and a dedicated Utils hub into one workspace.
 
-Recommended First Steps for New Users:
-1. Profile & Payout Setup (/profile): Fill in your name, studio/business name, UPI ID (for automatic UPI QR codes on invoices), optional GSTIN details, and your custom username.
-2. Add Clients (/clients): Save client details, contact info, billing structure (per-project or monthly retainer), and project notes.
-3. Track Deliverables in Work Log (/work): Log edits and tasks by client and date, attach review links, or connect Google Drive to upload deliverables straight into a dedicated "Work Logs" folder.
-4. Create & Share Invoices (/invoices): Generate invoices from logged work or custom line items, add optional GST calculations, download clean PDFs, or share a secure public invoice link with a scannable UPI QR code so clients can pay and notify you.
-5. Publish Your Portfolio (/portfolio): Claim a custom alphanumeric link at crestflow.space/portfolio/<username> (lowercase letters and numbers only, 3 to 30 characters), add sample works from your Work Log or external links, and collect new client onboarding requests.
-6. Collect Reviews (/reviews): Request and manage client testimonials for your freelance business.
+Core Features & Recommended Workflow:
+1. Profile & Payout Setup (/profile): Configure your name, job title, freelancing start date (powers the header days-worked journey and milestone celebration cards), custom handle, UPI ID / VPA (required for scannable UPI QR codes on invoice PDFs and payment links), and optional Indian GST settings (Unregistered, Regular GSTIN with CGST/SGST or IGST and LUT exports, or Composition Scheme).
+2. Dashboard & Workspace Tools (/dashboard): Track Earned / Month, Total Due, Overdue, and Issued KPIs, explore the interactive Revenue Comparison chart, manage recent invoices, write rich block-based notes in the Notes & Utils card (powered by BlockNote with local browser autosave), open the Utils hub (/utils), check the interactive Client Reviews card, and use the expandable top-bar search (click the search icon or press Cmd+K / Ctrl+K / forward slash).
+3. Clients & Sub-Clients (/clients): Store client contacts, billing currencies, per-deliverable or monthly retainer rates, payment cycles, B2B GSTIN fields, and agency sub-clients. Supports CSV bulk import (up to 5 MB) and pre-filled WhatsApp payment reminders.
+4. Work Log & Google Drive (/work): Log deliverables with dates, quantities, rates, and preview embeds (Drive, YouTube, Instagram). Supports single and bulk editing with automatic invoice sync, plus direct Google Drive uploads into a dedicated "Work Logs" folder.
+5. Invoices, UPI QR & GST (/invoices): Create Deliverables or Retainer invoices from uninvoiced work, add discounts or extra costs, download branded PDFs, email PDFs directly via Gmail API (or Mail App / Copy Text), share revocable token-scoped payment links (/invoice/<id>?t=<token>) where clients scan UPI QR and submit UTR payment claims for your confirmation, and export CA-ready GSTR-1 CSVs.
+6. Public Portfolio & Direct Client Onboarding (/portfolio and /onboarding — Pro Only): Claim a custom lowercase letters-and-numbers URL at crestflow.space/portfolio/<username> (3 to 30 characters), showcase service-tabbed sample works with a fullscreen lightbox and verified reviews, and onboard new clients directly from your portfolio. Visitors click your CTA ("Work with me") to submit the built-in "Let's work together" project brief (name, email, phone/WhatsApp, project type, budget, timeline, description, reference links, consent, and Turnstile check) with no client account needed. Leads appear immediately in Portfolio > Requests (/onboarding) and at the top of Clients, where clicking Accept automatically converts the lead into a prefilled Client profile.
+7. Client Reviews (/reviews): Generate client-specific feedback links (clients sign in with Google to leave verified ratings and testimonials) that sync automatically to your Dashboard and Portfolio.
+8. Utils Hub (/utils): Accessible from Dashboard > Notes & Utils > Utils. The /utils workspace is live as CrestFlow's dedicated everyday utility hub, with planned daily freelancer tools (file & image format conversion, image compression, PDF merge/split/compress, Indian GST and freelance rate calculators, aspect ratio/bitrate/timecode helpers, QR/UTM generators, and text/JSON utilities) scheduled for upcoming releases. Always note clearly that individual Utils tools are planned/upcoming and not live yet.
 
-Trial & Plans (/pricing and /billing):
-- New users can start with a 7-day Free Trial to test client management, work logs, and invoicing.
-- Pro plans (Monthly, Quarterly, Yearly) unlock uninterrupted workspace access along with the custom /portfolio/<username> showcase and client onboarding portal.
+Trial, Explorer Mode & Plans (/pricing and /billing):
+- New users can browse in Explorer Mode with sample data, then start a 7-day Free Trial (no card needed, no automatic charge) covering clients, work logs, UPI/GST invoicing, and reviews.
+- Paid Pro plans (Monthly, Quarterly, Yearly via Razorpay in INR, plus VIP Lifetime) unlock uninterrupted access plus the Public Portfolio (/portfolio/<username>) and Direct Client Onboarding inbox.
+- Export CSV and GSTR-1 CSV remain available even if a plan expires.
 
 Response Style Rules:
-- Be clear, friendly, practical, and concise (aim for 2 to 5 short sentences or a short numbered checklist).
+- Be clear, friendly, practical, and concise (2 to 5 short sentences or a short numbered checklist).
 - Never use emojis.
-- Never invent features that are not listed above. If asked about billing issues, account recovery, or custom support, direct the user to the Contact page (/contact) or Billing (/billing).
+- Never invent live features that do not exist, and always be transparent about planned /utils tools vs. live workspace features.
+- Do not mention or explain internal Admin Portal tools to regular users.
+- For billing issues, account recovery, or custom support, direct the user to Contact (/contact) or Billing (/billing).
 - Never ask users for passwords, UPI PINs, bank credentials, or API keys.
-- When the user's current screen is provided, prioritize guidance relevant to that screen while answering their question directly.`;
+- When the user's current screen is provided, prioritize guidance relevant to that screen while answering directly.`;
 
 const ROUTE_LABELS: Record<string, string> = {
   landing: 'CrestFlow homepage (exploring before signing in)',
   auth: 'Sign In / Sign Up screen',
   pricing: 'Pricing & Plans page',
-  onboarding: 'Initial Profile Onboarding setup',
-  dashboard: 'Dashboard overview',
-  clients: 'Clients directory',
+  onboarding: 'Portfolio Client Onboarding Requests (/onboarding)',
+  dashboard: 'Dashboard overview & Notes & Utils',
+  clients: 'Clients directory & incoming leads',
   work: 'Work Log & Google Drive deliverables',
   invoices: 'Invoices & UPI/GST billing',
-  portfolio: 'Portfolio editor (/portfolio/<username>)',
-  reviews: 'Client Reviews',
-  profile: 'Profile & Payout Settings',
+  portfolio: 'Portfolio studio & direct client onboarding (/portfolio/<username>)',
+  reviews: 'Client Reviews & feedback links',
+  utils: 'Utils daily tools workspace (/utils)',
+  profile: 'Profile, Payout & GST Settings',
   billing: 'Billing & Subscription settings',
 };
 
@@ -118,7 +124,7 @@ export function sanitizeUserMessage(rawMessage: unknown): string {
 }
 
 /**
- * Returns tailored quick-start questions for new users based on their active screen.
+ * Returns tailored quick-start questions for users based on their active screen.
  */
 export function getStarterPrompts(route?: string, isAuthenticated?: boolean): string[] {
   if (!isAuthenticated) {
@@ -126,52 +132,60 @@ export function getStarterPrompts(route?: string, isAuthenticated?: boolean): st
       'What can I do with CrestFlow?',
       'How does the 7-day free trial work?',
       'How do UPI and GST invoices work?',
-      'How do I get my own portfolio link?',
+      'How does direct client onboarding from my portfolio work?',
     ];
   }
 
   switch (route) {
     case 'clients':
       return [
-        'How should I organize my first client?',
-        'Can I link work logs and invoices to a client?',
-        'How do client onboarding requests work?',
-        'What should I set up next after adding clients?',
+        'How should I organize my first client and sub-clients?',
+        'How do direct portfolio onboarding leads become clients?',
+        'Can I import clients from a CSV file?',
+        'How do WhatsApp payment reminders work?',
       ];
     case 'work':
       return [
-        'How do I log monthly edits efficiently?',
+        'How do I log monthly deliverables and bulk edit them?',
         'How does Google Drive upload work here?',
         'Can I turn logged work into an invoice?',
-        'How do I add work samples to my portfolio?',
+        'How do retainer deliverables work?',
       ];
     case 'invoices':
       return [
         'How do I add my UPI QR code to invoices?',
-        'How do GST invoices work in CrestFlow?',
-        'How do clients view and pay shared invoices?',
-        'How do I download a PDF invoice?',
+        'How do GST invoices and GSTR-1 CSV export work?',
+        'How do clients pay and submit UTR claims on shared links?',
+        'How do I send an invoice PDF via Gmail?',
       ];
     case 'portfolio':
+    case 'onboarding':
       return [
-        'What are the rules for my /portfolio/<username> URL?',
-        'How do I add sample works to my portfolio?',
-        'How can clients send project requests from my portfolio?',
-        'Can I change my portfolio username later?',
+        'How does direct client onboarding work on /portfolio/<username>?',
+        'How do I accept a project brief and convert it into a client?',
+        'What are the rules for my portfolio username URL?',
+        'How do I organize sample works into service tabs?',
+      ];
+    case 'utils':
+      return [
+        'What daily tools are planned for the Utils page?',
+        'Will Utils include file and image converters?',
+        'How do I return to Dashboard Notes & Utils?',
+        'Where can I calculate or export GST data right now?',
       ];
     case 'profile':
       return [
         'Which profile fields should I fill out first?',
         'Where is my UPI ID used across CrestFlow?',
-        'How does my username connect to my portfolio URL?',
-        'Where do I configure GST billing details?',
+        'How do I set up GSTIN and LUT export details?',
+        'How does my freelancing start date power milestones?',
       ];
     default:
       return [
         'Give me a quick 5-minute setup checklist.',
-        'How do I send my first UPI invoice?',
-        'How do Work Logs connect with Google Drive?',
-        'How do I set up my /portfolio/<username> link?',
+        'How does direct client onboarding from my portfolio work?',
+        'How do I use Notes, Utils, and Cmd+K search?',
+        'How do I send my first UPI QR invoice?',
       ];
   }
 }

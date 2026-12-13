@@ -100,10 +100,20 @@ export function useDockPillMotion<T extends string>(
 
   useEffect(() => {
     const box = trackRef.current;
-    if (!box || isCollapsed) return;
-    const ro = new ResizeObserver(() => placeActivePill(false));
+    if (!box || isCollapsed || typeof ResizeObserver === 'undefined') return;
+    let rafId = 0;
+    const ro = new ResizeObserver(() => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        placeActivePill(false);
+      });
+    });
     ro.observe(box);
-    return () => ro.disconnect();
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
   }, [trackRef, isCollapsed, placeActivePill]);
 
   useLayoutEffect(() => {

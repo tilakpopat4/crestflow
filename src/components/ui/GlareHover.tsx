@@ -186,7 +186,14 @@ export const GlareHover: React.FC<GlareHoverProps> = ({
     root.addEventListener('pointerleave', onLeave);
     root.addEventListener('pointerdown', onDown);
 
-    const resizeObserver = new ResizeObserver(measure);
+    let resizeRaf = 0;
+    const resizeObserver = new ResizeObserver(() => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        measure();
+      });
+    });
     resizeObserver.observe(root);
 
     const visibilityObserver = new IntersectionObserver(
@@ -210,6 +217,7 @@ export const GlareHover: React.FC<GlareHoverProps> = ({
 
     return () => {
       cancelAnimationFrame(raf);
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
       window.clearTimeout(timer);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();

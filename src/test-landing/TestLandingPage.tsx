@@ -88,6 +88,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
         effects: true,
         smoothTouch: false,
         normalizeScroll: false,
+        autoResize: false,
       });
       smootherRef.current.scrollTop(0);
 
@@ -138,17 +139,18 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
   useEffect(() => {
     const el = footerRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
+    let rafId = 0;
     const sync = () => {
       const h = Math.ceil(el.getBoundingClientRect().height);
-      if (h > 0) {
-        setFooterHeight(h);
-        requestAnimationFrame(() => ScrollTrigger.refresh());
-      }
+      if (h > 0) { setFooterHeight((p) => (p === h ? p : h)); requestAnimationFrame(() => ScrollTrigger.refresh()); }
     };
     sync();
-    const ro = new ResizeObserver(sync);
+    const ro = new ResizeObserver(() => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => { rafId = 0; sync(); });
+    });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => { if (rafId) cancelAnimationFrame(rafId); ro.disconnect(); };
   }, []);
 
   const heroStageClass = introBlocking

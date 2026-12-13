@@ -29,11 +29,17 @@ export function useGsapScrollSmoother(
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let rafId = 0;
+    let timerId = 0;
     const scheduleRefresh = () => {
+      if (timerId) window.clearTimeout(timerId);
       if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        ScrollTrigger.refresh();
-      });
+      timerId = window.setTimeout(() => {
+        timerId = 0;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          ScrollTrigger.refresh();
+        });
+      }, 0);
     };
 
     const ctx = gsap.context(() => {
@@ -45,6 +51,7 @@ export function useGsapScrollSmoother(
         smoothTouch: false,
         normalizeScroll: false,
         ignoreMobileResize: true,
+        autoResize: false,
       });
       smootherRef.current.scrollTop(0);
     }, wrapperRef);
@@ -53,19 +60,26 @@ export function useGsapScrollSmoother(
       smootherRef.current?.scrollTop(0);
     });
 
+    let lastHeight = Math.round(contentRef.current.getBoundingClientRect().height);
     const ro =
       typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => {
+        ? new ResizeObserver((entries) => {
+            const nextHeight = Math.round(
+              entries[0]?.contentRect.height ?? contentRef.current?.getBoundingClientRect().height ?? 0,
+            );
+            if (nextHeight === lastHeight) return;
+            lastHeight = nextHeight;
             scheduleRefresh();
           })
         : null;
     ro?.observe(contentRef.current);
 
     void document.fonts?.ready.then(() => {
-      ScrollTrigger.refresh();
+      scheduleRefresh();
     });
 
     return () => {
+      if (timerId) window.clearTimeout(timerId);
       if (rafId) cancelAnimationFrame(rafId);
       ro?.disconnect();
       unregisterResetter();

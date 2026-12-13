@@ -11,6 +11,19 @@ import { initStrictScrollTopPolicy } from './lib/scrollReset.ts';
 // Global handler for Vite dynamic preload errors (when chunk hash changes after deployment)
 if (typeof window !== 'undefined') {
   initStrictScrollTopPolicy();
+  window.addEventListener(
+    'error',
+    (event) => {
+      if (
+        typeof event.message === 'string' &&
+        (event.message.includes('ResizeObserver loop completed with undelivered notifications') ||
+          event.message.includes('ResizeObserver loop limit exceeded'))
+      ) {
+        event.stopImmediatePropagation();
+      }
+    },
+    true,
+  );
   window.addEventListener('vite:preloadError', (event) => {
     event.preventDefault();
     const reloadKey = 'crestflow_preload_reload';
