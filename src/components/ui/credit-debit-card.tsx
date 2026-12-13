@@ -37,7 +37,7 @@ const FlippableCreditCard = React.forwardRef<HTMLDivElement, FlippableCreditCard
   ) => {
     return (
       <div
-        className={cn('group h-[104px] w-[176px] shrink-0 [perspective:1000px]', className)}
+        className={cn('group h-[84px] w-[160px] shrink-0 [perspective:1000px]', className)}
         ref={ref}
         {...props}
       >
@@ -49,7 +49,7 @@ const FlippableCreditCard = React.forwardRef<HTMLDivElement, FlippableCreditCard
               surfaceClassName || 'bg-card text-card-foreground',
             )}
           >
-            <div className="relative flex h-full flex-col justify-between px-3 py-2.5">
+            <div className="relative flex h-full flex-col justify-between px-2.5 py-2">
               <div className="flex items-center justify-between gap-1.5">
                 <div className="flex items-center gap-1.5 min-w-0">
                   {brandLogo}
@@ -90,9 +90,9 @@ const FlippableCreditCard = React.forwardRef<HTMLDivElement, FlippableCreditCard
               surfaceClassName || 'bg-card text-card-foreground',
             )}
           >
-            <div className="flex h-full flex-col justify-between pb-2.5">
-              <div className={cn('mt-2.5 h-5 w-full', stripClassName || 'bg-neutral-900')} />
-              <div className="px-3 flex items-end justify-between gap-2">
+            <div className="flex h-full flex-col justify-between pb-2">
+              <div className={cn('mt-2 h-4 w-full', stripClassName || 'bg-neutral-900')} />
+              <div className="px-2.5 flex items-end justify-between gap-2">
                 {sinceDate ? (
                   <div className="text-left">
                     <p className="cf-dash-allo-sub text-[7.5px] uppercase tracking-[0.1em] opacity-65">

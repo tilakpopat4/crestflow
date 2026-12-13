@@ -86,7 +86,7 @@ export function WorkspaceShell({
         onCollapse={toggleSidebar}
       />
 
-      <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative bg-bg-app">
+      <main data-scroll-root="true" className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto overflow-x-hidden relative bg-bg-app">
         <GlobalHeader
           user={user}
           activeTab={activeNavTab}

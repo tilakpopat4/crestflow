@@ -434,10 +434,10 @@
     "semantic_hash": "765caf95cb0a07148940fa62fc1137f6"
   },
   "src/components/DashboardTab.tsx": {
-    "mtime": 1797173432.6812985,
-    "seen": 1797173453.1929913,
-    "ast_hash": "3461aeb1c8b9d3a7b250b06e89559e5f",
-    "semantic_hash": "3461aeb1c8b9d3a7b250b06e89559e5f"
+    "mtime": 1797173992.8980944,
+    "seen": 1797174044.368255,
+    "ast_hash": "6734b3bb7eee45f01008a616d2652716",
+    "semantic_hash": "6734b3bb7eee45f01008a616d2652716"
   },
   "src/components/DateInput.tsx": {
     "mtime": 1796243120.1806545,
@@ -464,10 +464,10 @@
     "semantic_hash": "94fc61d6326abc8ab312d86f72d2e593"
   },
   "src/components/GlobalHeader.tsx": {
-    "mtime": 1797173432.5348277,
-    "seen": 1797173453.193317,
-    "ast_hash": "0cae6231587917c85372502dabe10f05",
-    "semantic_hash": "0cae6231587917c85372502dabe10f05"
+    "mtime": 1797174019.659068,
+    "seen": 1797174044.3688552,
+    "ast_hash": "cc1703aa70349061a15cf4de969f8ce3",
+    "semantic_hash": "cc1703aa70349061a15cf4de969f8ce3"
   },
   "src/components/GoogleDriveUploadModal.tsx": {
     "mtime": 1796661240.0755446,
@@ -1022,10 +1022,10 @@
     "semantic_hash": "f87a2d5ca0a9279417efc441b96ea68c"
   },
   "src/components/layout/AppRouterView.tsx": {
-    "mtime": 1797088413.9450686,
-    "seen": 1797088430.417793,
-    "ast_hash": "e842a1bbcfe3900287588fa7e9d67e9e",
-    "semantic_hash": "e842a1bbcfe3900287588fa7e9d67e9e"
+    "mtime": 1797174020.4525528,
+    "seen": 1797174044.3807917,
+    "ast_hash": "eb67e9fea5149d86c623449ffd0f2175",
+    "semantic_hash": "eb67e9fea5149d86c623449ffd0f2175"
   },
   "src/components/layout/PublicPageView.tsx": {
     "mtime": 1796661240.0781245,
@@ -5022,10 +5022,10 @@
     "semantic_hash": "77817fdf415d8efef4c487850d503051"
   },
   "src/components/layout/WorkspaceShell.tsx": {
-    "mtime": 1796922067.7513578,
-    "seen": 1796922227.4483232,
-    "ast_hash": "5c0aebd81419a089e8dd48048331fa5f",
-    "semantic_hash": "5c0aebd81419a089e8dd48048331fa5f"
+    "mtime": 1797174020.1200562,
+    "seen": 1797174044.3810744,
+    "ast_hash": "93ffa991573dde3b27d7b0d387c850b0",
+    "semantic_hash": "93ffa991573dde3b27d7b0d387c850b0"
   },
   "src/components/FeatureTile.tsx": {
     "mtime": 1796996020.8345802,
@@ -5142,9 +5142,9 @@
     "semantic_hash": "dbb79521ac52e6bde013c8df15c45d5b"
   },
   "src/components/ui/credit-debit-card.tsx": {
-    "mtime": 1797172888.2608273,
-    "seen": 1797172919.6438258,
-    "ast_hash": "8ffbe748d8a6cdd678eb27a91ebb0750",
-    "semantic_hash": "8ffbe748d8a6cdd678eb27a91ebb0750"
+    "mtime": 1797173993.1811516,
+    "seen": 1797174044.3910508,
+    "ast_hash": "1f554f140914d07c1d550f9a4d90c7e5",
+    "semantic_hash": "1f554f140914d07c1d550f9a4d90c7e5"
   }
 }

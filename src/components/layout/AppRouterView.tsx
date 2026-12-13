@@ -86,16 +86,16 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop = 0;
+    const scroller = scrollContainerRef.current?.closest('[data-scroll-root="true"]') as HTMLElement | null;
+    if (scroller) {
+      scroller.scrollTop = 0;
     }
   }, [currentRoute]);
 
   return (
     <div
       ref={scrollContainerRef}
-      data-scroll-root="true"
-      className="flex-1 overflow-y-auto overflow-x-hidden relative"
+      className="flex-1 flex flex-col relative"
     >
       <div className="relative min-h-full flex flex-col bg-bg-app pb-24">
         <ErrorBoundary
