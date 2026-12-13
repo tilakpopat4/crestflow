@@ -3,12 +3,13 @@
  * Helps new users understand features, onboarding steps, invoicing, Drive uploads, and portfolio links.
  */
 
-import React, { useEffect, useRef } from 'react';
-import { MessageSquare, RotateCcw, Send, X } from 'lucide-react';
-import Logo from '../Logo';
+import React, { useEffect, useRef, useState } from 'react';
+import { RotateCcw, Send, X } from 'lucide-react';
 import { MAX_CHAT_MESSAGE_CHARS } from '../../shared/onboardingChatPrompt';
 import { useOnboardingChat } from '../../hooks/useOnboardingChat';
 import { OnboardingChatMessages } from './OnboardingChatMessages';
+import { CrestGuideManimMascot } from './CrestGuideManimMascot';
+import { CrestGuideGsapMascot } from './CrestGuideGsapMascot';
 
 export interface OnboardingChatWidgetProps {
   currentRoute: string;
@@ -41,6 +42,7 @@ export const OnboardingChatWidget: React.FC<OnboardingChatWidgetProps> = ({
   } = useOnboardingChat({ currentRoute, isAuthenticated, isTrialOrNew });
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [mascotEngine, setMascotEngine] = useState<'manim' | 'gsap'>('manim');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -77,15 +79,19 @@ export const OnboardingChatWidget: React.FC<OnboardingChatWidgetProps> = ({
         >
           <header className="flex items-center justify-between gap-2 px-4 py-3 bg-bg-surface border-b border-border-default">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 flex items-center justify-center shrink-0">
-                <Logo className="w-7 h-7" />
+              <div className="w-9 h-9 rounded-lg bg-bg-app border border-border-default flex items-center justify-center shrink-0 overflow-hidden">
+                {mascotEngine === 'manim' ? (
+                  <CrestGuideManimMascot className="w-9 h-9" />
+                ) : (
+                  <CrestGuideGsapMascot className="w-9 h-9" ariaLabel="" />
+                )}
               </div>
               <div className="min-w-0">
                 <h2 className="text-sm font-semibold text-text-primary leading-tight truncate">
                   CrestFlow Guide
                 </h2>
                 <p className="text-xs text-text-secondary truncate">
-                  Step-by-step help for new users
+                  Compare Manim vs GSAP mascot
                 </p>
               </div>
             </div>
@@ -112,6 +118,65 @@ export const OnboardingChatWidget: React.FC<OnboardingChatWidgetProps> = ({
               </button>
             </div>
           </header>
+
+          {/* Side-by-side Manim vs GSAP preview bar for visual comparison on main */}
+          <div className="grid grid-cols-2 gap-2 px-3 py-2.5 bg-bg-surface border-b border-border-default">
+            <button
+              type="button"
+              onClick={() => setMascotEngine('manim')}
+              aria-pressed={mascotEngine === 'manim'}
+              className={`flex items-center gap-2 rounded-lg p-1.5 text-left border transition-colors focus-visible:outline-2 focus-visible:outline-focus-ring ${
+                mascotEngine === 'manim'
+                  ? 'bg-bg-app border-border-strong'
+                  : 'bg-bg-app border-border-default hover:border-border-strong'
+              }`}
+            >
+              <div className="w-12 h-12 rounded-md bg-bg-surface border border-border-default flex items-center justify-center shrink-0 overflow-hidden">
+                <CrestGuideManimMascot className="w-12 h-12" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-xs font-semibold text-text-primary leading-tight">
+                  Manim
+                </span>
+                <span className="block text-[11px] text-text-secondary truncate">
+                  Python VP9
+                </span>
+                {mascotEngine === 'manim' && (
+                  <span className="mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold bg-btn-primary-bg text-btn-primary-fg">
+                    Badge Live
+                  </span>
+                )}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMascotEngine('gsap')}
+              aria-pressed={mascotEngine === 'gsap'}
+              className={`flex items-center gap-2 rounded-lg p-1.5 text-left border transition-colors focus-visible:outline-2 focus-visible:outline-focus-ring ${
+                mascotEngine === 'gsap'
+                  ? 'bg-bg-app border-border-strong'
+                  : 'bg-bg-app border-border-default hover:border-border-strong'
+              }`}
+            >
+              <div className="w-12 h-12 rounded-md bg-bg-surface border border-border-default flex items-center justify-center shrink-0 overflow-hidden">
+                <CrestGuideGsapMascot className="w-12 h-12" ariaLabel="" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-xs font-semibold text-text-primary leading-tight">
+                  GSAP
+                </span>
+                <span className="block text-[11px] text-text-secondary truncate">
+                  SVG Rig
+                </span>
+                {mascotEngine === 'gsap' && (
+                  <span className="mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold bg-btn-primary-bg text-btn-primary-fg">
+                    Badge Live
+                  </span>
+                )}
+              </div>
+            </button>
+          </div>
 
           <OnboardingChatMessages
             messages={messages}
@@ -180,7 +245,9 @@ export const OnboardingChatWidget: React.FC<OnboardingChatWidgetProps> = ({
         }}
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Close CrestFlow Guide' : 'Open CrestFlow Guide'}
-        className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold bg-btn-primary-bg text-btn-primary-fg hover:bg-btn-primary-hover focus-visible:outline-2 focus-visible:outline-focus-ring"
+        className={`inline-flex items-center gap-2 rounded-xl text-sm font-semibold bg-btn-primary-bg text-btn-primary-fg hover:bg-btn-primary-hover focus-visible:outline-2 focus-visible:outline-focus-ring ${
+          isOpen ? 'px-4 py-2.5' : 'pl-1.5 pr-3.5 py-1.5'
+        }`}
       >
         {isOpen ? (
           <>
@@ -189,8 +256,17 @@ export const OnboardingChatWidget: React.FC<OnboardingChatWidgetProps> = ({
           </>
         ) : (
           <>
-            <MessageSquare className="w-4 h-4" aria-hidden="true" />
+            <span className="w-8 h-8 rounded-lg bg-bg-app flex items-center justify-center overflow-hidden shrink-0">
+              {mascotEngine === 'manim' ? (
+                <CrestGuideManimMascot className="w-8 h-8" alt="" />
+              ) : (
+                <CrestGuideGsapMascot className="w-8 h-8" ariaLabel="" />
+              )}
+            </span>
             <span>CrestFlow Guide</span>
+            <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide bg-bg-surface text-text-primary">
+              {mascotEngine === 'manim' ? 'Manim' : 'GSAP'}
+            </span>
           </>
         )}
       </button>

@@ -137,6 +137,8 @@ describe('CrestFlow Onboarding Gemini Chatbot', () => {
       'src/shared/onboardingChatPrompt.ts',
       'src/lib/onboardingChatApi.ts',
       'src/hooks/useOnboardingChat.ts',
+      'src/components/chat/CrestGuideManimMascot.tsx',
+      'src/components/chat/CrestGuideGsapMascot.tsx',
       'src/components/chat/OnboardingChatMessages.tsx',
       'src/components/chat/OnboardingChatWidget.tsx',
       'src/components/chat/OnboardingChatHost.tsx',
