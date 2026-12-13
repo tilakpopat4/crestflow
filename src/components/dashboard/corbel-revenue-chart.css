@@ -46,7 +46,7 @@
 .cf-cb-tip {
   background: #111111;
   color: #f7f7f8;
-  border-radius: 16px;
+  border-radius: 1.125rem;
   corner-shape: superellipse(1.5);
   box-shadow: 0 22px 48px -16px rgba(17, 17, 17, 0.42);
 }
