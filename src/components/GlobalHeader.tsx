@@ -13,6 +13,7 @@ import { useGlobalHeaderSearch } from "../hooks/useGlobalHeaderSearch";
 import NotificationBellPopover from "./notifications/NotificationBellPopover";
 import JourneyStatusPopover from "./header/JourneyStatusPopover";
 import { ExpandableSearchPill } from "./header/ExpandableSearchPill";
+import { SubscriptionHoverCard } from "./dashboard/SubscriptionHoverCard";
 import { useTrialEndingNotifier } from "../hooks/useTrialEndingNotifier";
 import { useViewportScale } from "../lib/viewportScale";
 import "./ui/bubble-dock-nav.css";
@@ -85,7 +86,23 @@ export default function GlobalHeader({
 
   return (
     <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 sm:px-6 lg:px-8 pt-[max(env(safe-area-inset-top),0.65rem)] pb-1 transition-colors duration-150">
-      <div className="mx-auto w-full max-w-[92rem] flex items-center justify-end gap-2.5 sm:gap-3">
+      <div className="mx-auto w-full max-w-[92rem] flex items-center justify-between gap-2.5 sm:gap-3">
+        <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+          <SubscriptionHoverCard
+            memberName={profile?.name || user?.displayName}
+            onOpenPricing={onNavigateToPricing}
+          />
+          <JourneyStatusPopover
+            journey={journey}
+            isOpen={search.showJourneyMenu}
+            onToggle={() => search.setShowJourneyMenu((v) => !v)}
+            onClose={() => search.setShowJourneyMenu(false)}
+            onEditProfile={onEditProfile}
+            onOpenAnniversaryModal={onOpenAnniversaryModal}
+            menuRef={search.journeyMenuRef}
+          />
+        </div>
+
         <div className="pointer-events-auto flex items-center justify-end gap-2 shrink-0 min-w-0">
           <ExpandableSearchPill
             search={search}
@@ -102,16 +119,6 @@ export default function GlobalHeader({
             workItems={workItems}
             onNavigateToClients={() => setActiveTab("clients")}
             onNavigateToPricing={onNavigateToPricing}
-          />
-
-          <JourneyStatusPopover
-            journey={journey}
-            isOpen={search.showJourneyMenu}
-            onToggle={() => search.setShowJourneyMenu((v) => !v)}
-            onClose={() => search.setShowJourneyMenu(false)}
-            onEditProfile={onEditProfile}
-            onOpenAnniversaryModal={onOpenAnniversaryModal}
-            menuRef={search.journeyMenuRef}
           />
 
           {activeTab !== "invoice" && (

@@ -56,7 +56,7 @@ export function RevenueChartHeader({
   };
 
   return (
-    <header className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 shrink-0">
+    <header className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 shrink-0">
       <div className="min-w-0">
         <p className="cf-dash-allo-sub text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
           {eyebrow}
