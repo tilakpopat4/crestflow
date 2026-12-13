@@ -85,9 +85,9 @@ export default function GlobalHeader({
   };
 
   return (
-    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 sm:px-6 lg:px-8 pt-[max(env(safe-area-inset-top),0.65rem)] pb-1 transition-colors duration-150">
-      <div className="mx-auto w-full max-w-[92rem] flex items-center justify-between gap-2.5 sm:gap-3">
-        <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 md:px-8 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2 transition-colors duration-150">
+      <div className="mx-auto w-full max-w-7xl flex items-center justify-between gap-3">
+        <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
           <SubscriptionHoverCard
             memberName={profile?.name || user?.displayName}
             onOpenPricing={onNavigateToPricing}
@@ -103,22 +103,13 @@ export default function GlobalHeader({
           />
         </div>
 
-        <div className="pointer-events-auto flex items-center justify-end gap-2 shrink-0 min-w-0">
+        <div className="pointer-events-auto flex items-center justify-end gap-2.5 shrink-0 min-w-0">
           <ExpandableSearchPill
             search={search}
             clients={clients}
             invoices={invoices}
             globalQuery={globalQuery}
             setGlobalQuery={setGlobalQuery}
-          />
-
-          <NotificationBellPopover
-            user={user}
-            clients={clients}
-            invoices={invoices}
-            workItems={workItems}
-            onNavigateToClients={() => setActiveTab("clients")}
-            onNavigateToPricing={onNavigateToPricing}
           />
 
           {activeTab !== "invoice" && (
@@ -140,6 +131,15 @@ export default function GlobalHeader({
               <span className="sm:hidden">Issue</span>
             </motion.button>
           )}
+
+          <NotificationBellPopover
+            user={user}
+            clients={clients}
+            invoices={invoices}
+            workItems={workItems}
+            onNavigateToClients={() => setActiveTab("clients")}
+            onNavigateToPricing={onNavigateToPricing}
+          />
 
           {onLogout && (
             <button

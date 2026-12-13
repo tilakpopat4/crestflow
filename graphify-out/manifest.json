@@ -434,10 +434,10 @@
     "semantic_hash": "765caf95cb0a07148940fa62fc1137f6"
   },
   "src/components/DashboardTab.tsx": {
-    "mtime": 1797172888.739345,
-    "seen": 1797172919.6103945,
-    "ast_hash": "a226204267d5bc113aa03e3d14a7af9d",
-    "semantic_hash": "a226204267d5bc113aa03e3d14a7af9d"
+    "mtime": 1797173432.6812985,
+    "seen": 1797173453.1929913,
+    "ast_hash": "3461aeb1c8b9d3a7b250b06e89559e5f",
+    "semantic_hash": "3461aeb1c8b9d3a7b250b06e89559e5f"
   },
   "src/components/DateInput.tsx": {
     "mtime": 1796243120.1806545,
@@ -464,10 +464,10 @@
     "semantic_hash": "94fc61d6326abc8ab312d86f72d2e593"
   },
   "src/components/GlobalHeader.tsx": {
-    "mtime": 1797172888.5507362,
-    "seen": 1797172919.6110723,
-    "ast_hash": "25cabf21388bdb1a1f8f9ff2edc915f5",
-    "semantic_hash": "25cabf21388bdb1a1f8f9ff2edc915f5"
+    "mtime": 1797173432.5348277,
+    "seen": 1797173453.193317,
+    "ast_hash": "0cae6231587917c85372502dabe10f05",
+    "semantic_hash": "0cae6231587917c85372502dabe10f05"
   },
   "src/components/GoogleDriveUploadModal.tsx": {
     "mtime": 1796661240.0755446,
@@ -4827,10 +4827,10 @@
     "semantic_hash": "25dbe0d2ca6f5d042febb077c40f276f"
   },
   "tests/dashboard-hero-kpi.test.ts": {
-    "mtime": 1797092757.1153007,
-    "seen": 1797092824.9489372,
-    "ast_hash": "5bbb6f15b95ff7c343efd1f067bc00cd",
-    "semantic_hash": "5bbb6f15b95ff7c343efd1f067bc00cd"
+    "mtime": 1797173432.845296,
+    "seen": 1797173453.2197003,
+    "ast_hash": "2a06a46eb4d5ccc288642f66b8d90abc",
+    "semantic_hash": "2a06a46eb4d5ccc288642f66b8d90abc"
   },
   "tests/e2e/output-landing_and_auth_smoke.staging/.internal/execution.json": {
     "mtime": 1796660896.6111689,

@@ -102,7 +102,7 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     assert.ok(header.includes('Issue Invoice') && header.includes('handleIssueInvoice'), 'Header renders floating Issue Invoice G2 pill');
     assert.ok(searchPill.includes('isExpanded') && searchPill.includes('useReducedMotion'), 'Search pill expands smoothly with reduced-motion support');
     assert.ok(streak.includes('StreakBadge') && streak.includes('cf-top-bubble'), 'Streak badge uses Trophy StreakBadge and G2 floating bubble styling');
-    assert.ok(header.includes('w-full max-w-[92rem]') && header.includes('justify-end'), 'Header aligns floating action controls flush right above Graph bubble');
+    assert.ok(header.includes('w-full max-w-7xl') && header.includes('justify-end'), 'Header aligns floating action controls flush with dashboard bubble grid');
     assert.ok(topCss.includes('corner-shape: superellipse(1.5)') && topCss.includes('border: 0'), 'Floating top controls use borderless G2 superellipse curvature');
   });
 

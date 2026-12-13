@@ -172,17 +172,17 @@ export default function DashboardTab({
 
       {/* Metric Cards: Total Earned This Month, Total Due, Overdue Amount, Invoices Issued */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch !mt-0">
-        <div className="lg:col-span-5 flex flex-col min-w-0">
+        <div className="lg:col-span-6 flex flex-col min-w-0">
           <DashboardKpiGrid metrics={metrics} onNavigateToInvoices={onNavigateToInvoices} />
         </div>
 
-        <div className="lg:col-span-7 cf-dash-bubble cf-dash-surface-card p-4 sm:p-5 flex flex-col min-w-0">
+        <div className="lg:col-span-6 cf-dash-bubble cf-dash-surface-card p-5 sm:p-6 flex flex-col min-w-0">
           <RevenueComparisonChart invoices={invoices} freelanceStartDate={profile?.freelanceStartDate} workItems={workItems} onNavigateToInvoices={onNavigateToInvoices} />
         </div>
       </div>
 
       {/* Row 2 (Image Ref 2): Left = Recent Invoice | Right = NOTE and Utils */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch !mt-4">
         <div className="lg:col-span-6 cf-dash-bubble p-5 sm:p-6 min-w-0 flex flex-col">
           <DashboardRecentInvoices recentInvoices={recentInvoices} toggleInvoiceStatus={toggleInvoiceStatus} deleteInvoice={deleteInvoice} onNavigateToInvoices={onNavigateToInvoices} />
         </div>
@@ -227,7 +227,9 @@ export default function DashboardTab({
       </div>
 
       {/* Row 3 (Image Ref 2): Full-width Client Reviews Bubble with GSAP Monochrome Filling Glass Coffee Cup */}
-      <DashboardReviewsCupCard uid={user?.uid} onOpenReviews={handleOpenReviews} />
+      <div className="!mt-4">
+        <DashboardReviewsCupCard uid={user?.uid} onOpenReviews={handleOpenReviews} />
+      </div>
 
       <PaymentDateModal
         isOpen={paymentModalState.isOpen} onClose={() => setPaymentModalState({ invoiceId: null, isOpen: false })}
