@@ -37,7 +37,7 @@ export default function AdminUserSubscriptions({
   const [blockedList, setBlockedList] = useState<BlockedItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [actionLoading, setActionLoading] = useState<string | null>(null);
-  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<{ text: string; isError: boolean } | null>(null);
   const [selectedUserForHistory, setSelectedUserForHistory] = useState<AdminUserUnified | null>(null);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
 
@@ -69,24 +69,25 @@ export default function AdminUserSubscriptions({
         const res = await fetch('/api/admin/grant-subscription', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify(grantLifetime ? { userId, plan: 'lifetime' } : { userId, days: 30 }),
+          body: JSON.stringify(grantLifetime ? { userId, lifetime: true, plan: 'lifetime' } : { userId, days: 30 }),
         });
-        const data = await safeReadJson<{ error?: string }>(res);
-        if (res.ok && data) apiSucceeded = true;
+        const data = await safeReadJson<{ error?: string; plan?: string; status?: string }>(res);
+        if (res.ok && data && (!grantLifetime || data.plan === 'lifetime')) apiSucceeded = true;
       } catch {
         // Fallback to direct Firestore entitlement write
       }
       if (!apiSucceeded) {
         await executeAdminEntitlementGrant(userId, userName || userId, grantLifetime);
       }
-      setActionNotice(
-        grantLifetime
+      setActionNotice({
+        text: grantLifetime
           ? `Granted Lifetime Pro access to ${userName || userId}.`
           : `Granted 30 days of Pro access to ${userName || userId}.`,
-      );
+        isError: false,
+      });
       onRefresh();
     } catch (err: any) {
-      setActionNotice(`Error granting subscription: ${err?.message || err}`);
+      setActionNotice({ text: `Error granting subscription: ${err?.message || err}`, isError: true });
     } finally {
       setActionLoading(null);
     }
@@ -113,10 +114,10 @@ export default function AdminUserSubscriptions({
       if (!apiSucceeded) {
         await executeAdminEntitlementRevoke(userId, userName || userId);
       }
-      setActionNotice(`Revoked subscription access for ${userName || userId}.`);
+      setActionNotice({ text: `Revoked subscription access for ${userName || userId}.`, isError: false });
       onRefresh();
     } catch (err: any) {
-      setActionNotice(`Error revoking access: ${err?.message || err}`);
+      setActionNotice({ text: `Error revoking access: ${err?.message || err}`, isError: true });
     } finally {
       setActionLoading(null);
     }
@@ -128,10 +129,13 @@ export default function AdminUserSubscriptions({
     try {
       const targetUser = users.find((u) => u.id === userId);
       await executeToggleBlockUser(userId, targetUser?.email || userId, !currentlyBlocked);
-      setActionNotice(currentlyBlocked ? `Unblocked ${targetUser?.email || userId}.` : `Blocked ${targetUser?.email || userId}.`);
+      setActionNotice({
+        text: currentlyBlocked ? `Unblocked ${targetUser?.email || userId}.` : `Blocked ${targetUser?.email || userId}.`,
+        isError: false,
+      });
       onRefresh();
     } catch (err: any) {
-      setActionNotice(`Error updating block status: ${err?.message || err}`);
+      setActionNotice({ text: `Error updating block status: ${err?.message || err}`, isError: true });
     } finally {
       setActionLoading(null);
     }
@@ -193,8 +197,13 @@ export default function AdminUserSubscriptions({
         </div>
 
         {actionNotice && (
-          <div role="status" className="px-5 py-3 border-b border-border-default bg-bg-surface-raised text-xs font-medium text-text-primary flex items-center justify-between gap-2">
-            <span>{actionNotice}</span>
+          <div
+            role="status"
+            className={`px-5 py-3 border-b border-border-default bg-bg-surface-raised text-xs font-medium flex items-center justify-between gap-2 ${
+              actionNotice.isError ? 'text-accent-critical' : 'text-text-primary'
+            }`}
+          >
+            <span>{actionNotice.text}</span>
             <button type="button" onClick={() => setActionNotice(null)} className="text-text-secondary hover:text-text-primary bg-transparent border-0 cursor-pointer text-xs font-semibold">Dismiss</button>
           </div>
         )}

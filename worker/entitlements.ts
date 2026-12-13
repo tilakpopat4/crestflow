@@ -252,6 +252,7 @@ export function buildLifetimeEntitlement(uid: string, email?: string, name?: str
     trialStartedAt: null,
     trialUsed: true,
     cancelAtPeriodEnd: false,
+    duePayment: false,
     updatedAt: nowIso,
   };
 }

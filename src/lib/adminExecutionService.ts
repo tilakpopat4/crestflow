@@ -372,6 +372,7 @@ export async function executeAdminEntitlementGrant(
     ? Date.parse('2099-12-31T23:59:59.000Z')
     : Date.now() + 30 * 24 * 60 * 60 * 1000;
   const auditId = createSafeDocId('audit');
+  const safeTarget = clampString(targetLabel || '', ADMIN_FIELD_LIMITS.targetMax) || cleanUid;
   const path = `entitlements/${cleanUid}`;
 
   try {
@@ -383,12 +384,13 @@ export async function executeAdminEntitlementGrant(
       billingCycle: grantLifetime ? 'lifetime' : 'monthly',
       validUntil: Timestamp.fromMillis(validUntilMs),
       trialUsed: true,
+      duePayment: false,
       updatedAt: serverTimestamp(),
     });
     batch.set(doc(db, 'admin_audit_logs', auditId), {
       id: auditId,
       action: 'subscription_grant',
-      target: clampString(targetLabel || cleanUid, ADMIN_FIELD_LIMITS.targetMax),
+      target: safeTarget,
       details: grantLifetime
         ? `Granted Lifetime Pro entitlement to ${cleanUid}`
         : `Granted 30-day Pro entitlement to ${cleanUid}`,
@@ -417,6 +419,7 @@ export async function executeAdminEntitlementRevoke(
     throw new Error('Invalid user UID format.');
   }
   const auditId = createSafeDocId('audit');
+  const safeTarget = clampString(targetLabel || '', ADMIN_FIELD_LIMITS.targetMax) || cleanUid;
   const path = `entitlements/${cleanUid}`;
 
   try {
@@ -433,7 +436,7 @@ export async function executeAdminEntitlementRevoke(
     batch.set(doc(db, 'admin_audit_logs', auditId), {
       id: auditId,
       action: 'subscription_revoke',
-      target: clampString(targetLabel || cleanUid, ADMIN_FIELD_LIMITS.targetMax),
+      target: safeTarget,
       details: `Revoked active entitlement for ${cleanUid}`,
       actorUid: actor.uid,
       actorEmail: actor.email,

@@ -12,7 +12,7 @@ service cloud.firestore {
     function isValidEmailDocId(id) { return id is string && id.size() >= 3 && id.size() <= 200 && id == id.lower() && id.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'); }
 
     function isAdmin() {
-      return isSignedIn() && (request.auth.token.admin == true || (request.auth.token.email_verified == true && request.auth.token.email != null && (request.auth.token.email == 'tilakpopat2007@gmail.com' || exists(/databases/$(database)/documents/admin_users/$(request.auth.token.email.lower())))));
+      return isSignedIn() && (request.auth.token.admin == true || (request.auth.token.email_verified == true && request.auth.token.email != null && (request.auth.token.email.lower() == 'tilakpopat2007@gmail.com' || exists(/databases/$(database)/documents/admin_users/$(request.auth.token.email.lower())))));
     }
     function isClient(clientEmail) { return isSignedIn() && request.auth.token.email_verified == true && request.auth.token.email != null && request.auth.token.email == clientEmail; }
 
@@ -45,14 +45,14 @@ service cloud.firestore {
 
     function isValidAdminEntitlement(data, userId) {
       return data.keys().hasAll(['userId', 'status', 'plan', 'validUntil', 'updatedAt'])
-        && data.keys().hasOnly(['userId', 'status', 'plan', 'billingCycle', 'validUntil', 'trialStartedAt', 'trialUsed', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'status', 'plan', 'billingCycle', 'validUntil', 'trialStartedAt', 'trialUsed', 'duePayment', 'updatedAt'])
         && data.userId is string && data.userId == userId && isValidId(data.userId)
         && data.status in ['none', 'trialing', 'active', 'grace', 'expired', 'suspended']
         && data.plan is string && data.plan.size() >= 1 && data.plan.size() <= 64
         && (!('billingCycle' in data) || (data.billingCycle is string && data.billingCycle.size() <= 32))
         && (data.validUntil == null || data.validUntil is timestamp)
         && (!('trialStartedAt' in data) || data.trialStartedAt == null || data.trialStartedAt is timestamp)
-        && (!('trialUsed' in data) || data.trialUsed is bool) && data.updatedAt == request.time;
+        && (!('trialUsed' in data) || data.trialUsed is bool) && (!('duePayment' in data) || data.duePayment is bool) && data.updatedAt == request.time;
     }
 
     function isValidClient(data) {
@@ -93,6 +93,16 @@ service cloud.firestore {
         && ((!('sampleWorks' in data) || (data.sampleWorks is list)) && (!('sampleWorks' in data) || data.sampleWorks.size() <= 20))
         && (!('isPublicProfile' in data) || (data.isPublicProfile is bool)) && (!('gettingStartedDismissed' in data) || (data.gettingStartedDismissed is bool))
         && (!('createdAt' in data) || (data.createdAt is number || data.createdAt is int || data.createdAt is timestamp)) && (!('updatedAt' in data) || (data.updatedAt is number || data.updatedAt is int || data.updatedAt is timestamp));
+    }
+
+    function isValidAdminSyncedProfileFields(data) {
+      return (!('id' in data) || (data.id is string && isValidId(data.id))) && (!('userId' in data) || (data.userId is string && isValidId(data.userId)))
+        && (!('name' in data) || (data.name is string && data.name.size() >= 1 && data.name.size() <= 200)) && (!('email' in data) || (data.email is string && data.email.size() >= 3 && data.email.size() <= 200))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2000)) && (!('isPublicProfile' in data) || data.isPublicProfile is bool)
+        && (!('createdAt' in data) || (data.createdAt is number || data.createdAt is int || data.createdAt is timestamp)) && (!('updatedAt' in data) || (data.updatedAt is number || data.updatedAt is int || data.updatedAt is timestamp));
+    }
+    function isValidAdminSyncedProfileCreate(data, profileId) {
+      return data.keys().hasAll(['id', 'userId', 'name', 'email']) && data.keys().hasOnly(['id', 'userId', 'name', 'email', 'photoURL', 'isPublicProfile', 'createdAt', 'updatedAt']) && data.id == profileId && data.userId == profileId && isValidAdminSyncedProfileFields(data);
     }
 
     function isValidNote(data) {
@@ -189,12 +199,14 @@ service cloud.firestore {
     }
     match /profiles/{profileId} {
       allow read: if isSignedIn() && (request.auth.uid == profileId || (resource != null && 'userId' in resource.data && request.auth.uid == resource.data.userId) || isAdmin());
-      allow create: if isSignedIn() && isOwner(profileId) && (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid) && isValidProfile(request.resource.data)
+      allow create: if (isSignedIn() && isOwner(profileId) && (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid) && isValidProfile(request.resource.data)
         && (!request.resource.data.keys().hasAny(['admin', 'isAdmin', 'is_admin', 'plan', 'entitlement', 'entitlementStatus', 'validUntil', 'subscriptionPlan', 'subscriptionStatus', 'accessUntil', 'trialUsed', 'trialClaimed', 'trialClaimedAt', 'trialStartedAt', 'trialEndsAt', 'hasHadTrial', 'razorpaySubscriptionId', 'cancelAtPeriodEnd']))
-        && ((!('username' in request.resource.data) && !('sampleWorks' in request.resource.data)) || entitled(profileId));
-      allow update: if isSignedIn() && isOwner(profileId) && (resource == null || !('userId' in resource.data) || request.auth.uid == resource.data.userId) && isValidProfile(request.resource.data)
+        && ((!('username' in request.resource.data) && !('sampleWorks' in request.resource.data)) || entitled(profileId)))
+        || (isSignedIn() && isValidId(profileId) && isValidAdminSyncedProfileCreate(incoming(), profileId) && isAdmin());
+      allow update: if (isSignedIn() && isOwner(profileId) && (resource == null || !('userId' in resource.data) || request.auth.uid == resource.data.userId) && isValidProfile(request.resource.data)
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'isAdmin', 'is_admin', 'plan', 'entitlement', 'entitlementStatus', 'validUntil', 'subscriptionPlan', 'subscriptionStatus', 'currentPeriodEnd', 'currentPeriodStart', 'razorpaySubscriptionId', 'cancelAtPeriodEnd', 'accessUntil', 'trialUsed', 'trialClaimed', 'trialClaimedAt', 'trialStartedAt', 'trialEndsAt', 'hasHadTrial', 'createdAt']))
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['username', 'sampleWorks']) || entitled(profileId));
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['username', 'sampleWorks']) || entitled(profileId)))
+        || (isSignedIn() && isValidId(profileId) && incoming().diff(existing()).affectedKeys().hasOnly(['id', 'userId', 'name', 'email', 'photoURL', 'isPublicProfile', 'createdAt', 'updatedAt']) && (!('id' in incoming()) || incoming().id == profileId) && (!('userId' in incoming()) || incoming().userId == profileId) && isValidAdminSyncedProfileFields(incoming()) && isAdmin());
       allow delete: if isOwner(profileId);
       match /private/drive { allow read, write: if false; }
       match /private/{docId} { allow read: if docId != 'drive' && isOwner(profileId); allow write: if docId != 'drive' && isOwner(profileId) && (docId == 'settings' || entitled(profileId)); }
