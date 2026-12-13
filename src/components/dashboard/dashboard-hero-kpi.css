@@ -286,3 +286,24 @@
 .cf-dash-col-dim {
   opacity: 0.42;
 }
+
+/* Compensate for superellipse(1.5) flattening corners outward in Chromium 139+ so G2 curves match fallback bubbles */
+@supports (corner-shape: superellipse(1.5)) {
+  .cf-dash-kpi-card,
+  .cf-dash-kpi-hero {
+    border-radius: 2.75rem;
+  }
+
+  .cf-dash-bubble,
+  .cf-dash-surface-card {
+    border-radius: 2.875rem;
+  }
+
+  .cf-dash-table-card {
+    border-radius: 2rem;
+  }
+
+  .cf-dash-tooltip-card {
+    border-radius: 1.5rem;
+  }
+}
