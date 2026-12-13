@@ -1,9 +1,11 @@
 import fs from 'fs';
 import path from 'path';
+import { checkRepoHygiene } from './check-repo-hygiene.js';
 
 export const REQUIRED_RULE_FILES = [
   'core-rules.md',
   'lessons.md',
+  'mistakes.md',
   'project-rules.md',
   'security-rules.md',
 ];
@@ -145,6 +147,13 @@ export function checkAllProjectRules(): { passed: boolean; messages: string[] } 
   else {
     allPassed = false;
     messages.push(...innerHtmlRes.violations.map(v => `❌ Unsafe dangerouslySetInnerHTML in ${v.file}:${v.line}`));
+  }
+
+  const repoRes = checkRepoHygiene();
+  if (repoRes.passed) messages.push(`✅ Repository hygiene verified (${repoRes.trackedCount} tracked files, zero forbidden tooling/cache bloat)`);
+  else {
+    allPassed = false;
+    messages.push(...repoRes.errors.map(e => `❌ ${e}`));
   }
 
   return { passed: allPassed, messages };

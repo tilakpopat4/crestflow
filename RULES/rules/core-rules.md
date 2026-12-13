@@ -1,7 +1,7 @@
 # CORE RULES (read before EVERY task)
 
 ## Pre-flight (before writing any code)
-1. Read core-rules, project-rules, security-rules, and lessons completely.
+1. Read core-rules, project-rules, security-rules, lessons, and mistakes completely.
 2. State in 3-5 bullets which rules apply to this task.
 3. Search the codebase for existing code that already covers the request.
 4. List the files you will touch. Touch nothing else.
@@ -26,8 +26,9 @@
 - If a rule conflicts with the request, follow the rule and tell me.
 
 ## Post-flight (after writing code)
-1. Run build, lint, type-check, and tests. Report results honestly.
-2. Re-check every change against all rule files.
+1. Run build, lint, type-check, tests, check:repo, and check:rules. Report results honestly.
+2. Re-check every change against all rule files (including mistakes.md).
 3. Fix any violation before reporting.
-4. If I corrected you this session, append the lesson to lessons.
-5. Give the end-of-task report defined in project-rules.
+4. Never use blind 'git add -A' over unignored tooling/cache dirs; check 'git status --short' and confirm tracked files <= 950.
+5. If I corrected you this session, append the lesson to lessons and mistakes if critical.
+6. Give the end-of-task report defined in project-rules.
