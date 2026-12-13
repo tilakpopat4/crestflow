@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { AlertCircle, ArrowUpRight, Clock, IndianRupee, TrendingUp } from 'lucide-react';
 import { Digits } from '../ui/number-animation';
+import { KpiEqualizer, KpiPillBars, KpiRingGauge, KpiSparkline } from './KpiMiniVisuals';
 import './dashboard-hero-kpi.css';
 
 export interface DashboardMetricsSummary {
@@ -29,11 +30,13 @@ interface KpiItemConfig {
   badgeText?: string;
   hero?: boolean;
   critical?: boolean;
+  surfaceTint?: string;
   icon: typeof IndianRupee;
 }
 
 /**
- * Dashboard Element 1 (4 KPI Cards): G2-curve cards with Allo slot-reel numerals and hover lift.
+ * Full-width symmetric 4-column Corbel KPI row (`Earned`, `Total due`, `Overdue`, `Issued`)
+ * pairing ObsidianUI Digits with monochrome micro-visuals and G2 bubble geometry.
  */
 export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpiGridProps) {
   const reduced = useReducedMotion();
@@ -56,6 +59,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
       format: formatInr,
       note: 'Active',
       badgeText: metrics.totalDue > 0 ? 'Pending' : 'Clear',
+      surfaceTint: 'bg-[#FFFFFF]',
       icon: Clock,
     },
     {
@@ -66,6 +70,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
       note: metrics.overdueAmount > 0 ? 'Past due' : 'On time',
       badgeText: metrics.overdueAmount > 0 ? 'Follow up' : 'Healthy',
       critical: true,
+      surfaceTint: 'bg-[#F3F4F3]',
       icon: AlertCircle,
     },
     {
@@ -75,12 +80,20 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
       format: formatCount,
       note: 'This month',
       badgeText: 'Invoices',
+      surfaceTint: 'bg-[#ECEEED]',
       icon: TrendingUp,
     },
   ];
 
+  const renderGraphic = (item: KpiItemConfig) => {
+    if (item.id === 'earned') return <KpiPillBars />;
+    if (item.id === 'due') return <KpiSparkline />;
+    if (item.id === 'overdue') return <KpiRingGauge hasOverdue={metrics.overdueAmount > 0} />;
+    return <KpiEqualizer />;
+  };
+
   return (
-    <div className="grid grid-cols-2 gap-3.5 sm:gap-4 flex-1">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {items.map((item, i) => {
         const Icon = item.icon;
         const isHero = Boolean(item.hero);
@@ -92,12 +105,14 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
             initial={reduced ? undefined : { opacity: 0, y: 14, scale: 0.985 }}
             animate={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.06 + i * 0.05 }}
-            whileHover={reduced ? undefined : { y: -4, scale: 1.015, transition: { duration: 0.28, ease: EASE_OUT } }}
-            className={`group/kpi relative flex min-h-[126px] flex-col p-4 sm:p-5 ${
-              isHero ? 'cf-dash-kpi-hero cf-dash-bubble-float' : 'cf-dash-kpi-card'
+            whileHover={reduced ? undefined : { y: -4, scale: 1.012, transition: { duration: 0.28, ease: EASE_OUT } }}
+            className={`group/kpi relative flex min-h-[168px] flex-col p-5 ${
+              isHero
+                ? 'cf-dash-kpi-hero cf-dash-bubble-float'
+                : `cf-dash-kpi-card ${item.surfaceTint ?? ''}`
             }`}
           >
-            <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <Icon
                   size={15}
@@ -111,7 +126,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
                   }
                 />
                 <span
-                  className={`cf-dash-allo-sub truncate text-[11px] font-semibold uppercase tracking-[0.07em] ${
+                  className={`cf-dash-allo-sub truncate text-[12px] font-semibold uppercase tracking-[0.07em] ${
                     isHero ? 'text-white/75' : 'text-text-secondary'
                   }`}
                 >
@@ -133,36 +148,55 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
               )}
             </div>
 
-            <div className="mt-auto pt-4 pb-2.5">
-              <div
-                className={`cf-dash-allo-num text-[2rem] sm:text-[2.35rem] leading-none ${
-                  isHero
-                    ? 'text-white'
-                    : isCritical
-                      ? 'text-accent-critical'
-                      : 'text-text-primary'
-                }`}
-              >
-                <Digits value={item.value} format={item.format} delay={160 + i * 70} />
+            <div className="mt-3 flex items-end justify-between gap-2">
+              <div className="min-w-0">
+                <div
+                  className={`cf-dash-allo-num text-[1.95rem] sm:text-[2.2rem] leading-none ${
+                    isHero
+                      ? 'text-white'
+                      : isCritical
+                        ? 'text-accent-critical'
+                        : 'text-text-primary'
+                  }`}
+                >
+                  <Digits value={item.value} format={item.format} delay={160 + i * 70} />
+                </div>
+                {item.badgeText && (
+                  <span
+                    className={`cf-dash-allo-inside mt-2.5 inline-flex shrink-0 items-center px-2.5 py-0.5 text-[11px] font-medium ${
+                      isHero ? 'cf-dash-chip-hero' : 'cf-dash-chip'
+                    }`}
+                  >
+                    {item.badgeText}
+                  </span>
+                )}
               </div>
+
+              {renderGraphic(item)}
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-1">
+            <div
+              className={`mt-auto pt-3 border-t border-dashed flex items-center justify-between gap-2 ${
+                isHero ? 'border-white/15' : 'border-black/10'
+              }`}
+            >
               <span
-                className={`cf-dash-allo-inside truncate text-xs font-normal ${
-                  isHero ? 'text-white/75' : 'text-text-secondary'
+                className={`cf-dash-allo-inside truncate text-xs ${
+                  isHero ? 'text-white/70' : 'text-text-secondary'
                 }`}
               >
                 {item.note}
               </span>
-              {item.badgeText && (
-                <span
-                  className={`cf-dash-allo-inside inline-flex shrink-0 items-center px-2.5 py-0.5 text-[11px] font-medium ${
-                    isHero ? 'cf-dash-chip-hero' : 'cf-dash-chip'
+              {onNavigateToInvoices && (
+                <button
+                  type="button"
+                  onClick={onNavigateToInvoices}
+                  className={`cf-dash-allo-inside text-[11px] font-medium underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer ${
+                    isHero ? 'text-white/85 hover:text-white' : 'text-text-primary/80 hover:text-text-primary'
                   }`}
                 >
-                  {item.badgeText}
-                </span>
+                  View all
+                </button>
               )}
             </div>
           </motion.article>

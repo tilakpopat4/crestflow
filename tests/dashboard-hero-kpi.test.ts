@@ -98,7 +98,7 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     const topCss = fs.readFileSync(path.join(ROOT, 'src/components/header/floating-top-bar.css'), 'utf8');
 
     assert.ok(header.includes('bg-transparent') && !header.includes('border-b border-border-default'), 'Header must float transparently without bottom border strip');
-    assert.ok(!header.includes('<Logo') && header.includes('ExpandableSearchPill') && header.includes('NotificationBellPopover'), 'Header omits left Logo pill and renders right-aligned Search pill and Bell');
+    assert.ok(header.includes('<Logo') && header.includes('CrestFlow') && header.includes('ExpandableSearchPill') && header.includes('NotificationBellPopover'), 'Header integrates CrestFlow Logo lockup, Search pill, and Bell');
     assert.ok(header.includes('Issue Invoice') && header.includes('handleIssueInvoice'), 'Header renders floating Issue Invoice G2 pill');
     assert.ok(searchPill.includes('isExpanded') && searchPill.includes('useReducedMotion'), 'Search pill expands smoothly with reduced-motion support');
     assert.ok(streak.includes('StreakBadge') && streak.includes('cf-top-bubble'), 'Streak badge uses Trophy StreakBadge and G2 floating bubble styling');
