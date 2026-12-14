@@ -65,6 +65,8 @@ export function RevenueComparisonChart({
   const max = computeAxisMax(values);
   const ticks = [0, max * 0.25, max * 0.5, max * 0.75, max];
   const totalAmount = values.reduce((sum, v) => sum + v, 0);
+  const earningMonthsCount = values.filter((v) => v > 0).length;
+  const avg = earningMonthsCount > 0 ? totalAmount / earningMonthsCount : 0;
   const firstPoint = data[0];
   const sinceLabel = firstPoint ? `Since ${firstPoint.shortMonth} ${firstPoint.year}` : "";
 
@@ -101,6 +103,8 @@ export function RevenueComparisonChart({
               {formatCurrency(datum.value)}
             </span>
           )}
+          averageValue={avg > 0 ? avg : undefined}
+          averageLabel={avg > 0 ? `avg ${formatCompact(Math.round(avg))}` : undefined}
         />
       </div>
     </div>

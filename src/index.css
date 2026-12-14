@@ -316,11 +316,11 @@ table { min-width: 100%; }
   }
 
   .cf-workspace-scaled .cf-tune-row-1 {
-    grid-template-columns: calc(var(--cf-tune-kpi-cols, 6) * 1fr) calc((12 - var(--cf-tune-kpi-cols, 6)) * 1fr);
+    grid-template-columns: minmax(0, var(--cf-tune-kpi-fr, 6fr)) minmax(0, var(--cf-tune-graph-fr, 6fr));
   }
 
   .cf-workspace-scaled .cf-tune-row-2 {
-    grid-template-columns: calc(var(--cf-tune-inv-cols, 6) * 1fr) calc((12 - var(--cf-tune-inv-cols, 6)) * 1fr);
+    grid-template-columns: minmax(0, var(--cf-tune-inv-fr, 6fr)) minmax(0, var(--cf-tune-notes-fr, 6fr));
     margin-top: var(--cf-tune-row-gap, 1rem) !important;
   }
 
