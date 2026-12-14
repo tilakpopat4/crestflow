@@ -4,8 +4,14 @@
  */
 
 import {
+  GUIDE_MAX_TOKENS,
+  GUIDE_TEMPERATURE,
+  GUIDE_TOP_P,
   NVIDIA_GUIDE_TOOLS,
   NVIDIA_VISION_FALLBACK_MODEL,
+  hasReplyScriptMismatch,
+  sanitizeGuideReply,
+  wrapStrictGuideUserMessage,
   type GuideChatTurn,
 } from '../src/shared/crestflowGuideRag.ts';
 import { isLocalDeveloperOnline } from './liveChatHub.ts';
@@ -41,16 +47,19 @@ export async function callLocalNvidiaApi(params: {
   const openAiMessages: Array<Record<string, unknown>> = [{ role: 'system', content: systemPrompt }];
   messages.forEach((turn, idx) => {
     const isLastUser = idx === messages.length - 1 && turn.role === 'user';
+    const userContent = isLastUser
+      ? wrapStrictGuideUserMessage(turn.content || 'Please help inspect this screenshot from CrestFlow.')
+      : turn.content;
     if (isLastUser && imageBase64) {
       openAiMessages.push({
         role: 'user',
         content: [
-          { type: 'text', text: turn.content || 'Please help inspect this screenshot from CrestFlow.' },
+          { type: 'text', text: userContent },
           { type: 'image_url', image_url: { url: imageBase64 } },
         ],
       });
     } else {
-      openAiMessages.push({ role: turn.role, content: turn.content });
+      openAiMessages.push({ role: turn.role, content: userContent });
     }
   });
 
@@ -65,9 +74,9 @@ export async function callLocalNvidiaApi(params: {
         model: targetModel,
         messages: payloadMessages,
         ...(withTools ? { tools: NVIDIA_GUIDE_TOOLS, tool_choice: 'auto' } : {}),
-        temperature: 0.2,
-        top_p: 0.95,
-        max_tokens: 700,
+        temperature: GUIDE_TEMPERATURE,
+        top_p: GUIDE_TOP_P,
+        max_tokens: GUIDE_MAX_TOKENS,
         chat_template_kwargs: { enable_thinking: false },
       }),
     });
@@ -95,8 +104,22 @@ export async function callLocalNvidiaApi(params: {
   const toolCalls = msg?.tool_calls || [];
 
   if (toolCalls.length === 0) {
+    let reply = sanitizeGuideReply(msg?.content || '');
+    const latestUser = [...messages].reverse().find((m) => m.role === 'user')?.content || '';
+    if (reply && hasReplyScriptMismatch(latestUser, reply)) {
+      const retryMsgs = [
+        openAiMessages[0],
+        openAiMessages[openAiMessages.length - 1],
+      ];
+      const retryRes = await postCompletion(activeModel, retryMsgs, false);
+      if (retryRes.ok) {
+        const retryJson = (await retryRes.json()) as { choices?: Array<{ message?: { content?: string | null } }> };
+        const retryReply = sanitizeGuideReply(retryJson.choices?.[0]?.message?.content || '');
+        if (retryReply) reply = retryReply;
+      }
+    }
     return {
-      reply: (msg?.content || '').trim() || 'Could you share a bit more detail about what you need in CrestFlow?',
+      reply: reply || 'Could you share a bit more detail about what you need in CrestFlow?',
       model: activeModel,
       provider: 'nvidia',
     };
@@ -147,7 +170,7 @@ export async function callLocalNvidiaApi(params: {
     const followData = (await followRes.json()) as {
       choices?: Array<{ message?: { content?: string | null } }>;
     };
-    const reply = (followData.choices?.[0]?.message?.content || '').trim();
+    const reply = sanitizeGuideReply(followData.choices?.[0]?.message?.content || '');
     if (reply) {
       return { reply, model: activeModel, provider: 'nvidia', ticketCreated, handoff, wsUrl };
     }

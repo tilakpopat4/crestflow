@@ -4,28 +4,38 @@
  */
 
 import {
-  EMBEDDING_MODEL,
+  DEFAULT_ALLOWED_CHAT_ORIGINS,
   buildGuideSystemPrompt,
+  evaluateCrestFlowDomainGate,
+  isAllowedChatOrigin,
   resolveCrestFlowTabLabel,
-  sanitizeGuideMessages,
   sanitizeImageBase64,
+  validateAndTrimGuideMessages,
+  type GuideChatTurn,
   type KbChunk,
 } from '../../src/shared/crestflowGuideRag';
 import { renderDevConsoleHtml } from './devConsoleHtml';
+import { retrieveFromVectorizeAndD1, seedKnowledgeBatch } from './kbStore';
 import { LiveSupportRoom } from './liveSupportRoom';
 import { runNvidiaGuideCompletion } from './nvidiaClient';
 import type { BotWorkerEnv, ChatRequestBody } from './types';
 
 export { LiveSupportRoom };
 
-const DEFAULT_ALLOWED_ORIGINS = [
-  'https://crestflow.space',
-  'https://www.crestflow.space',
-  'http://localhost:5173',
-  'http://localhost:3000',
-  'http://127.0.0.1:5173',
-  'http://127.0.0.1:3000',
-];
+const CHAT_RATE_WINDOW_MS = 60_000;
+const CHAT_RATE_MAX = 25;
+const ipRateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const bucket = ipRateBuckets.get(ip);
+  if (!bucket || now >= bucket.resetAt) {
+    ipRateBuckets.set(ip, { count: 1, resetAt: now + CHAT_RATE_WINDOW_MS });
+    return false;
+  }
+  bucket.count += 1;
+  return bucket.count > CHAT_RATE_MAX;
+}
 
 /**
  * Constant-time string comparison to verify ADMIN_SEED_SECRET safely.
@@ -48,7 +58,7 @@ function resolveCorsOrigin(request: Request, env: BotWorkerEnv): string {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-  const allowed = new Set([...DEFAULT_ALLOWED_ORIGINS, ...extra]);
+  const allowed = new Set<string>([...DEFAULT_ALLOWED_CHAT_ORIGINS, ...extra]);
   if (allowed.has(origin)) return origin;
   return 'https://crestflow.space';
 }
@@ -69,19 +79,6 @@ function jsonWithCors(
       Vary: 'Origin',
     },
   });
-}
-
-/**
- * Generates 1024-dim embeddings via Cloudflare Workers AI @cf/baai/bge-m3.
- */
-async function embedTexts(env: BotWorkerEnv, texts: string[]): Promise<number[][]> {
-  const res = (await env.AI.run(EMBEDDING_MODEL, { text: texts })) as {
-    data?: number[][];
-  };
-  if (!Array.isArray(res?.data) || res.data.length !== texts.length) {
-    throw new Error('Failed to generate @cf/baai/bge-m3 embeddings.');
-  }
-  return res.data;
 }
 
 /**
@@ -106,88 +103,25 @@ async function handleAdminSeed(request: Request, env: BotWorkerEnv): Promise<Res
     return jsonWithCors({ error: 'Provide between 1 and 25 chunks per batch.' }, 400, request, env);
   }
 
-  const textsToEmbed = chunks.map(
-    (c) => `${c.text} Keywords: ${c.hinglish_keywords || ''}`.trim()
-  );
-  const vectors = await embedTexts(env, textsToEmbed);
-
-  await env.VECTORIZE.upsert(
-    chunks.map((chunk, idx) => ({
-      id: String(chunk.id),
-      values: vectors[idx],
-      metadata: {
-        page: String(chunk.page || 'Dashboard'),
-        priority_rank: Number(chunk.priority_rank || 3),
-      },
-    }))
-  );
-
-  const stmt = env.DB.prepare(
-    `INSERT OR REPLACE INTO kb_chunks
-     (id, doc_type, feature, page, priority, priority_rank, hinglish_keywords, text)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  );
-  const batch = chunks.map((chunk) =>
-    stmt.bind(
-      String(chunk.id),
-      String(chunk.doc_type || 'how_to_guide'),
-      String(chunk.feature || 'general'),
-      String(chunk.page || 'Dashboard'),
-      String(chunk.priority || 'support'),
-      Number(chunk.priority_rank || 3),
-      String(chunk.hinglish_keywords || ''),
-      String(chunk.text || '')
-    )
-  );
-  await env.DB.batch(batch);
-
-  return jsonWithCors({ ok: true, seeded: chunks.length }, 200, request, env);
+  const seeded = await seedKnowledgeBatch(env, chunks);
+  return jsonWithCors({ ok: true, seeded }, 200, request, env);
 }
 
 /**
- * Fetches Vectorize topK matches from D1 plus the exact ui_dictionary row for activeTab.
- */
-async function retrieveFromVectorizeAndD1(
-  env: BotWorkerEnv,
-  latestQuery: string,
-  activeTab: string
-): Promise<{ chunks: KbChunk[]; uiDictionary: KbChunk | null }> {
-  const canonicalTab = resolveCrestFlowTabLabel(activeTab);
-  const [queryVector] = await embedTexts(env, [latestQuery]);
-  const vectorRes = await env.VECTORIZE.query(queryVector, {
-    topK: 5,
-    returnMetadata: 'all',
-  });
-
-  const ids = (vectorRes.matches || []).map((m) => m.id).filter(Boolean);
-  let matchedChunks: KbChunk[] = [];
-
-  if (ids.length > 0) {
-    const placeholders = ids.map(() => '?').join(', ');
-    const queryRes = await env.DB.prepare(
-      `SELECT id, doc_type, feature, page, priority, priority_rank, hinglish_keywords, text
-       FROM kb_chunks WHERE id IN (${placeholders}) ORDER BY priority_rank ASC`
-    )
-      .bind(...ids)
-      .all<KbChunk>();
-    matchedChunks = queryRes.results || [];
-  }
-
-  const uiDictionary = await env.DB.prepare(
-    `SELECT id, doc_type, feature, page, priority, priority_rank, hinglish_keywords, text
-     FROM kb_chunks WHERE doc_type = 'ui_dictionary' AND page = ? LIMIT 1`
-  )
-    .bind(canonicalTab)
-    .first<KbChunk>();
-
-  matchedChunks.sort((a, b) => Number(a.priority_rank) - Number(b.priority_rank));
-  return { chunks: matchedChunks, uiDictionary };
-}
-
-/**
- * Handles POST /api/chat with Layer 2 Vectorize+D1 RAG, NVIDIA NIM, tools, and Workers AI fallback.
+ * Handles POST /api/chat with 3-Gate Anti-Abuse Lock, Vectorize+D1 RAG, NVIDIA NIM, and fallback.
  */
 async function handleChat(request: Request, env: BotWorkerEnv): Promise<Response> {
+  if (!isAllowedChatOrigin(request.headers.get('Origin'), env.ALLOWED_ORIGINS, request.url)) {
+    return jsonWithCors({ error: 'Origin not allowed for CrestFlow Guide.' }, 403, request, env);
+  }
+
+  const clientIp = (request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown')
+    .split(',')[0]
+    .trim();
+  if (isRateLimited(clientIp)) {
+    return jsonWithCors({ error: 'Too many guide requests. Please wait a minute and try again.' }, 429, request, env);
+  }
+
   let body: ChatRequestBody;
   try {
     body = (await request.json()) as ChatRequestBody;
@@ -195,16 +129,20 @@ async function handleChat(request: Request, env: BotWorkerEnv): Promise<Response
     return jsonWithCors({ error: 'Invalid JSON request body.' }, 400, request, env);
   }
 
-  const messages = sanitizeGuideMessages(body.messages);
   const imageBase64 = sanitizeImageBase64(body.imageBase64);
-  if (messages.length === 0 && !imageBase64) {
-    return jsonWithCors({ error: 'Provide a message or screenshot.' }, 400, request, env);
+  const validated = validateAndTrimGuideMessages(body.messages);
+  if (!validated.ok) {
+    if (validated.reason === 'too_long' && validated.refusal) {
+      return jsonWithCors({ reply: validated.refusal, provider: 'domain-guard', model: 'gate-b' }, 200, request, env);
+    }
+    if (!imageBase64) {
+      return jsonWithCors({ error: 'Provide a message or screenshot.' }, 400, request, env);
+    }
   }
 
-  const normalizedMessages =
-    messages.length > 0
-      ? messages
-      : [{ role: 'user' as const, content: 'Please inspect this screenshot from CrestFlow.' }];
+  const normalizedMessages: GuideChatTurn[] = validated.ok
+    ? validated.messages
+    : [{ role: 'user', content: 'Please inspect this screenshot from CrestFlow.' }];
 
   const activeTab = resolveCrestFlowTabLabel(typeof body.activeTab === 'string' ? body.activeTab : '');
   const userEmail = typeof body.userEmail === 'string' ? body.userEmail.trim().slice(0, 120) : '';
@@ -215,9 +153,29 @@ async function handleChat(request: Request, env: BotWorkerEnv): Promise<Response
 
   const latestUserText =
     [...normalizedMessages].reverse().find((m) => m.role === 'user')?.content || activeTab;
+  const priorTurnCount = Math.max(0, normalizedMessages.length - 1);
 
-  const { chunks, uiDictionary } = await retrieveFromVectorizeAndD1(env, latestUserText, activeTab);
-  const systemPrompt = buildGuideSystemPrompt(chunks, uiDictionary, activeTab);
+  const preGate = evaluateCrestFlowDomainGate({
+    latestUserText,
+    hasImage: Boolean(imageBase64),
+    priorTurnCount,
+  });
+  if (!preGate.allowed) {
+    return jsonWithCors({ reply: preGate.refusal, provider: 'domain-guard', model: preGate.reason }, 200, request, env);
+  }
+
+  const { chunks, uiDictionary, topScore } = await retrieveFromVectorizeAndD1(env, latestUserText, activeTab);
+  const domainGate = evaluateCrestFlowDomainGate({
+    latestUserText,
+    hasImage: Boolean(imageBase64),
+    priorTurnCount,
+    vectorTopScore: topScore,
+  });
+  if (!domainGate.allowed) {
+    return jsonWithCors({ reply: domainGate.refusal, provider: 'domain-guard', model: domainGate.reason }, 200, request, env);
+  }
+
+  const systemPrompt = buildGuideSystemPrompt(chunks, uiDictionary, activeTab, latestUserText);
 
   try {
     const result = await runNvidiaGuideCompletion({

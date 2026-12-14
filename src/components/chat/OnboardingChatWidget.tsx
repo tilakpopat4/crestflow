@@ -6,7 +6,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig, motion } from 'motion/react';
-import { ArrowUp, ImagePlus, RotateCcw, X } from 'lucide-react';
+import { ArrowUp, RotateCcw, X } from 'lucide-react';
 import { MAX_CHAT_CHARS, type CrestFlowTab } from '../../shared/crestflowGuideRag';
 import { useOnboardingChat } from '../../hooks/useOnboardingChat';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
@@ -41,15 +41,13 @@ export const OnboardingChatWidget: React.FC<OnboardingChatWidgetProps> = ({
 }) => {
   const {
     isOpen, setIsOpen, messages, inputValue, setInputValue,
-    imageBase64, setImageBase64, attachmentError, setAttachmentError,
     isLoading, isLiveDevMode, hasUserMessages, lastFailedPayload,
     starterPrompts, shouldDisplayNudge, dismissNudge,
-    submitPrompt, handleAttachFile, handleRetry, handleReset,
+    submitPrompt, handleRetry, handleReset,
   } = useOnboardingChat({ currentRoute, activeTab, userEmail, isAuthenticated, isTrialOrNew });
 
   const reduceMotion = useReducedMotion();
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const [panelVisible, setPanelVisible] = useState(isOpen);
 
@@ -91,11 +89,6 @@ export const OnboardingChatWidget: React.FC<OnboardingChatWidgetProps> = ({
   };
 
   const handleSubmit = (event: React.FormEvent) => { event.preventDefault(); void submitPrompt(); };
-
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    await handleAttachFile(event.target.files?.[0]);
-    event.target.value = '';
-  };
 
   const handleSelectPrompt = useCallback((prompt: string) => { void submitPrompt(prompt, null); }, [submitPrompt]);
 
@@ -195,37 +188,8 @@ export const OnboardingChatWidget: React.FC<OnboardingChatWidgetProps> = ({
               onRetry={handleRetry}
             />
 
-            {attachmentError && (
-              <div role="alert" className="flex items-center justify-between gap-2 px-3.5 py-1.5 bg-bg-surface border-t border-input-border-error text-xs text-accent-critical">
-                <span className="truncate">{attachmentError}</span>
-                <button type="button" onClick={() => setAttachmentError(null)} aria-label="Dismiss attachment error" className="p-1 shrink-0 cursor-pointer">
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            )}
-
-            {imageBase64 && (
-              <div className="flex items-center justify-between gap-2 px-3.5 py-2 bg-bg-surface border-t border-border-default">
-                <div className="flex items-center gap-2 min-w-0">
-                  <img src={imageBase64} alt="Attached screenshot preview" referrerPolicy="no-referrer" className="w-9 h-9 rounded-lg object-cover border border-border-default shrink-0" />
-                  <span className="text-xs text-text-secondary truncate">Screenshot attached</span>
-                </div>
-                <button type="button" onClick={() => setImageBase64(null)} className="text-xs font-semibold text-accent-critical hover:text-text-primary px-2 py-1 rounded-lg shrink-0 cursor-pointer">
-                  Remove
-                </button>
-              </div>
-            )}
-
             <form onSubmit={handleSubmit} className="shrink-0 px-3 pb-3 pt-1 bg-bg-app">
-              <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void handleFileChange(event)} className="hidden" />
-              <div className="flex items-end gap-1.5 rounded-full bg-bg-surface px-1.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_10px_-3px_rgba(17,17,17,0.08)] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_0_0_2px_rgba(17,17,17,0.12)] transition-shadow duration-150">
-                <button
-                  type="button" onClick={() => fileInputRef.current?.click()}
-                  title="Attach error screenshot" aria-label="Attach error screenshot"
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-pill-hover-bg hover:text-text-primary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
-                >
-                  <ImagePlus className="w-4 h-4" aria-hidden="true" />
-                </button>
+              <div className="flex items-end gap-1.5 rounded-full bg-bg-surface pl-3 pr-1.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_10px_-3px_rgba(17,17,17,0.08)] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_0_0_2px_rgba(17,17,17,0.12)] transition-shadow duration-150">
                 <textarea
                   ref={inputRef} rows={1} value={inputValue} maxLength={MAX_CHAT_CHARS}
                   onChange={(event) => setInputValue(event.target.value)}
@@ -233,10 +197,10 @@ export const OnboardingChatWidget: React.FC<OnboardingChatWidgetProps> = ({
                   placeholder={isLiveDevMode ? 'Message live developer…' : 'Ask CrestFlow anything…'}
                   aria-label="Ask a question about CrestFlow"
                   style={{ border: 'none', outline: 'none', boxShadow: 'none', backgroundColor: 'transparent' }}
-                  className="cf-dash-allo-inside max-h-[96px] min-h-8 flex-1 resize-none border-0 bg-transparent px-1.5 py-1.5 text-[13px] leading-[18px] text-input-fg placeholder:text-input-placeholder outline-none focus:outline-none focus-visible:outline-none overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  className="cf-dash-allo-inside max-h-[96px] min-h-8 flex-1 resize-none border-0 bg-transparent px-1 py-1.5 text-[13px] leading-[18px] text-input-fg placeholder:text-input-placeholder outline-none focus:outline-none focus-visible:outline-none overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 />
                 <button
-                  type="submit" disabled={isLoading || (!inputValue.trim() && !imageBase64)} aria-label="Send message"
+                  type="submit" disabled={isLoading || !inputValue.trim()} aria-label="Send message"
                   className="flex size-8 shrink-0 items-center justify-center rounded-full bg-btn-primary-bg text-btn-primary-fg hover:bg-btn-primary-hover active:scale-[0.95] disabled:opacity-30 disabled:active:scale-100 transition-[transform,opacity] duration-150 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-focus-ring"
                 >
                   <ArrowUp className="w-4 h-4" aria-hidden="true" />

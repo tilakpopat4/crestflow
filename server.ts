@@ -15,11 +15,18 @@ import { handleGuideChatRequest } from './server/guideChatHandler.ts';
 import { attachLiveChatWebSocket } from './server/liveChatHub.ts';
 import { renderDevConsoleHtml } from './crestflow-bot-worker/src/devConsoleHtml.ts';
 import {
+  GUIDE_MAX_TOKENS,
+  GUIDE_TEMPERATURE,
+  evaluateCrestFlowDomainGate,
+  isAllowedChatOrigin,
+  sanitizeGuideReply,
+  validateAndTrimOnboardingPayload,
+  wrapStrictGuideUserMessage,
+} from './src/shared/crestflowGuideGuard.ts';
+import {
   ONBOARDING_CHAT_MODEL,
   ONBOARDING_CHAT_FALLBACK_MODEL,
   buildOnboardingSystemInstruction,
-  sanitizeOnboardingHistory,
-  sanitizeUserMessage,
   type OnboardingChatContext,
 } from './src/shared/onboardingChatPrompt.ts';
 import {
@@ -98,15 +105,10 @@ function isRateLimited(ipKey: string): boolean {
 function extractReplyText(response: GenerateContentResponse): string {
   const direct = typeof response.text === 'string' ? response.text.trim() : '';
   if (direct) return direct;
-
   const parts = response.candidates?.[0]?.content?.parts;
   if (!Array.isArray(parts)) return '';
   return parts
-    .map((part) => {
-      if (!part || typeof part.text !== 'string') return '';
-      if ((part as { thought?: boolean }).thought) return '';
-      return part.text;
-    })
+    .map((p) => (p && typeof p.text === 'string' && !(p as { thought?: boolean }).thought ? p.text : ''))
     .join('')
     .trim();
 }
@@ -116,60 +118,51 @@ function extractReplyText(response: GenerateContentResponse): string {
  * Avoids 502/503/504 status codes so reverse proxies with error_page HTML fallbacks preserve JSON.
  */
 function classifyGeminiError(err: unknown): { status: number; message: string; retryable: boolean } {
-  const raw = err instanceof Error ? err.message : String(err || '');
-  const lower = raw.toLowerCase();
-
+  const lower = (err instanceof Error ? err.message : String(err || '')).toLowerCase();
   if (lower.includes('429') || lower.includes('quota') || lower.includes('rate limit') || lower.includes('resource_exhausted')) {
-    return {
-      status: 429,
-      message: 'The guide assistant is busy right now. Please wait a moment and try again.',
-      retryable: true,
-    };
+    return { status: 429, message: 'The guide assistant is busy right now. Please wait a moment and try again.', retryable: true };
   }
   if (lower.includes('unavailable') || lower.includes('high demand') || lower.includes('overloaded') || lower.includes('503')) {
-    return {
-      status: 500,
-      message: 'The guide assistant is temporarily experiencing high demand. Please try again in a moment.',
-      retryable: true,
-    };
+    return { status: 500, message: 'The guide assistant is temporarily experiencing high demand. Please try again in a moment.', retryable: true };
   }
   if (lower.includes('401') || lower.includes('403') || lower.includes('api_key_invalid') || lower.includes('api key') || lower.includes('permission_denied')) {
-    return {
-      status: 500,
-      message: 'The Gemini API key was rejected. Please verify GEMINI_API_KEY in Settings > Secrets.',
-      retryable: false,
-    };
+    return { status: 500, message: 'The Gemini API key was rejected. Please verify GEMINI_API_KEY in Settings > Secrets.', retryable: false };
   }
-  return {
-    status: 500,
-    message: 'Unable to reach the CrestFlow guide assistant right now. Please try again.',
-    retryable: true,
-  };
+  return { status: 500, message: 'Unable to reach the CrestFlow guide assistant right now. Please try again.', retryable: true };
 }
 
 /**
  * Handles multi-turn new-user onboarding Q&A via server-side Gemini API.
  */
 async function handleOnboardingChat(req: Request, res: Response): Promise<void> {
+  const hostHeader = req.headers['x-forwarded-host'] || req.headers.host;
+  const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+  const reqOriginUrl = hostHeader ? `${proto}://${String(hostHeader).split(',')[0].trim()}` : undefined;
+  if (!isAllowedChatOrigin(req.headers.origin, process.env.ALLOWED_ORIGINS, reqOriginUrl)) {
+    res.status(403).json({ error: 'Origin not allowed for CrestFlow Guide.' });
+    return;
+  }
+
   const ipKey = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
   if (isRateLimited(ipKey)) {
     res.status(429).json({ error: 'Too many messages sent. Please wait a minute and try again.' });
     return;
   }
 
-  const body = (req.body && typeof req.body === 'object' ? req.body : {}) as {
-    message?: unknown;
-    history?: unknown;
-    context?: OnboardingChatContext;
-  };
-
-  const message = sanitizeUserMessage(body.message);
-  if (!message) {
+  const body = (req.body && typeof req.body === 'object' ? req.body : {}) as { message?: unknown; history?: unknown; context?: OnboardingChatContext };
+  const validated = validateAndTrimOnboardingPayload(body.message, body.history);
+  if (!validated.ok) {
+    if (validated.reason === 'too_long' && validated.refusal) {
+      res.status(200).json({ reply: validated.refusal, provider: 'domain-guard', model: 'gate-b' });
+      return;
+    }
     res.status(400).json({ error: 'Please enter a question before sending.' });
     return;
   }
+  const { message, history } = validated;
 
-  const history = sanitizeOnboardingHistory(body.history);
+  const gate = evaluateCrestFlowDomainGate({ latestUserText: message, hasImage: false, priorTurnCount: history.length });
+  if (!gate.allowed) { res.status(200).json({ reply: gate.refusal, provider: 'domain-guard', model: gate.reason }); return; }
   const systemInstruction = buildOnboardingSystemInstruction(body.context);
   const loraConfig = resolveWorkersAiLoraConfig(process.env);
   const cfAccountId = sanitizeWorkersAiValue(process.env.CLOUDFLARE_ACCOUNT_ID);
@@ -225,12 +218,12 @@ async function handleOnboardingChat(req: Request, res: Response): Promise<void> 
         })),
         config:
           model === ONBOARDING_CHAT_MODEL
-            ? { systemInstruction, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
-            : { systemInstruction },
+            ? { systemInstruction, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW }, temperature: GUIDE_TEMPERATURE, maxOutputTokens: GUIDE_MAX_TOKENS }
+            : { systemInstruction, temperature: GUIDE_TEMPERATURE, maxOutputTokens: GUIDE_MAX_TOKENS },
       });
 
-      const response = await chat.sendMessage({ message });
-      const reply = extractReplyText(response);
+      const response = await chat.sendMessage({ message: wrapStrictGuideUserMessage(message) });
+      const reply = sanitizeGuideReply(extractReplyText(response));
       if (reply) {
         res.status(200).json({ reply, model, provider: 'gemini' });
         return;

@@ -7,12 +7,11 @@
 import { GoogleGenAI, ThinkingLevel, type GenerateContentResponse } from '@google/genai';
 import { Env } from '../types';
 import { jsonResponse } from './subscription';
+import { checkRateLimit } from './notifications';
 import {
   ONBOARDING_CHAT_MODEL,
   ONBOARDING_CHAT_FALLBACK_MODEL,
   buildOnboardingSystemInstruction,
-  sanitizeOnboardingHistory,
-  sanitizeUserMessage,
   type OnboardingChatContext,
 } from '../../src/shared/onboardingChatPrompt';
 import {
@@ -21,6 +20,15 @@ import {
   isDeprecatedWorkersAiModelError,
   resolveWorkersAiLoraConfig,
 } from '../../src/shared/workersAiLora';
+import {
+  GUIDE_MAX_TOKENS,
+  GUIDE_TEMPERATURE,
+  evaluateCrestFlowDomainGate,
+  isAllowedChatOrigin,
+  sanitizeGuideReply,
+  validateAndTrimOnboardingPayload,
+  wrapStrictGuideUserMessage,
+} from '../../src/shared/crestflowGuideGuard';
 
 interface OnboardingChatBody {
   message?: unknown;
@@ -88,6 +96,21 @@ function classifyError(err: unknown): { status: number; message: string; retryab
  * Handles POST /api/onboarding-chat in Cloudflare Worker deployments.
  */
 export async function handleOnboardingChat(request: Request, env: Env): Promise<Response> {
+  if (!isAllowedChatOrigin(request.headers.get('Origin'), env.BASE_URL, request.url)) {
+    return jsonResponse({ error: 'Origin not allowed for CrestFlow Guide.' }, 403, request, env);
+  }
+
+  const clientIp = (request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown')
+    .split(',')[0]
+    .trim();
+  const rate = await checkRateLimit(`onboarding_chat_${clientIp}`, 25, 60_000, env);
+  if (rate === 'limited') {
+    return jsonResponse({ error: 'Too many guide requests. Please wait a minute and try again.' }, 429, request, env);
+  }
+  if (rate === 'unavailable') {
+    return jsonResponse({ error: 'Guide service rate limiter unavailable.' }, 503, request, env);
+  }
+
   let body: OnboardingChatBody;
   try {
     body = (await request.json()) as OnboardingChatBody;
@@ -95,12 +118,19 @@ export async function handleOnboardingChat(request: Request, env: Env): Promise<
     return jsonResponse({ error: 'Invalid JSON request payload.' }, 400, request, env);
   }
 
-  const message = sanitizeUserMessage(body?.message);
-  if (!message) {
+  const validated = validateAndTrimOnboardingPayload(body?.message, body?.history);
+  if (!validated.ok) {
+    if (validated.reason === 'too_long' && validated.refusal) {
+      return jsonResponse({ reply: validated.refusal, provider: 'domain-guard', model: 'gate-b' }, 200, request, env);
+    }
     return jsonResponse({ error: 'Please enter a question before sending.' }, 400, request, env);
   }
+  const { message, history } = validated;
 
-  const history = sanitizeOnboardingHistory(body?.history);
+  const gate = evaluateCrestFlowDomainGate({ latestUserText: message, hasImage: false, priorTurnCount: history.length });
+  if (!gate.allowed) {
+    return jsonResponse({ reply: gate.refusal, provider: 'domain-guard', model: gate.reason }, 200, request, env);
+  }
   const systemInstruction = buildOnboardingSystemInstruction(body?.context);
 
   const loraConfig = resolveWorkersAiLoraConfig(env);
@@ -178,12 +208,12 @@ export async function handleOnboardingChat(request: Request, env: Env): Promise<
         })),
         config:
           model === ONBOARDING_CHAT_MODEL
-            ? { systemInstruction, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
-            : { systemInstruction },
+            ? { systemInstruction, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW }, temperature: GUIDE_TEMPERATURE, maxOutputTokens: GUIDE_MAX_TOKENS }
+            : { systemInstruction, temperature: GUIDE_TEMPERATURE, maxOutputTokens: GUIDE_MAX_TOKENS },
       });
 
-      const response = await chat.sendMessage({ message });
-      const reply = extractReplyText(response);
+      const response = await chat.sendMessage({ message: wrapStrictGuideUserMessage(message) });
+      const reply = sanitizeGuideReply(extractReplyText(response));
       if (reply) {
         return jsonResponse({ reply, model, provider: 'gemini' }, 200, request, env);
       }

@@ -11,12 +11,20 @@ import { checkRateLimit } from './notifications';
 import {
   DEFAULT_NVIDIA_MODEL,
   FALLBACK_WORKERS_AI_VISION_MODEL,
+  GUIDE_MAX_TOKENS,
+  GUIDE_TEMPERATURE,
+  GUIDE_TOP_P,
   NVIDIA_VISION_FALLBACK_MODEL,
   buildGuideSystemPrompt,
+  evaluateCrestFlowDomainGate,
+  hasReplyScriptMismatch,
+  isAllowedChatOrigin,
   resolveCrestFlowTabLabel,
   retrieveLocalRagChunks,
-  sanitizeGuideMessages,
+  sanitizeGuideReply,
   sanitizeImageBase64,
+  validateAndTrimGuideMessages,
+  wrapStrictGuideUserMessage,
   type GuideChatTurn,
   type KbChunk,
 } from '../../src/shared/crestflowGuideRag';
@@ -59,16 +67,19 @@ function buildOpenAiMessages(
   const out: Array<Record<string, unknown>> = [{ role: 'system', content: systemPrompt }];
   messages.forEach((turn, idx) => {
     const isLastUser = idx === messages.length - 1 && turn.role === 'user';
+    const userContent = isLastUser
+      ? wrapStrictGuideUserMessage(turn.content || 'Please inspect this screenshot from CrestFlow.')
+      : turn.content;
     if (isLastUser && imageBase64) {
       out.push({
         role: 'user',
         content: [
-          { type: 'text', text: turn.content || 'Please inspect this screenshot from CrestFlow.' },
+          { type: 'text', text: userContent },
           { type: 'image_url', image_url: { url: imageBase64 } },
         ],
       });
     } else {
-      out.push({ role: turn.role, content: turn.content });
+      out.push({ role: turn.role, content: userContent });
     }
   });
   return out;
@@ -79,8 +90,9 @@ async function callNvidiaNim(
   model: string,
   openAiMessages: Array<Record<string, unknown>>,
   hasImage: boolean,
+  latestUserText: string,
 ): Promise<{ reply: string; model: string } | null> {
-  const send = (targetModel: string) =>
+  const send = (targetModel: string, payloadMessages: Array<Record<string, unknown>>) =>
     fetch(NVIDIA_ENDPOINT, {
       method: 'POST',
       headers: {
@@ -89,26 +101,34 @@ async function callNvidiaNim(
       },
       body: JSON.stringify({
         model: targetModel,
-        messages: openAiMessages,
-        temperature: 0.2,
-        top_p: 0.95,
-        max_tokens: 700,
+        messages: payloadMessages,
+        temperature: GUIDE_TEMPERATURE,
+        top_p: GUIDE_TOP_P,
+        max_tokens: GUIDE_MAX_TOKENS,
         chat_template_kwargs: { enable_thinking: false },
       }),
     });
 
   let activeModel = model;
-  let res = await send(activeModel);
+  let res = await send(activeModel, openAiMessages);
   if (!res.ok && hasImage && (res.status === 400 || res.status === 422) && activeModel !== NVIDIA_VISION_FALLBACK_MODEL) {
     activeModel = NVIDIA_VISION_FALLBACK_MODEL;
-    res = await send(activeModel);
+    res = await send(activeModel, openAiMessages);
   }
   if (!res.ok) return null;
 
   const data = (await res.json()) as {
     choices?: Array<{ message?: { content?: string | null } }>;
   };
-  const reply = (data.choices?.[0]?.message?.content || '').trim();
+  let reply = sanitizeGuideReply(data.choices?.[0]?.message?.content || '');
+  if (reply && hasReplyScriptMismatch(latestUserText, reply)) {
+    const retryRes = await send(activeModel, [openAiMessages[0], openAiMessages[openAiMessages.length - 1]]);
+    if (retryRes.ok) {
+      const retryData = (await retryRes.json()) as { choices?: Array<{ message?: { content?: string | null } }> };
+      const retryReply = sanitizeGuideReply(retryData.choices?.[0]?.message?.content || '');
+      if (retryReply) reply = retryReply;
+    }
+  }
   return reply ? { reply, model: activeModel } : null;
 }
 
@@ -136,7 +156,8 @@ async function callGeminiFallback(
 
   const contents = messages.map((turn, idx) => {
     const isLastUser = idx === messages.length - 1 && turn.role === 'user';
-    const parts: Array<Record<string, unknown>> = [{ text: turn.content }];
+    const text = isLastUser ? wrapStrictGuideUserMessage(turn.content) : turn.content;
+    const parts: Array<Record<string, unknown>> = [{ text }];
     if (isLastUser && imageBase64) {
       const match = imageBase64.match(/^data:(image\/[a-z]+);base64,(.+)$/);
       if (match) parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
@@ -151,10 +172,10 @@ async function callGeminiFallback(
         contents: contents as never,
         config:
           model === ONBOARDING_CHAT_MODEL
-            ? { systemInstruction: systemPrompt, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
-            : { systemInstruction: systemPrompt },
+            ? { systemInstruction: systemPrompt, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW }, temperature: GUIDE_TEMPERATURE, maxOutputTokens: GUIDE_MAX_TOKENS }
+            : { systemInstruction: systemPrompt, temperature: GUIDE_TEMPERATURE, maxOutputTokens: GUIDE_MAX_TOKENS },
       });
-      const reply = extractGeminiText(res);
+      const reply = sanitizeGuideReply(extractGeminiText(res));
       if (reply) return { reply, model };
     } catch {
       // Try next Gemini model candidate.
@@ -164,9 +185,13 @@ async function callGeminiFallback(
 }
 
 /**
- * Handles POST /api/chat on the primary Cloudflare Worker so CrestFlow Guide works same-origin.
+ * Handles POST /api/chat on the primary Cloudflare Worker with 3-Gate Domain Lock.
  */
 export async function handleGuideChat(request: Request, env: Env): Promise<Response> {
+  if (!isAllowedChatOrigin(request.headers.get('Origin'), env.BASE_URL, request.url)) {
+    return jsonResponse({ error: 'Origin not allowed for CrestFlow Guide.' }, 403, request, env);
+  }
+
   const clientIp = (request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown')
     .split(',')[0]
     .trim();
@@ -185,26 +210,42 @@ export async function handleGuideChat(request: Request, env: Env): Promise<Respo
     return jsonResponse({ error: 'Invalid JSON request body.' }, 400, request, env);
   }
 
-  const messages = sanitizeGuideMessages(body?.messages);
   const imageBase64 = sanitizeImageBase64(body?.imageBase64);
-  if (messages.length === 0 && !imageBase64) {
-    return jsonResponse({ error: 'Please enter a question or attach a screenshot.' }, 400, request, env);
+  const validated = validateAndTrimGuideMessages(body?.messages);
+  if (!validated.ok) {
+    if (validated.reason === 'too_long' && validated.refusal) {
+      return jsonResponse({ reply: validated.refusal, provider: 'domain-guard', model: 'gate-b' }, 200, request, env);
+    }
+    if (!imageBase64) {
+      return jsonResponse({ error: 'Please enter a question or attach a screenshot.' }, 400, request, env);
+    }
   }
 
-  const normalized = messages.length > 0 ? messages : [{ role: 'user' as const, content: 'Inspect this screenshot.' }];
+  const normalized: GuideChatTurn[] = validated.ok
+    ? validated.messages
+    : [{ role: 'user', content: 'Inspect this screenshot.' }];
   const activeTab = resolveCrestFlowTabLabel(typeof body?.activeTab === 'string' ? body.activeTab : '');
   const latestText = [...normalized].reverse().find((m) => m.role === 'user')?.content || activeTab;
 
+  const domainGate = evaluateCrestFlowDomainGate({
+    latestUserText: latestText,
+    hasImage: Boolean(imageBase64),
+    priorTurnCount: Math.max(0, normalized.length - 1),
+  });
+  if (!domainGate.allowed) {
+    return jsonResponse({ reply: domainGate.refusal, provider: 'domain-guard', model: domainGate.reason }, 200, request, env);
+  }
+
   const chunks = await loadKbChunks(request.url, env);
   const { chunks: topChunks, uiDictionary } = retrieveLocalRagChunks(chunks, latestText, activeTab, 5);
-  const systemPrompt = buildGuideSystemPrompt(topChunks, uiDictionary, activeTab);
+  const systemPrompt = buildGuideSystemPrompt(topChunks, uiDictionary, activeTab, latestText);
   const openAiMessages = buildOpenAiMessages(systemPrompt, normalized, imageBase64);
 
   const nvidiaKey = (env.NVIDIA_API_KEY || '').trim().replace(/^["']+|["']+$/g, '').trim();
   const nvidiaModel = (env.NVIDIA_MODEL || DEFAULT_NVIDIA_MODEL).trim() || DEFAULT_NVIDIA_MODEL;
   if (nvidiaKey) {
     try {
-      const nim = await callNvidiaNim(nvidiaKey, nvidiaModel, openAiMessages, Boolean(imageBase64));
+      const nim = await callNvidiaNim(nvidiaKey, nvidiaModel, openAiMessages, Boolean(imageBase64), latestText);
       if (nim) {
         return jsonResponse({ reply: nim.reply, model: nim.model, provider: 'nvidia' }, 200, request, env);
       }
@@ -217,12 +258,13 @@ export async function handleGuideChat(request: Request, env: Env): Promise<Respo
     try {
       const aiRes = (await env.AI.run(FALLBACK_WORKERS_AI_VISION_MODEL, {
         messages: openAiMessages,
-        max_tokens: 512,
+        max_tokens: GUIDE_MAX_TOKENS,
       })) as { response?: string; choices?: Array<{ message?: { content?: string } }> };
-      const reply =
-        (typeof aiRes?.response === 'string' && aiRes.response.trim()) ||
-        aiRes?.choices?.[0]?.message?.content?.trim() ||
-        '';
+      const reply = sanitizeGuideReply(
+        (typeof aiRes?.response === 'string' && aiRes.response) ||
+        aiRes?.choices?.[0]?.message?.content ||
+        ''
+      );
       if (reply) {
         return jsonResponse(
           { reply, model: FALLBACK_WORKERS_AI_VISION_MODEL, provider: 'workers-ai-fallback' },

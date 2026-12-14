@@ -6,8 +6,14 @@
 import {
   DEFAULT_NVIDIA_MODEL,
   FALLBACK_WORKERS_AI_VISION_MODEL,
+  GUIDE_MAX_TOKENS,
+  GUIDE_TEMPERATURE,
+  GUIDE_TOP_P,
   NVIDIA_GUIDE_TOOLS,
   NVIDIA_VISION_FALLBACK_MODEL,
+  hasReplyScriptMismatch,
+  sanitizeGuideReply,
+  wrapStrictGuideUserMessage,
   type GuideChatTurn,
 } from '../../src/shared/crestflowGuideRag';
 import type { BotWorkerEnv } from './types';
@@ -60,7 +66,7 @@ export async function checkLiveDeveloperStatus(env: BotWorkerEnv): Promise<boole
 }
 
 /**
- * Formats chat turns into OpenAI-compatible messages with optional vision image_url.
+ * Formats chat turns into OpenAI-compatible messages with strict last-turn wrapping and optional vision image_url.
  */
 function buildOpenAiMessages(
   systemPrompt: string,
@@ -70,16 +76,19 @@ function buildOpenAiMessages(
   const out: Array<Record<string, unknown>> = [{ role: 'system', content: systemPrompt }];
   messages.forEach((turn, idx) => {
     const isLastUser = idx === messages.length - 1 && turn.role === 'user';
+    const userContent = isLastUser
+      ? wrapStrictGuideUserMessage(turn.content || 'Please help inspect this screenshot from CrestFlow.')
+      : turn.content;
     if (isLastUser && imageBase64) {
       out.push({
         role: 'user',
         content: [
-          { type: 'text', text: turn.content || 'Please help inspect this screenshot from CrestFlow.' },
+          { type: 'text', text: userContent },
           { type: 'image_url', image_url: { url: imageBase64 } },
         ],
       });
     } else {
-      out.push({ role: turn.role, content: turn.content });
+      out.push({ role: turn.role, content: userContent });
     }
   });
   return out;
@@ -94,7 +103,7 @@ async function runWorkersAiFallback(
   messages: GuideChatTurn[],
   imageBase64: string | null
 ): Promise<GuideCompletionResult> {
-  const lastUser = messages[messages.length - 1]?.content || 'Help with CrestFlow';
+  const lastUser = wrapStrictGuideUserMessage(messages[messages.length - 1]?.content || 'Help with CrestFlow');
   const input: Record<string, unknown> = {
     messages: [
       { role: 'system', content: systemPrompt },
@@ -109,7 +118,7 @@ async function runWorkersAiFallback(
           }
         : { role: 'user', content: lastUser },
     ],
-    max_tokens: 512,
+    max_tokens: GUIDE_MAX_TOKENS,
   };
 
   const result = (await env.AI.run(FALLBACK_WORKERS_AI_VISION_MODEL, input)) as {
@@ -117,9 +126,11 @@ async function runWorkersAiFallback(
     choices?: Array<{ message?: { content?: string } }>;
   };
   const reply =
-    (typeof result?.response === 'string' && result.response.trim()) ||
-    result?.choices?.[0]?.message?.content?.trim() ||
-    'I could not generate a response right now. Please try again.';
+    sanitizeGuideReply(
+      (typeof result?.response === 'string' && result.response) ||
+      result?.choices?.[0]?.message?.content ||
+      ''
+    ) || 'I could not generate a response right now. Please try again.';
 
   return {
     reply,
@@ -161,9 +172,9 @@ export async function runNvidiaGuideCompletion(params: {
         model: targetModel,
         messages: payloadMessages,
         ...(withTools ? { tools: NVIDIA_GUIDE_TOOLS, tool_choice: 'auto' } : {}),
-        temperature: 0.2,
-        top_p: 0.95,
-        max_tokens: 700,
+        temperature: GUIDE_TEMPERATURE,
+        top_p: GUIDE_TOP_P,
+        max_tokens: GUIDE_MAX_TOKENS,
         chat_template_kwargs: { enable_thinking: false },
       }),
     });
@@ -193,8 +204,18 @@ export async function runNvidiaGuideCompletion(params: {
   const toolCalls = assistantMsg?.tool_calls || [];
 
   if (toolCalls.length === 0) {
+    let reply = sanitizeGuideReply(assistantMsg?.content || '');
+    const latestUser = [...messages].reverse().find((m) => m.role === 'user')?.content || '';
+    if (reply && hasReplyScriptMismatch(latestUser, reply)) {
+      const retryRes = await callNim(model, [openAiMessages[0], openAiMessages[openAiMessages.length - 1]], false);
+      if (retryRes.ok) {
+        const retryJson = (await retryRes.json()) as OpenAiChatResponse;
+        const retryReply = sanitizeGuideReply(retryJson.choices?.[0]?.message?.content || '');
+        if (retryReply) reply = retryReply;
+      }
+    }
     return {
-      reply: (assistantMsg?.content || '').trim() || 'Could you rephrase your question about CrestFlow?',
+      reply: reply || 'Could you rephrase your question about CrestFlow?',
       model,
       provider: 'nvidia',
     };
@@ -251,7 +272,7 @@ export async function runNvidiaGuideCompletion(params: {
 
   if (followRes.ok) {
     const followJson = (await followRes.json()) as OpenAiChatResponse;
-    const followReply = (followJson.choices?.[0]?.message?.content || '').trim();
+    const followReply = sanitizeGuideReply(followJson.choices?.[0]?.message?.content || '');
     if (followReply) {
       return { reply: followReply, model, provider: 'nvidia', ticketCreated, handoff, wsUrl };
     }
