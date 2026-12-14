@@ -1,13 +1,15 @@
 /**
- * Scrollable multi-turn message stream for CrestFlow Guide.
- * Renders user screenshots, AI replies, Gmail ticket confirmations, live developer replies,
- * inline Retry actions, and contextual Quick Questions using CrestFlow semantic tokens.
+ * Scrollable multi-turn message stream for CrestFlow Guide, styled after xevrion/chat-thread.
+ * Supports grouped corner radii, smart scroll-follow, bouncing typing dots, screenshots, and live handoff.
  */
 
-import React, { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { AlertCircle, ArrowDown, CheckCircle2, RefreshCw } from 'lucide-react';
 import type { GuideUiMessage } from '../../hooks/useOnboardingChat';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { cn } from '@/lib/utils';
+import { CHAT_EASE_OUT, CHAT_TYPING_CSS, chatBubbleRadius } from '@/components/ui/chat-thread';
 import { StreamingGuideMessage } from './StreamingGuideMessage';
 
 export interface OnboardingChatMessagesProps {
@@ -20,8 +22,10 @@ export interface OnboardingChatMessagesProps {
   onRetry: () => void;
 }
 
+const NEAR_BOTTOM_PX = 64;
+
 /**
- * Displays messages, screenshot previews, ticket confirmation, live developer handoff notices, and starter prompts.
+ * Displays messages, screenshot previews, typing dots, unseen-reply jump pill, and Quick Questions.
  */
 export const OnboardingChatMessages: React.FC<OnboardingChatMessagesProps> = ({
   messages,
@@ -32,174 +36,222 @@ export const OnboardingChatMessages: React.FC<OnboardingChatMessagesProps> = ({
   onSelectPrompt,
   onRetry,
 }) => {
-  const reduced = useReducedMotion();
-  const endRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const initialIdsRef = useRef<Set<string> | null>(null);
+  const prevLenRef = useRef(messages.length);
+  const followRef = useRef(true);
+  const [unseen, setUnseen] = useState(false);
+
   if (initialIdsRef.current === null) {
     initialIdsRef.current = new Set(messages.map((m) => m.id));
   }
 
-  const scrollToBottom = () => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  const nearBottom = () => {
+    const el = scrollerRef.current;
+    return !el || el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
   };
 
+  useLayoutEffect(() => {
+    const el = scrollerRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, []);
+
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, isLoading]);
+    const el = scrollerRef.current;
+    const grew = messages.length > prevLenRef.current;
+    const last = messages[messages.length - 1];
+    prevLenRef.current = messages.length;
+
+    if (last?.role === 'user') followRef.current = true;
+    else if (grew || isLoading) followRef.current = nearBottom();
+
+    if (followRef.current) {
+      el?.scrollTo({ top: el.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+      setUnseen(false);
+    } else if (grew && last && last.role !== 'user') {
+      setUnseen(true);
+    }
+  }, [messages, isLoading, reduceMotion]);
+
+  const toEnd = () => {
+    const el = scrollerRef.current;
+    el?.scrollTo({ top: el.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+    setUnseen(false);
+  };
+
+  const enterInitial = (isUser: boolean) =>
+    reduceMotion
+      ? { opacity: 0 }
+      : isUser
+        ? { opacity: 0, y: 14, scale: 0.96 }
+        : { opacity: 0, scale: 0.98 };
 
   return (
-    <div
-      role="log"
-      aria-live="polite"
-      aria-label="Conversation history"
-      className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-bg-app"
-    >
-      {messages.map((msg) => {
-        if (msg.role === 'system') {
-          return (
-            <div key={msg.id} className="flex justify-center py-1">
-              <p className="text-xs text-text-secondary text-center px-2">{msg.content}</p>
-            </div>
-          );
-        }
+    <div className="relative min-h-0 flex-1 bg-bg-app">
+      <style href="chat-thread" precedence="default">{CHAT_TYPING_CSS}</style>
+      <div
+        ref={scrollerRef}
+        role="log"
+        aria-live="polite"
+        aria-label="Conversation history"
+        onScroll={() => { if (nearBottom()) setUnseen(false); }}
+        className="h-full overflow-y-auto overscroll-contain px-3.5 py-3.5 [scrollbar-width:thin]"
+      >
+        <ul className="relative flex flex-col">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {messages.map((msg, idx) => {
+              if (msg.role === 'system') {
+                return (
+                  <li key={msg.id} className="flex justify-center py-1.5">
+                    <p className="text-[11px] text-text-secondary text-center px-2">{msg.content}</p>
+                  </li>
+                );
+              }
 
-        const isUser = msg.role === 'user';
-        const isDeveloper = msg.role === 'developer';
-        const speakerLabel = isUser
-          ? 'You'
-          : isDeveloper
-            ? 'CrestFlow Developer'
-            : 'CrestFlow Guide';
+              const isUser = msg.role === 'user';
+              const prevSame = idx > 0 && messages[idx - 1]?.role === msg.role;
+              const nextSame = idx < messages.length - 1 && messages[idx + 1]?.role === msg.role;
+              const sender = isUser ? 'me' : 'them';
 
-        return (
-          <div
-            key={msg.id}
-            className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
-          >
-            <span className="text-[11px] font-medium text-text-secondary mb-1 px-1">
-              {speakerLabel}
-            </span>
-
-            <div
-              className={`max-w-[88%] rounded-xl px-3.5 py-2.5 ${
-                isUser
-                  ? 'bg-btn-primary-bg text-btn-primary-fg'
-                  : msg.isError
-                    ? 'bg-bg-surface text-accent-critical border border-input-border-error'
-                    : isDeveloper
-                      ? 'bg-bg-surface text-text-primary border border-border-default'
-                      : 'bg-bg-surface text-text-primary border border-border-default/60'
-              }`}
-            >
-              {msg.imagePreview && (
-                <img
-                  src={msg.imagePreview}
-                  alt="Attached screenshot"
-                  referrerPolicy="no-referrer"
-                  className="mb-2 max-h-40 rounded-lg object-contain border border-border-default bg-bg-app"
-                />
-              )}
-
-              {isUser ? (
-                <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-              ) : msg.isError ? (
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-accent-critical shrink-0 mt-0.5" aria-hidden="true" />
-                  <p className="text-xs leading-relaxed text-accent-critical">{msg.content}</p>
-                </div>
-              ) : (
-                <StreamingGuideMessage
-                  content={msg.content}
-                  animate={!initialIdsRef.current.has(msg.id)}
-                  onProgress={() => endRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' })}
-                />
-              )}
-
-              {msg.ticketCreated && (
-                <div className="mt-2 pt-2 border-t border-border-default flex items-center gap-1.5 text-xs font-medium text-text-primary">
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>Support ticket emailed to developer</span>
-                </div>
-              )}
-
-              {msg.isError && hasFailedPayload && (
-                <button
-                  type="button"
-                  onClick={onRetry}
-                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg px-3 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-focus-ring"
+              return (
+                <motion.li
+                  key={msg.id}
+                  layout="position"
+                  initial={enterInitial(isUser)}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, transition: { duration: 0.14, ease: CHAT_EASE_OUT } }}
+                  transition={reduceMotion ? { duration: 0 } : { duration: 0.24, ease: CHAT_EASE_OUT }}
+                  className={cn(
+                    'flex flex-col',
+                    isUser ? 'items-end' : 'items-start',
+                    prevSame ? 'mt-0.5' : idx === 0 ? 'mt-0' : 'mt-3',
+                  )}
                 >
-                  <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                  <span>Retry</span>
+                  {!prevSame && msg.role === 'developer' && (
+                    <span className="text-[11px] font-medium text-text-secondary mb-1 px-1">
+                      CrestFlow Developer
+                    </span>
+                  )}
+
+                  <div
+                    style={{ borderRadius: chatBubbleRadius(sender, prevSame, nextSame) }}
+                    className={cn(
+                      'max-w-[82%] px-3.5 py-2 text-[14px] leading-[20px] break-words',
+                      isUser
+                        ? 'bg-btn-primary-bg text-btn-primary-fg'
+                        : msg.isError
+                          ? 'bg-bg-surface text-accent-critical border border-input-border-error'
+                          : 'bg-bg-surface text-text-primary',
+                    )}
+                  >
+                    {msg.imagePreview && (
+                      <img
+                        src={msg.imagePreview}
+                        alt="Attached screenshot"
+                        referrerPolicy="no-referrer"
+                        className="mb-2 max-h-36 rounded-xl object-contain border border-border-default bg-bg-app"
+                      />
+                    )}
+
+                    {isUser ? (
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                    ) : msg.isError ? (
+                      <div className="flex items-start gap-2">
+                        <AlertCircle className="w-4 h-4 text-accent-critical shrink-0 mt-0.5" aria-hidden="true" />
+                        <p className="text-xs leading-relaxed text-accent-critical">{msg.content}</p>
+                      </div>
+                    ) : (
+                      <StreamingGuideMessage
+                        content={msg.content}
+                        animate={!initialIdsRef.current.has(msg.id)}
+                        onProgress={() => {
+                          if (nearBottom()) {
+                            const el = scrollerRef.current;
+                            if (el) el.scrollTop = el.scrollHeight;
+                          }
+                        }}
+                      />
+                    )}
+
+                    {msg.ticketCreated && (
+                      <div className="mt-2 pt-1.5 border-t border-border-default flex items-center gap-1.5 text-[11px] font-medium text-text-primary">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Support ticket emailed to developer</span>
+                      </div>
+                    )}
+
+                    {msg.isError && hasFailedPayload && (
+                      <button
+                        type="button"
+                        onClick={onRetry}
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg px-3 py-1 text-xs font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
+                      >
+                        <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                        <span>Retry</span>
+                      </button>
+                    )}
+                  </div>
+                </motion.li>
+              );
+            })}
+
+            {isLoading && (
+              <motion.li
+                key="typing"
+                layout="position"
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: 6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.14, ease: CHAT_EASE_OUT } }}
+                transition={reduceMotion ? { duration: 0 } : { duration: 0.22, ease: CHAT_EASE_OUT }}
+                className={cn('flex', messages[messages.length - 1]?.role !== 'user' ? 'mt-0.5' : 'mt-3')}
+              >
+                <span className="sr-only">CrestFlow Guide is replying</span>
+                <span className="flex h-9 items-center gap-1 rounded-[20px] bg-bg-surface px-3.5">
+                  <span className="chat-dot size-1.5 rounded-full bg-text-primary" />
+                  <span className="chat-dot size-1.5 rounded-full bg-text-primary" />
+                  <span className="chat-dot size-1.5 rounded-full bg-text-primary" />
+                </span>
+              </motion.li>
+            )}
+          </AnimatePresence>
+        </ul>
+
+        {showStarterPrompts && starterPrompts.length > 0 && (
+          <div className="space-y-1.5 pt-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-text-secondary px-1">
+              Quick Questions
+            </p>
+            <div className="flex flex-col gap-1.5">
+              {starterPrompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => onSelectPrompt(prompt)}
+                  className="w-full text-left rounded-[14px] bg-bg-surface hover:bg-pill-hover-bg text-text-primary px-3 py-2 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
+                >
+                  {prompt}
                 </button>
-              )}
+              ))}
             </div>
           </div>
-        );
-      })}
+        )}
+      </div>
 
-      {showStarterPrompts && starterPrompts.length > 0 && (
-        <div className="space-y-2 pt-1">
-          <p className="cf-editorial-label px-0.5">Quick Questions</p>
-          <div className="flex flex-col gap-1.5">
-            {starterPrompts.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                disabled={isLoading}
-                onClick={() => onSelectPrompt(prompt)}
-                className="w-full text-left rounded-lg bg-bg-surface hover:bg-pill-hover-bg text-text-primary px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-focus-ring"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {isLoading && (
-        <motion.div
-          initial={reduced ? undefined : { opacity: 0, y: 4 }}
-          animate={reduced ? undefined : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col items-start"
-        >
-          <span className="text-[11px] font-medium text-text-secondary mb-1 px-1">CrestFlow Guide</span>
-          <div
-            role="status"
-            aria-label="CrestFlow Guide is typing"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-bg-surface border border-border-default/60 px-4 py-3"
-          >
-            {[0, 1, 2].map((dotIdx) => (
-              <motion.span
-                key={dotIdx}
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-text-secondary"
-                animate={
-                  reduced
-                    ? { opacity: 0.6 }
-                    : {
-                        y: [0, -4, 0],
-                        opacity: [0.35, 1, 0.35],
-                        scale: [0.9, 1.12, 0.9],
-                      }
-                }
-                transition={
-                  reduced
-                    ? undefined
-                    : {
-                        duration: 0.9,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                        delay: dotIdx * 0.14,
-                      }
-                }
-              />
-            ))}
-          </div>
-        </motion.div>
-      )}
-
-      <div ref={endRef} />
+      <button
+        type="button"
+        onClick={toEnd}
+        aria-hidden={!unseen}
+        tabIndex={unseen ? 0 : -1}
+        className={cn(
+          'absolute bottom-3 left-1/2 -translate-x-1/2 flex h-8 items-center gap-1.5 rounded-full bg-bg-app px-3 text-xs font-medium text-text-primary border border-border-default shadow-md transition-[opacity,transform] duration-200 cursor-pointer',
+          unseen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1 pointer-events-none',
+        )}
+      >
+        <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>New message</span>
+      </button>
     </div>
   );
 };
