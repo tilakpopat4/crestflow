@@ -91,7 +91,7 @@ const OnboardingChatMessagesInner: React.FC<OnboardingChatMessagesProps> = ({
         : { opacity: 0, scale: 0.98 };
 
   return (
-    <div className="relative min-h-0 flex-1 bg-bg-app">
+    <div className="relative min-h-0 flex-1 bg-bg-app cf-dash-allo-inside">
       <style href="chat-thread" precedence="default">{CHAT_TYPING_CSS}</style>
       <div
         ref={scrollerRef}
@@ -99,7 +99,11 @@ const OnboardingChatMessagesInner: React.FC<OnboardingChatMessagesProps> = ({
         aria-live="polite"
         aria-label="Conversation history"
         onScroll={() => { if (nearBottom()) setUnseen(false); }}
-        className="h-full overflow-y-auto overscroll-contain px-3.5 py-3.5 [scrollbar-width:thin]"
+        style={{
+          maskImage: 'linear-gradient(to bottom, transparent 0px, black 12px, black calc(100% - 14px), transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 12px, black calc(100% - 14px), transparent 100%)',
+        }}
+        className="h-full overflow-y-auto overscroll-contain px-3.5 py-3 [scrollbar-width:thin]"
       >
         <ul className="relative flex flex-col">
           <AnimatePresence mode="popLayout" initial={false}>
@@ -140,12 +144,12 @@ const OnboardingChatMessagesInner: React.FC<OnboardingChatMessagesProps> = ({
                   <div
                     style={{ borderRadius: chatBubbleRadius(sender, prevSame, nextSame) }}
                     className={cn(
-                      'max-w-[82%] px-3.5 py-2 text-[14px] leading-[20px] break-words',
+                      'max-w-[85%] px-3 py-2 text-[13px] leading-[18.5px] break-words cf-dash-allo-inside',
                       isUser
-                        ? 'bg-btn-primary-bg text-btn-primary-fg'
+                        ? 'bg-btn-primary-bg text-btn-primary-fg shadow-[0_2px_10px_-3px_rgba(17,17,17,0.22)]'
                         : msg.isError
-                          ? 'bg-bg-surface text-accent-critical border border-input-border-error'
-                          : 'bg-bg-surface text-text-primary',
+                          ? 'bg-bg-surface text-accent-critical border border-input-border-error/70'
+                          : 'bg-bg-surface text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_-3px_rgba(17,17,17,0.06)]',
                     )}
                   >
                     {msg.imagePreview && (
@@ -221,8 +225,8 @@ const OnboardingChatMessagesInner: React.FC<OnboardingChatMessagesProps> = ({
         </ul>
 
         {showStarterPrompts && starterPrompts.length > 0 && (
-          <div className="space-y-1.5 pt-3">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-text-secondary px-1">
+          <div className="space-y-1.5 pt-2.5 pb-1">
+            <p className="cf-dash-allo-sub text-[10px] font-semibold uppercase tracking-[0.12em] text-text-secondary px-1">
               Quick Questions
             </p>
             <div className="flex flex-col gap-1.5">
@@ -232,7 +236,7 @@ const OnboardingChatMessagesInner: React.FC<OnboardingChatMessagesProps> = ({
                   type="button"
                   disabled={isLoading}
                   onClick={() => onSelectPrompt(prompt)}
-                  className="w-full text-left rounded-[14px] bg-bg-surface hover:bg-pill-hover-bg text-text-primary px-3 py-2 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
+                  className="w-full text-left rounded-[20px] bg-bg-surface hover:bg-pill-hover-bg text-text-primary px-3 py-1.5 text-xs font-medium cf-dash-allo-inside shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_-3px_rgba(17,17,17,0.06)] transition-[background-color,transform] duration-150 hover:-translate-y-px cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
                 >
                   {prompt}
                 </button>
@@ -248,7 +252,7 @@ const OnboardingChatMessagesInner: React.FC<OnboardingChatMessagesProps> = ({
         aria-hidden={!unseen}
         tabIndex={unseen ? 0 : -1}
         className={cn(
-          'absolute bottom-3 left-1/2 -translate-x-1/2 flex h-8 items-center gap-1.5 rounded-full bg-bg-app px-3 text-xs font-medium text-text-primary border border-border-default shadow-md transition-[opacity,transform] duration-200 cursor-pointer',
+          'absolute bottom-3 left-1/2 -translate-x-1/2 flex h-7 items-center gap-1.5 rounded-full bg-bg-app px-3 text-[11px] font-medium text-text-primary cf-dash-allo-inside shadow-[0_6px_18px_-4px_rgba(17,17,17,0.18)] transition-[opacity,transform] duration-200 cursor-pointer',
           unseen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1 pointer-events-none',
         )}
       >
