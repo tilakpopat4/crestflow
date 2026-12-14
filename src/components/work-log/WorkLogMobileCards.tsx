@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Play, ExternalLink, Edit2, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { Client, WorkItem } from '../../types';
@@ -38,6 +39,7 @@ export function WorkLogMobileCards({
   onDeleteWork,
   onOpenEmbed,
 }: WorkLogMobileCardsProps) {
+  const reduced = useReducedMotion();
   return (
     <div className="md:hidden">
       <div className="flex items-center justify-between p-3.5 bg-bg-surface border-0 text-xs font-semibold text-text-secondary">
@@ -58,28 +60,34 @@ export function WorkLogMobileCards({
       </div>
 
       <div className="divide-y divide-border-default">
-        {sortedWork.map((work) => {
-          const client = clients.find((c) => c.id === work.clientId);
-          const videoUrl = extractVideoUrl(work);
-          const isSelected = selectedWorkIds.has(work.id);
-          const formattedDate = new Date(work.date).toLocaleDateString('en-IN', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-          });
-          const isMonthly = client?.paymentBasis === 'monthly_retainer';
-          const amountText = isMonthly
-            ? 'Retainer'
-            : formatCurrencyAmount(work.quantity * work.rate, client?.currency);
+        <AnimatePresence initial={false}>
+          {sortedWork.map((work) => {
+            const client = clients.find((c) => c.id === work.clientId);
+            const videoUrl = extractVideoUrl(work);
+            const isSelected = selectedWorkIds.has(work.id);
+            const formattedDate = new Date(work.date).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+            });
+            const isMonthly = client?.paymentBasis === 'monthly_retainer';
+            const amountText = isMonthly
+              ? 'Retainer'
+              : formatCurrencyAmount(work.quantity * work.rate, client?.currency);
 
-          return (
-            <div
-              key={work.id}
-              className={clsx(
-                'p-4 space-y-3 transition-colors',
-                isSelected && 'bg-bg-surface-raised'
-              )}
-            >
+            return (
+              <motion.div
+                key={work.id}
+                layout={!reduced}
+                initial={false}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97, y: -6 }}
+                transition={{ duration: reduced ? 0.01 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className={clsx(
+                  'p-4 space-y-3 transition-colors',
+                  isSelected && 'bg-bg-surface-raised'
+                )}
+              >
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex items-start gap-2.5 min-w-0 flex-1">
                   <Checkbox
@@ -162,9 +170,10 @@ export function WorkLogMobileCards({
                   <Trash2 size={13} />
                 </Button>
               </div>
-            </div>
-          );
-        })}
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
       </div>
     </div>
   );

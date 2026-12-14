@@ -28,21 +28,21 @@ export const DriveConnectionBanner: React.FC<DriveConnectionBannerProps> = ({
 }) => {
   if (!isCheckingConnection && !hasConnectedDrive && !hasUploadResults && !hasError) {
     return (
-      <div className="bg-bg-surface-raised border border-border-default p-3.5 rounded-xl flex items-center justify-between gap-3 text-left">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-bg-surface border border-border-default text-text-secondary flex items-center justify-center shrink-0">
+      <div className="bg-bg-surface border border-border-default p-3.5 rounded-2xl flex items-center justify-between gap-3 text-left">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-8 h-8 rounded-full bg-bg-app border border-border-default text-text-primary flex items-center justify-center shrink-0">
             <KeyRound size={15} />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="text-xs font-bold text-text-primary">Google Drive Connection</div>
-            <div className="text-[11px] text-text-secondary">Connect once — stays linked across sessions</div>
+            <div className="text-[11px] text-text-secondary truncate">Connect once — stays linked across sessions</div>
           </div>
         </div>
         <button
           type="button"
           onClick={onConnect}
           disabled={isAuthorizing}
-          className="px-3 py-1.5 bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary rounded-lg text-xs font-semibold shrink-0 transition-colors border-0 cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
+          className="cf-dash-action-pill-primary h-8 px-3.5 text-xs font-medium shrink-0 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
         >
           {isAuthorizing ? 'Connecting...' : 'Connect'}
         </button>

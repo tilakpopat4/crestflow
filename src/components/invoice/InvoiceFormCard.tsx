@@ -6,6 +6,7 @@ import { DateInput } from '../DateInput';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
 import InvoiceLineItemsEditor from './InvoiceLineItemsEditor';
 import InvoiceRetainerDeliverablesList from './InvoiceRetainerDeliverablesList';
+import { SelectDropdown } from '../ui/SelectDropdown';
 
 interface InvoiceFormCardProps {
   clients: Client[];
@@ -83,7 +84,11 @@ export function InvoiceFormCard({
   const selectedClient = clients.find((c) => c.id === selectedClientId);
 
   return (
-    <div className="bg-bg-surface-raised border-0 p-5 sm:p-6 rounded-xl space-y-5 text-text-primary">
+    <div
+      id="invoice-editor-section"
+      tabIndex={-1}
+      className="bg-bg-surface-raised border-0 p-5 sm:p-6 rounded-xl space-y-5 text-text-primary outline-none scroll-mt-4"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h3 className="text-base font-semibold text-text-primary tracking-tight">
           {editingInvoiceId ? 'Edit Invoice' : 'New Invoice'}
@@ -118,20 +123,19 @@ export function InvoiceFormCard({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div>
           <label className="block text-xs font-medium text-text-secondary mb-1">Client</label>
-          <select
+          <SelectDropdown
             value={selectedClientId}
-            onChange={(e) => onClientChange(e.target.value)}
-            className="w-full p-2.5 bg-bg-surface text-text-primary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-medium"
-          >
-            <option value="">Select client</option>
-            {clients
+            onChange={onClientChange}
+            placeholder="Select client"
+            ariaLabel="Client"
+            options={clients
               .filter((c) => !c.isClosed)
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-          </select>
+              .map((c) => ({
+                value: c.id,
+                label: c.name,
+                meta: c.paymentBasis === 'monthly_retainer' ? 'Retainer' : undefined,
+              }))}
+          />
         </div>
 
         <div>

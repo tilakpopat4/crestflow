@@ -49,6 +49,7 @@ export default function InvoiceTab({
     sharedLinks, shareLoadingId, handleCreateShareLink, handleRevokeShareLink,
     clients,
     invoices,
+    workItems,
     clientsLoading,
     invoicesLoading,
     workLoading,
@@ -262,6 +263,7 @@ export default function InvoiceTab({
           invoices={displayedInvoices}
           allInvoices={invoices}
           clients={clients}
+          workItems={workItems}
           searchQuery={invoiceSearchQuery}
           setSearchQuery={setInvoiceSearchQuery}
           showClosed={showClosed}

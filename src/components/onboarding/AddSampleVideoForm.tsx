@@ -3,6 +3,7 @@ import { isGoogleDriveUrl, extractDriveFileId } from '../../lib/driveService';
 import { generateUUID } from '../../lib/utils';
 import { SampleWorkItem } from '../../types';
 import { Button } from '../ui/button';
+import { SelectDropdown } from '../ui/SelectDropdown';
 
 interface AddSampleVideoFormProps {
   onAdd: (item: SampleWorkItem) => void;
@@ -84,18 +85,21 @@ export const AddSampleVideoForm: React.FC<AddSampleVideoFormProps> = ({ onAdd, o
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="block font-semibold text-text-secondary mb-1">Category / Tag</label>
-          <select
+          <SelectDropdown
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-2.5 py-1.5 border border-border-default rounded bg-bg-surface-raised text-text-primary focus:border-border-default outline-none cursor-pointer"
-          >
-            <option value="Reels">Reels / Shorts</option>
-            <option value="Commercial">Commercial / Ad</option>
-            <option value="Product Video">Product Video</option>
-            <option value="YouTube">YouTube Long-Form</option>
-            <option value="Music Video">Music Video</option>
-            <option value="Documentary">Documentary</option>
-          </select>
+            onChange={setCategory}
+            showPlaceholderOption={false}
+            ariaLabel="Category / Tag"
+            className="bg-bg-surface-raised py-1.5"
+            options={[
+              { value: 'Reels', label: 'Reels / Shorts' },
+              { value: 'Commercial', label: 'Commercial / Ad' },
+              { value: 'Product Video', label: 'Product Video' },
+              { value: 'YouTube', label: 'YouTube Long-Form' },
+              { value: 'Music Video', label: 'Music Video' },
+              { value: 'Documentary', label: 'Documentary' },
+            ]}
+          />
         </div>
         <div>
           <label className="block font-semibold text-text-secondary mb-1">Description (Optional)</label>

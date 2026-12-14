@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Star, X } from 'lucide-react';
+import { Coffee, Search, X } from 'lucide-react';
 import { Card } from '../ui/Card';
 
 interface ReviewsToolbarProps {
@@ -47,8 +47,8 @@ export const ReviewsToolbar: React.FC<ReviewsToolbarProps> = ({
           onClick={() => onRatingFilterChange('all')}
           className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 border-0 ${
             ratingFilter === 'all'
-              ? 'bg-bg-surface-raised text-text-primary'
-              : 'bg-bg-surface text-text-secondary hover:bg-bg-surface-raised hover:text-text-primary'
+              ? 'bg-pill-active-bg text-pill-active-fg'
+              : 'bg-bg-surface text-pill-inactive-fg hover:bg-pill-hover-bg hover:text-pill-hover-fg'
           }`}
         >
           All
@@ -60,12 +60,12 @@ export const ReviewsToolbar: React.FC<ReviewsToolbarProps> = ({
             onClick={() => onRatingFilterChange(r)}
             className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 border-0 ${
               ratingFilter === r
-                ? 'bg-bg-surface-raised text-text-primary'
-                : 'bg-bg-surface text-text-secondary hover:bg-bg-surface-raised hover:text-text-primary'
+                ? 'bg-pill-active-bg text-pill-active-fg'
+                : 'bg-bg-surface text-pill-inactive-fg hover:bg-pill-hover-bg hover:text-pill-hover-fg'
             }`}
           >
             <span className="font-mono tabular-nums">{r}</span>
-            <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B] shrink-0" />
+            <Coffee size={12} strokeWidth={1.9} className="shrink-0" />
           </button>
         ))}
       </div>

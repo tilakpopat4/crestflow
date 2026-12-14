@@ -6,6 +6,7 @@ import { exportClientCSV } from '../../lib/csvExport';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
 import StatusBadge from '../StatusBadge';
 import { Button } from '../ui/button';
+import '../dashboard/dashboard-hero-kpi.css';
 
 interface ClientCardProps {
   client: Client;
@@ -232,57 +233,54 @@ export const ClientCard: React.FC<ClientCardProps> = ({
 
       {/* Bottom Action Row */}
       <div className="flex items-center gap-2 pt-1 w-full min-w-0">
-        <Button
-          variant="primary"
-          size="sm"
+        <button
+          type="button"
           onClick={() => onSelect(client.id)}
-          className="flex-1 font-semibold justify-between h-9 px-3 bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg"
+          className="cf-dash-action-pill-primary flex-1 h-9 px-3.5 inline-flex items-center justify-between text-xs font-semibold cursor-pointer"
         >
           <span className="truncate">{client.isClosed ? 'View History' : 'Open Dashboard'}</span>
           <ChevronRight size={14} className="shrink-0 text-btn-primary-fg" />
-        </Button>
+        </button>
 
-        <Button
-          variant="secondary"
-          size="icon"
+        <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation();
             onEdit(client);
           }}
-          className="h-9 w-9 shrink-0 bg-bg-surface hover:bg-btn-secondary-hover"
+          className="cf-dash-action-pill h-9 w-9 shrink-0 inline-flex items-center justify-center cursor-pointer"
           title="Edit Client Profile"
+          aria-label="Edit Client Profile"
         >
           <Edit2 size={13} />
-        </Button>
+        </button>
 
         {client.isClosed ? (
-          <Button
-            variant="secondary"
-            size="sm"
+          <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onReopenClient(client);
             }}
-            className="h-9 px-2.5 shrink-0 bg-bg-surface hover:bg-btn-secondary-hover"
+            className="cf-dash-action-pill h-9 px-3 shrink-0 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
             title="Reopen Client"
           >
             <ArchiveRestore size={13} /> <span className="hidden min-[380px]:inline">Reopen</span>
-          </Button>
+          </button>
         ) : (
-          <Button
-            variant="secondary"
-            size="sm"
+          <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               const cWorkItems = workItems.filter((item) => item.clientId === client.id);
               const cInvoices = invoices.filter((inv) => inv.clientId === client.id);
               exportClientCSV(client, cWorkItems, cInvoices);
             }}
-            className="h-9 px-2.5 shrink-0 bg-bg-surface hover:bg-btn-secondary-hover"
+            className="cf-dash-action-pill h-9 px-3 shrink-0 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
             title="Export to CSV"
           >
             <Download size={13} /> <span>CSV</span>
-          </Button>
+          </button>
         )}
       </div>
     </div>

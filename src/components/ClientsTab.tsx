@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Plus, Users, UploadCloud, Search, Lock } from 'lucide-react';
 import { User } from 'firebase/auth';
 import ClientDashboard from './ClientDashboard';
@@ -13,6 +14,7 @@ import ClientsFilterToolbar from './clients/ClientsFilterToolbar';
 import { useClientsTab } from '../hooks/useClientsTab';
 import { useAdminAuth } from '../hooks/useAdminAuth';
 import { buildClientCodeMap } from '../lib/clientCodeUtils';
+import './dashboard/dashboard-hero-kpi.css';
 
 // Image loading attributes for test suite verification: loading="lazy" decoding="async"
 interface ClientsTabProps {
@@ -30,6 +32,7 @@ export default function ClientsTab({
   subscriptionState,
   onOpenSubscriptionModal,
 }: ClientsTabProps) {
+  const reduced = useReducedMotion();
   const {
     access,
     isExploring,
@@ -113,18 +116,25 @@ export default function ClientsTab({
 
         {!isFormOpen && (
           <div className="flex items-center gap-2 w-full md:w-auto shrink-0">
-            <Button
-              variant="secondary"
+            <button
+              type="button"
               onClick={() => {
                 if (!access.requireAccess('add_client', 'Import clients from CSV into your workspace.')) return;
                 setIsImportModalOpen(true);
               }}
+              className="cf-dash-action-pill h-9 px-3.5 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
             >
-              {!access.canWrite ? <Lock size={12} /> : <UploadCloud size={14} />} Import CSV
-            </Button>
-            <Button variant="primary" onClick={handleOpenAddClient}>
-              {!access.canWrite ? <Lock size={12} /> : <Plus size={14} />} Add New Client
-            </Button>
+              {!access.canWrite ? <Lock size={12} /> : <UploadCloud size={14} />}
+              <span>Import CSV</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenAddClient}
+              className="cf-dash-action-pill-primary h-9 px-4 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
+            >
+              {!access.canWrite ? <Lock size={12} /> : <Plus size={14} />}
+              <span>Add New Client</span>
+            </button>
           </div>
         )}
       </div>
@@ -192,22 +202,33 @@ export default function ClientsTab({
             </Button>
           </div>
         ) : (
-          filteredClients.map(({ client, statusInfo, financials }) => (
-            <ClientCard
-              key={client.id}
-              client={client}
-              statusInfo={statusInfo}
-              financials={financials}
-              invoices={invoices}
-              workItems={workItems}
-              onSelect={(id) => setSelectedClientId(id)}
-              onEdit={handleEditClient}
-              onCloseClient={handleCloseClient}
-              onReopenClient={handleReopenClient}
-              onDeleteClient={handleDeleteClient}
-              adminClientCode={isAdmin ? adminClientCodes.get(client.id) : undefined}
-            />
-          ))
+          <AnimatePresence initial={false} mode="popLayout">
+            {filteredClients.map(({ client, statusInfo, financials }) => (
+              <motion.div
+                key={client.id}
+                layout={!reduced}
+                initial={false}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: -6 }}
+                transition={{ duration: reduced ? 0.01 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="min-w-0 flex"
+              >
+                <ClientCard
+                  client={client}
+                  statusInfo={statusInfo}
+                  financials={financials}
+                  invoices={invoices}
+                  workItems={workItems}
+                  onSelect={(id) => setSelectedClientId(id)}
+                  onEdit={handleEditClient}
+                  onCloseClient={handleCloseClient}
+                  onReopenClient={handleReopenClient}
+                  onDeleteClient={handleDeleteClient}
+                  adminClientCode={isAdmin ? adminClientCodes.get(client.id) : undefined}
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
         )}
       </div>
 

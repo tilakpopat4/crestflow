@@ -1,6 +1,6 @@
 import React from 'react';
 import { Search, X, ArrowUpDown, Archive, UploadCloud, Plus, Lock } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import '../dashboard/dashboard-hero-kpi.css';
 
 interface WorkLogToolbarProps {
   searchQuery: string;
@@ -50,19 +50,19 @@ export function WorkLogToolbar({
 
       <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
         <div className="relative flex-1 min-w-[160px] w-full sm:w-auto">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
+          <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search..."
-            className="w-full bg-bg-surface text-sm pl-9 pr-7 py-2 rounded-lg border border-border-default text-text-primary placeholder:text-text-secondary outline-none focus:border-border-default"
+            className="cf-dash-action-pill w-full h-9 text-xs pl-9 pr-8 rounded-full border-0 text-text-primary placeholder:text-text-secondary outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer bg-transparent border-0 p-0"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer bg-transparent border-0 p-0"
             >
               <X size={13} />
             </button>
@@ -70,52 +70,48 @@ export function WorkLogToolbar({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-          <Button
-            variant="secondary"
-            size="sm"
+          <button
+            type="button"
             onClick={() => setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
-            className="gap-1.5 border-0"
+            className="cf-dash-action-pill h-9 px-3.5 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
             title="Toggle sort order"
           >
             <ArrowUpDown size={13} />
             <span>{sortOrder === 'asc' ? 'Oldest' : 'Newest'}</span>
-          </Button>
+          </button>
 
           {closedCount > 0 && (
-            <Button
-              variant="secondary"
-              size="sm"
+            <button
+              type="button"
               onClick={() => setShowClosed((prev) => !prev)}
-              className="gap-1.5 border-0"
+              className="cf-dash-action-pill h-9 px-3.5 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
               title={showClosed ? 'Hide closed clients' : 'Show closed clients'}
             >
               <Archive size={13} />
               <span>{showClosed ? 'Hide Closed' : `Closed (${closedCount})`}</span>
-            </Button>
+            </button>
           )}
 
           {!isFormOpen && (
             <div className="flex items-center gap-2 w-full sm:w-auto">
-              <Button
-                variant="secondary"
-                size="sm"
+              <button
+                type="button"
                 onClick={onOpenDrive}
-                className="gap-1.5 flex-1 sm:flex-initial"
+                className="cf-dash-action-pill h-9 px-3.5 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer flex-1 sm:flex-initial"
                 title="Upload video to Drive"
               >
                 {!canWrite ? <Lock size={12} /> : <UploadCloud size={13} />}
                 <span>Drive Upload</span>
-              </Button>
+              </button>
 
-              <Button
-                variant="primary"
-                size="sm"
+              <button
+                type="button"
                 onClick={onOpenForm}
-                className="gap-1.5 flex-1 sm:flex-initial"
+                className="cf-dash-action-pill-primary h-9 px-4 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer flex-1 sm:flex-initial"
               >
                 {!canWrite ? <Lock size={12} /> : <Plus size={13} />}
                 <span>Log Work</span>
-              </Button>
+              </button>
             </div>
           )}
         </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { FooterSocialLink } from '../../lib/footerConfig';
+import { SelectDropdown } from '../ui/SelectDropdown';
 
 interface AdminFooterSocialSectionProps {
   socialLinks: FooterSocialLink[];
@@ -41,18 +42,21 @@ export const AdminFooterSocialSection: React.FC<AdminFooterSocialSectionProps> =
             key={social.id}
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2.5 rounded-lg bg-bg-surface border border-border-default"
           >
-            <select
+            <SelectDropdown
               value={social.platform}
-              onChange={(e) => onUpdate(social.id, 'platform', e.target.value)}
-              className="w-full sm:w-1/4 text-xs p-2 rounded-md border border-border-default bg-bg-surface text-text-primary outline-none focus:border-border-default cursor-pointer"
-            >
-              <option value="x">X / Twitter</option>
-              <option value="github">GitHub</option>
-              <option value="linkedin">LinkedIn</option>
-              <option value="youtube">YouTube</option>
-              <option value="instagram">Instagram</option>
-              <option value="custom">Custom / Other</option>
-            </select>
+              showPlaceholderOption={false}
+              ariaLabel="Social platform"
+              className="sm:!w-1/4 py-2"
+              onChange={(val) => onUpdate(social.id, 'platform', val)}
+              options={[
+                { value: 'x', label: 'X / Twitter' },
+                { value: 'github', label: 'GitHub' },
+                { value: 'linkedin', label: 'LinkedIn' },
+                { value: 'youtube', label: 'YouTube' },
+                { value: 'instagram', label: 'Instagram' },
+                { value: 'custom', label: 'Custom / Other' },
+              ]}
+            />
             <input
               type="text"
               placeholder="Accessible Label (e.g. CrestFlow on X)"

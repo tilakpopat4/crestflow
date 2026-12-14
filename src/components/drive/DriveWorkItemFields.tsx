@@ -1,5 +1,6 @@
 import React from 'react';
 import { Client } from '../../types';
+import { SelectDropdown } from '../ui/SelectDropdown';
 
 interface DriveWorkItemFieldsProps {
   clients: Client[];
@@ -32,16 +33,14 @@ export const DriveWorkItemFields: React.FC<DriveWorkItemFieldsProps> = ({
         <label className="block text-xs font-semibold text-text-secondary mb-1">
           Associate with Client (for work log)
         </label>
-        <select
+        <SelectDropdown
           value={clientId}
-          onChange={(e) => onClientChange(e.target.value)}
-          className="w-full p-2.5 bg-bg-surface-raised text-text-primary border border-border-default rounded-lg text-xs outline-none cursor-pointer"
-        >
-          <option value="">None (Just generate links)</option>
-          {clients.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
+          onChange={onClientChange}
+          placeholder="None (Just generate links)"
+          ariaLabel="Associate with Client"
+          className="bg-bg-surface-raised"
+          options={clients.map((c) => ({ value: c.id, label: c.name }))}
+        />
       </div>
     )}
 

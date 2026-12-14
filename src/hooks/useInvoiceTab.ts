@@ -174,7 +174,20 @@ export function useInvoiceTab({
     formState.setExtraCostDescription(inv.extraCostDescription || '');
     formState.setDirectGrandTotalInput(String(inv.totalAmount));
     formState.setEditingInvoiceId(inv.id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    requestAnimationFrame(() => {
+      const editorEl = document.getElementById('invoice-editor-section');
+      if (editorEl) {
+        editorEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        editorEl.focus({ preventScroll: true });
+      } else {
+        const scrollRoot = document.querySelector('[data-scroll-root="true"]');
+        if (scrollRoot instanceof HTMLElement) {
+          scrollRoot.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    });
   };
 
   const handleGenerateInvoice = async () => {

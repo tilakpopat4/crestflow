@@ -3,6 +3,7 @@ import { X, Users, UploadCloud } from 'lucide-react';
 import { Client } from '../../types';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '../DateInput';
+import { SelectDropdown } from '../ui/SelectDropdown';
 import { WorkLogFormData } from '../../hooks/useWorkLog';
 
 interface WorkLogFormCardProps {
@@ -49,12 +50,11 @@ export function WorkLogFormCard({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-text-secondary mb-1">Client</label>
-            <select
-              required
-              className="w-full p-2.5 bg-bg-surface text-text-primary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-medium"
+            <SelectDropdown
               value={formData.clientId}
-              onChange={(e) => {
-                const clientId = e.target.value;
+              placeholder="Select client"
+              ariaLabel="Client"
+              onChange={(clientId) => {
                 const client = clients.find((c) => c.id === clientId);
                 const isClientMonthly = client?.paymentBasis === 'monthly_retainer';
                 setFormData({
@@ -64,34 +64,31 @@ export function WorkLogFormCard({
                   rate: isClientMonthly ? '0' : client ? String(client.defaultRate) : '',
                 });
               }}
-            >
-              <option value="">Select client</option>
-              {clients
+              options={clients
                 .filter((c) => !c.isClosed)
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-            </select>
+                .map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                  meta: c.paymentBasis === 'monthly_retainer' ? 'Retainer' : undefined,
+                }))}
+            />
 
             {selectedClient?.subClients && selectedClient.subClients.length > 0 && (
               <div className="mt-2.5 bg-bg-surface p-2.5 rounded-lg border-0">
                 <label className="block text-[11px] font-semibold text-text-secondary mb-1 flex items-center gap-1">
                   <Users size={12} className="text-text-secondary" /> Sub-Client
                 </label>
-                <select
-                  className="w-full p-2 border border-border-default rounded-md text-xs bg-bg-app font-medium text-text-primary outline-none focus:border-border-default"
+                <SelectDropdown
                   value={formData.subClientId}
-                  onChange={(e) => setFormData({ ...formData, subClientId: e.target.value })}
-                >
-                  <option value="">Direct ({selectedClient.name})</option>
-                  {selectedClient.subClients.map((sc) => (
-                    <option key={sc.id} value={sc.id}>
-                      {sc.name} {sc.code ? `(${sc.code})` : ''}
-                    </option>
-                  ))}
-                </select>
+                  placeholder={`Direct (${selectedClient.name})`}
+                  ariaLabel="Sub-Client"
+                  className="bg-bg-app py-2"
+                  onChange={(subClientId) => setFormData({ ...formData, subClientId })}
+                  options={selectedClient.subClients.map((sc) => ({
+                    value: sc.id,
+                    label: `${sc.name}${sc.code ? ` (${sc.code})` : ''}`,
+                  }))}
+                />
               </div>
             )}
           </div>

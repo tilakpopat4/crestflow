@@ -1,6 +1,7 @@
-import React from 'react';
-import { Star } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Coffee } from 'lucide-react';
 import { Card } from '../ui/Card';
+import { MonochromeCoffeeCupSvg } from '../dashboard/MonochromeCoffeeCupSvg';
 
 interface ReviewsStatsCardProps {
   averageRating: number;
@@ -10,36 +11,62 @@ interface ReviewsStatsCardProps {
 
 /**
  * ReviewsStatsCard Component
- * Displays overall client rating score and rating distribution bars.
+ * Displays overall client rating score with the monochrome glass coffee cup and distribution bars.
  */
 export const ReviewsStatsCard: React.FC<ReviewsStatsCardProps> = ({
   averageRating,
   totalReviews,
   ratingCounts,
 }) => {
+  const [hoveredLevel, setHoveredLevel] = useState<number | null>(null);
+  const displayRating = hoveredLevel ?? averageRating;
+  const numberRef = useRef<HTMLSpanElement | null>(null);
+
   return (
     <Card className="p-6 flex flex-col md:flex-row lg:col-span-2 items-stretch gap-6 md:gap-8 bg-bg-surface-raised border-0">
-      <div className="flex flex-col items-center justify-center text-center p-4 md:border-r md:border-bg-surface-raised md:pr-8 min-w-[150px]">
-        <span className="text-5xl sm:text-6xl font-extrabold text-text-primary leading-none font-mono tabular-nums">
-          {averageRating ? averageRating.toFixed(1) : '0.0'}
-        </span>
+      <div className="flex items-center gap-5 p-2 md:border-r md:border-border-default md:pr-8 shrink-0">
+        <MonochromeCoffeeCupSvg rating={displayRating} numberRef={numberRef} />
 
-        <div className="flex gap-0.5 mt-3 mb-1">
-          {[1, 2, 3, 4, 5].map((star) => (
-            <Star
-              key={star}
-              className={`w-4 h-4 ${
-                star <= Math.round(averageRating)
-                  ? 'text-[#F59E0B] fill-[#F59E0B]'
-                  : 'text-[#F59E0B]/35 fill-none'
-              }`}
-            />
-          ))}
+        <div className="min-w-0">
+          <span className="cf-dash-allo-sub text-[0.6875rem] uppercase tracking-[0.12em] opacity-60 block">
+            Feedback
+          </span>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span
+              ref={numberRef}
+              className="cf-dash-allo-num text-3xl sm:text-4xl font-semibold text-text-primary leading-none"
+            >
+              {displayRating.toFixed(1)}
+            </span>
+            <span className="cf-dash-allo-num text-xs text-text-secondary">
+              / 5.0 · {totalReviews} {totalReviews === 1 ? 'review' : 'reviews'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 mt-2.5" onMouseLeave={() => setHoveredLevel(null)}>
+            {[1, 2, 3, 4, 5].map((level) => {
+              const active = level <= Math.round(displayRating);
+              return (
+                <button
+                  key={level}
+                  type="button"
+                  onMouseEnter={() => setHoveredLevel(level)}
+                  onFocus={() => setHoveredLevel(level)}
+                  onBlur={() => setHoveredLevel(null)}
+                  onClick={() => setHoveredLevel((prev) => (prev === level ? null : level))}
+                  aria-label={`Preview ${level} out of 5 cup fill`}
+                  className={`w-6 h-6 rounded-full inline-flex items-center justify-center transition-all duration-150 cursor-pointer border-0 ${
+                    active
+                      ? 'bg-btn-primary-bg text-btn-primary-fg scale-105'
+                      : 'bg-bg-app text-text-secondary hover:bg-pill-hover-bg'
+                  }`}
+                >
+                  <Coffee size={12} strokeWidth={1.9} />
+                </button>
+              );
+            })}
+          </div>
         </div>
-
-        <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider mt-1 font-mono tabular-nums">
-          {totalReviews} {totalReviews === 1 ? 'Review' : 'Reviews'}
-        </span>
       </div>
 
       <div className="flex-1 flex flex-col justify-center space-y-2">
@@ -49,10 +76,10 @@ export const ReviewsStatsCard: React.FC<ReviewsStatsCardProps> = ({
           return (
             <div key={rating} className="flex items-center text-xs gap-3">
               <span className="w-3 font-semibold text-text-secondary font-mono tabular-nums">{rating}</span>
-              <Star className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B] shrink-0" />
-              <div className="flex-1 bg-bg-surface h-2 rounded-full overflow-hidden">
+              <Coffee size={13} strokeWidth={1.9} className="text-text-primary shrink-0" />
+              <div className="flex-1 bg-bg-app h-2 rounded-full overflow-hidden">
                 <div
-                  className="bg-bg-surface-raised h-full rounded-full transition-all duration-300"
+                  className="bg-btn-primary-bg h-full rounded-full transition-all duration-300"
                   style={{ width: `${percent}%` }}
                 />
               </div>

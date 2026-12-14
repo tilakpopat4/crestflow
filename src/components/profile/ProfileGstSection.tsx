@@ -7,6 +7,7 @@ import { GstAddress, GstRegistrationType, UserProfilePrivate } from '../../types
 import { useAccess } from '../../hooks/useAccess';
 import { useToast } from '../../context/ToastContext';
 import { ProfileGstAddressFields } from './ProfileGstAddressFields';
+import { SelectDropdown } from '../ui/SelectDropdown';
 import { ProfileGstExtras } from './ProfileGstExtras';
 import { ProfileGstVerificationPanel } from './ProfileGstVerificationPanel';
 
@@ -191,16 +192,18 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
             <label htmlFor="gst-reg-type" className="block text-xs font-semibold text-text-primary mb-1.5">
               Registration type
             </label>
-            <select
+            <SelectDropdown
               id="gst-reg-type"
               value={regType}
-              onChange={(e) => handleRegTypeChange(e.target.value as GstRegistrationType)}
-              className={inputCls}
-            >
-              <option value="unregistered">Unregistered (no GST charged)</option>
-              <option value="regular">Regular GSTIN (Tax Invoice — CGST/SGST or IGST)</option>
-              <option value="composition">Composition Scheme (Bill of Supply — 0% tax, intra-state only)</option>
-            </select>
+              showPlaceholderOption={false}
+              ariaLabel="Registration type"
+              onChange={(val) => handleRegTypeChange(val as GstRegistrationType)}
+              options={[
+                { value: 'unregistered', label: 'Unregistered (no GST charged)' },
+                { value: 'regular', label: 'Regular GSTIN (Tax Invoice — CGST/SGST or IGST)' },
+                { value: 'composition', label: 'Composition Scheme (Bill of Supply — 0% tax, intra-state only)' },
+              ]}
+            />
           </div>
 
           <div>
@@ -229,17 +232,15 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
             <label htmlFor="gst-state" className="block text-xs font-semibold text-text-primary mb-1.5">
               State (locked to GSTIN) {isRegistered && <span className="text-accent-critical">*</span>}
             </label>
-            <select
+            <SelectDropdown
               id="gst-state"
               value={stateCode}
               disabled
-              className={`${inputCls} bg-btn-disabled-bg text-btn-disabled-fg cursor-not-allowed`}
-            >
-              <option value="">Auto-derived from GSTIN</option>
-              {GST_STATES.map((s) => (
-                <option key={s.code} value={s.code}>{s.code} — {s.name}</option>
-              ))}
-            </select>
+              onChange={() => {}}
+              placeholder="Auto-derived from GSTIN"
+              ariaLabel="State (locked to GSTIN)"
+              options={GST_STATES.map((s) => ({ value: s.code, label: `${s.code} — ${s.name}` }))}
+            />
           </div>
 
           <ProfileGstAddressFields

@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Mail,
   Download,
@@ -14,16 +15,52 @@ import {
   CheckCircle2,
   Lock,
 } from 'lucide-react';
-import { Client, Invoice } from '../../types';
+import { Client, Invoice, WorkItem } from '../../types';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatInvoiceNumber } from '../../lib/invoiceUtils';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
+import '../dashboard/dashboard-hero-kpi.css';
+
+function resolveInvoiceItemSummary(inv: Invoice, workItems: WorkItem[] = []) {
+  const deliverables = inv.deliverables && inv.deliverables.length > 0 ? inv.deliverables : [];
+  const linkedWork =
+    deliverables.length === 0
+      ? workItems.filter((w) => inv.linkedWorkItemIds?.includes(w.id) || w.invoiceId === inv.id)
+      : [];
+
+  if (deliverables.length > 0) {
+    const labels = deliverables.map((d) =>
+      d.quantity && d.quantity > 1 ? `${d.title} (×${d.quantity})` : d.title
+    );
+    return {
+      countLabel: `${labels.length} ${labels.length === 1 ? 'item' : 'items'}`,
+      itemLabels: labels,
+    };
+  }
+
+  if (linkedWork.length > 0) {
+    const labels = linkedWork.map((w) =>
+      w.quantity && w.quantity > 1 ? `${w.description} (×${w.quantity})` : w.description
+    );
+    return {
+      countLabel: `${labels.length} ${labels.length === 1 ? 'item' : 'items'}`,
+      itemLabels: labels,
+    };
+  }
+
+  const reelLabels = (inv.reels || []).map((r) => r.title).filter(Boolean);
+  return {
+    countLabel: `${reelLabels.length} ${reelLabels.length === 1 ? 'item' : 'items'}`,
+    itemLabels: reelLabels,
+  };
+}
 
 interface InvoiceTableProps {
   invoices: Invoice[];
   allInvoices: Invoice[];
   clients: Client[];
+  workItems?: WorkItem[];
   searchQuery: string;
   setSearchQuery: (val: string) => void;
   showClosed: boolean;
@@ -50,6 +87,7 @@ export function InvoiceTable({
   invoices,
   allInvoices,
   clients,
+  workItems = [],
   searchQuery,
   setSearchQuery,
   showClosed,
@@ -68,6 +106,7 @@ export function InvoiceTable({
   onRevokeShareLink,
   onConfirmPaymentClaim,
 }: InvoiceTableProps) {
+  const reduced = useReducedMotion();
   const filteredInvoices = invoices.filter((inv) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase().trim();
@@ -133,18 +172,27 @@ export function InvoiceTable({
                 </td>
               </tr>
             ) : (
-              filteredInvoices.map((inv) => {
-                const clientObj = clients.find((c) => c.id === inv.clientId);
-                const currency = clientObj?.currency;
-                const formattedDate = new Date(inv.date).toLocaleDateString('en-IN', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
-                });
-                const subClient = inv.reels.find((r) => Boolean(r.subClientName))?.subClientName;
+              <AnimatePresence initial={false}>
+                {filteredInvoices.map((inv) => {
+                  const clientObj = clients.find((c) => c.id === inv.clientId);
+                  const currency = clientObj?.currency;
+                  const formattedDate = new Date(inv.date).toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  });
+                  const subClient = inv.reels.find((r) => Boolean(r.subClientName))?.subClientName;
+                  const { countLabel, itemLabels } = resolveInvoiceItemSummary(inv, workItems);
 
-                return (
-                  <tr key={inv.id} className="hover:bg-bg-surface-raised transition-colors">
+                  return (
+                    <motion.tr
+                      key={inv.id}
+                      initial={false}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -12 }}
+                      transition={{ duration: reduced ? 0.01 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      className="hover:bg-bg-surface-raised transition-colors"
+                    >
                     <td className="py-3 px-4 whitespace-nowrap min-w-[130px]">
                       <div className="font-semibold text-text-primary font-mono tabular-nums">
                         {formatInvoiceNumber(inv, allInvoices)}
@@ -163,20 +211,13 @@ export function InvoiceTable({
                       )}
                     </td>
 
-                    <td className="py-3 px-4 text-text-secondary min-w-[200px] max-w-[280px]">
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
-                        <span className="font-medium text-text-primary">
-                          {inv.invoiceType === 'monthly_retainer'
-                            ? 'Retainer'
-                            : `${inv.reels.length} ${inv.reels.length === 1 ? 'item' : 'items'}`}
-                        </span>
-                      </div>
-                      <div
-                        className="text-[11px] text-text-secondary truncate max-w-[260px] mt-0.5"
-                        title={inv.reels.map((r) => r.title).join(', ')}
+                    <td className="py-3 px-4 text-text-secondary whitespace-nowrap">
+                      <span
+                        className="font-medium text-text-primary"
+                        title={itemLabels.length > 0 ? itemLabels.join(', ') : undefined}
                       >
-                        {inv.reels.map((r) => r.title).join(', ')}
-                      </div>
+                        {countLabel}
+                      </span>
                     </td>
 
                     <td className="py-3 px-4 text-right font-semibold text-text-primary whitespace-nowrap font-mono tabular-nums">
@@ -185,11 +226,23 @@ export function InvoiceTable({
 
                     <td className="py-3 px-4 text-center whitespace-nowrap">
                       <div className="flex flex-col items-center gap-1">
-                        <StatusBadge
-                          status={inv.status}
-                          onClick={() => onToggleStatus(inv.id)}
-                          title={`Click to mark as ${inv.status === 'Paid' ? 'Pending' : 'Paid'}`}
-                        />
+                        {inv.status === 'Paid' ? (
+                          <button
+                            type="button"
+                            onClick={() => onToggleStatus(inv.id)}
+                            title="Paid — click to mark as Pending"
+                            aria-label="Paid — click to mark as Pending"
+                            className="cf-dash-row-pill inline-flex h-7 w-7 items-center justify-center rounded-full text-text-primary cursor-pointer"
+                          >
+                            <Check size={15} strokeWidth={2.2} />
+                          </button>
+                        ) : (
+                          <StatusBadge
+                            status={inv.status}
+                            onClick={() => onToggleStatus(inv.id)}
+                            title="Click to mark as Paid"
+                          />
+                        )}
                         {inv.status === 'Pending' && inv.paymentClaim && (
                           <button
                             type="button"
@@ -207,12 +260,11 @@ export function InvoiceTable({
                     <td className="py-3 px-4 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5 whitespace-nowrap shrink-0">
                         {onCreateShareLink && (
-                          <Button
-                            variant="secondary"
-                            size="sm"
+                          <button
+                            type="button"
                             onClick={() => onCreateShareLink(inv)}
                             disabled={shareLoadingId === inv.id}
-                            className="gap-1 whitespace-nowrap shrink-0 text-xs h-7"
+                            className="cf-dash-action-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 text-xs font-medium h-7 px-3 cursor-pointer disabled:opacity-50"
                             title="Copy or rotate client payment link"
                           >
                             {shareLoadingId === inv.id ? (
@@ -225,47 +277,64 @@ export function InvoiceTable({
                               <Link2 size={12} />
                             )}
                             <span>{sharedLinks[inv.id] ? 'Copied link' : 'Share link'}</span>
-                          </Button>
+                          </button>
                         )}
 
                         {onRevokeShareLink && (inv.shareEnabled || sharedLinks[inv.id]) && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
+                          <button
+                            type="button"
                             onClick={() => onRevokeShareLink(inv)}
                             disabled={shareLoadingId === inv.id}
                             title="Revoke public invoice link"
-                            className="h-7 w-7"
+                            className="cf-dash-action-pill h-7 w-7 inline-flex items-center justify-center cursor-pointer disabled:opacity-50"
                           >
                             <Link2Off size={13} className="text-accent-critical" />
-                          </Button>
+                          </button>
                         )}
 
-                        <Button
-                          variant="secondary"
-                          size="sm"
+                        <button
+                          type="button"
                           onClick={() => onOpenEmailModal(inv)}
-                          className="gap-1.5 whitespace-nowrap shrink-0 text-xs h-7 font-medium"
+                          className="cf-dash-action-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 text-xs font-medium h-7 px-3 cursor-pointer"
                           title="Send via Gmail"
                         >
                           {!canWrite ? <Lock size={11} /> : <Mail size={12} />}
                           <span>Send via Gmail</span>
-                        </Button>
+                        </button>
 
-                        <Button variant="ghost" size="icon" onClick={() => onRedownloadPdf(inv)} disabled={downloadingPdfId === inv.id} title="Download PDF" className="h-7 w-7 border-0">
+                        <button
+                          type="button"
+                          onClick={() => onRedownloadPdf(inv)}
+                          disabled={downloadingPdfId === inv.id}
+                          title="Download PDF"
+                          className="cf-dash-action-pill h-7 w-7 inline-flex items-center justify-center cursor-pointer disabled:opacity-50"
+                        >
                           {downloadingPdfId === inv.id ? <Loader2 size={13} className="animate-spin text-text-secondary" /> : <Download size={13} />}
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => onEditInvoice(inv)} title={inv.lifecycleStatus === 'issued' ? 'Issued invoices are locked' : 'Edit Invoice'} disabled={inv.lifecycleStatus === 'issued' || inv.lifecycleStatus === 'cancelled'} className="h-7 w-7 border-0">
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onEditInvoice(inv)}
+                          title={inv.lifecycleStatus === 'issued' ? 'Issued invoices are locked' : 'Edit Invoice'}
+                          disabled={inv.lifecycleStatus === 'issued' || inv.lifecycleStatus === 'cancelled'}
+                          className="cf-dash-action-pill h-7 w-7 inline-flex items-center justify-center cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                        >
                           {!canWrite || inv.lifecycleStatus === 'issued' || inv.lifecycleStatus === 'cancelled' ? <Lock size={12} /> : <Edit2 size={13} />}
-                        </Button>
-                        <Button variant="destructive" size="icon" onClick={() => onDeleteInvoice(inv.id)} title={inv.lifecycleStatus === 'issued' ? 'Cancel Invoice' : 'Delete Invoice'} disabled={inv.lifecycleStatus === 'cancelled'} className="h-7 w-7 border-0">
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteInvoice(inv.id)}
+                          title={inv.lifecycleStatus === 'issued' ? 'Cancel Invoice' : 'Delete Invoice'}
+                          disabled={inv.lifecycleStatus === 'cancelled'}
+                          className="h-7 w-7 rounded-full [corner-shape:superellipse(1.5)] bg-btn-critical-bg text-btn-critical-fg inline-flex items-center justify-center border-0 cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed"
+                        >
                           {!canWrite ? <Lock size={12} /> : <Trash2 size={13} />}
-                        </Button>
+                        </button>
                       </div>
                     </td>
-                  </tr>
-                );
-              })
+                    </motion.tr>
+                  );
+                })}
+              </AnimatePresence>
             )}
           </tbody>
         </table>

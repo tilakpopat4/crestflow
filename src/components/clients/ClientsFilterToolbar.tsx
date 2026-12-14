@@ -1,6 +1,7 @@
 import React from 'react';
 import { Search } from 'lucide-react';
 import { SubscriptionState } from '../../hooks/useSubscription';
+import '../dashboard/dashboard-hero-kpi.css';
 
 interface ClientsFilterToolbarProps {
   searchQuery: string;
@@ -26,58 +27,54 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         {/* Search Input */}
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" size={15} />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" size={14} />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search clients by name, sub-client, or email..."
-            className="w-full bg-bg-surface-raised border border-border-default rounded-lg pl-9 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-default transition-colors"
+            className="cf-dash-action-pill w-full h-9 rounded-full border-0 pl-9 pr-4 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none"
           />
         </div>
 
         {/* Filter Segmented Control */}
-        <div className="inline-flex rounded-lg bg-bg-surface p-[3px] text-xs font-medium shrink-0 self-start sm:self-auto gap-0.5">
+        <div className="cf-dash-seg-group inline-flex items-center text-xs font-medium shrink-0 self-start sm:self-auto gap-0.5">
           <button
             type="button"
+            aria-pressed={filterType === 'all'}
             onClick={() => setFilterType('all')}
-            className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer border-0 ${
-              filterType === 'all'
-                ? 'bg-bg-surface-raised text-text-primary font-semibold'
-                : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
+            className={`cf-dash-seg-pill px-3 py-1.5 cursor-pointer ${
+              filterType === 'all' ? 'cf-dash-seg-pill-now font-semibold' : ''
             }`}
           >
             All Clients
           </button>
           <button
             type="button"
+            aria-pressed={filterType === 'due'}
             onClick={() => setFilterType('due')}
-            className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer border-0 ${
-              filterType === 'due'
-                ? 'bg-bg-surface-raised text-text-primary font-semibold'
-                : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
+            className={`cf-dash-seg-pill px-3 py-1.5 cursor-pointer ${
+              filterType === 'due' ? 'cf-dash-seg-pill-now font-semibold' : ''
             }`}
           >
             Payment Due
           </button>
           <button
             type="button"
+            aria-pressed={filterType === 'uptodate'}
             onClick={() => setFilterType('uptodate')}
-            className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer border-0 ${
-              filterType === 'uptodate'
-                ? 'bg-bg-surface-raised text-text-primary font-semibold'
-                : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
+            className={`cf-dash-seg-pill px-3 py-1.5 cursor-pointer ${
+              filterType === 'uptodate' ? 'cf-dash-seg-pill-now font-semibold' : ''
             }`}
           >
             Up to Date
           </button>
           <button
             type="button"
+            aria-pressed={filterType === 'closed'}
             onClick={() => setFilterType('closed')}
-            className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer border-0 ${
-              filterType === 'closed'
-                ? 'bg-bg-surface-raised text-text-primary font-semibold'
-                : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'
+            className={`cf-dash-seg-pill px-3 py-1.5 cursor-pointer ${
+              filterType === 'closed' ? 'cf-dash-seg-pill-now font-semibold' : ''
             }`}
           >
             Closed

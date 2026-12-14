@@ -3,6 +3,7 @@ import { Copy, Check, Mail } from 'lucide-react';
 import { Client } from '../../types';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/button';
+import { SelectDropdown } from '../ui/SelectDropdown';
 
 interface ReviewRequestCardProps {
   clients: Client[];
@@ -38,18 +39,17 @@ export const ReviewRequestCard: React.FC<ReviewRequestCardProps> = ({
           <label className="block text-[11px] font-medium text-text-secondary">
             Client
           </label>
-          <select
+          <SelectDropdown
             value={selectedClientId}
-            onChange={(e) => onSelectClient(e.target.value)}
-            className="w-full border border-border-default rounded-lg px-3 py-2 text-xs sm:text-sm bg-bg-surface text-text-primary outline-none transition-colors focus:border-border-default font-medium cursor-pointer"
-          >
-            <option value="">Select client</option>
-            {clients.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            onChange={onSelectClient}
+            placeholder="Select client"
+            ariaLabel="Client"
+            options={clients.map((c) => ({
+              value: c.id,
+              label: c.name,
+              meta: c.paymentBasis === 'monthly_retainer' ? 'Retainer' : undefined,
+            }))}
+          />
         </div>
       </div>
 

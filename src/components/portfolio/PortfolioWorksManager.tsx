@@ -8,6 +8,7 @@ import { sanitizePlainText } from '../../shared/portfolioValidation';
 import { getAvailableServiceOptions, normalizeServiceKey } from '../../shared/portfolioServiceTabs';
 import { safeReadJson } from '../../lib/safeJson';
 import { fetchPortfolioApiWithAuth } from '../../lib/portfolioApi';
+import { SelectDropdown } from '../ui/SelectDropdown';
 import { MediaKindOverride, probeDriveIsImage, resolveAutoPortrait, resolveWorkMediaChoice } from './portfolioMediaHelpers';
 
 interface PortfolioWorksManagerProps {
@@ -203,9 +204,13 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input type="text" required placeholder="Project title *" value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} />
           {serviceSelectOptions.length > 0 ? (
-            <select aria-label="Service" value={category} onChange={(e) => setCategory(e.target.value)} className={`${inputCls} cursor-pointer`}>
-              {serviceSelectOptions.map((svcName) => <option key={svcName} value={svcName}>{svcName}</option>)}
-            </select>
+            <SelectDropdown
+              ariaLabel="Service"
+              value={category}
+              showPlaceholderOption={false}
+              onChange={setCategory}
+              options={serviceSelectOptions.map((svcName) => ({ value: svcName, label: svcName }))}
+            />
           ) : (
             <input type="text" placeholder="Service (list services first for tabs)" value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} />
           )}
@@ -258,12 +263,14 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
               </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              <select
-                aria-label={`Position for ${w.title}`} value={i} onChange={(e) => void moveToIndex(i, Number(e.target.value))}
-                className="px-1.5 py-1 rounded bg-bg-surface-raised border border-border-default text-xs text-text-primary font-mono tabular-figures cursor-pointer" title="Move to position"
-              >
-                {works.map((_, pos) => <option key={pos} value={pos}>#{pos + 1}</option>)}
-              </select>
+              <SelectDropdown
+                ariaLabel={`Position for ${w.title}`}
+                value={String(i)}
+                showPlaceholderOption={false}
+                className="!w-auto min-w-[68px] py-1 px-2 bg-bg-surface-raised font-mono"
+                onChange={(val) => void moveToIndex(i, Number(val))}
+                options={works.map((_, pos) => ({ value: String(pos), label: `#${pos + 1}` }))}
+              />
               <button type="button" onClick={() => void moveItem(i, -1)} disabled={i === 0} aria-label="Move up" className="p-1.5 rounded bg-bg-surface-raised text-text-secondary disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg border-0 cursor-pointer"><ArrowUp size={13} /></button>
               <button type="button" onClick={() => void moveItem(i, 1)} disabled={i === works.length - 1} aria-label="Move down" className="p-1.5 rounded bg-bg-surface-raised text-text-secondary disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg border-0 cursor-pointer"><ArrowDown size={13} /></button>
               <button type="button" onClick={() => handleEdit(w)} className="px-[11px] py-[5px] rounded text-xs bg-bg-surface-raised hover:bg-btn-secondary-hover text-text-primary border-0 cursor-pointer">Edit</button>

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { SelectDropdown } from '../ui/SelectDropdown';
 import {
   ClipboardList,
   Plus,
@@ -181,28 +182,36 @@ export default function AdminOpsQueueAndAudit({
               placeholder="New admin task (e.g. Verify agency invoice)"
               className="sm:col-span-6 bg-bg-app border border-border-default rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-input-border-focus"
             />
-            <select
-              aria-label="Task category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value as AdminTaskCategory)}
-              className="sm:col-span-2 bg-bg-app border border-border-default rounded-lg px-2 py-2 text-xs text-text-primary outline-none"
-            >
-              <option value="ops">Ops</option>
-              <option value="access">Access</option>
-              <option value="billing">Billing</option>
-              <option value="moderation">Moderation</option>
-              <option value="content">Content</option>
-            </select>
-            <select
-              aria-label="Task priority"
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as AdminTaskPriority)}
-              className="sm:col-span-2 bg-bg-app border border-border-default rounded-lg px-2 py-2 text-xs text-text-primary outline-none"
-            >
-              <option value="low">Low</option>
-              <option value="normal">Normal</option>
-              <option value="urgent">Urgent</option>
-            </select>
+            <div className="sm:col-span-2">
+              <SelectDropdown
+                ariaLabel="Task category"
+                value={category}
+                showPlaceholderOption={false}
+                className="bg-bg-app py-2"
+                onChange={(val) => setCategory(val as AdminTaskCategory)}
+                options={[
+                  { value: 'ops', label: 'Ops' },
+                  { value: 'access', label: 'Access' },
+                  { value: 'billing', label: 'Billing' },
+                  { value: 'moderation', label: 'Moderation' },
+                  { value: 'content', label: 'Content' },
+                ]}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <SelectDropdown
+                ariaLabel="Task priority"
+                value={priority}
+                showPlaceholderOption={false}
+                className="bg-bg-app py-2"
+                onChange={(val) => setPriority(val as AdminTaskPriority)}
+                options={[
+                  { value: 'low', label: 'Low' },
+                  { value: 'normal', label: 'Normal' },
+                  { value: 'urgent', label: 'Urgent' },
+                ]}
+              />
+            </div>
             <button
               type="submit"
               disabled={submitting || !title.trim()}
@@ -311,19 +320,20 @@ export default function AdminOpsQueueAndAudit({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <select
-              aria-label="Filter audit logs by action"
+            <SelectDropdown
+              ariaLabel="Filter audit logs by action"
               value={actionFilter}
-              onChange={(e) => setActionFilter(e.target.value)}
-              className="bg-bg-app border border-border-default rounded-lg px-2.5 py-1.5 text-xs text-text-primary outline-none"
-            >
-              <option value="all">All Actions</option>
-              {Object.entries(ACTION_LABELS).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
+              showPlaceholderOption={false}
+              className="!w-auto min-w-[140px] py-1.5 bg-bg-app"
+              onChange={setActionFilter}
+              options={[
+                { value: 'all', label: 'All Actions' },
+                ...Object.entries(ACTION_LABELS).map(([key, label]) => ({
+                  value: key,
+                  label,
+                })),
+              ]}
+            />
             <button
               type="button"
               onClick={handleExportCsv}

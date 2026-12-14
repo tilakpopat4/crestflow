@@ -4,6 +4,7 @@ import { PublicPortfolioProfile } from '../../types/portfolio';
 import { safeReadJson } from '../../lib/safeJson';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
 import { TurnstileWidget } from '../ui/TurnstileWidget';
+import { SelectDropdown } from '../ui/SelectDropdown';
 
 interface PortfolioHireSectionProps {
   profile: PublicPortfolioProfile;
@@ -170,12 +171,17 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
               <div>
                 <label htmlFor="hire-service" className="block text-xs font-semibold mb-1.5">Project type</label>
                 {profile.services.length > 0 ? (
-                  <select id="hire-service" value={serviceType} onChange={(e) => setServiceType(e.target.value)} className={inputClassName} style={inputStyle}>
-                    {profile.services.map((s) => (
-                      <option key={s.id || s.name} value={s.name}>{s.name}</option>
-                    ))}
-                    <option value="Other">Other</option>
-                  </select>
+                  <SelectDropdown
+                    id="hire-service"
+                    value={serviceType}
+                    onChange={setServiceType}
+                    showPlaceholderOption={false}
+                    ariaLabel="Project type"
+                    options={[
+                      ...profile.services.map((s) => ({ value: s.name, label: s.name })),
+                      { value: 'Other', label: 'Other' },
+                    ]}
+                  />
                 ) : (
                   <input id="hire-service" type="text" value={serviceType} onChange={(e) => setServiceType(e.target.value)} placeholder="e.g. Video editing" className={inputClassName} style={inputStyle} />
                 )}

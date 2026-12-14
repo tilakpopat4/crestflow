@@ -7,6 +7,7 @@ import { Client, Invoice, Reel, WorkItem } from '../types';
 import { DateInput } from './DateInput';
 import Checkbox from './ui/Checkbox';
 import { formatLocalDateToYMD, parseYMDToTimestamp } from '../lib/dateUtils';
+import { SelectDropdown } from './ui/SelectDropdown';
 
 interface BulkEditWorkModalProps {
   isOpen: boolean;
@@ -486,19 +487,17 @@ export default function BulkEditWorkModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-text-secondary mb-1">Target Client</label>
-                    <select
+                    <SelectDropdown
                       value={selectedClientId}
-                      onChange={(e) => {
-                        setSelectedClientId(e.target.value);
+                      placeholder="Choose Client"
+                      ariaLabel="Target Client"
+                      className="py-2"
+                      onChange={(val) => {
+                        setSelectedClientId(val);
                         setSelectedSubClientId('');
                       }}
-                      className="w-full p-2 text-xs rounded-lg border border-border-default bg-bg-surface text-text-primary focus:border-border-default outline-none"
-                    >
-                      <option value="">-- Choose Client --</option>
-                      {clients.map(c => (
-                        <option key={c.id} value={c.id}>{c.name}</option>
-                      ))}
-                    </select>
+                      options={clients.map((c) => ({ value: c.id, label: c.name }))}
+                    />
                   </div>
 
                   {selectedClientObj?.subClients && selectedClientObj.subClients.length > 0 && (
@@ -506,18 +505,17 @@ export default function BulkEditWorkModal({
                       <label className="block text-xs font-medium text-text-secondary mb-1 flex items-center gap-1">
                         <Users size={11} /> Assign Sub-Client (Optional)
                       </label>
-                      <select
+                      <SelectDropdown
                         value={selectedSubClientId}
-                        onChange={(e) => setSelectedSubClientId(e.target.value)}
-                        className="w-full p-2 text-xs rounded-lg border border-border-default bg-bg-surface text-text-primary focus:border-border-default outline-none"
-                      >
-                        <option value="">Direct Parent ({selectedClientObj.name})</option>
-                        {selectedClientObj.subClients.map(sc => (
-                          <option key={sc.id} value={sc.id}>
-                            {sc.name} {sc.code ? `(${sc.code})` : ''}
-                          </option>
-                        ))}
-                      </select>
+                        placeholder={`Direct Parent (${selectedClientObj.name})`}
+                        ariaLabel="Assign Sub-Client"
+                        className="py-2"
+                        onChange={setSelectedSubClientId}
+                        options={selectedClientObj.subClients.map((sc) => ({
+                          value: sc.id,
+                          label: `${sc.name}${sc.code ? ` (${sc.code})` : ''}`,
+                        }))}
+                      />
                     </div>
                   )}
                 </div>

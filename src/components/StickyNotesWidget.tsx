@@ -3,6 +3,7 @@ import { User } from 'firebase/auth';
 import { useFirestore } from '../hooks/useFirestore';
 import { Client, StickyNote } from '../types';
 import { StickyNote as NoteIcon, Plus, Trash2, Edit3, Search, Pin, User as UserIcon, Tag, Check, X } from 'lucide-react';
+import { SelectDropdown } from './ui/SelectDropdown';
 
 interface StickyNotesWidgetProps {
   user: User | null;
@@ -206,17 +207,18 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
         </div>
 
         <div className="w-full sm:w-56">
-          <select
+          <SelectDropdown
             value={selectedClientFilter}
-            onChange={(e) => setSelectedClientFilter(e.target.value)}
-            className="w-full h-10 px-3 bg-input-bg border border-input-border rounded-lg text-xs font-medium text-input-fg focus:border-input-border-focus"
-          >
-            <option value="ALL">All Clients & Notes</option>
-            <option value="GENERAL">General Snippets Only</option>
-            {clients.map(c => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
+            onChange={setSelectedClientFilter}
+            showPlaceholderOption={false}
+            ariaLabel="Filter notes by client"
+            className="h-10 !py-0 bg-input-bg border-input-border text-input-fg"
+            options={[
+              { value: 'ALL', label: 'All Clients & Notes' },
+              { value: 'GENERAL', label: 'General Snippets Only' },
+              ...clients.map((c) => ({ value: c.id, label: c.name })),
+            ]}
+          />
         </div>
       </div>
 
@@ -334,16 +336,17 @@ export default function StickyNotesWidget({ user, clients }: StickyNotesWidgetPr
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-sm font-semibold text-text-primary">Client Association</label>
-                <select
+                <SelectDropdown
                   value={formData.clientId}
-                  onChange={(e) => setFormData({ ...formData, clientId: e.target.value })}
-                  className="w-full h-10 px-3 bg-input-bg text-input-fg border border-input-border rounded-lg text-sm font-medium focus:border-input-border-focus"
-                >
-                  <option value="general">General / Quick Snippet (No Client)</option>
-                  {clients.map(c => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
+                  onChange={(val) => setFormData({ ...formData, clientId: val })}
+                  showPlaceholderOption={false}
+                  ariaLabel="Client Association"
+                  className="h-10 !py-0 bg-input-bg text-input-fg border-input-border text-sm"
+                  options={[
+                    { value: 'general', label: 'General / Quick Snippet (No Client)' },
+                    ...clients.map((c) => ({ value: c.id, label: c.name })),
+                  ]}
+                />
               </div>
 
               <div className="space-y-1">

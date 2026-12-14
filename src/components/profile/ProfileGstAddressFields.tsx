@@ -3,6 +3,7 @@ import { AlertCircle } from 'lucide-react';
 import { GST_RATE_SLABS } from '../../config/gstConfig';
 import { validateIndianPincode } from '../../shared/gstValidation';
 import { GstAddress, GstRegistrationType } from '../../types';
+import { SelectDropdown } from '../ui/SelectDropdown';
 
 interface ProfileGstAddressFieldsProps {
   regType: GstRegistrationType;
@@ -151,17 +152,15 @@ export const ProfileGstAddressFields: React.FC<ProfileGstAddressFieldsProps> = (
           <label htmlFor="gst-default-rate" className="block text-xs font-semibold text-text-primary mb-1.5">
             Default GST %
           </label>
-          <select
+          <SelectDropdown
             id="gst-default-rate"
-            value={regType === 'regular' ? defaultRate : 0}
+            value={String(regType === 'regular' ? defaultRate : 0)}
             disabled={regType !== 'regular'}
-            onChange={(e) => setDefaultRate(Number(e.target.value))}
-            className={`${inputCls} disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg`}
-          >
-            {GST_RATE_SLABS.map((r) => (
-              <option key={r} value={r}>{r}%</option>
-            ))}
-          </select>
+            showPlaceholderOption={false}
+            ariaLabel="Default GST %"
+            onChange={(val) => setDefaultRate(Number(val))}
+            options={GST_RATE_SLABS.map((r) => ({ value: String(r), label: `${r}%` }))}
+          />
         </div>
         <div>
           <label htmlFor="gst-prefix" className="block text-xs font-semibold text-text-primary mb-1.5">

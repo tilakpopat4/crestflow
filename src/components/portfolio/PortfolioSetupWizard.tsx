@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { User } from 'firebase/auth';
 import { ArrowLeft, ArrowRight, Check, Plus, Sparkles, X } from 'lucide-react';
+import { SelectDropdown } from '../ui/SelectDropdown';
 import { WorkItem } from '../../types';
 import {
   PortfolioAvailability,
@@ -163,11 +164,17 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-text-secondary mb-1">Availability</label>
-              <select value={form.availability} onChange={(e) => setForm({ ...form, availability: e.target.value as PortfolioAvailability })} className={inputCls}>
-                <option value="open">Open for new projects</option>
-                <option value="limited">Limited availability</option>
-                <option value="closed">Not taking new clients</option>
-              </select>
+              <SelectDropdown
+                value={form.availability}
+                showPlaceholderOption={false}
+                ariaLabel="Availability"
+                onChange={(val) => setForm({ ...form, availability: val as PortfolioAvailability })}
+                options={[
+                  { value: 'open', label: 'Open for new projects' },
+                  { value: 'limited', label: 'Limited availability' },
+                  { value: 'closed', label: 'Not taking new clients' },
+                ]}
+              />
             </div>
             <div>
               <label className="block text-xs font-semibold text-text-secondary mb-1">Reply Time</label>
@@ -179,9 +186,13 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-text-secondary mb-1">Primary CTA Label</label>
-              <select value={form.ctaLabel} onChange={(e) => setForm({ ...form, ctaLabel: e.target.value as PortfolioCtaLabel })} className={inputCls}>
-                {ALLOWED_CTA_LABELS.map((l) => <option key={l} value={l}>{l}</option>)}
-              </select>
+              <SelectDropdown
+                value={form.ctaLabel}
+                showPlaceholderOption={false}
+                ariaLabel="Primary CTA Label"
+                onChange={(val) => setForm({ ...form, ctaLabel: val as PortfolioCtaLabel })}
+                options={ALLOWED_CTA_LABELS.map((l) => ({ value: l, label: l }))}
+              />
             </div>
           </div>
           <div>

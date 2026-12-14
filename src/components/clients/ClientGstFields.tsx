@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { GST_STATES, getGstStateByCode } from '../../config/gstConfig';
 import { validateGstin } from '../../shared/gstValidation';
 import { GstAddress } from '../../types';
+import { SelectDropdown } from '../ui/SelectDropdown';
 
 interface ClientGstFieldsProps {
   clientType: 'business' | 'individual';
@@ -55,17 +56,19 @@ export const ClientGstFields: React.FC<ClientGstFieldsProps> = ({
 
   return (
     <div className="md:col-span-2 pt-3 border-t border-border-default space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-semibold text-text-primary">GST &amp; billing details (optional)</span>
-        <select
+        <SelectDropdown
           value={clientType}
-          onChange={(e) => setClientType(e.target.value as 'business' | 'individual')}
-          aria-label="Client type"
-          className="px-2.5 py-1 bg-bg-surface border border-border-default rounded-lg text-xs text-text-primary"
-        >
-          <option value="business">Business (B2B)</option>
-          <option value="individual">Individual (B2C)</option>
-        </select>
+          onChange={(val) => setClientType(val as 'business' | 'individual')}
+          showPlaceholderOption={false}
+          ariaLabel="Client type"
+          className="!w-auto min-w-[140px] py-1.5"
+          options={[
+            { value: 'business', label: 'Business (B2B)' },
+            { value: 'individual', label: 'Individual (B2C)' },
+          ]}
+        />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -82,19 +85,16 @@ export const ClientGstFields: React.FC<ClientGstFieldsProps> = ({
           {gstinError && <p className="mt-1 text-[11px] text-accent-critical-status">{gstinError}</p>}
         </div>
 
-        <select
+        <SelectDropdown
           value={stateCode}
-          onChange={(e) => setStateCode(e.target.value)}
-          aria-label="Client billing state"
-          className={inputCls}
-        >
-          <option value="">Billing state (for GST)</option>
-          {GST_STATES.map((s) => (
-            <option key={s.code} value={s.code}>
-              {s.code} — {s.name}
-            </option>
-          ))}
-        </select>
+          onChange={setStateCode}
+          placeholder="Billing state (for GST)"
+          ariaLabel="Client billing state"
+          options={GST_STATES.map((s) => ({
+            value: s.code,
+            label: `${s.code} — ${s.name}`,
+          }))}
+        />
 
         <input
           type="text"

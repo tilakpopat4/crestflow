@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Star, Trash2, MessageSquare } from 'lucide-react';
+import { Coffee, Trash2, MessageSquare } from 'lucide-react';
 import { ClientReview } from '../../types';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/button';
@@ -44,16 +44,18 @@ export const ReviewsGrid: React.FC<ReviewsGridProps> = ({
 
               <div className="space-y-3">
                 <div className="flex items-start justify-between pr-8">
-                  <div className="flex gap-0.5">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <Star
-                        key={star}
-                        className={`w-4 h-4 ${
-                          star <= review.rating
-                            ? 'text-[#F59E0B] fill-[#F59E0B]'
-                            : 'text-[#F59E0B]/35 fill-none'
+                  <div className="flex gap-1" aria-label={`Rated ${review.rating} out of 5`}>
+                    {[1, 2, 3, 4, 5].map((level) => (
+                      <span
+                        key={level}
+                        className={`w-6 h-6 rounded-full inline-flex items-center justify-center ${
+                          level <= review.rating
+                            ? 'bg-btn-primary-bg text-btn-primary-fg'
+                            : 'bg-bg-app text-text-secondary opacity-45'
                         }`}
-                      />
+                      >
+                        <Coffee size={12} strokeWidth={1.9} />
+                      </span>
                     ))}
                   </div>
                   <span className="text-xs text-text-secondary font-mono tabular-nums">

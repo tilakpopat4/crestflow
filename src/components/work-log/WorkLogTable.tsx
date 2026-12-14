@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Play, ExternalLink, Edit2, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { Client, WorkItem } from '../../types';
@@ -39,6 +40,7 @@ export function WorkLogTable({
   onDeleteWork,
   onOpenEmbed,
 }: WorkLogTableProps) {
+  const reduced = useReducedMotion();
   return (
     <div className="bg-bg-surface-raised border-0 rounded-xl overflow-hidden">
       <WorkLogMobileCards
@@ -77,19 +79,24 @@ export function WorkLogTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-border-default">
-            {sortedWork.map((work) => {
-              const client = clients.find((c) => c.id === work.clientId);
-              const videoUrl = extractVideoUrl(work);
-              const isSelected = selectedWorkIds.has(work.id);
+            <AnimatePresence initial={false}>
+              {sortedWork.map((work) => {
+                const client = clients.find((c) => c.id === work.clientId);
+                const videoUrl = extractVideoUrl(work);
+                const isSelected = selectedWorkIds.has(work.id);
 
-              return (
-                <tr
-                  key={work.id}
-                  className={clsx(
-                    'hover:bg-bg-surface-raised transition-colors',
-                    isSelected && 'bg-bg-surface-raised'
-                  )}
-                >
+                return (
+                  <motion.tr
+                    key={work.id}
+                    initial={false}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -12 }}
+                    transition={{ duration: reduced ? 0.01 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className={clsx(
+                      'hover:bg-bg-surface-raised transition-colors',
+                      isSelected && 'bg-bg-surface-raised'
+                    )}
+                  >
                   <td className="py-3 pl-4 pr-2">
                     <Checkbox
                       checked={isSelected}
@@ -170,9 +177,10 @@ export function WorkLogTable({
                       </Button>
                     </div>
                   </td>
-                </tr>
-              );
-            })}
+                  </motion.tr>
+                );
+              })}
+            </AnimatePresence>
           </tbody>
         </table>
       </div>

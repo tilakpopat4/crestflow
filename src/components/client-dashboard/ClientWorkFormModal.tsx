@@ -3,6 +3,7 @@ import { UploadCloud, Users } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '../DateInput';
+import { SelectDropdown } from '../ui/SelectDropdown';
 import { Client } from '../../types';
 
 interface ClientWorkFormModalProps {
@@ -70,18 +71,17 @@ export function ClientWorkFormModal({
                 + Manage Sub-Clients
               </button>
             </div>
-            <select
+            <SelectDropdown
               value={workFormData.subClientId}
-              onChange={(e) => setWorkFormData({ ...workFormData, subClientId: e.target.value })}
-              className="mt-2 w-full bg-bg-app border border-border-default rounded-lg px-3 py-2 text-xs font-medium text-text-primary outline-none focus:border-border-default"
-            >
-              <option value="">-- Direct Parent Client ({client.name}) --</option>
-              {client.subClients.map((sc) => (
-                <option key={sc.id} value={sc.id}>
-                  Sub-Client: {sc.name} {sc.code ? `(${sc.code})` : ''}
-                </option>
-              ))}
-            </select>
+              placeholder={`Direct Parent Client (${client.name})`}
+              ariaLabel="Issued Sub-Client"
+              className="mt-2 bg-bg-app py-2"
+              onChange={(subClientId) => setWorkFormData({ ...workFormData, subClientId })}
+              options={client.subClients.map((sc) => ({
+                value: sc.id,
+                label: `${sc.name}${sc.code ? ` (${sc.code})` : ''}`,
+              }))}
+            />
           </div>
         )}
 

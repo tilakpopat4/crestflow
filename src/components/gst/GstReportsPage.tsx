@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Download, AlertCircle } from 'lucide-react';
+import { SelectDropdown } from '../ui/SelectDropdown';
 import { Invoice } from '../../types';
 import { GSTR1_B2C_LARGE_THRESHOLD_INR } from '../../config/gstConfig';
 import { getIndianFinancialYear } from '../../shared/gstValidation';
@@ -148,32 +149,30 @@ export const GstReportsPage: React.FC<GstReportsPageProps> = ({ invoices }) => {
           <h3 className="text-base font-semibold text-text-primary">GST summary &amp; GSTR-1 export</h3>
           <p className="text-xs text-text-secondary">CrestFlow does not file GST returns. Share this CSV with your CA.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <SelectDropdown
             value={selectedFy}
-            onChange={(e) => { setSelectedFy(e.target.value); setSelectedMonth('ALL'); }}
-            aria-label="Financial year"
-            className="h-9 px-3 rounded-lg bg-bg-surface-raised border border-border-default text-xs text-text-primary"
-          >
-            {availableFys.map((fy) => (
-              <option key={fy} value={fy}>FY {fy}</option>
-            ))}
-          </select>
-          <select
+            onChange={(val) => { setSelectedFy(val); setSelectedMonth('ALL'); }}
+            showPlaceholderOption={false}
+            ariaLabel="Financial year"
+            className="!w-auto min-w-[108px] h-9 !py-0 bg-bg-surface-raised"
+            options={availableFys.map((fy) => ({ value: fy, label: `FY ${fy}` }))}
+          />
+          <SelectDropdown
             value={selectedMonth}
-            onChange={(e) => setSelectedMonth(e.target.value)}
-            aria-label="Month filter"
-            className="h-9 px-3 rounded-lg bg-bg-surface-raised border border-border-default text-xs text-text-primary"
-          >
-            <option value="ALL">All months</option>
-            {monthsInFy.map((m) => (
-              <option key={m} value={m}>{m}</option>
-            ))}
-          </select>
+            onChange={setSelectedMonth}
+            showPlaceholderOption={false}
+            ariaLabel="Month filter"
+            className="!w-auto min-w-[116px] h-9 !py-0 bg-bg-surface-raised"
+            options={[
+              { value: 'ALL', label: 'All months' },
+              ...monthsInFy.map((m) => ({ value: m, label: m })),
+            ]}
+          />
           <button
             type="button"
             onClick={handleExportGstr1Csv}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-xs font-semibold text-text-primary cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-bg-surface-raised hover:bg-btn-secondary-hover border border-border-default text-xs font-semibold text-text-primary whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download size={14} />
             <span>Export GSTR-1 CSV</span>
@@ -182,25 +181,25 @@ export const GstReportsPage: React.FC<GstReportsPageProps> = ({ invoices }) => {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 tabular-nums">
-        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3">
+        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3.5 flex flex-col justify-between">
           <div className="text-[11px] text-text-secondary">Taxable value</div>
-          <div className="mt-1 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.taxablePaise)}</div>
+          <div className="mt-1.5 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.taxablePaise)}</div>
         </div>
-        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3">
+        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3.5 flex flex-col justify-between">
           <div className="text-[11px] text-text-secondary">CGST</div>
-          <div className="mt-1 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.cgstPaise)}</div>
+          <div className="mt-1.5 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.cgstPaise)}</div>
         </div>
-        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3">
+        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3.5 flex flex-col justify-between">
           <div className="text-[11px] text-text-secondary">SGST</div>
-          <div className="mt-1 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.sgstPaise)}</div>
+          <div className="mt-1.5 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.sgstPaise)}</div>
         </div>
-        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3">
+        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3.5 flex flex-col justify-between">
           <div className="text-[11px] text-text-secondary">IGST</div>
-          <div className="mt-1 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.igstPaise)}</div>
+          <div className="mt-1.5 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.igstPaise)}</div>
         </div>
-        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3">
+        <div className="rounded-lg bg-bg-surface-raised border border-border-default p-3.5 flex flex-col justify-between col-span-2 lg:col-span-1">
           <div className="text-[11px] text-text-secondary">Credit note adj. ({summary.count} docs)</div>
-          <div className="mt-1 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.cnAdjustPaise)}</div>
+          <div className="mt-1.5 text-base font-bold font-mono text-text-primary">{formatPaiseInr(summary.cnAdjustPaise)}</div>
         </div>
       </div>
 

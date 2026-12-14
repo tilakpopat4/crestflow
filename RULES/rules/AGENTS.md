@@ -4,6 +4,8 @@ Always apply these standards to all code you write.
 
 For Ralph's Docker Sandboxes naming conventions (per-agent + per-project, used at startup and during cleanup), see @RALPH.md.
 
+For the mandatory UI, resolution, spacing, font, and color consistency rulebook across all pages and coding agents, see @consistency.md.
+
 ## Graphify Codebase Lookup (Before Every Change)
 
 Before making any code change, always inspect the codebase knowledge graph (`graphify-out/graph.json`):

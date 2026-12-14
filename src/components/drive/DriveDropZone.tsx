@@ -30,12 +30,12 @@ export const DriveDropZone: React.FC<DriveDropZoneProps> = ({
     onDragOver={onDragOver}
     onDragLeave={onDragLeave}
     onDrop={onDrop}
-    className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
+    className={`border border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
       isDragging
-        ? 'border-input-border-error bg-bg-surface-raised'
+        ? 'border-border-strong bg-bg-surface-raised'
         : selectedFiles.length
-        ? 'border-border-default bg-bg-surface-raised'
-        : 'border-border-default hover:border-[#AAAAAA] bg-bg-surface-raised'
+        ? 'border-border-default bg-bg-surface'
+        : 'border-border-default hover:border-border-strong bg-bg-surface'
     }`}
   >
     <input
@@ -58,8 +58,8 @@ export const DriveDropZone: React.FC<DriveDropZoneProps> = ({
       />
     ) : (
       <div className="space-y-2">
-        <div className="w-10 h-10 rounded-xl bg-bg-surface border border-border-default text-text-primary flex items-center justify-center mx-auto">
-          <UploadCloud size={20} />
+        <div className="w-10 h-10 rounded-full bg-bg-app border border-border-default text-text-primary flex items-center justify-center mx-auto">
+          <UploadCloud size={18} />
         </div>
         <div>
           <span className="text-xs font-bold text-text-primary">Click to select files</span>{' '}

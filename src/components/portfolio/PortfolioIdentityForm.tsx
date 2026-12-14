@@ -7,6 +7,7 @@ import {
 } from '../../types/portfolio';
 import { ALLOWED_CTA_LABELS, sanitizePlainText } from '../../shared/portfolioValidation';
 import { PortfolioUsernameField } from './PortfolioUsernameField';
+import { SelectDropdown } from '../ui/SelectDropdown';
 
 interface PortfolioIdentityFormProps {
   form: PublicPortfolioProfile;
@@ -48,14 +49,24 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
         <input type="text" maxLength={80} placeholder="Hero headline (max 80 chars)" value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} className={`${inputCls} sm:col-span-2`} />
         <input type="text" placeholder="Location (city, optional)" value={form.location || ''} onChange={(e) => setForm({ ...form, location: e.target.value })} className={inputCls} />
         <input type="text" placeholder="Reply time (e.g. within 24 hours)" value={form.responseTimeText} onChange={(e) => setForm({ ...form, responseTimeText: e.target.value })} className={inputCls} />
-        <select value={form.availability} onChange={(e) => setForm({ ...form, availability: e.target.value as PortfolioAvailability })} className={inputCls}>
-          <option value="open">Open for new projects</option>
-          <option value="limited">Limited availability</option>
-          <option value="closed">Not taking new clients</option>
-        </select>
-        <select value={form.ctaLabel} onChange={(e) => setForm({ ...form, ctaLabel: e.target.value as PortfolioCtaLabel })} className={inputCls}>
-          {ALLOWED_CTA_LABELS.map((l) => <option key={l} value={l}>{l}</option>)}
-        </select>
+        <SelectDropdown
+          value={form.availability}
+          showPlaceholderOption={false}
+          ariaLabel="Availability"
+          onChange={(val) => setForm({ ...form, availability: val as PortfolioAvailability })}
+          options={[
+            { value: 'open', label: 'Open for new projects' },
+            { value: 'limited', label: 'Limited availability' },
+            { value: 'closed', label: 'Not taking new clients' },
+          ]}
+        />
+        <SelectDropdown
+          value={form.ctaLabel}
+          showPlaceholderOption={false}
+          ariaLabel="CTA label"
+          onChange={(val) => setForm({ ...form, ctaLabel: val as PortfolioCtaLabel })}
+          options={ALLOWED_CTA_LABELS.map((l) => ({ value: l, label: l }))}
+        />
       </div>
       <textarea rows={3} placeholder="Short bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} className={inputCls} />
       <input type="text" placeholder="Tools &amp; skills (comma-separated)" value={skillsText} onChange={(e) => setSkillsText(e.target.value)} className={inputCls} />
