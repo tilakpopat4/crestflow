@@ -97,7 +97,7 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
       ref={scrollContainerRef}
       className="flex-1 flex flex-col relative"
     >
-      <div className="relative min-h-full flex flex-col bg-bg-app pb-24">
+      <div className="relative flex-1 flex flex-col bg-bg-app">
         <ErrorBoundary
           fallbackTitle="Unable to display this view"
           resetKey={`${currentRoute}-${user?.uid || 'guest'}`}

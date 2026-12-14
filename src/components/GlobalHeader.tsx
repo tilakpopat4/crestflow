@@ -13,7 +13,6 @@ import { useGlobalHeaderSearch } from "../hooks/useGlobalHeaderSearch";
 import NotificationBellPopover from "./notifications/NotificationBellPopover";
 import JourneyStatusPopover from "./header/JourneyStatusPopover";
 import { ExpandableSearchPill } from "./header/ExpandableSearchPill";
-import Logo, { BrandWordmark } from "./Logo";
 import { useTrialEndingNotifier } from "../hooks/useTrialEndingNotifier";
 import { useViewportScale } from "../lib/viewportScale";
 import "./ui/bubble-dock-nav.css";
@@ -87,27 +86,7 @@ export default function GlobalHeader({
   return (
     <header className="cf-bubble-g2-scope cf-tune-header pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 sm:pb-5 transition-colors duration-150">
       <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center justify-between gap-3">
-        <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
-          <button
-            type="button"
-            onClick={() => setActiveTab("dashboard")}
-            aria-label="CrestFlow dashboard"
-            className="cf-top-logo-pill inline-flex h-12 sm:h-[3.25rem] items-center gap-3 px-4 sm:px-5 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary transition-transform duration-200 hover:scale-[1.02]"
-          >
-            <Logo className="h-7 sm:h-8 w-auto" />
-            <BrandWordmark className="h-5.5 sm:h-6" />
-          </button>
-        </div>
-
-        <div className="pointer-events-auto flex items-center justify-end gap-2.5 shrink-0 min-w-0">
-          <ExpandableSearchPill
-            search={search}
-            clients={clients}
-            invoices={invoices}
-            globalQuery={globalQuery}
-            setGlobalQuery={setGlobalQuery}
-          />
-
+        <div className="pointer-events-auto flex items-center gap-2.5 shrink-0 min-w-0">
           <JourneyStatusPopover
             journey={journey}
             isOpen={search.showJourneyMenu}
@@ -116,6 +95,7 @@ export default function GlobalHeader({
             onEditProfile={onEditProfile}
             onOpenAnniversaryModal={onOpenAnniversaryModal}
             menuRef={search.journeyMenuRef}
+            align="left"
           />
 
           <NotificationBellPopover
@@ -125,6 +105,17 @@ export default function GlobalHeader({
             workItems={workItems}
             onNavigateToClients={() => setActiveTab("clients")}
             onNavigateToPricing={onNavigateToPricing}
+            align="left"
+          />
+        </div>
+
+        <div className="pointer-events-auto flex items-center justify-end gap-2.5 shrink-0 min-w-0">
+          <ExpandableSearchPill
+            search={search}
+            clients={clients}
+            invoices={invoices}
+            globalQuery={globalQuery}
+            setGlobalQuery={setGlobalQuery}
           />
 
           {activeTab !== "invoice" && (

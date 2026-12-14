@@ -20,6 +20,7 @@ export interface NotificationBellPopoverProps {
   workItems: WorkItem[];
   onNavigateToClients?: () => void;
   onNavigateToPricing?: () => void;
+  align?: 'left' | 'right';
 }
 
 interface ActivePaymentNotification {
@@ -51,12 +52,7 @@ function writeStoredSet(key: string, value: Set<string>): void {
  * top-right bell control with smooth micro-scale open/close and row dismiss motion.
  */
 export default function NotificationBellPopover({
-  user,
-  clients,
-  invoices,
-  workItems,
-  onNavigateToClients,
-  onNavigateToPricing,
+  user, clients, invoices, workItems, onNavigateToClients, onNavigateToPricing, align = 'right',
 }: NotificationBellPopoverProps) {
   const access = useAccess();
   const reducedMotion = Boolean(useReducedMotion());
@@ -208,7 +204,7 @@ export default function NotificationBellPopover({
                 : { opacity: 0, scale: 0.97, y: -4, transition: { duration: 0.13, ease: [0.4, 0, 1, 1] } }
             }
             transition={{ duration: reducedMotion ? 0.01 : 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 sm:top-full mt-0 sm:mt-2.5 w-auto sm:w-[380px] max-w-sm sm:max-w-none mx-auto sm:mx-0 origin-top-right overflow-hidden rounded-2xl border border-border-default bg-bg-app text-text-primary shadow-[0_16px_40px_-12px_rgba(17,17,17,0.14),0_2px_8px_-2px_rgba(17,17,17,0.06)] z-50"
+            className={`fixed sm:absolute left-3 right-3 sm:top-full mt-0 sm:mt-2.5 w-auto sm:w-[380px] max-w-sm sm:max-w-none mx-auto sm:mx-0 overflow-hidden rounded-2xl border border-border-default bg-bg-app text-text-primary shadow-[0_16px_40px_-12px_rgba(17,17,17,0.14),0_2px_8px_-2px_rgba(17,17,17,0.06)] z-50 ${align === 'left' ? 'sm:left-0 sm:right-auto origin-top-left' : 'sm:left-auto sm:right-0 origin-top-right'}`}
           >
             <div className="flex items-center justify-between border-b border-border-default px-4 py-3">
               <div className="flex items-center gap-1.5">

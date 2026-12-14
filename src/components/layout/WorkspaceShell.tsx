@@ -136,7 +136,7 @@ export function WorkspaceShell({
           onSaveProfile={handleSaveProfile}
           onOpenSubscriptionModal={openUpgrade}
         />
-        <footer className="w-full max-w-[1440px] mx-auto px-4 md:px-8 mt-auto pt-2 pb-24 text-center shrink-0 pointer-events-none select-none">
+        <footer className="w-full max-w-[1440px] mx-auto px-4 md:px-8 pt-2 pb-20 text-center shrink-0 pointer-events-none select-none">
           <p className="text-[11px] tracking-[0.01em] text-text-primary opacity-50">
             &copy; {new Date().getFullYear()} CrestFlow. All rights reserved.
           </p>
