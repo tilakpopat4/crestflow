@@ -8,20 +8,20 @@ import { DashboardSkeleton } from './DashboardSkeleton';
 export const WorkspaceShellSkeleton: React.FC = () => {
   return (
     <div className="flex flex-col h-[100dvh] max-h-[100dvh] w-full bg-bg-app overflow-hidden select-none relative">
-      <main className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto overflow-x-hidden relative bg-bg-app">
-        {/* Floating Header Skeleton */}
-        <header className="pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 sm:pb-5">
-          <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center justify-between gap-3">
-            <Skeleton className="h-12 sm:h-[3.25rem] w-40 sm:w-44" rounded="full" />
-            <div className="flex items-center gap-2.5">
-              <Skeleton className="h-11 w-11" rounded="full" />
-              <Skeleton className="h-11 w-24 hidden sm:block" rounded="full" />
-              <Skeleton className="h-11 w-11" rounded="full" />
-              <Skeleton className="h-11 w-28 sm:w-32" rounded="full" />
-            </div>
+      {/* Floating Header Skeleton pinned above scroll viewport */}
+      <header className="pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 sm:pb-5">
+        <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center justify-between gap-3">
+          <Skeleton className="h-12 sm:h-[3.25rem] w-40 sm:w-44" rounded="full" />
+          <div className="flex items-center gap-2.5">
+            <Skeleton className="h-11 w-11" rounded="full" />
+            <Skeleton className="h-11 w-24 hidden sm:block" rounded="full" />
+            <Skeleton className="h-11 w-11" rounded="full" />
+            <Skeleton className="h-11 w-28 sm:w-32" rounded="full" />
           </div>
-        </header>
+        </div>
+      </header>
 
+      <main className="flex-1 flex flex-col min-w-0 min-h-0 overflow-y-auto overflow-x-hidden relative bg-bg-app">
         <DashboardSkeleton />
       </main>
 
