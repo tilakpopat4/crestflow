@@ -35,10 +35,11 @@ interface GlobalHeaderProps {
   onNavigateToPricing?: () => void;
   isSidebarCollapsed?: boolean;
   onToggleSidebar?: () => void;
+  mode?: "header" | "dashboard-inline";
 }
 
 /**
- * Backgroundless floating G2-bubble top bar matching the landing-page logo pill aesthetic.
+ * Floating G2-bubble action bar matching either the top workspace header or the inline Dashboard Graph header.
  */
 export default function GlobalHeader({
   user,
@@ -52,6 +53,7 @@ export default function GlobalHeader({
   onOpenAnniversaryModal,
   onLogout,
   onNavigateToPricing,
+  mode = "header",
 }: GlobalHeaderProps) {
   useViewportScale(true);
   const reduced = useReducedMotion();
@@ -82,6 +84,67 @@ export default function GlobalHeader({
     if (!access.requireAccess("create_invoice", "Create and issue new client invoices.")) return;
     setActiveTab("invoice");
   };
+
+  const issueInvoiceButton = activeTab !== "invoice" && (
+    <motion.button
+      type="button"
+      onClick={handleIssueInvoice}
+      whileHover={reduced ? undefined : { y: -2, scale: 1.03 }}
+      whileTap={reduced ? undefined : { scale: 0.96 }}
+      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      className="cf-top-issue-pill cf-dash-allo-inside inline-flex h-11 items-center gap-1.5 px-3.5 sm:px-5 text-xs font-medium cursor-pointer shrink-0"
+      aria-label={access.canWrite ? "Issue Invoice" : "Issue Invoice (unlock required)"}
+    >
+      {access.canWrite ? (
+        <Plus size={14} strokeWidth={2} aria-hidden="true" />
+      ) : (
+        <Lock size={13} strokeWidth={2} aria-hidden="true" />
+      )}
+      <span className="hidden sm:inline">Issue Invoice</span>
+      <span className="sm:hidden">Issue</span>
+    </motion.button>
+  );
+
+  if (mode === "dashboard-inline") {
+    return (
+      <div className="cf-bubble-g2-scope flex items-center justify-between gap-2.5 w-full shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <ExpandableSearchPill
+            search={search}
+            clients={clients}
+            invoices={invoices}
+            globalQuery={globalQuery}
+            setGlobalQuery={setGlobalQuery}
+            align="left"
+            expandedWidth={240}
+          />
+          <NotificationBellPopover
+            user={user}
+            clients={clients}
+            invoices={invoices}
+            workItems={workItems}
+            onNavigateToClients={() => setActiveTab("clients")}
+            onNavigateToPricing={onNavigateToPricing}
+            align="left"
+          />
+        </div>
+
+        <div className="flex items-center justify-end gap-2 shrink-0">
+          <JourneyStatusPopover
+            journey={journey}
+            isOpen={search.showJourneyMenu}
+            onToggle={() => search.setShowJourneyMenu((v) => !v)}
+            onClose={() => search.setShowJourneyMenu(false)}
+            onEditProfile={onEditProfile}
+            onOpenAnniversaryModal={onOpenAnniversaryModal}
+            menuRef={search.journeyMenuRef}
+            align="right"
+          />
+          {issueInvoiceButton}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <header className="cf-bubble-g2-scope cf-tune-header pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 sm:pb-5 transition-colors duration-150">
@@ -118,25 +181,7 @@ export default function GlobalHeader({
             setGlobalQuery={setGlobalQuery}
           />
 
-          {activeTab !== "invoice" && (
-            <motion.button
-              type="button"
-              onClick={handleIssueInvoice}
-              whileHover={reduced ? undefined : { y: -2, scale: 1.03 }}
-              whileTap={reduced ? undefined : { scale: 0.96 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="cf-top-issue-pill cf-dash-allo-inside inline-flex h-11 items-center gap-1.5 px-3.5 sm:px-5 text-xs font-medium cursor-pointer shrink-0"
-              aria-label={access.canWrite ? "Issue Invoice" : "Issue Invoice (unlock required)"}
-            >
-              {access.canWrite ? (
-                <Plus size={14} strokeWidth={2} aria-hidden="true" />
-              ) : (
-                <Lock size={13} strokeWidth={2} aria-hidden="true" />
-              )}
-              <span className="hidden sm:inline">Issue Invoice</span>
-              <span className="sm:hidden">Issue</span>
-            </motion.button>
-          )}
+          {issueInvoiceButton}
 
           {onLogout && (
             <button

@@ -41,7 +41,7 @@ export const DEFAULT_LAYOUT_TUNER: LayoutTunerConfig = {
   sidePadding: 12,
   headerTopPad: 30,
   headerBottomPad: 20,
-  dashTopPad: 12,
+  dashTopPad: 24,
   gridGap: 32,
   rowGap: 18,
   kpiColSpan: 5.5,
@@ -54,7 +54,7 @@ export const DEFAULT_LAYOUT_TUNER: LayoutTunerConfig = {
   shadowStrength: 1,
   alloHeadingRond: 90,
   alloBodyRond: 88,
-  chartHeight: 270,
+  chartHeight: 205,
   barWidth: 48,
   barCapRadius: 8,
   showGridLines: false,
@@ -62,7 +62,7 @@ export const DEFAULT_LAYOUT_TUNER: LayoutTunerConfig = {
   lowerPanelHeight: 230,
 };
 
-const STORAGE_KEY = 'crestflow_layout_tuner_v3';
+const STORAGE_KEY = 'crestflow_layout_tuner_v4';
 const TUNER_EVENT = 'crestflow:layout-tuner';
 
 export function loadLayoutTunerConfig(): LayoutTunerConfig {

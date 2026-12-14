@@ -24,6 +24,8 @@ interface ExpandableSearchPillProps {
   invoices: Invoice[];
   globalQuery: string;
   setGlobalQuery: (q: string) => void;
+  align?: "left" | "right";
+  expandedWidth?: number;
 }
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -37,6 +39,8 @@ export function ExpandableSearchPill({
   invoices,
   globalQuery,
   setGlobalQuery,
+  align = "right",
+  expandedWidth = 310,
 }: ExpandableSearchPillProps) {
   const reduced = useReducedMotion();
   const [expanded, setExpanded] = useState(() => Boolean(globalQuery));
@@ -74,7 +78,7 @@ export function ExpandableSearchPill({
       <motion.div
         layout
         initial={false}
-        animate={{ width: isExpanded ? 310 : 44 }}
+        animate={{ width: isExpanded ? expandedWidth : 44 }}
         whileHover={!isExpanded && !reduced ? { y: -2, scale: 1.04 } : undefined}
         transition={reduced ? { duration: 0 } : { duration: 0.34, ease: EASE_OUT }}
         className="cf-top-bubble relative flex h-11 max-w-[calc(100vw-8.5rem)] items-center overflow-hidden"
@@ -134,7 +138,11 @@ export function ExpandableSearchPill({
       </motion.div>
 
       {isExpanded && search.isOpen && search.cleanQuery.length > 0 && (
-        <div className="absolute right-0 top-full w-[min(24rem,calc(100vw-2rem))] z-50">
+        <div
+          className={`absolute ${
+            align === "left" ? "left-0" : "right-0"
+          } top-full w-[min(24rem,calc(100vw-2rem))] z-50`}
+        >
           <GlobalSearchDropdown
             activeCategory={search.activeCategory}
             setActiveCategory={search.setActiveCategory}

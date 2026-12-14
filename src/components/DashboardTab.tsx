@@ -30,6 +30,7 @@ interface DashboardTabProps {
   onEditProfile?: () => void;
   onNavigateToUtils?: () => void;
   onNavigateToReviews?: () => void;
+  dashboardTopBar?: React.ReactNode;
 }
 
 export default function DashboardTab({
@@ -41,6 +42,7 @@ export default function DashboardTab({
   onEditProfile,
   onNavigateToUtils,
   onNavigateToReviews,
+  dashboardTopBar,
 }: DashboardTabProps) {
   const access = useAccess();
   const isExploring = access.state === 'none';
@@ -192,16 +194,23 @@ export default function DashboardTab({
           <DashboardKpiGrid metrics={metrics} onNavigateToInvoices={onNavigateToInvoices} />
         </div>
 
-        <div className="lg:col-span-6 cf-dash-bubble cf-tune-bubble-pad cf-dash-surface-card p-5 sm:p-6 flex flex-col min-w-0">
-          <RevenueComparisonChart
-            invoices={invoices}
-            freelanceStartDate={profile?.freelanceStartDate}
-            workItems={workItems}
-            onNavigateToInvoices={onNavigateToInvoices}
-            chartHeight={scaledChartHeight}
-            showGridLines={layoutTuner.showGridLines}
-            showAvgLine={layoutTuner.showAvgLine}
-          />
+        <div className="lg:col-span-6 flex flex-col min-w-0 gap-3.5 sm:gap-4">
+          {dashboardTopBar && (
+            <div className="hidden lg:block w-full shrink-0">
+              {dashboardTopBar}
+            </div>
+          )}
+          <div className="cf-dash-bubble cf-tune-bubble-pad cf-dash-surface-card p-5 sm:p-6 flex-1 flex flex-col min-w-0">
+            <RevenueComparisonChart
+              invoices={invoices}
+              freelanceStartDate={profile?.freelanceStartDate}
+              workItems={workItems}
+              onNavigateToInvoices={onNavigateToInvoices}
+              chartHeight={scaledChartHeight}
+              showGridLines={layoutTuner.showGridLines}
+              showAvgLine={layoutTuner.showAvgLine}
+            />
+          </div>
         </div>
       </div>
 

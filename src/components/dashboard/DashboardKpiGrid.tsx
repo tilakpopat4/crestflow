@@ -80,7 +80,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
   ];
 
   return (
-    <div className="cf-tune-kpi-grid grid grid-cols-2 gap-3.5 sm:gap-4 flex-1">
+    <div className="cf-tune-kpi-grid grid grid-cols-2 grid-rows-2 gap-3.5 sm:gap-4 flex-1">
       {items.map((item, i) => {
         const Icon = item.icon;
         const isHero = Boolean(item.hero);

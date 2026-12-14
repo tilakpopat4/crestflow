@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useSyncExternalStore } from 'react';
 import { User } from 'firebase/auth';
 import Sidebar from '../Sidebar';
 import GlobalHeader from '../GlobalHeader';
@@ -16,6 +16,13 @@ import { UserProfile } from '../../types';
 import type { Tab } from '../../App';
 
 const AnniversaryModal = lazyWithRetry(() => import('../AnniversaryModal'));
+const DESKTOP_LG_QUERY = '(min-width: 1024px)';
+const subscribeLg = (cb: () => void) => {
+  const mql = window.matchMedia(DESKTOP_LG_QUERY);
+  mql.addEventListener('change', cb);
+  return () => mql.removeEventListener('change', cb);
+};
+const getIsDesktopLg = () => (typeof window !== 'undefined' ? window.matchMedia(DESKTOP_LG_QUERY).matches : true);
 
 interface WorkspaceShellProps {
   user: User;
@@ -71,6 +78,39 @@ export function WorkspaceShell({
   journey,
 }: WorkspaceShellProps) {
   useViewportScale(true);
+  const isDesktopLg = useSyncExternalStore(subscribeLg, getIsDesktopLg, () => true);
+  const isDashboardInline = activeNavTab === 'dashboard' && isDesktopLg;
+
+  const renderGlobalHeader = (mode: 'header' | 'dashboard-inline') => (
+    <GlobalHeader
+      mode={mode}
+      user={user}
+      activeTab={activeNavTab}
+      setActiveTab={handleTabSelect}
+      onSearchSelect={(type, id, query) => {
+        if (query !== undefined) setGlobalSearchQuery(query);
+        if (type === 'client') {
+          setSelectedClientIdFromSearch(id);
+          navigate('clients', { id });
+        } else if (type === 'work') {
+          navigate('work');
+        } else if (type === 'invoice') {
+          navigate('invoices');
+        }
+      }}
+      globalQuery={globalSearchQuery}
+      setGlobalQuery={setGlobalSearchQuery}
+      profile={profile}
+      onEditProfile={() => navigate('profile')}
+      onOpenAnniversaryModal={openAnniversaryModal}
+      onLogout={handleLogout}
+      subscriptionState={subscriptionState}
+      onOpenSubscriptionModal={openUpgrade}
+      onNavigateToPricing={() => navigate('pricing')}
+      isSidebarCollapsed={isSidebarCollapsed}
+      onToggleSidebar={toggleSidebar}
+    />
+  );
 
   return (
     <div className="cf-workspace-scaled cf-dash-allo-inside flex flex-col h-[100dvh] max-h-[100dvh] w-full bg-bg-app text-text-primary overflow-hidden relative">
@@ -91,33 +131,7 @@ export function WorkspaceShell({
       />
 
       <main data-scroll-root="true" className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto overflow-x-hidden relative bg-bg-app">
-        <GlobalHeader
-          user={user}
-          activeTab={activeNavTab}
-          setActiveTab={handleTabSelect}
-          onSearchSelect={(type, id, query) => {
-            if (query !== undefined) setGlobalSearchQuery(query);
-            if (type === 'client') {
-              setSelectedClientIdFromSearch(id);
-              navigate('clients', { id });
-            } else if (type === 'work') {
-              navigate('work');
-            } else if (type === 'invoice') {
-              navigate('invoices');
-            }
-          }}
-          globalQuery={globalSearchQuery}
-          setGlobalQuery={setGlobalSearchQuery}
-          profile={profile}
-          onEditProfile={() => navigate('profile')}
-          onOpenAnniversaryModal={openAnniversaryModal}
-          onLogout={handleLogout}
-          subscriptionState={subscriptionState}
-          onOpenSubscriptionModal={openUpgrade}
-          onNavigateToPricing={() => navigate('pricing')}
-          isSidebarCollapsed={isSidebarCollapsed}
-          onToggleSidebar={toggleSidebar}
-        />
+        {!isDashboardInline && renderGlobalHeader('header')}
 
         <MembershipBanner
           subscriptionState={subscriptionState}
@@ -135,6 +149,7 @@ export function WorkspaceShell({
           onNavigate={(r) => navigate(r)}
           onSaveProfile={handleSaveProfile}
           onOpenSubscriptionModal={openUpgrade}
+          dashboardTopBar={isDashboardInline ? renderGlobalHeader('dashboard-inline') : undefined}
         />
         <footer className="w-full max-w-[1440px] mx-auto px-4 md:px-8 pt-2 pb-20 text-center shrink-0 pointer-events-none select-none">
           <p className="text-[11px] tracking-[0.01em] text-text-primary opacity-50">
