@@ -214,11 +214,20 @@ function BarShape({ height, plotHeight, dimmed }: { height: MotionValue<number>;
   return (
     <div
       aria-hidden
-      className={cn("absolute bottom-0 left-1/2 w-[min(var(--cf-tune-bar-w,2.5rem),72%)] -translate-x-1/2 transition-opacity duration-150 ease-out", dimmed ? "opacity-40" : "opacity-100")}
+      className={cn("absolute bottom-0 left-1/2 w-[min(calc(var(--cf-tune-bar-w,3rem)*var(--cf-geo-scale,1)),72%)] -translate-x-1/2 transition-opacity duration-150 ease-out", dimmed ? "opacity-40" : "opacity-100")}
       style={{ height: plotHeight }}
     >
       <motion.div className="absolute inset-x-0 bottom-0 origin-bottom bg-text-primary" style={{ height: bodyH, transform: body }} />
-      <motion.div className="absolute inset-x-0 bottom-0 rounded-t-[6px] bg-text-primary" style={{ height: CAP + 1, transform: cap, opacity: capOpacity }} />
+      <motion.div
+        className="absolute inset-x-0 bottom-0 bg-text-primary"
+        style={{
+          height: CAP + 1,
+          borderTopLeftRadius: "var(--cf-tune-bar-cap, 8px)",
+          borderTopRightRadius: "var(--cf-tune-bar-cap, 8px)",
+          transform: cap,
+          opacity: capOpacity,
+        }}
+      />
     </div>
   );
 }

@@ -1,0 +1,60 @@
+/**
+ * Control group metadata for the enhanced Manual Layout Controller.
+ */
+
+import type { LayoutTunerConfig } from '../../lib/layoutTuner';
+
+export type TunerTab = 'page' | 'grid' | 'bubbles' | 'graph';
+
+export type NumericTunerKey = {
+  [K in keyof LayoutTunerConfig]: LayoutTunerConfig[K] extends number ? K : never;
+}[keyof LayoutTunerConfig];
+
+export interface SliderControl {
+  key: NumericTunerKey;
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+}
+
+export const TUNER_TABS: { id: TunerTab; label: string }[] = [
+  { id: 'page', label: 'Page' },
+  { id: 'grid', label: 'Grid' },
+  { id: 'bubbles', label: 'Bubbles' },
+  { id: 'graph', label: 'Graph' },
+];
+
+export const CONTROL_GROUPS: Record<TunerTab, SliderControl[]> = {
+  page: [
+    { key: 'uiScale', label: 'Page Scale (Zoom)', min: 0.7, max: 1.45, step: 0.01, unit: 'x' },
+    { key: 'containerMaxWidth', label: 'Container Base Width', min: 960, max: 1840, step: 10, unit: 'px' },
+    { key: 'sidePadding', label: 'Left / Right Margin', min: 0, max: 120, step: 2, unit: 'px' },
+    { key: 'headerTopPad', label: 'Header Top Margin', min: 4, max: 56, step: 2, unit: 'px' },
+    { key: 'headerBottomPad', label: 'Header Bottom Gap', min: 0, max: 48, step: 2, unit: 'px' },
+    { key: 'dashTopPad', label: 'Dashboard Top Gap', min: 0, max: 48, step: 2, unit: 'px' },
+  ],
+  grid: [
+    { key: 'kpiColSpan', label: 'Row 1 Split (KPI / Graph)', min: 4, max: 8, step: 0.25, unit: '/12' },
+    { key: 'invoicesColSpan', label: 'Row 2 Split (Invoices / Notes)', min: 4, max: 8, step: 0.25, unit: '/12' },
+    { key: 'gridGap', label: 'Horizontal & Grid Gap', min: 8, max: 48, step: 2, unit: 'px' },
+    { key: 'rowGap', label: 'Vertical Row Spacing', min: 8, max: 48, step: 2, unit: 'px' },
+  ],
+  bubbles: [
+    { key: 'kpiMinHeight', label: 'KPI Bubble Min Height', min: 92, max: 240, step: 4, unit: 'px' },
+    { key: 'kpiPadding', label: 'KPI Inner Padding', min: 10, max: 40, step: 2, unit: 'px' },
+    { key: 'bubblePadding', label: 'Card Inner Padding', min: 10, max: 44, step: 2, unit: 'px' },
+    { key: 'bubbleRadius', label: 'Corner Radius', min: 8, max: 52, step: 2, unit: 'px' },
+    { key: 'g2Shape', label: 'G2 Curve Exponent', min: 1.0, max: 2.2, step: 0.05, unit: '' },
+    { key: 'shadowStrength', label: 'Bubble Shadow Depth', min: 0, max: 1.6, step: 0.1, unit: 'x' },
+    { key: 'alloHeadingRond', label: 'Allo Heading Roundness', min: 0, max: 100, step: 2, unit: '' },
+    { key: 'alloBodyRond', label: 'Allo Body Roundness', min: 0, max: 100, step: 2, unit: '' },
+  ],
+  graph: [
+    { key: 'chartHeight', label: 'Revenue Graph Height', min: 120, max: 340, step: 5, unit: 'px' },
+    { key: 'barWidth', label: 'Graph Bar Width', min: 14, max: 72, step: 2, unit: 'px' },
+    { key: 'barCapRadius', label: 'Bar Top Corner Radius', min: 0, max: 18, step: 1, unit: 'px' },
+    { key: 'lowerPanelHeight', label: 'Invoices & Notes Height', min: 160, max: 420, step: 10, unit: 'px' },
+  ],
+};

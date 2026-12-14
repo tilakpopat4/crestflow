@@ -1,27 +1,36 @@
 /* Dashboard Element 1 (Header + 4 KPI Cards): Landing-page Hero & Allo typography + G2 superellipse curves */
 
 .cf-dash-hero-title,
-.cf-dash-allo-heading {
+.cf-dash-allo-heading,
+.cf-workspace-scaled h1,
+.cf-workspace-scaled h2,
+.cf-workspace-scaled h3 {
   font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
   font-weight: 700;
-  font-variation-settings: "ROND" 10;
+  font-variation-settings: "ROND" var(--cf-tune-rond-head, 12);
   letter-spacing: -0.025em;
 }
 
 .cf-dash-hero-sub,
 .cf-dash-allo-sub {
   font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
-  font-weight: 520;
-  font-variation-settings: "ROND" 45;
+  font-weight: 560;
+  font-variation-settings: "ROND" 60;
   letter-spacing: -0.01em;
 }
 
-.cf-dash-allo-inside {
+.cf-dash-allo-inside,
+.cf-workspace-scaled button,
+.cf-workspace-scaled input,
+.cf-workspace-scaled textarea,
+.cf-workspace-scaled .bn-container,
+.cf-workspace-scaled .bn-editor {
   font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
-  font-variation-settings: "ROND" 65;
+  font-variation-settings: "ROND" var(--cf-tune-rond-body, 82);
 }
 
-.cf-dash-allo-num {
+.cf-dash-allo-num,
+.cf-num-anim-root {
   font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
   font-weight: 760;
   font-variation-settings: "ROND" 45;
@@ -32,43 +41,30 @@
 
 .cf-dash-bubble {
   border: 0;
-  border-radius: var(--cf-tune-radius, 26px);
+  border-radius: calc(var(--cf-tune-radius, 44px) * var(--cf-geo-scale, 1));
   corner-shape: superellipse(1.5);
-  corner-shape: superellipse(var(--cf-tune-g2, 1.5));
+  corner-shape: superellipse(var(--cf-tune-g2, 2));
   background-color: var(--bg-surface);
   color: var(--text-primary);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
-    0 2px 8px -2px rgba(17, 17, 17, 0.05),
-    0 12px 24px -10px rgba(17, 17, 17, 0.08);
-  transition:
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.9), 0 2px 8px -2px rgba(17, 17, 17, calc(0.05 * var(--cf-tune-shadow, 1))), 0 14px 28px -10px rgba(17, 17, 17, calc(0.09 * var(--cf-tune-shadow, 1)));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cf-dash-bubble-float {
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
-    0 6px 14px -3px rgba(17, 17, 17, 0.08),
-    0 22px 44px -12px rgba(17, 17, 17, 0.16);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.95), 0 6px 14px -3px rgba(17, 17, 17, calc(0.08 * var(--cf-tune-shadow, 1))), 0 22px 44px -12px rgba(17, 17, 17, calc(0.16 * var(--cf-tune-shadow, 1)));
 }
 
 .cf-dash-kpi-card {
   border: 0;
-  border-radius: var(--cf-tune-radius, 24px);
+  border-radius: calc(var(--cf-tune-radius, 44px) * var(--cf-geo-scale, 1));
   corner-shape: superellipse(1.5);
-  corner-shape: superellipse(var(--cf-tune-g2, 1.5));
-  padding: var(--cf-tune-kpi-p, 1.25rem);
-  min-height: var(--cf-tune-kpi-min-h, 7.875rem);
+  corner-shape: superellipse(var(--cf-tune-g2, 2));
+  padding: calc(var(--cf-tune-kpi-p, 26px) * var(--cf-geo-scale, 1));
+  min-height: calc(var(--cf-tune-kpi-min-h, 160px) * var(--cf-geo-scale, 1));
   background-color: var(--bg-surface);
   color: var(--text-primary);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
-    0 2px 6px -1px rgba(17, 17, 17, 0.05),
-    0 12px 24px -8px rgba(17, 17, 17, 0.08);
-  transition:
-    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.92), 0 2px 6px -1px rgba(17, 17, 17, calc(0.05 * var(--cf-tune-shadow, 1))), 0 12px 24px -8px rgba(17, 17, 17, calc(0.08 * var(--cf-tune-shadow, 1)));
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cf-dash-kpi-card:hover {
@@ -81,17 +77,17 @@
 
 .cf-dash-kpi-hero {
   border: 0;
-  border-radius: var(--cf-tune-radius, 24px);
+  border-radius: calc(var(--cf-tune-radius, 44px) * var(--cf-geo-scale, 1));
   corner-shape: superellipse(1.5);
-  corner-shape: superellipse(var(--cf-tune-g2, 1.5));
-  padding: var(--cf-tune-kpi-p, 1.25rem);
-  min-height: var(--cf-tune-kpi-min-h, 7.875rem);
+  corner-shape: superellipse(var(--cf-tune-g2, 2));
+  padding: calc(var(--cf-tune-kpi-p, 26px) * var(--cf-geo-scale, 1));
+  min-height: calc(var(--cf-tune-kpi-min-h, 160px) * var(--cf-geo-scale, 1));
   background-color: #111111;
   color: #ffffff;
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
-    0 4px 10px -2px rgba(17, 17, 17, 0.2),
-    0 18px 34px -8px rgba(17, 17, 17, 0.26);
+    0 4px 10px -2px rgba(17, 17, 17, calc(0.2 * var(--cf-tune-shadow, 1))),
+    0 18px 34px -8px rgba(17, 17, 17, calc(0.26 * var(--cf-tune-shadow, 1)));
   transition: box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -203,14 +199,12 @@
 /* Element 2 (Chart + Recent Invoices): Borderless G2 surface cards, tooltips & row pills */
 .cf-dash-surface-card {
   border: 0;
-  border-radius: 26px;
+  border-radius: calc(var(--cf-tune-radius, 44px) * var(--cf-geo-scale, 1));
   corner-shape: superellipse(1.5);
+  corner-shape: superellipse(var(--cf-tune-g2, 2));
   background-color: var(--bg-surface);
   color: var(--text-primary);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
-    0 2px 6px -1px rgba(17, 17, 17, 0.04),
-    0 12px 26px -10px rgba(17, 17, 17, 0.07);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.92), 0 2px 6px -1px rgba(17, 17, 17, calc(0.04 * var(--cf-tune-shadow, 1))), 0 12px 26px -10px rgba(17, 17, 17, calc(0.07 * var(--cf-tune-shadow, 1)));
 }
 
 .cf-dash-table-card {

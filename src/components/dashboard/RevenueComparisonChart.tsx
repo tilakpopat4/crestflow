@@ -26,6 +26,8 @@ interface RevenueComparisonChartProps {
   workItems?: { date?: string | number; createdAt?: number | string; [key: string]: any }[];
   onNavigateToInvoices?: () => void;
   chartHeight?: number;
+  showGridLines?: boolean;
+  showAvgLine?: boolean;
 }
 
 /**
@@ -38,6 +40,8 @@ export function RevenueComparisonChart({
   workItems,
   onNavigateToInvoices,
   chartHeight,
+  showGridLines = false,
+  showAvgLine = true,
 }: RevenueComparisonChartProps) {
   const { data, hasData, hasPrevYearData } = useMemo(
     () => buildMonthlyDataFromInvoices(invoices, freelanceStartDate, workItems),
@@ -96,6 +100,7 @@ export function RevenueComparisonChart({
           className="w-full cf-dash-allo-inside"
           tickGutterClassName="w-10 max-sm:w-8"
           plotHeight={chartHeight}
+          showGridLines={showGridLines}
           formatTick={(tick) => (tick < 50 ? "₹0" : formatCompact(Math.round(tick)))}
           formatTooltip={(datum) => (
             <span className="cf-dash-allo-num text-xs font-semibold tabular-nums">
@@ -103,8 +108,8 @@ export function RevenueComparisonChart({
               {formatCurrency(datum.value)}
             </span>
           )}
-          averageValue={avg > 0 ? avg : undefined}
-          averageLabel={avg > 0 ? `avg ${formatCompact(Math.round(avg))}` : undefined}
+          averageValue={showAvgLine && avg > 0 ? avg : undefined}
+          averageLabel={showAvgLine && avg > 0 ? `avg ${formatCompact(Math.round(avg))}` : undefined}
         />
       </div>
     </div>

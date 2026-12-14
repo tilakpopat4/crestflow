@@ -73,7 +73,7 @@ export function WorkspaceShell({
   useViewportScale(true);
 
   return (
-    <div className="cf-workspace-scaled flex flex-col h-[100dvh] max-h-[100dvh] w-full bg-bg-app text-text-primary overflow-hidden font-sans relative">
+    <div className="cf-workspace-scaled cf-dash-allo-inside flex flex-col h-[100dvh] max-h-[100dvh] w-full bg-bg-app text-text-primary overflow-hidden relative">
       <SidebarSwipeReveal isCollapsed={isSidebarCollapsed} onExpand={expandSidebar} />
 
       <Sidebar

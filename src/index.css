@@ -294,34 +294,44 @@ table { min-width: 100%; }
     font-size: clamp(12.5px, min(1.1111vw, 1.7778dvh), 42px);
   }
 
-  /* Match container width & side margins to calibrated/manual tuner settings across desktop browsers */
+  /* Cross-browser 1707x934 @ 1.2x workspace parity + Allo typography across Chrome, Safari, Firefox & Zen */
+  .cf-workspace-scaled {
+    --bn-font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  .cf-workspace-scaled main[data-scroll-root="true"] {
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+
   .cf-workspace-scaled .max-w-\[1440px\] {
-    max-width: min(98vw, calc(var(--cf-tune-max-w, 1440px) * var(--cf-ui-scale, 0.9)));
-    padding-left: var(--cf-tune-side-px, 2rem);
-    padding-right: var(--cf-tune-side-px, 2rem);
+    max-width: min(98vw, calc(var(--cf-tune-max-w, 1230px) * var(--cf-ui-scale, 1.2)));
+    padding-left: calc(var(--cf-tune-side-px, 12px) * var(--cf-geo-scale, 1));
+    padding-right: calc(var(--cf-tune-side-px, 12px) * var(--cf-geo-scale, 1));
   }
 
   .cf-workspace-scaled header.cf-tune-header {
-    padding-top: var(--cf-tune-header-pt, 1.5rem);
-    padding-bottom: var(--cf-tune-header-pb, 1.25rem);
+    padding-top: calc(var(--cf-tune-header-pt, 30px) * var(--cf-geo-scale, 1));
+    padding-bottom: calc(var(--cf-tune-header-pb, 20px) * var(--cf-geo-scale, 1));
   }
 
   .cf-workspace-scaled .cf-tune-dash-root {
-    padding-top: var(--cf-tune-dash-pt, 0.5rem);
+    padding-top: calc(var(--cf-tune-dash-pt, 12px) * var(--cf-geo-scale, 1));
   }
 
   .cf-workspace-scaled .cf-tune-row-1,
   .cf-workspace-scaled .cf-tune-row-2 {
-    gap: var(--cf-tune-grid-gap, 1rem);
+    gap: calc(var(--cf-tune-grid-gap, 32px) * var(--cf-geo-scale, 1));
   }
 
   .cf-workspace-scaled .cf-tune-row-1 {
-    grid-template-columns: minmax(0, var(--cf-tune-kpi-fr, 6fr)) minmax(0, var(--cf-tune-graph-fr, 6fr));
+    grid-template-columns: minmax(0, var(--cf-tune-kpi-fr, 5.5fr)) minmax(0, var(--cf-tune-graph-fr, 6.5fr));
   }
 
   .cf-workspace-scaled .cf-tune-row-2 {
-    grid-template-columns: minmax(0, var(--cf-tune-inv-fr, 6fr)) minmax(0, var(--cf-tune-notes-fr, 6fr));
-    margin-top: var(--cf-tune-row-gap, 1rem) !important;
+    grid-template-columns: minmax(0, var(--cf-tune-inv-fr, 5.5fr)) minmax(0, var(--cf-tune-notes-fr, 6.5fr));
+    margin-top: calc(var(--cf-tune-row-gap, 18px) * var(--cf-geo-scale, 1)) !important;
   }
 
   .cf-workspace-scaled .cf-tune-row-1 > div,
@@ -330,18 +340,18 @@ table { min-width: 100%; }
   }
 
   .cf-workspace-scaled .cf-tune-row-3 {
-    margin-top: var(--cf-tune-row-gap, 1rem) !important;
+    margin-top: calc(var(--cf-tune-row-gap, 18px) * var(--cf-geo-scale, 1)) !important;
   }
 
   .cf-workspace-scaled .cf-tune-kpi-grid {
-    gap: var(--cf-tune-grid-gap, 1rem);
+    gap: calc(var(--cf-tune-grid-gap, 32px) * var(--cf-geo-scale, 1));
   }
 
   .cf-workspace-scaled .cf-tune-bubble-pad {
-    padding: var(--cf-tune-bubble-p, 1.5rem);
+    padding: calc(var(--cf-tune-bubble-p, 26px) * var(--cf-geo-scale, 1));
   }
 
   .cf-workspace-scaled .cf-blocknote-shell {
-    max-height: var(--cf-tune-lower-h, 16.875rem);
+    max-height: calc(var(--cf-tune-lower-h, 230px) * var(--cf-geo-scale, 1));
   }
 }

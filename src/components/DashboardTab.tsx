@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Invoice, WorkItem, Client, UserProfile } from '../types';
 import { StickyNote as StickyNoteIcon, FileText, Wrench } from 'lucide-react';
 import { User } from 'firebase/auth';
@@ -18,7 +18,7 @@ import { useAiSummarizerConfig } from '../lib/aiConfig';
 import { DashboardOverviewHero } from './dashboard/DashboardOverviewHero';
 import { DashboardKpiGrid } from './dashboard/DashboardKpiGrid';
 import { useDashboardBackup } from '../hooks/useDashboardBackup';
-import { useLayoutTuner } from '../lib/layoutTuner';
+import { resolveEffectiveGeoScale, useLayoutTuner } from '../lib/layoutTuner';
 
 // Theme tokens reference for dashboard charts: semantic tokens (bg-bg-surface-raised, border-border-default)
 interface DashboardTabProps {
@@ -158,6 +158,20 @@ export default function DashboardTab({
   if (loading) return <DashboardSkeleton />;
 
   const [layoutTuner] = useLayoutTuner();
+  const [viewportDims, setViewportDims] = useState(() =>
+    typeof window !== 'undefined' ? { w: window.innerWidth, h: window.innerHeight } : { w: 1707, h: 934 }
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const sync = () => setViewportDims({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', sync, { passive: true });
+    return () => window.removeEventListener('resize', sync);
+  }, []);
+
+  const geoScale = resolveEffectiveGeoScale(layoutTuner, viewportDims.w, viewportDims.h);
+  const scaledChartHeight = Math.round(layoutTuner.chartHeight * geoScale);
+  const scaledLowerHeight = Math.round(layoutTuner.lowerPanelHeight * geoScale);
   const modalInv = invoices.find((i) => i.id === paymentModalState.invoiceId);
 
   const hasLegacyLocalData = Boolean(localStorage.getItem('clients') || localStorage.getItem('monthlyWork'));
@@ -184,7 +198,9 @@ export default function DashboardTab({
             freelanceStartDate={profile?.freelanceStartDate}
             workItems={workItems}
             onNavigateToInvoices={onNavigateToInvoices}
-            chartHeight={layoutTuner.chartHeight}
+            chartHeight={scaledChartHeight}
+            showGridLines={layoutTuner.showGridLines}
+            showAvgLine={layoutTuner.showAvgLine}
           />
         </div>
       </div>
@@ -197,7 +213,7 @@ export default function DashboardTab({
             toggleInvoiceStatus={toggleInvoiceStatus}
             deleteInvoice={deleteInvoice}
             onNavigateToInvoices={onNavigateToInvoices}
-            maxListHeight={layoutTuner.lowerPanelHeight}
+            maxListHeight={scaledLowerHeight}
           />
         </div>
 

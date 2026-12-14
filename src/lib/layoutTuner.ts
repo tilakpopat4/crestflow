@@ -1,13 +1,12 @@
 /**
- * Live layout calibration state & CSS custom property manager for visual testing on MASTER.
- * Persists user-adjusted margins, scale, grid stretch, bubble sizing, and chart geometry in localStorage.
+ * Live layout calibration state & CSS custom property manager on MASTER.
+ * Defaults match the calibrated 1707x934 workspace orientation and scale proportionally across browsers.
  */
 
 import { useEffect, useState } from 'react';
-import { applyViewportScale } from './viewportScale';
+import { applyViewportScale, computeViewportScale } from './viewportScale';
 
 export interface LayoutTunerConfig {
-  /** 'auto' uses computeViewportScale; numeric overrides root UI scale directly (0.70..1.20). */
   uiScaleMode: 'auto' | 'manual';
   uiScale: number;
   containerMaxWidth: number;
@@ -24,34 +23,46 @@ export interface LayoutTunerConfig {
   kpiMinHeight: number;
   bubbleRadius: number;
   g2Shape: number;
+  shadowStrength: number;
+  alloHeadingRond: number;
+  alloBodyRond: number;
   chartHeight: number;
   barWidth: number;
+  barCapRadius: number;
+  showGridLines: boolean;
+  showAvgLine: boolean;
   lowerPanelHeight: number;
 }
 
 export const DEFAULT_LAYOUT_TUNER: LayoutTunerConfig = {
   uiScaleMode: 'auto',
-  uiScale: 0.9,
-  containerMaxWidth: 1440,
-  sidePadding: 32,
-  headerTopPad: 24,
+  uiScale: 1.2,
+  containerMaxWidth: 1230,
+  sidePadding: 12,
+  headerTopPad: 30,
   headerBottomPad: 20,
-  dashTopPad: 8,
-  gridGap: 16,
-  rowGap: 16,
-  kpiColSpan: 6,
-  invoicesColSpan: 6,
-  bubblePadding: 24,
-  kpiPadding: 20,
-  kpiMinHeight: 126,
-  bubbleRadius: 26,
-  g2Shape: 1.5,
-  chartHeight: 190,
-  barWidth: 40,
-  lowerPanelHeight: 270,
+  dashTopPad: 12,
+  gridGap: 32,
+  rowGap: 18,
+  kpiColSpan: 5.5,
+  invoicesColSpan: 5.5,
+  bubblePadding: 26,
+  kpiPadding: 26,
+  kpiMinHeight: 160,
+  bubbleRadius: 44,
+  g2Shape: 2,
+  shadowStrength: 1,
+  alloHeadingRond: 12,
+  alloBodyRond: 82,
+  chartHeight: 270,
+  barWidth: 48,
+  barCapRadius: 8,
+  showGridLines: false,
+  showAvgLine: true,
+  lowerPanelHeight: 230,
 };
 
-const STORAGE_KEY = 'crestflow_layout_tuner_v1';
+const STORAGE_KEY = 'crestflow_layout_tuner_v2';
 const TUNER_EVENT = 'crestflow:layout-tuner';
 
 export function loadLayoutTunerConfig(): LayoutTunerConfig {
@@ -92,6 +103,16 @@ export function resetLayoutTunerConfig(): LayoutTunerConfig {
 }
 
 /**
+ * Computes effective geometry scale (1.0 at 1707x934) for pixel-calibrated props like chartHeight.
+ */
+export function resolveEffectiveGeoScale(config: LayoutTunerConfig, width: number, height: number): number {
+  if (config.uiScaleMode === 'manual') {
+    return Math.max(0.6, Math.min(1.25, config.uiScale / 1.2));
+  }
+  return computeViewportScale(width, height).geoScale;
+}
+
+/**
  * Applies tuner CSS custom properties and root font scaling across header, workspace, and chart.
  */
 export function applyLayoutTunerConfig(config: LayoutTunerConfig): void {
@@ -99,11 +120,13 @@ export function applyLayoutTunerConfig(config: LayoutTunerConfig): void {
   const root = document.documentElement;
 
   if (config.uiScaleMode === 'manual') {
-    const clamped = Math.max(0.65, Math.min(1.25, config.uiScale));
+    const clamped = Math.max(0.7, Math.min(1.45, config.uiScale));
     const px = Number((16 * clamped).toFixed(2));
+    const geo = Number((clamped / 1.2).toFixed(4));
     root.dataset.cfManualScale = 'true';
     root.style.fontSize = `${px}px`;
     root.style.setProperty('--cf-ui-scale', String(clamped));
+    root.style.setProperty('--cf-geo-scale', String(geo));
   } else {
     delete root.dataset.cfManualScale;
     applyViewportScale(window.innerWidth, window.innerHeight);
@@ -126,7 +149,11 @@ export function applyLayoutTunerConfig(config: LayoutTunerConfig): void {
     '--cf-tune-kpi-min-h': `${config.kpiMinHeight}px`,
     '--cf-tune-radius': `${config.bubbleRadius}px`,
     '--cf-tune-g2': String(config.g2Shape),
+    '--cf-tune-shadow': String(config.shadowStrength),
+    '--cf-tune-rond-head': String(config.alloHeadingRond),
+    '--cf-tune-rond-body': String(config.alloBodyRond),
     '--cf-tune-bar-w': `${config.barWidth}px`,
+    '--cf-tune-bar-cap': `${config.barCapRadius}px`,
     '--cf-tune-lower-h': `${config.lowerPanelHeight}px`,
   };
   for (const [k, v] of Object.entries(vars)) {
