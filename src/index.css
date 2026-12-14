@@ -296,8 +296,10 @@ table { min-width: 100%; }
 
   /* Cross-browser 1707x934 @ 1.2x workspace parity + Allo typography across Chrome, Safari, Firefox & Zen */
   .cf-workspace-scaled {
+    --font-sans: "Allo", "Inter", system-ui, -apple-system, sans-serif;
     --bn-font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
     font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
+    font-variation-settings: "ROND" var(--cf-tune-rond-body, 88);
   }
 
   .cf-workspace-scaled main[data-scroll-root="true"] {
