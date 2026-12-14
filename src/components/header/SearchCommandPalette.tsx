@@ -140,8 +140,8 @@ export function SearchCommandPalette({
             exit={{ opacity: 0 }}
             transition={{ duration: reduced ? 0.01 : 0.16, ease: EASE_OUT }}
             onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
-            style={{ willChange: "opacity" }}
-            className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] sm:pt-[12vh] px-4 bg-text-primary/20 backdrop-blur-[10px] cf-dash-allo-inside"
+            style={{ willChange: "opacity", paddingTop: "var(--cf-tune-search-modal-top, 11vh)" }}
+            className="fixed inset-0 z-50 flex items-start justify-center px-4 bg-text-primary/20 backdrop-blur-[10px] cf-dash-allo-inside"
           >
             <motion.div
               key="search-panel"
@@ -155,11 +155,12 @@ export function SearchCommandPalette({
               transition={{ duration: reduced ? 0.01 : 0.18, ease: EASE_OUT }}
               style={{
                 backgroundColor: "var(--bg-app)",
+                maxWidth: "min(calc(100vw - 2rem), var(--cf-tune-search-modal-w, 544px))",
                 ["--cf-tune-radius" as string]: "26px",
                 willChange: "transform, opacity",
                 backfaceVisibility: "hidden",
               }}
-              className="cf-dash-bubble cf-dash-bubble-float w-full max-w-[34rem] overflow-hidden"
+              className="cf-dash-bubble cf-dash-bubble-float w-full overflow-hidden"
             >
               <div className="flex items-center gap-2.5 px-4 py-3 border-b border-border-default/50">
                 <Search size={17} strokeWidth={1.85} className="text-text-secondary shrink-0" aria-hidden="true" />

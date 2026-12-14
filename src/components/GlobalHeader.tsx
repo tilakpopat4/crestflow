@@ -16,6 +16,7 @@ import { ExpandableSearchPill } from "./header/ExpandableSearchPill";
 import Logo from "./Logo";
 import { useTrialEndingNotifier } from "../hooks/useTrialEndingNotifier";
 import { useViewportScale } from "../lib/viewportScale";
+import { useLayoutTuner, type HeaderActionId } from "../lib/layoutTuner";
 import "./ui/bubble-dock-nav.css";
 import "./header/floating-top-bar.css";
 import "./dashboard/dashboard-hero-kpi.css";
@@ -55,6 +56,7 @@ export default function GlobalHeader({
   onNavigateToPricing,
 }: GlobalHeaderProps) {
   useViewportScale(true);
+  const [tuner] = useLayoutTuner();
   const reduced = useReducedMotion();
   const journey = calculateWorkJourney(profile?.freelanceStartDate);
   const access = useAccess();
@@ -91,7 +93,8 @@ export default function GlobalHeader({
       whileHover={reduced ? undefined : { y: -2, scale: 1.03 }}
       whileTap={reduced ? undefined : { scale: 0.96 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="cf-top-issue-pill cf-dash-allo-inside inline-flex h-11 items-center gap-1.5 px-3.5 sm:px-5 text-xs font-medium cursor-pointer shrink-0"
+      style={{ height: "calc(var(--cf-tune-search-h, 44px) * var(--cf-ui-scale, 1))" }}
+      className="cf-top-issue-pill cf-dash-allo-inside inline-flex items-center gap-1.5 px-3.5 sm:px-5 text-xs font-medium cursor-pointer shrink-0"
       aria-label={access.canWrite ? "Issue Invoice" : "Issue Invoice (unlock required)"}
     >
       {access.canWrite ? (
@@ -104,9 +107,11 @@ export default function GlobalHeader({
     </motion.button>
   );
 
-  const actionCluster = (
-    <>
+  const popoverAlign = tuner.headerAlign === "left" ? "left" : "right";
+  const actionMap: Record<HeaderActionId, React.ReactNode> = {
+    search: (
       <ExpandableSearchPill
+        key="search"
         search={search}
         clients={clients}
         workItems={workItems}
@@ -114,8 +119,10 @@ export default function GlobalHeader({
         globalQuery={globalQuery}
         setGlobalQuery={setGlobalQuery}
       />
-
+    ),
+    streak: (
       <JourneyStatusPopover
+        key="streak"
         journey={journey}
         isOpen={search.showJourneyMenu}
         onToggle={() => search.setShowJourneyMenu((v) => !v)}
@@ -123,45 +130,72 @@ export default function GlobalHeader({
         onEditProfile={onEditProfile}
         onOpenAnniversaryModal={onOpenAnniversaryModal}
         menuRef={search.journeyMenuRef}
-        align="right"
+        align={popoverAlign}
       />
-
+    ),
+    bell: (
       <NotificationBellPopover
+        key="bell"
         user={user}
         clients={clients}
         invoices={invoices}
         workItems={workItems}
         onNavigateToClients={() => setActiveTab("clients")}
         onNavigateToPricing={onNavigateToPricing}
-        align="right"
+        align={popoverAlign}
       />
+    ),
+    issue: <React.Fragment key="issue">{issueInvoiceButton}</React.Fragment>,
+  };
 
-      {issueInvoiceButton}
-    </>
-  );
+  const rowAlignClass =
+    tuner.headerAlign === "left"
+      ? "justify-start"
+      : tuner.headerAlign === "between"
+        ? "justify-between"
+        : tuner.headerShowLogo
+          ? "justify-between"
+          : "justify-end";
 
   return (
     <header className="cf-bubble-g2-scope cf-tune-header pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 sm:pb-5 transition-colors duration-150">
-      <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center justify-between gap-3">
-        <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
-          <button
-            type="button"
-            onClick={() => setActiveTab("dashboard")}
-            aria-label="CrestFlow dashboard"
-            className="cf-top-logo-pill inline-flex h-11 sm:h-12 items-center justify-center px-3 sm:px-3.5 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary transition-transform duration-200 hover:scale-[1.03]"
-          >
-            <Logo className="h-6 sm:h-7 w-auto" />
-          </button>
-        </div>
+      <div className={`mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center gap-3 ${rowAlignClass}`}>
+        {tuner.headerShowLogo && (
+          <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
+            <button
+              type="button"
+              onClick={() => setActiveTab("dashboard")}
+              aria-label="CrestFlow dashboard"
+              style={{ height: "calc(var(--cf-tune-logo-h, 46px) * var(--cf-ui-scale, 1))" }}
+              className="cf-top-logo-pill inline-flex items-center justify-center px-3 sm:px-3.5 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary transition-transform duration-200 hover:scale-[1.03]"
+            >
+              <span
+                style={{ height: "calc(var(--cf-tune-logo-icon-h, 26px) * var(--cf-ui-scale, 1))" }}
+                className="inline-flex items-center"
+              >
+                <Logo className="h-full w-auto" />
+              </span>
+            </button>
+          </div>
+        )}
 
-        <div className="pointer-events-auto flex items-center justify-end gap-2.5 shrink-0 min-w-0">
-          {actionCluster}
+        <div
+          style={{
+            gap: "calc(var(--cf-tune-header-gap, 10px) * var(--cf-geo-scale, 1))",
+            transform:
+              "translate(calc(var(--cf-tune-header-x, 0px) * var(--cf-geo-scale, 1)), calc(var(--cf-tune-header-y, 0px) * var(--cf-geo-scale, 1))) scale(var(--cf-tune-header-scale, 1))",
+            transformOrigin: tuner.headerAlign === "left" ? "left center" : "right center",
+          }}
+          className="pointer-events-auto flex items-center shrink-0 min-w-0"
+        >
+          {tuner.headerOrder.map((id) => actionMap[id])}
 
           {onLogout && (
             <button
               type="button"
               onClick={onLogout}
-              className="flex md:hidden cf-top-bubble h-11 w-11 items-center justify-center text-pill-inactive-fg hover:text-text-primary cursor-pointer shrink-0"
+              style={{ height: "calc(var(--cf-tune-search-h, 44px) * var(--cf-ui-scale, 1))" }}
+              className="flex md:hidden cf-top-bubble px-3 items-center justify-center text-pill-inactive-fg hover:text-text-primary cursor-pointer shrink-0"
               title="Sign Out"
               aria-label="Sign Out"
             >

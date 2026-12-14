@@ -4,7 +4,7 @@
 
 import type { LayoutTunerConfig } from '../../lib/layoutTuner';
 
-export type TunerTab = 'page' | 'grid' | 'bubbles' | 'graph';
+export type TunerTab = 'page' | 'header' | 'grid' | 'bubbles' | 'graph';
 
 export type NumericTunerKey = {
   [K in keyof LayoutTunerConfig]: LayoutTunerConfig[K] extends number ? K : never;
@@ -21,6 +21,7 @@ export interface SliderControl {
 
 export const TUNER_TABS: { id: TunerTab; label: string }[] = [
   { id: 'page', label: 'Page' },
+  { id: 'header', label: 'Header' },
   { id: 'grid', label: 'Grid' },
   { id: 'bubbles', label: 'Bubbles' },
   { id: 'graph', label: 'Graph' },
@@ -34,6 +35,20 @@ export const CONTROL_GROUPS: Record<TunerTab, SliderControl[]> = {
     { key: 'headerTopPad', label: 'Header Top Margin', min: 4, max: 56, step: 2, unit: 'px' },
     { key: 'headerBottomPad', label: 'Header Bottom Gap', min: 0, max: 48, step: 2, unit: 'px' },
     { key: 'dashTopPad', label: 'Dashboard Top Gap', min: 0, max: 48, step: 2, unit: 'px' },
+  ],
+  header: [
+    { key: 'searchPillWidth', label: 'Search Width (0 = Auto)', min: 0, max: 280, step: 2, unit: 'px' },
+    { key: 'searchPillHeight', label: 'Action Pills Height', min: 32, max: 58, step: 1, unit: 'px' },
+    { key: 'searchOffsetX', label: 'Search Position X', min: -160, max: 160, step: 2, unit: 'px' },
+    { key: 'searchOffsetY', label: 'Search Position Y', min: -32, max: 32, step: 1, unit: 'px' },
+    { key: 'headerActionGap', label: 'Spacing Between Pills', min: 2, max: 28, step: 1, unit: 'px' },
+    { key: 'headerActionScale', label: 'Action Group Scale', min: 0.75, max: 1.3, step: 0.02, unit: 'x' },
+    { key: 'headerActionsOffsetX', label: 'Group Position X', min: -240, max: 120, step: 2, unit: 'px' },
+    { key: 'headerActionsOffsetY', label: 'Group Position Y', min: -32, max: 32, step: 1, unit: 'px' },
+    { key: 'logoPillHeight', label: 'Logo Pill Height', min: 32, max: 64, step: 1, unit: 'px' },
+    { key: 'logoIconSize', label: 'Logo Mark Height', min: 16, max: 38, step: 1, unit: 'px' },
+    { key: 'searchModalWidth', label: 'Search Panel Width', min: 340, max: 720, step: 8, unit: 'px' },
+    { key: 'searchModalTop', label: 'Search Panel Top Offset', min: 4, max: 30, step: 1, unit: 'vh' },
   ],
   grid: [
     { key: 'kpiColSpan', label: 'Row 1 Split (KPI / Graph)', min: 4, max: 8, step: 0.25, unit: '/12' },

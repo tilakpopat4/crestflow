@@ -6,6 +6,9 @@
 import { useEffect, useState } from 'react';
 import { applyViewportScale, computeViewportScale } from './viewportScale';
 
+export type HeaderActionId = 'search' | 'streak' | 'bell' | 'issue';
+export type HeaderAlignMode = 'right' | 'between' | 'left';
+
 export interface LayoutTunerConfig {
   uiScaleMode: 'auto' | 'manual';
   uiScale: number;
@@ -13,6 +16,21 @@ export interface LayoutTunerConfig {
   sidePadding: number;
   headerTopPad: number;
   headerBottomPad: number;
+  headerShowLogo: boolean;
+  headerAlign: HeaderAlignMode;
+  headerOrder: HeaderActionId[];
+  headerActionGap: number;
+  headerActionScale: number;
+  logoPillHeight: number;
+  logoIconSize: number;
+  searchPillWidth: number;
+  searchPillHeight: number;
+  searchOffsetX: number;
+  searchOffsetY: number;
+  headerActionsOffsetX: number;
+  headerActionsOffsetY: number;
+  searchModalWidth: number;
+  searchModalTop: number;
   dashTopPad: number;
   gridGap: number;
   rowGap: number;
@@ -41,6 +59,21 @@ export const DEFAULT_LAYOUT_TUNER: LayoutTunerConfig = {
   sidePadding: 12,
   headerTopPad: 30,
   headerBottomPad: 20,
+  headerShowLogo: true,
+  headerAlign: 'right',
+  headerOrder: ['search', 'streak', 'bell', 'issue'],
+  headerActionGap: 10,
+  headerActionScale: 1,
+  logoPillHeight: 46,
+  logoIconSize: 26,
+  searchPillWidth: 0,
+  searchPillHeight: 44,
+  searchOffsetX: 0,
+  searchOffsetY: 0,
+  headerActionsOffsetX: 0,
+  headerActionsOffsetY: 0,
+  searchModalWidth: 544,
+  searchModalTop: 11,
   dashTopPad: 12,
   gridGap: 32,
   rowGap: 18,
@@ -70,7 +103,12 @@ export function loadLayoutTunerConfig(): LayoutTunerConfig {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_LAYOUT_TUNER;
-    return { ...DEFAULT_LAYOUT_TUNER, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    const merged = { ...DEFAULT_LAYOUT_TUNER, ...parsed };
+    if (!Array.isArray(merged.headerOrder) || merged.headerOrder.length !== 4) {
+      merged.headerOrder = [...DEFAULT_LAYOUT_TUNER.headerOrder];
+    }
+    return merged;
   } catch {
     return DEFAULT_LAYOUT_TUNER;
   }
@@ -137,6 +175,18 @@ export function applyLayoutTunerConfig(config: LayoutTunerConfig): void {
     '--cf-tune-side-px': `${config.sidePadding}px`,
     '--cf-tune-header-pt': `${config.headerTopPad}px`,
     '--cf-tune-header-pb': `${config.headerBottomPad}px`,
+    '--cf-tune-header-gap': `${config.headerActionGap}px`,
+    '--cf-tune-header-scale': String(config.headerActionScale),
+    '--cf-tune-logo-h': `${config.logoPillHeight}px`,
+    '--cf-tune-logo-icon-h': `${config.logoIconSize}px`,
+    '--cf-tune-search-w': config.searchPillWidth > 0 ? `${config.searchPillWidth}px` : 'auto',
+    '--cf-tune-search-h': `${config.searchPillHeight}px`,
+    '--cf-tune-search-x': `${config.searchOffsetX}px`,
+    '--cf-tune-search-y': `${config.searchOffsetY}px`,
+    '--cf-tune-header-x': `${config.headerActionsOffsetX}px`,
+    '--cf-tune-header-y': `${config.headerActionsOffsetY}px`,
+    '--cf-tune-search-modal-w': `${config.searchModalWidth}px`,
+    '--cf-tune-search-modal-top': `${config.searchModalTop}vh`,
     '--cf-tune-dash-pt': `${config.dashTopPad}px`,
     '--cf-tune-grid-gap': `${config.gridGap}px`,
     '--cf-tune-row-gap': `${config.rowGap}px`,

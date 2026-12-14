@@ -17,6 +17,7 @@ import {
   type NumericTunerKey,
   type TunerTab,
 } from './layoutTunerControls';
+import { HeaderTunerControls } from './HeaderTunerControls';
 
 /**
  * Collapsible calibration drawer with per-tab reset, full default reset, and clipboard JSON export.
@@ -50,6 +51,11 @@ export const DashboardLayoutTuner: React.FC = () => {
       (next[ctrl.key] as number) = DEFAULT_LAYOUT_TUNER[ctrl.key];
     }
     if (activeTab === 'page') next.uiScaleMode = DEFAULT_LAYOUT_TUNER.uiScaleMode;
+    if (activeTab === 'header') {
+      next.headerShowLogo = DEFAULT_LAYOUT_TUNER.headerShowLogo;
+      next.headerAlign = DEFAULT_LAYOUT_TUNER.headerAlign;
+      next.headerOrder = [...DEFAULT_LAYOUT_TUNER.headerOrder];
+    }
     if (activeTab === 'graph') {
       next.showGridLines = DEFAULT_LAYOUT_TUNER.showGridLines;
       next.showAvgLine = DEFAULT_LAYOUT_TUNER.showAvgLine;
@@ -113,7 +119,7 @@ export const DashboardLayoutTuner: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-1 p-1.5 bg-bg-surface border-b border-border-default">
+          <div className="grid grid-cols-5 gap-1 p-1.5 bg-bg-surface border-b border-border-default">
             {TUNER_TABS.map((t) => (
               <button
                 key={t.id}
@@ -152,6 +158,8 @@ export const DashboardLayoutTuner: React.FC = () => {
                 </div>
               </div>
             )}
+
+            {activeTab === 'header' && <HeaderTunerControls config={config} onChange={setConfig} />}
 
             {activeTab === 'graph' && (
               <div className="grid grid-cols-2 gap-2 pb-2 border-b border-border-default">

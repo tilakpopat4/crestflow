@@ -177,7 +177,11 @@ export default function NotificationBellPopover({
         aria-label="Notifications"
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className={`cf-top-bubble relative flex h-11 w-11 items-center justify-center transition-transform duration-200 hover:-translate-y-0.5 hover:scale-[1.04] active:scale-95 cursor-pointer ${
+        style={{
+          height: 'calc(var(--cf-tune-search-h, 44px) * var(--cf-ui-scale, 1))',
+          width: 'calc(var(--cf-tune-search-h, 44px) * var(--cf-ui-scale, 1))',
+        }}
+        className={`cf-top-bubble relative flex items-center justify-center transition-transform duration-200 hover:-translate-y-0.5 hover:scale-[1.04] active:scale-95 cursor-pointer ${
           isOpen ? 'text-text-primary' : 'text-pill-inactive-fg hover:text-text-primary'
         }`}
       >
