@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search } from 'lucide-react';
+import { X } from 'lucide-react';
 import { SubscriptionState } from '../../hooks/useSubscription';
 import '../dashboard/dashboard-hero-kpi.css';
 
@@ -11,6 +11,7 @@ interface ClientsFilterToolbarProps {
   subscriptionState?: SubscriptionState;
   clientsCount: number;
   onOpenSubscriptionModal?: () => void;
+  rightActions?: React.ReactNode;
 }
 
 export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
@@ -21,65 +22,52 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
   subscriptionState,
   clientsCount,
   onOpenSubscriptionModal,
+  rightActions,
 }) => {
   return (
     <div className="space-y-3">
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        {/* Search Input */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" size={14} />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search clients by name, sub-client, or email..."
-            className="cf-dash-action-pill w-full h-9 rounded-full border-0 pl-9 pr-4 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none"
-          />
+        <div className="flex items-center gap-2 flex-wrap min-w-0">
+          {/* Filter Segmented Control */}
+          <div className="cf-dash-seg-group inline-flex items-center text-xs font-medium shrink-0 gap-0.5">
+            {([
+              { id: 'all', label: 'All Clients' },
+              { id: 'due', label: 'Payment Due' },
+              { id: 'uptodate', label: 'Up to Date' },
+              { id: 'closed', label: 'Closed' },
+            ] as const).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={filterType === tab.id}
+                onClick={() => setFilterType(tab.id)}
+                className={`cf-dash-seg-pill px-3 py-1.5 cursor-pointer ${
+                  filterType === tab.id ? 'cf-dash-seg-pill-now font-semibold' : ''
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {searchQuery.trim() && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="cf-dash-action-pill h-8 px-2.5 inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-primary cursor-pointer"
+              title="Clear search filter"
+            >
+              <span>Filter: &ldquo;{searchQuery.trim()}&rdquo;</span>
+              <X size={12} aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        {/* Filter Segmented Control */}
-        <div className="cf-dash-seg-group inline-flex items-center text-xs font-medium shrink-0 self-start sm:self-auto gap-0.5">
-          <button
-            type="button"
-            aria-pressed={filterType === 'all'}
-            onClick={() => setFilterType('all')}
-            className={`cf-dash-seg-pill px-3 py-1.5 cursor-pointer ${
-              filterType === 'all' ? 'cf-dash-seg-pill-now font-semibold' : ''
-            }`}
-          >
-            All Clients
-          </button>
-          <button
-            type="button"
-            aria-pressed={filterType === 'due'}
-            onClick={() => setFilterType('due')}
-            className={`cf-dash-seg-pill px-3 py-1.5 cursor-pointer ${
-              filterType === 'due' ? 'cf-dash-seg-pill-now font-semibold' : ''
-            }`}
-          >
-            Payment Due
-          </button>
-          <button
-            type="button"
-            aria-pressed={filterType === 'uptodate'}
-            onClick={() => setFilterType('uptodate')}
-            className={`cf-dash-seg-pill px-3 py-1.5 cursor-pointer ${
-              filterType === 'uptodate' ? 'cf-dash-seg-pill-now font-semibold' : ''
-            }`}
-          >
-            Up to Date
-          </button>
-          <button
-            type="button"
-            aria-pressed={filterType === 'closed'}
-            onClick={() => setFilterType('closed')}
-            className={`cf-dash-seg-pill px-3 py-1.5 cursor-pointer ${
-              filterType === 'closed' ? 'cf-dash-seg-pill-now font-semibold' : ''
-            }`}
-          >
-            Closed
-          </button>
-        </div>
+        {rightActions && (
+          <div className="flex items-center gap-2 shrink-0">
+            {rightActions}
+          </div>
+        )}
       </div>
 
       {/* Keep toolbar clean; action-based UpgradeSheet opens only on gated mutation */}

@@ -99,45 +99,7 @@ export default function ClientsTab({
 
   return (
     <div className="cf-dash-allo-inside cf-tune-dash-root p-4 md:p-8 pt-1 md:pt-2 !pb-2 max-w-[1440px] mx-auto space-y-6 text-text-primary w-full min-w-0">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h2 className="cf-dash-hero-title text-2xl sm:text-3xl text-text-primary">Client Directory &amp; Profiles</h2>
-            {isExploring && (
-              <span className="cf-dash-allo-sub text-xs font-medium text-text-primary bg-bg-surface px-[11px] py-[5px] rounded-full">
-                Sample data
-              </span>
-            )}
-          </div>
-          <p className="cf-dash-hero-sub text-text-secondary text-sm mt-1">
-            Click any client profile to view their individual dashboard, work logs, and payment cycle.
-          </p>
-        </div>
-
-        {!isFormOpen && (
-          <div className="flex items-center gap-2 w-full md:w-auto shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                if (!access.requireAccess('add_client', 'Import clients from CSV into your workspace.')) return;
-                setIsImportModalOpen(true);
-              }}
-              className="cf-dash-action-pill h-9 px-3.5 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
-            >
-              {!access.canWrite ? <Lock size={12} /> : <UploadCloud size={14} />}
-              <span>Import CSV</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleOpenAddClient}
-              className="cf-dash-action-pill-primary h-9 px-4 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
-            >
-              {!access.canWrite ? <Lock size={12} /> : <Plus size={14} />}
-              <span>Add New Client</span>
-            </button>
-          </div>
-        )}
-      </div>
+      <h2 className="sr-only text-2xl sm:text-3xl">Client Directory &amp; Profiles</h2>
 
       {access.isExpired && pendingLeads > 0 && (
         <div className="cf-dash-bubble p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
@@ -168,6 +130,29 @@ export default function ClientsTab({
         subscriptionState={subscriptionState}
         clientsCount={clients.length}
         onOpenSubscriptionModal={onOpenSubscriptionModal}
+        rightActions={!isFormOpen && (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                if (!access.requireAccess('add_client', 'Import clients from CSV into your workspace.')) return;
+                setIsImportModalOpen(true);
+              }}
+              className="cf-dash-action-pill h-9 px-3.5 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
+            >
+              {!access.canWrite ? <Lock size={12} /> : <UploadCloud size={14} />}
+              <span>Import CSV</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenAddClient}
+              className="cf-dash-action-pill-primary h-9 px-4 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
+            >
+              {!access.canWrite ? <Lock size={12} /> : <Plus size={14} />}
+              <span>Add New Client</span>
+            </button>
+          </>
+        )}
       />
 
       <div className="cf-tune-kpi-grid grid grid-cols-1 min-[960px]:grid-cols-2 xl:grid-cols-3 gap-5 md:gap-6">
