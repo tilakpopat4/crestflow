@@ -161,13 +161,24 @@ export default function GlobalHeader({
     <header className="cf-bubble-g2-scope cf-tune-header pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 sm:pb-5 transition-colors duration-150">
       <div className={`mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center gap-3 ${rowAlignClass}`}>
         {tuner.headerShowLogo && (
-          <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
+          <div
+            style={{
+              transform:
+                "translate(calc(var(--cf-tune-logo-x, 0px) * var(--cf-geo-scale, 1)), calc(var(--cf-tune-logo-y, 0px) * var(--cf-geo-scale, 1))) scale(var(--cf-tune-logo-scale, 1))",
+              transformOrigin: "left center",
+            }}
+            className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0"
+          >
             <button
               type="button"
               onClick={() => setActiveTab("dashboard")}
               aria-label="CrestFlow dashboard"
-              style={{ height: "calc(var(--cf-tune-logo-h, 46px) * var(--cf-ui-scale, 1))" }}
-              className="cf-top-logo-pill inline-flex items-center justify-center px-3 sm:px-3.5 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary transition-transform duration-200 hover:scale-[1.03]"
+              style={{
+                height: "calc(var(--cf-tune-logo-h, 46px) * var(--cf-ui-scale, 1))",
+                paddingLeft: "calc(var(--cf-tune-logo-px, 14px) * var(--cf-ui-scale, 1))",
+                paddingRight: "calc(var(--cf-tune-logo-px, 14px) * var(--cf-ui-scale, 1))",
+              }}
+              className="cf-top-logo-pill inline-flex items-center justify-center cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary transition-transform duration-200 hover:scale-[1.03]"
             >
               <span
                 style={{ height: "calc(var(--cf-tune-logo-icon-h, 26px) * var(--cf-ui-scale, 1))" }}

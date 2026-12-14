@@ -29,6 +29,10 @@ export interface LayoutTunerConfig {
   searchOffsetY: number;
   headerActionsOffsetX: number;
   headerActionsOffsetY: number;
+  logoScale: number;
+  logoPillPadX: number;
+  logoOffsetX: number;
+  logoOffsetY: number;
   searchModalWidth: number;
   searchModalTop: number;
   dashTopPad: number;
@@ -72,6 +76,10 @@ export const DEFAULT_LAYOUT_TUNER: LayoutTunerConfig = {
   searchOffsetY: 0,
   headerActionsOffsetX: 0,
   headerActionsOffsetY: 0,
+  logoScale: 1,
+  logoPillPadX: 14,
+  logoOffsetX: 0,
+  logoOffsetY: 0,
   searchModalWidth: 544,
   searchModalTop: 11,
   dashTopPad: 12,
@@ -179,6 +187,10 @@ export function applyLayoutTunerConfig(config: LayoutTunerConfig): void {
     '--cf-tune-header-scale': String(config.headerActionScale),
     '--cf-tune-logo-h': `${config.logoPillHeight}px`,
     '--cf-tune-logo-icon-h': `${config.logoIconSize}px`,
+    '--cf-tune-logo-scale': String(config.logoScale),
+    '--cf-tune-logo-px': `${config.logoPillPadX}px`,
+    '--cf-tune-logo-x': `${config.logoOffsetX}px`,
+    '--cf-tune-logo-y': `${config.logoOffsetY}px`,
     '--cf-tune-search-w': config.searchPillWidth > 0 ? `${config.searchPillWidth}px` : 'auto',
     '--cf-tune-search-h': `${config.searchPillHeight}px`,
     '--cf-tune-search-x': `${config.searchOffsetX}px`,
