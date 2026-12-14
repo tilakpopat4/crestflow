@@ -3,7 +3,7 @@
  * Supports grouped corner radii, smart scroll-follow, bouncing typing dots, screenshots, and live handoff.
  */
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, ArrowDown, CheckCircle2, RefreshCw } from 'lucide-react';
 import type { GuideUiMessage } from '../../hooks/useOnboardingChat';
@@ -18,6 +18,7 @@ export interface OnboardingChatMessagesProps {
   showStarterPrompts: boolean;
   isLoading: boolean;
   hasFailedPayload: boolean;
+  isOpen?: boolean;
   onSelectPrompt: (prompt: string) => void;
   onRetry: () => void;
 }
@@ -27,12 +28,13 @@ const NEAR_BOTTOM_PX = 64;
 /**
  * Displays messages, screenshot previews, typing dots, unseen-reply jump pill, and Quick Questions.
  */
-export const OnboardingChatMessages: React.FC<OnboardingChatMessagesProps> = ({
+const OnboardingChatMessagesInner: React.FC<OnboardingChatMessagesProps> = ({
   messages,
   starterPrompts,
   showStarterPrompts,
   isLoading,
   hasFailedPayload,
+  isOpen = true,
   onSelectPrompt,
   onRetry,
 }) => {
@@ -53,9 +55,10 @@ export const OnboardingChatMessages: React.FC<OnboardingChatMessagesProps> = ({
   };
 
   useLayoutEffect(() => {
+    if (!isOpen) return;
     const el = scrollerRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, []);
+    if (el && followRef.current) el.scrollTop = el.scrollHeight;
+  }, [isOpen]);
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -255,3 +258,5 @@ export const OnboardingChatMessages: React.FC<OnboardingChatMessagesProps> = ({
     </div>
   );
 };
+
+export const OnboardingChatMessages = memo(OnboardingChatMessagesInner);
