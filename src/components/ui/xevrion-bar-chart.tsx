@@ -47,6 +47,7 @@ export interface BarChartProps {
   tickGutterClassName?: string;
   formatTick?: (tick: number) => string;
   formatTooltip?: (datum: BarDatum) => React.ReactNode;
+  showGridLines?: boolean;
   averageValue?: number;
   averageLabel?: string;
 }
@@ -59,6 +60,7 @@ export function BarChart({
   tickGutterClassName = "w-6",
   formatTick = (t) => String(t),
   formatTooltip,
+  showGridLines = false,
   averageValue,
   averageLabel,
 }: BarChartProps) {
@@ -104,7 +106,7 @@ export function BarChart({
           style={{ height: PLOT_H }}
           onPointerLeave={(e) => { if (e.pointerType !== "touch") setActive(null); }}
         >
-          {ticks.map((t) => (
+          {showGridLines && ticks.map((t) => (
             <div key={t} aria-hidden className="absolute inset-x-0 h-px bg-border-default" style={{ top: PLOT_H - (t / safeMax) * PLOT_H }} />
           ))}
           {avgTop !== null && (
