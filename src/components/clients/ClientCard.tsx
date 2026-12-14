@@ -47,16 +47,17 @@ export const ClientCard: React.FC<ClientCardProps> = ({
     ? new Date(nextDueTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
     : '—';
 
+  const isRetainer = client.paymentBasis === 'monthly_retainer';
+
   return (
     <div
-      className={`rounded-xl border border-border-default p-4 sm:p-5 transition-all flex flex-col justify-between space-y-4 overflow-hidden w-full min-w-0 ${
-        client.isClosed
-          ? 'bg-bg-surface'
-          : 'bg-bg-surface-raised hover:border-border-default'
-      }`}
+      className={cn(
+        'cf-dash-bubble cf-tune-bubble-pad cf-dash-surface-card transition-[transform,box-shadow,opacity] duration-200 hover:-translate-y-0.5 flex flex-col justify-between space-y-4 overflow-hidden w-full min-w-0',
+        client.isClosed ? 'opacity-80' : '',
+      )}
     >
-      <div className="space-y-3.5 min-w-0 w-full">
-        {/* Top row: Avatar & Client Name & Quiet Actions */}
+      <div className="space-y-3.5 min-w-0 w-full flex-1 flex flex-col">
+        {/* Top row: Avatar, full Client Name & subtle lifecycle icons (Archive / Delete) */}
         <div className="flex items-start justify-between gap-2 min-w-0 w-full">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {client.logoUrl ? (
@@ -66,27 +67,27 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="w-11 h-11 rounded-lg object-cover bg-bg-surface-raised shrink-0"
+                className="w-11 h-11 rounded-[16px] object-cover bg-bg-app shrink-0 shadow-[0_2px_6px_-1px_rgba(17,17,17,0.08)]"
                 onError={(e) => {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(client.name)}&background=282828&color=f1f1f1&size=128&rounded=true&bold=true`;
                 }}
               />
             ) : (
-              <div className="w-11 h-11 rounded-lg bg-bg-surface text-text-primary flex items-center justify-center font-bold text-base shrink-0">
+              <div className="cf-dash-allo-heading w-11 h-11 rounded-[16px] bg-bg-app text-text-primary flex items-center justify-center font-bold text-base shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_6px_-1px_rgba(17,17,17,0.06)]">
                 {client.name.charAt(0).toUpperCase()}
               </div>
             )}
             <div className="min-w-0 flex-1">
               <h3
-                className="text-sm sm:text-base font-semibold text-text-primary leading-snug truncate"
+                className="cf-dash-allo-heading text-sm sm:text-base text-text-primary leading-snug truncate"
                 title={client.name}
               >
                 {client.name}
               </h3>
               {adminClientCode && (
                 <p
-                  className="text-[11px] text-text-secondary font-mono tabular-nums truncate"
+                  className="cf-dash-allo-sub text-[11px] text-text-secondary tabular-figures truncate"
                   title={`Client ID: ${adminClientCode}`}
                 >
                   {adminClientCode}
@@ -96,30 +97,6 @@ export const ClientCard: React.FC<ClientCardProps> = ({
           </div>
 
           <div className="flex items-center gap-0.5 shrink-0">
-            <Button
-              variant="icon"
-              size="icon"
-              onClick={(e) => {
-                e.stopPropagation();
-                const cWorkItems = workItems.filter((item) => item.clientId === client.id);
-                const cInvoices = invoices.filter((inv) => inv.clientId === client.id);
-                exportClientCSV(client, cWorkItems, cInvoices);
-              }}
-              title="Export Work History to CSV"
-            >
-              <Download size={13} />
-            </Button>
-            <Button
-              variant="icon"
-              size="icon"
-              onClick={(e) => {
-                e.stopPropagation();
-                onEdit(client);
-              }}
-              title="Edit Client Profile"
-            >
-              <Edit2 size={13} />
-            </Button>
             {client.isClosed ? (
               <Button
                 variant="icon"
@@ -129,8 +106,9 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                   onReopenClient(client);
                 }}
                 title="Reopen Client"
+                aria-label="Reopen Client"
               >
-                <ArchiveRestore size={13} />
+                <ArchiveRestore size={14} />
               </Button>
             ) : (
               <Button
@@ -141,8 +119,9 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                   onCloseClient(client);
                 }}
                 title="Close Work with Client"
+                aria-label="Close Work with Client"
               >
-                <Archive size={13} />
+                <Archive size={14} />
               </Button>
             )}
             <Button
@@ -154,74 +133,73 @@ export const ClientCard: React.FC<ClientCardProps> = ({
               }}
               className="hover:text-accent-critical"
               title="Delete Client"
+              aria-label="Delete Client"
             >
-              <Trash2 size={13} />
+              <Trash2 size={14} />
             </Button>
           </div>
         </div>
 
-        {/* Badges / Retainer info */}
-        <div className="flex items-center gap-2 flex-wrap min-w-0">
+        {/* Consistent fixed-min-height billing mode & sub-client strip for row alignment */}
+        <div className="flex items-center gap-2 flex-wrap min-h-[22px] min-w-0">
           {client.isClosed && (
             <StatusBadge
               status="Closed"
               label={`Closed${client.closedAt ? ` · ${new Date(client.closedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}` : ''}`}
             />
           )}
+          <span className="cf-dash-allo-sub inline-flex items-center rounded-full bg-bg-app px-2.5 py-0.5 text-[11px] font-medium text-text-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_3px_-1px_rgba(17,17,17,0.05)]">
+            {isRetainer ? 'Monthly Retainer' : 'Per-Reel Rate'}
+          </span>
           {client.subClients && client.subClients.length > 0 && (
-            <span className="text-xs text-text-secondary font-normal inline-flex items-center gap-1">
+            <span className="text-[11px] text-text-secondary font-medium inline-flex items-center gap-1">
               <Users size={12} className="shrink-0 text-text-secondary" /> {client.subClients.length} Subs
-            </span>
-          )}
-          {client.paymentBasis === 'monthly_retainer' && (
-            <span className="text-xs font-medium text-text-secondary">
-              Monthly Retainer
             </span>
           )}
         </div>
 
-        {/* 30-Day Cycle Dates Row */}
-        <div className="bg-bg-surface p-[11px] sm:p-[13px] rounded-lg grid grid-cols-2 gap-2 text-xs w-full min-w-0">
+        {/* 30-Day Cycle Dates Bubble Well */}
+        <div className="bg-bg-app p-3 sm:p-3.5 rounded-[20px] grid grid-cols-2 gap-3 text-xs w-full min-w-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_6px_-2px_rgba(17,17,17,0.05)]">
           <div className="min-w-0">
-            <span className="text-text-secondary block text-[10px] font-semibold uppercase tracking-wider truncate">
+            <span className="cf-dash-allo-sub text-text-secondary block text-[10px] font-semibold uppercase tracking-wider truncate">
               Prev Payment
             </span>
-            <span className="font-semibold font-mono tabular-nums text-text-primary text-xs sm:text-sm truncate block mt-0.5">
+            <span className="cf-dash-allo-num text-text-primary text-xs sm:text-sm truncate block mt-0.5 tabular-figures">
               {formattedPrevDate}
             </span>
           </div>
 
-          <div className="border-l border-border-default pl-2.5 min-w-0">
-            <span className="text-text-secondary block text-[10px] font-semibold uppercase tracking-wider truncate">
+          <div className="border-l border-border-default/70 pl-3 min-w-0">
+            <span className="cf-dash-allo-sub text-text-secondary block text-[10px] font-semibold uppercase tracking-wider truncate">
               Next Due
             </span>
-            <span className="font-semibold font-mono tabular-nums text-text-primary text-xs sm:text-sm truncate block mt-0.5">
+            <span className="cf-dash-allo-num text-text-primary text-xs sm:text-sm truncate block mt-0.5 tabular-figures">
               {formattedNextDate}
             </span>
           </div>
         </div>
 
         {/* Financials & Rates */}
-        <div className="flex items-center justify-between text-xs pt-0.5 gap-2 w-full min-w-0">
+        <div className="flex items-center justify-between text-xs pt-0.5 gap-2 w-full min-w-0 mt-auto">
           <div className="min-w-0">
-            <span className="text-text-secondary block text-[11px] truncate">
-              {client.paymentBasis === 'monthly_retainer' ? 'Retainer' : 'Default Rate'}
+            <span className="cf-dash-allo-sub text-text-secondary block text-[11px] truncate">
+              {isRetainer ? 'Retainer' : 'Default Rate'}
             </span>
-            <span className="font-semibold font-mono tabular-nums text-text-primary text-xs sm:text-sm truncate block mt-0.5">
+            <span className="cf-dash-allo-num text-text-primary text-sm truncate block mt-0.5 tabular-figures">
               {formatCurrencyAmount(
-                client.paymentBasis === 'monthly_retainer'
+                isRetainer
                   ? client.monthlyRetainerAmount || client.defaultRate
                   : client.defaultRate,
                 client.currency
               )}
-              {client.paymentBasis === 'monthly_retainer' ? ' / mo' : ' / reel'}
+              {isRetainer ? ' / mo' : ' / reel'}
             </span>
           </div>
 
           <div className="text-right min-w-0">
-            <span className="text-text-secondary block text-[11px] truncate">Pending</span>
+            <span className="cf-dash-allo-sub text-text-secondary block text-[11px] truncate">Pending</span>
             <span
-              className={`font-semibold font-mono tabular-nums text-xs sm:text-sm truncate block mt-0.5 ${
+              className={`cf-dash-allo-num text-sm truncate block mt-0.5 tabular-figures ${
                 (financials.totalPendingAmount ?? 0) > 0 ? 'text-accent-critical' : 'text-text-secondary'
               }`}
             >

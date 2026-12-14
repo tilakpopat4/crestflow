@@ -84,7 +84,7 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
 
       {/* Keep toolbar clean; action-based UpgradeSheet opens only on gated mutation */}
       {subscriptionState && subscriptionState.isExploring && (
-        <div className="flex items-center justify-between text-xs bg-bg-surface border border-border-default px-3.5 py-2 rounded-lg text-text-secondary">
+        <div className="flex items-center justify-between text-xs bg-bg-surface px-4 py-2.5 rounded-[20px] text-text-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_6px_-2px_rgba(17,17,17,0.05)]">
           <span>Viewing sample client directory ({clientsCount}).</span>
           {onOpenSubscriptionModal && (
             <button

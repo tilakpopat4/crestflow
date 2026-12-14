@@ -98,18 +98,18 @@ export default function ClientsTab({
   const pendingLeads = serviceRequests.filter((r) => r.status === 'pending').length;
 
   return (
-    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 text-text-primary w-full min-w-0">
+    <div className="cf-dash-allo-inside cf-tune-dash-root p-4 md:p-8 pt-1 md:pt-2 !pb-2 max-w-[1440px] mx-auto space-y-6 text-text-primary w-full min-w-0">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">Client Directory &amp; Profiles</h2>
+            <h2 className="cf-dash-hero-title text-2xl sm:text-3xl text-text-primary">Client Directory &amp; Profiles</h2>
             {isExploring && (
-              <span className="text-xs font-medium text-text-primary bg-bg-surface-raised px-[11px] py-[5px] rounded-full">
+              <span className="cf-dash-allo-sub text-xs font-medium text-text-primary bg-bg-surface px-[11px] py-[5px] rounded-full">
                 Sample data
               </span>
             )}
           </div>
-          <p className="text-text-secondary text-sm mt-1">
+          <p className="cf-dash-hero-sub text-text-secondary text-sm mt-1">
             Click any client profile to view their individual dashboard, work logs, and payment cycle.
           </p>
         </div>
@@ -140,14 +140,14 @@ export default function ClientsTab({
       </div>
 
       {access.isExpired && pendingLeads > 0 && (
-        <div className="rounded-xl bg-bg-surface border border-border-default p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div className="cf-dash-bubble p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <span className="text-text-primary">
             <strong className="text-text-primary">{pendingLeads} waiting</strong>, reactivate to respond.
           </span>
           <button
             type="button"
             onClick={() => access.requireAccess('manage_onboarding')}
-            className="px-3 py-1 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer shrink-0"
+            className="cf-dash-action-pill-primary px-3.5 py-1.5 text-xs font-semibold cursor-pointer shrink-0"
           >
             Reactivate
           </button>
@@ -170,14 +170,14 @@ export default function ClientsTab({
         onOpenSubscriptionModal={onOpenSubscriptionModal}
       />
 
-      <div className="grid grid-cols-1 min-[960px]:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
+      <div className="cf-tune-kpi-grid grid grid-cols-1 min-[960px]:grid-cols-2 xl:grid-cols-3 gap-5 md:gap-6">
         {clients.length === 0 ? (
-          <div className="col-span-full py-16 px-6 text-center bg-bg-surface-raised border border-border-default rounded-xl p-8 space-y-4 max-w-lg mx-auto my-4">
-            <div className="w-12 h-12 rounded-xl bg-bg-surface-raised border border-border-default text-text-secondary flex items-center justify-center mx-auto">
+          <div className="col-span-full py-16 px-6 text-center cf-dash-bubble cf-tune-bubble-pad space-y-4 max-w-lg mx-auto my-4">
+            <div className="w-12 h-12 rounded-[18px] bg-bg-app text-text-secondary flex items-center justify-center mx-auto shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_8px_-2px_rgba(17,17,17,0.06)]">
               <Users size={22} />
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-base font-semibold text-text-primary">No clients added yet</h3>
+              <h3 className="cf-dash-allo-heading text-base text-text-primary">No clients added yet</h3>
               <p className="text-xs text-text-secondary leading-relaxed max-w-md mx-auto">
                 Add your first client to configure their payment cycle, agreed rates, and automate UPI billing.
               </p>
@@ -189,12 +189,12 @@ export default function ClientsTab({
             </div>
           </div>
         ) : filteredClients.length === 0 ? (
-          <div className="col-span-full py-16 px-6 text-center bg-bg-surface-raised border border-border-default rounded-xl p-8 space-y-3 max-w-md mx-auto my-4">
-            <div className="w-12 h-12 rounded-xl bg-bg-surface-raised border border-border-default text-text-secondary flex items-center justify-center mx-auto">
+          <div className="col-span-full py-16 px-6 text-center cf-dash-bubble cf-tune-bubble-pad space-y-3 max-w-md mx-auto my-4">
+            <div className="w-12 h-12 rounded-[18px] bg-bg-app text-text-secondary flex items-center justify-center mx-auto shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_8px_-2px_rgba(17,17,17,0.06)]">
               <Search size={22} />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-semibold text-text-primary">No matching clients found</h3>
+              <h3 className="cf-dash-allo-heading text-base text-text-primary">No matching clients found</h3>
               <p className="text-xs text-text-secondary">No clients match your filter or search query &quot;{searchQuery}&quot;.</p>
             </div>
             <Button variant="secondary" size="sm" onClick={() => { setSearchQuery(''); setFilterType('all'); }}>
