@@ -157,8 +157,6 @@ export default function DashboardTab({
       .sort((a, b) => b.date - a.date);
   }, [invoices, clients]);
 
-  if (loading) return <DashboardSkeleton />;
-
   const [layoutTuner] = useLayoutTuner();
   const [viewportDims, setViewportDims] = useState(() =>
     typeof window !== 'undefined' ? { w: window.innerWidth, h: window.innerHeight } : { w: 1707, h: 934 }
@@ -170,6 +168,8 @@ export default function DashboardTab({
     window.addEventListener('resize', sync, { passive: true });
     return () => window.removeEventListener('resize', sync);
   }, []);
+
+  if (loading) return <DashboardSkeleton />;
 
   const geoScale = resolveEffectiveGeoScale(layoutTuner, viewportDims.w, viewportDims.h);
   const scaledChartHeight = Math.round(layoutTuner.chartHeight * geoScale);
