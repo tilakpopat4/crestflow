@@ -190,7 +190,7 @@ export default function DashboardTab({
         <div aria-label="Workspace Tools" className="lg:col-span-6 cf-dash-bubble p-5 sm:p-6 min-w-0 flex flex-col">
           <div className="flex items-center justify-between gap-2 mb-3">
             <div>
-              <span className="cf-dash-allo-sub text-[11px] uppercase tracking-[0.12em] opacity-60 block">Workspace</span>
+              <span className="cf-dash-allo-sub text-[0.6875rem] uppercase tracking-[0.12em] opacity-60 block">Workspace</span>
               <h3 className="cf-dash-allo-heading text-base sm:text-lg text-text-primary">Notes &amp; Utils</h3>
             </div>
             <div className="inline-flex gap-1 p-1 bg-bg-app rounded-full shrink-0">

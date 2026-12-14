@@ -113,14 +113,20 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
 
     const laptop = computeViewportScale(1280, 720);
     assert.strictEqual(laptop.isScaled, true);
-    assert.ok(laptop.scale >= 0.86 && laptop.scale <= 1.0);
+    assert.ok(laptop.scale >= 0.8 && laptop.scale <= 0.86);
+
+    const standard = computeViewportScale(1440, 810);
+    assert.strictEqual(standard.isScaled, true);
+    assert.strictEqual(standard.scale, 0.9);
+    assert.strictEqual(standard.rootFontPx, 14.4);
 
     const fhd = computeViewportScale(1920, 1080);
     assert.strictEqual(fhd.isScaled, true);
-    assert.ok(fhd.scale > 1.25 && fhd.rootFontPx > 20);
+    assert.strictEqual(fhd.scale, 1);
 
     const qhd = computeViewportScale(2560, 1440);
-    assert.ok(qhd.scale > 1.65 && qhd.scale <= 1.85);
+    assert.strictEqual(qhd.isScaled, true);
+    assert.strictEqual(qhd.scale, 1);
 
     const headerSrc = fs.readFileSync(path.join(ROOT, 'src/components/GlobalHeader.tsx'), 'utf8');
     assert.ok(headerSrc.includes('useViewportScale('), 'Workspace header must activate useViewportScale');

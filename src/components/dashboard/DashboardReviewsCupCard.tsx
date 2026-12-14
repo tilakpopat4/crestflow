@@ -48,7 +48,7 @@ export const DashboardReviewsCupCard: React.FC<DashboardReviewsCupCardProps> = (
           <MonochromeCoffeeCupSvg rating={displayRating} numberRef={numberRef} />
 
           <div className="min-w-0">
-            <span className="cf-dash-allo-sub text-[11px] uppercase tracking-[0.12em] opacity-60 block">
+            <span className="cf-dash-allo-sub text-[0.6875rem] uppercase tracking-[0.12em] opacity-60 block">
               Feedback
             </span>
             <h3 className="cf-dash-allo-heading text-base sm:text-lg text-text-primary">
@@ -109,7 +109,7 @@ export const DashboardReviewsCupCard: React.FC<DashboardReviewsCupCardProps> = (
                   <span className="cf-dash-allo-heading text-xs text-text-primary truncate">
                     {rev.clientName}
                   </span>
-                  <span className="cf-dash-allo-num text-[11px] px-2 py-0.5 rounded-full bg-bg-surface text-text-primary shrink-0">
+                  <span className="cf-dash-allo-num text-[0.6875rem] px-2 py-0.5 rounded-full bg-bg-surface text-text-primary shrink-0">
                     {rev.rating.toFixed(1)}
                   </span>
                 </div>

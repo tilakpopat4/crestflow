@@ -58,19 +58,19 @@ export function RevenueChartHeader({
   return (
     <header className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 shrink-0">
       <div className="min-w-0">
-        <p className="cf-dash-allo-sub text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+        <p className="cf-dash-allo-sub text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-zinc-500">
           {eyebrow}
         </p>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="cf-dash-allo-heading text-[24px] text-[#111111] sm:text-[28px]">
+          <h2 className="cf-dash-allo-heading text-[1.5rem] text-[#111111] sm:text-[1.75rem]">
             {title}
           </h2>
-          <span className="cf-dash-allo-inside text-[13.5px] font-medium text-zinc-500">
+          <span className="cf-dash-allo-inside text-[0.84375rem] font-medium text-zinc-500">
             <strong className="cf-dash-allo-num font-semibold text-[#111111]">
               <CorbelCount value={totalAmount} format={formatCurrency} duration={0.9} />
             </strong>
             <span className="mx-1.5 text-zinc-300">·</span>
-            <span className="cf-dash-hero-sub text-[12.5px]">{sinceLabel}</span>
+            <span className="cf-dash-hero-sub text-[0.78125rem]">{sinceLabel}</span>
           </span>
         </div>
       </div>

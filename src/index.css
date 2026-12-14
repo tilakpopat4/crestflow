@@ -293,4 +293,9 @@ table { min-width: 100%; }
     font-size: clamp(12.5px, min(1.1111vw, 1.7778vh), 42px);
     font-size: clamp(12.5px, min(1.1111vw, 1.7778dvh), 42px);
   }
+
+  /* Match 90rem to root font-size (--cf-ui-scale) while keeping >=6% side margins on every desktop browser */
+  .cf-workspace-scaled .max-w-\[1440px\] {
+    max-width: min(88vw, 90rem);
+  }
 }

@@ -93,7 +93,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
             animate={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.06 + i * 0.05 }}
             whileHover={reduced ? undefined : { y: -4, scale: 1.015, transition: { duration: 0.28, ease: EASE_OUT } }}
-            className={`group/kpi relative flex min-h-[126px] flex-col p-4 sm:p-5 ${
+            className={`group/kpi relative flex min-h-[7.875rem] flex-col p-4 sm:p-5 ${
               isHero ? 'cf-dash-kpi-hero cf-dash-bubble-float' : 'cf-dash-kpi-card'
             }`}
           >
@@ -111,7 +111,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
                   }
                 />
                 <span
-                  className={`cf-dash-allo-sub truncate text-[11px] font-semibold uppercase tracking-[0.07em] ${
+                  className={`cf-dash-allo-sub truncate text-[0.6875rem] font-semibold uppercase tracking-[0.07em] ${
                     isHero ? 'text-white/75' : 'text-text-secondary'
                   }`}
                 >
@@ -157,7 +157,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
               </span>
               {item.badgeText && (
                 <span
-                  className={`cf-dash-allo-inside inline-flex shrink-0 items-center px-2.5 py-0.5 text-[11px] font-medium ${
+                  className={`cf-dash-allo-inside inline-flex shrink-0 items-center px-2.5 py-0.5 text-[0.6875rem] font-medium ${
                     isHero ? 'cf-dash-chip-hero' : 'cf-dash-chip'
                   }`}
                 >
