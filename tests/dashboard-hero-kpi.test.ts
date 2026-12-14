@@ -24,6 +24,9 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     'src/components/dashboard/DashboardOverviewHero.tsx',
     'src/components/dashboard/DashboardKpiGrid.tsx',
     'src/components/dashboard/dashboard-hero-kpi.css',
+    'src/components/dashboard/corbel-revenue-chart.css',
+    'src/components/dashboard/CorbelCount.tsx',
+    'src/components/dashboard/CorbelRevenueTooltip.tsx',
     'src/components/dashboard/RevenueComparisonChart.tsx',
     'src/components/dashboard/RevenueChartHeader.tsx',
     'src/components/dashboard/RevenueChartEmptyState.tsx',
@@ -73,22 +76,37 @@ describe('Dashboard Element 1: Hero Header & G2 KPI Cards Suite', () => {
     assert.ok(recent.includes('cf-dash-surface-card') && recent.includes('cf-dash-allo-num'), 'Recent Invoices uses G2 card and Allo numerals');
   });
 
-  it('5. Floating header uses Liquid Glass CrestFlow logo, expandable Search pill, Trophy StreakBadge, Bell, and Issue Invoice G2 bubbles', () => {
+  it('5. Corbel Revenue chart renders gliding solid lens, hatched bars, average line, odometer ticks, and G2 tooltip', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/corbel-revenue-chart.css'), 'utf8');
+    const chart = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/RevenueComparisonChart.tsx'), 'utf8');
+    const cols = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/RevenueScrubberColumns.tsx'), 'utf8');
+    const tip = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/CorbelRevenueTooltip.tsx'), 'utf8');
+    const header = fs.readFileSync(path.join(ROOT, 'src/components/dashboard/RevenueChartHeader.tsx'), 'utf8');
+
+    assert.ok(css.includes('.cf-cb-lens') && css.includes('.cf-cb-tip') && css.includes('superellipse(1.5)'), 'Corbel lens and G2 tooltip styles defined');
+    assert.ok(chart.includes('<CorbelCount') && chart.includes('cf-cb-avg-line') && chart.includes('useReducedMotion'), 'Chart renders animated odometer ticks, average line, and reduced-motion guard');
+    assert.ok(cols.includes('cf-cb-lens') && cols.includes('cf-cb-hatch') && cols.includes('gridTemplateColumns'), 'Columns render dynamic grid, hatched bars, and gliding lens');
+    assert.ok(tip.includes('cf-cb-tip') && tip.includes('edgeShift'), 'Floating dark tooltip dynamically prevents edge clipping');
+    assert.ok(chart.includes('useState(false)') && cols.includes('showTooltip && activePoint'), 'Tooltip preview must stay hidden until hovering a bar');
+    assert.ok(header.includes('cf-cb-seg') && header.includes('cf-dash-hero-title'), 'Header pairs DM Serif Display title with sliding segmented series toggle');
+  });
+
+  it('6. Floating header uses Liquid Glass CrestFlow logo, expandable Search pill, Trophy StreakBadge, Bell, and Issue Invoice G2 bubbles', () => {
     const header = fs.readFileSync(path.join(ROOT, 'src/components/GlobalHeader.tsx'), 'utf8');
     const searchPill = fs.readFileSync(path.join(ROOT, 'src/components/header/ExpandableSearchPill.tsx'), 'utf8');
     const streak = fs.readFileSync(path.join(ROOT, 'src/components/header/JourneyStatusPopover.tsx'), 'utf8');
     const topCss = fs.readFileSync(path.join(ROOT, 'src/components/header/floating-top-bar.css'), 'utf8');
 
     assert.ok(header.includes('bg-transparent') && !header.includes('border-b border-border-default'), 'Header must float transparently without bottom border strip');
-    assert.ok(header.includes('CrestFlowGlassLogo') && header.includes('ExpandableSearchPill') && header.includes('NotificationBellPopover'), 'Header integrates Liquid Glass logo, expandable Search pill, and Bell');
+    assert.ok(header.includes('<Logo') && header.includes('CrestFlow') && header.includes('ExpandableSearchPill') && header.includes('NotificationBellPopover'), 'Header integrates CrestFlow Logo lockup, Search pill, and Bell');
     assert.ok(header.includes('Issue Invoice') && header.includes('handleIssueInvoice'), 'Header renders floating Issue Invoice G2 pill');
     assert.ok(searchPill.includes('isExpanded') && searchPill.includes('useReducedMotion'), 'Search pill expands smoothly with reduced-motion support');
     assert.ok(streak.includes('StreakBadge') && streak.includes('cf-top-bubble'), 'Streak badge uses Trophy StreakBadge and G2 floating bubble styling');
-    assert.ok(header.includes('w-full flex items-center justify-between'), 'Header spans full viewport width so logo pins flush left');
+    assert.ok(header.includes('w-full max-w-7xl') && header.includes('justify-end'), 'Header aligns floating action controls flush with dashboard bubble grid');
     assert.ok(topCss.includes('corner-shape: superellipse(1.5)') && topCss.includes('border: 0'), 'Floating top controls use borderless G2 superellipse curvature');
   });
 
-  it('6. Dynamic JS viewportScale scales desktop root zoom proportionally without altering mobile screens', () => {
+  it('7. Dynamic JS viewportScale scales desktop root zoom proportionally without altering mobile screens', () => {
     const mobile = computeViewportScale(390, 844);
     assert.strictEqual(mobile.isScaled, false);
     assert.strictEqual(mobile.scale, 1);

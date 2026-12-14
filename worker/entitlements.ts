@@ -252,6 +252,7 @@ export function buildLifetimeEntitlement(uid: string, email?: string, name?: str
     trialStartedAt: null,
     trialUsed: true,
     cancelAtPeriodEnd: false,
+    duePayment: false,
     updatedAt: nowIso,
   };
 }
@@ -296,7 +297,27 @@ export async function requireEntitlement(request: Request, env: Env, nowMs = Dat
     return { ok: false, response: errJson({ error: 'Authentication service is temporarily unavailable.' }, 503) };
   }
 
-  const expectedProjectId = env.FIREBASE_PROJECT_ID || creds.project_id;
+  const configuredProjectId = (env.FIREBASE_PROJECT_ID || '').trim();
+  const serviceAccountProjectId = (creds.project_id || '').trim();
+  if (configuredProjectId && serviceAccountProjectId && configuredProjectId !== serviceAccountProjectId) {
+    console.error(
+      `[entitlements] FIREBASE_SERVICE_ACCOUNT project_id "${serviceAccountProjectId}" does not match FIREBASE_PROJECT_ID "${configuredProjectId}".`
+    );
+    return {
+      ok: false,
+      response: errJson(
+        {
+          code: 'FIREBASE_PROJECT_MISMATCH',
+          expectedProjectId: serviceAccountProjectId,
+          configuredProjectId,
+          error: `Firebase secret mismatch: Cloudflare Worker secret FIREBASE_SERVICE_ACCOUNT is still for "${serviceAccountProjectId}", but main deployment uses "${configuredProjectId}". Update FIREBASE_SERVICE_ACCOUNT in Cloudflare to a "${configuredProjectId}" service account key.`,
+        },
+        503
+      ),
+    };
+  }
+
+  const expectedProjectId = configuredProjectId || serviceAccountProjectId;
   let user: VerifiedUser;
   try {
     user = getCachedVerifiedUser(request) || await verifyFirebaseIdToken(token, expectedProjectId, env);

@@ -5,6 +5,8 @@
  * before the React SPA hydrates (zero visual change to the hydrated React UI).
  */
 
+import { buildSubpageJsonLd, CONTACT_PREHYDRATION_HTML, PRICING_PREHYDRATION_HTML } from './publicSeoPages';
+
 interface PublicRouteMeta {
   title: string;
   description: string;
@@ -50,7 +52,7 @@ const HOMEPAGE_PREHYDRATION_HTML = `<div style="max-width:960px;margin:0 auto;pa
     </section>
     <section>
       <h2 style="font-size:20px;margin:0 0 10px;">Transparent Plans</h2>
-      <p style="color:#3F3F46;">Start with a 7-day free trial (no card required, no automatic charge), then choose Monthly (&#8377;79/month), Quarterly (&#8377;199/quarter), or Yearly (&#8377;699/year) plans with 0% commission on client UPI payouts.</p>
+      <p style="color:#3F3F46;">Start with a 7-day free trial (no card required, no automatic charge), then choose Monthly (&#8377;79 1st month, &#8377;109/month regular), Quarterly (&#8377;299/quarter), or Yearly (&#8377;1,109/year) plans with 0% commission on client UPI payouts.</p>
     </section>
   </main>
   <footer style="margin-top:36px;padding-top:20px;border-top:1px solid #E4E4E7;font-size:13px;color:#52525B;">
@@ -200,14 +202,23 @@ const PUBLIC_ROUTE_META: Record<string, PublicRouteMeta> = {
   },
   '/contact': {
     title: 'Contact & Support | CrestFlow',
-    description: 'Contact the CrestFlow support and grievance team at Tilak Popat Films.',
+    description: 'Contact the CrestFlow support and grievance team at Tilak Popat Films for CRM, UPI invoicing, or billing help.',
     canonicalPath: '/contact',
+    bodyHtml: CONTACT_PREHYDRATION_HTML,
   },
   '/pricing': {
     title: 'Pricing Plans | CrestFlow',
     description:
-      'Transparent, zero-commission pricing for freelancers. Start with a 7-day free trial, then choose CrestFlow Pro.',
+      'Transparent, zero-commission freelancer CRM pricing. Start a 7-day free trial, then choose CrestFlow Pro from ₹79/month or ₹1,109/year.',
     canonicalPath: '/pricing',
+    bodyHtml: PRICING_PREHYDRATION_HTML,
+  },
+  '/plans': {
+    title: 'Pricing Plans | CrestFlow',
+    description:
+      'Transparent, zero-commission freelancer CRM pricing. Start a 7-day free trial, then choose CrestFlow Pro from ₹79/month or ₹1,109/year.',
+    canonicalPath: '/pricing',
+    bodyHtml: PRICING_PREHYDRATION_HTML,
   },
 };
 
@@ -237,6 +248,9 @@ export function injectPublicRouteHtml(rawHtml: string, cleanPath: string, baseUr
     .replace(/<meta\s+name="title"\s+content="[^"]*"\s*\/?>/i, `<meta name="title" content="${safeTitle}" />`)
     .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, `<meta name="description" content="${safeDesc}" />`)
     .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${fullCanonical}" />`)
+    .replace(/<link\s+rel="alternate"\s+hreflang="en-IN"\s+href="[^"]*"\s*\/?>/i, `<link rel="alternate" hreflang="en-IN" href="${fullCanonical}" />`)
+    .replace(/<link\s+rel="alternate"\s+hreflang="en"\s+href="[^"]*"\s*\/?>/i, `<link rel="alternate" hreflang="en" href="${fullCanonical}" />`)
+    .replace(/<link\s+rel="alternate"\s+hreflang="x-default"\s+href="[^"]*"\s*\/?>/i, `<link rel="alternate" hreflang="x-default" href="${fullCanonical}" />`)
     .replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${fullCanonical}" />`)
     .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${safeTitle}" />`)
     .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${safeDesc}" />`)
@@ -244,8 +258,17 @@ export function injectPublicRouteHtml(rawHtml: string, cleanPath: string, baseUr
     .replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${safeTitle}" />`)
     .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${safeDesc}" />`);
 
+  if (meta.canonicalPath !== '/') {
+    const subpageSchema = buildSubpageJsonLd(meta.canonicalPath, meta.title, meta.description, normalizedOrigin);
+    html = html.replace('</head>', `    ${subpageSchema}\n  </head>`);
+  }
+
   if (meta.bodyHtml) {
-    html = html.replace('<div id="root"></div>', `<div id="root">${meta.bodyHtml}</div>`);
+    if (/<noscript>[\s\S]*?<\/noscript>/i.test(html)) {
+      html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, `<noscript>${meta.bodyHtml}</noscript>`);
+    } else {
+      html = html.replace('<div id="root"></div>', `<div id="root"></div><noscript>${meta.bodyHtml}</noscript>`);
+    }
   }
 
   return html;

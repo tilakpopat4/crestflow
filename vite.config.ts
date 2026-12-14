@@ -1,11 +1,34 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'node:fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
 
-export default defineConfig(() => {
+/**
+ * Resolves the public Cloudflare Turnstile site key for browser builds.
+ * Prefers explicit Vite/CI env vars and falls back to the public vars entry in wrangler.jsonc.
+ */
+function resolvePublicTurnstileSiteKey(mode: string): string {
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
+  const fromEnv = (process.env.VITE_TURNSTILE_SITE_KEY || env.VITE_TURNSTILE_SITE_KEY || '').trim();
+  if (fromEnv) return fromEnv;
+  try {
+    const wranglerPath = path.resolve(__dirname, 'wrangler.jsonc');
+    const raw = fs.readFileSync(wranglerPath, 'utf8');
+    const match = raw.match(/"VITE_TURNSTILE_SITE_KEY"\s*:\s*"([^"]+)"/);
+    return match?.[1]?.trim() || '';
+  } catch {
+    return '';
+  }
+}
+
+export default defineConfig(({mode}) => {
+  const turnstileSiteKey = resolvePublicTurnstileSiteKey(mode);
   return {
     envPrefix: ['VITE_', 'GEMINI_'],
+    define: {
+      'import.meta.env.VITE_TURNSTILE_SITE_KEY': JSON.stringify(turnstileSiteKey),
+    },
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
@@ -26,9 +49,6 @@ export default defineConfig(() => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              if (id.includes('jspdf') || id.includes('html2canvas')) {
-                return 'vendor-pdf';
-              }
               if (id.includes('recharts')) {
                 return 'vendor-charts';
               }

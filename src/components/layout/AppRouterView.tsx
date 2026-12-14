@@ -1,12 +1,10 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useLayoutEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { User } from 'firebase/auth';
 import { UserProfile } from '../../types';
 import { SubscriptionState } from '../../hooks/useSubscription';
 import { AppRoute } from '../../lib/router';
 import ErrorBoundary from '../ErrorBoundary';
-import { StickyFooter } from '../../test-landing/StickyFooter';
-import { useFooterScrollDetent } from '../../hooks/useFooterScrollDetent';
 import { lazyWithRetry } from '../../lib/lazyWithRetry';
 
 const DashboardTab = lazyWithRetry(() => import('../DashboardTab'));
@@ -24,6 +22,7 @@ const TermsOfServicePage = lazyWithRetry(() => import('../TermsOfServicePage'));
 const ContactPage = lazyWithRetry(() => import('../ContactPage'));
 const RefundPolicyPage = lazyWithRetry(() => import('../RefundPolicyPage'));
 const CookiePolicyPage = lazyWithRetry(() => import('../CookiePolicyPage'));
+const UtilsPage = lazyWithRetry(() => import('../UtilsPage'));
 const NotFoundScreen = lazyWithRetry(() => import('../NotFoundScreen'));
 import {
   DashboardSkeleton,
@@ -84,20 +83,21 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
   onOpenSubscriptionModal
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const { scrollContainerRef, contentRef, footerRevealed, handleScrollTop } = useFooterScrollDetent({
-    resetKey: currentRoute,
-    reducedMotion: Boolean(shouldReduceMotion),
-  });
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const scroller = scrollContainerRef.current?.closest('[data-scroll-root="true"]') as HTMLElement | null;
+    if (scroller) {
+      scroller.scrollTop = 0;
+    }
+  }, [currentRoute]);
 
   return (
     <div
       ref={scrollContainerRef}
-      className="flex-1 overflow-y-auto overflow-x-hidden relative"
+      className="flex-1 flex flex-col relative"
     >
-      <div
-        ref={contentRef}
-        className="relative z-10 min-h-full flex flex-col bg-bg-app pb-24 border-b border-border-default shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)]"
-      >
+      <div className="relative min-h-full flex flex-col bg-bg-app pb-24">
         <ErrorBoundary
           fallbackTitle="Unable to display this view"
           resetKey={`${currentRoute}-${user?.uid || 'guest'}`}
@@ -126,6 +126,8 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                     onNavigateToWork={() => onNavigate('work')}
                     onNavigateToInvoices={() => onNavigate('invoices')}
                     onEditProfile={() => onNavigate('profile')}
+                    onNavigateToUtils={() => onNavigate('utils')}
+                    onNavigateToReviews={() => onNavigate('reviews')}
                   />
                 )}
 
@@ -206,6 +208,9 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                 )}
 
                 {currentRoute === 'admin' && <AdminTab user={user} />}
+                {currentRoute === 'utils' && (
+                  <UtilsPage onBackToDashboard={() => onNavigate('dashboard')} />
+                )}
                 {currentRoute === 'not_found' && (
                   <NotFoundScreen onBack={() => onNavigate('dashboard')} />
                 )}
@@ -214,14 +219,6 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
           </Suspense>
         </ErrorBoundary>
       </div>
-      {footerRevealed && (
-        <StickyFooter
-          positioning="sticky"
-          className="pb-20"
-          onScrollTop={handleScrollTop}
-          onNavigate={(r) => onNavigate(r)}
-        />
-      )}
     </div>
   );
 };

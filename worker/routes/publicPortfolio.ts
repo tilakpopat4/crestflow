@@ -6,7 +6,6 @@ import {
   getGoogleAccessToken,
   parseServiceAccount,
   resolveFirestoreDatabaseId,
-  toFirestoreValue,
 } from '../firestore';
 import { getEntitlementFromFirestore, requirePaidSubscription, resolveEffectiveStatus } from '../entitlements';
 import { INACTIVE_REQUEST_PAUSE_DAYS } from '../../src/shared/pricing';
@@ -17,43 +16,14 @@ import { PortfolioTestimonial, PortfolioWorkItem, PublicPortfolioProfile } from 
 import { handlePublicPortfolioSubmit } from './publicPortfolioSubmit';
 import { handleGetOwnerPortfolio, handleSaveOwnerPortfolio, handleSaveOwnerWork, handleDeleteOwnerWork } from './portfolioOwner';
 import { handleGetPublicPortfolioAvatar, handleSyncPortfolioAvatar } from './publicPortfolioAvatar';
+import {
+  handleGetPortfolioStats,
+  incrementPortfolioStat,
+  schedulePortfolioStatIncrement,
+  WorkerExecutionContext,
+} from './portfolioStats';
 
-function getIsoWeekKey(ts = Date.now()): string {
-  const d = new Date(ts);
-  const utc = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  const day = utc.getUTCDay() || 7;
-  utc.setUTCDate(utc.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
-  const week = Math.ceil((((utc.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
-  return `${utc.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
-}
-
-export async function incrementPortfolioStat(
-  creds: ReturnType<typeof parseServiceAccount>,
-  token: string,
-  uid: string,
-  field: 'views' | 'submissions',
-  databaseId = '(default)',
-): Promise<void> {
-  try {
-    const url = `${buildFirestoreDocumentsBase(creds.project_id, databaseId)}/portfolioStats/${encodeURIComponent(uid)}`;
-    const existingRes = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-    const weeks: Record<string, { views: number; submissions: number }> = {};
-    if (existingRes.ok) {
-      const doc = (await existingRes.json()) as { fields?: Record<string, any> };
-      const parsed = doc.fields?.weeks ? fromFirestoreValue(doc.fields.weeks) : {};
-      if (parsed && typeof parsed === 'object') Object.assign(weeks, parsed);
-    }
-    const wk = getIsoWeekKey();
-    const cur = weeks[wk] || { views: 0, submissions: 0 };
-    weeks[wk] = { views: cur.views + (field === 'views' ? 1 : 0), submissions: cur.submissions + (field === 'submissions' ? 1 : 0) };
-    await fetch(url, {
-      method: 'PATCH',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fields: { userId: toFirestoreValue(uid), weeks: toFirestoreValue(weeks), updatedAt: toFirestoreValue(Date.now()) } }),
-    });
-  } catch {}
-}
+export { handleGetPortfolioStats, incrementPortfolioStat };
 
 function projectWhitelistedProfile(raw: Record<string, any>, handle: string): PublicPortfolioProfile {
   const showContact = raw.showContactButton === true;
@@ -95,7 +65,12 @@ function projectWhitelistedProfile(raw: Record<string, any>, handle: string): Pu
  * Edge-cached public endpoint returning only whitelisted portfolio fields, published works, and approved reviews.
  * Resolves strictly by validated lowercase alphanumeric portfolio username.
  */
-export async function handleGetPublicPortfolio(request: Request, env: Env, rawUsername: string): Promise<Response> {
+export async function handleGetPublicPortfolio(
+  request: Request,
+  env: Env,
+  rawUsername: string,
+  ctx?: WorkerExecutionContext,
+): Promise<Response> {
   const check = validatePortfolioUsername(rawUsername);
   if (!check.valid) {
     return jsonResponse({ error: 'Portfolio not found' }, 404, request, env);
@@ -186,7 +161,7 @@ export async function handleGetPublicPortfolio(request: Request, env: Env, rawUs
     else expiryGraceActive = true;
   }
 
-  void incrementPortfolioStat(creds, token, profile.userId, 'views', databaseId);
+  await schedulePortfolioStatIncrement(ctx, creds, token, profile.userId, 'views', databaseId);
 
   const res = jsonResponse(
     {
@@ -196,6 +171,7 @@ export async function handleGetPublicPortfolio(request: Request, env: Env, rawUs
       testimonials,
       acceptingRequests,
       expiryGraceActive,
+      turnstileSiteKey: (env.VITE_TURNSTILE_SITE_KEY || '').trim() || undefined,
       firebaseProjectId: creds.project_id,
       firebaseDatabaseId: databaseId,
     },
@@ -251,38 +227,20 @@ export async function handleFetchPortfolioWorkMetadata(request: Request, env: En
 }
 
 /**
- * GET /api/portfolio/stats
- * Owner-only weekly views & submissions summary.
- */
-export async function handleGetPortfolioStats(request: Request, env: Env): Promise<Response> {
-  const gate = await requirePaidSubscription(request, env);
-  if (!gate.ok) return gate.response;
-
-  const creds = gate.creds;
-  const token = await getGoogleAccessToken(creds);
-  const databaseId = resolveFirestoreDatabaseId(env);
-  const url = `${buildFirestoreDocumentsBase(creds.project_id, databaseId)}/portfolioStats/${encodeURIComponent(gate.user.uid)}`;
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-  if (!res.ok) return jsonResponse({ success: true, buckets: [] }, 200, request, env);
-  const doc = (await res.json()) as { fields?: Record<string, any> };
-  const weeks = doc.fields?.weeks ? fromFirestoreValue(doc.fields.weeks) : {};
-  const buckets = Object.entries(weeks || {})
-    .map(([weekKey, v]: [string, any]) => ({ weekKey, views: Number(v?.views || 0), submissions: Number(v?.submissions || 0) }))
-    .sort((a, b) => b.weekKey.localeCompare(a.weekKey))
-    .slice(0, 8);
-  return jsonResponse({ success: true, buckets }, 200, request, env);
-}
-
-/**
  * Dispatcher for all public & authenticated portfolio endpoints.
  */
-export async function handlePortfolioRoutes(request: Request, env: Env, url: URL): Promise<Response | null> {
+export async function handlePortfolioRoutes(
+  request: Request,
+  env: Env,
+  url: URL,
+  ctx?: WorkerExecutionContext,
+): Promise<Response | null> {
   const avatarMatch = url.pathname.match(/^\/api\/public\/portfolio\/([a-zA-Z0-9_-]+)\/avatar$/);
   if (avatarMatch && request.method === 'GET') return handleGetPublicPortfolioAvatar(request, env, avatarMatch[1]);
   const submitMatch = url.pathname.match(/^\/api\/public\/portfolio\/([a-zA-Z0-9_-]+)\/submit$/);
-  if (submitMatch && request.method === 'POST') return handlePublicPortfolioSubmit(request, env, submitMatch[1]);
+  if (submitMatch && request.method === 'POST') return handlePublicPortfolioSubmit(request, env, submitMatch[1], ctx);
   const getMatch = url.pathname.match(/^\/api\/public\/portfolio\/([a-zA-Z0-9_-]+)$/);
-  if (getMatch && request.method === 'GET') return handleGetPublicPortfolio(request, env, getMatch[1]);
+  if (getMatch && request.method === 'GET') return handleGetPublicPortfolio(request, env, getMatch[1], ctx);
   if (url.pathname === '/api/portfolio/sync-avatar' && request.method === 'POST') return handleSyncPortfolioAvatar(request, env);
   if (url.pathname === '/api/portfolio/work-metadata' && request.method === 'POST') return handleFetchPortfolioWorkMetadata(request, env);
   if (url.pathname === '/api/portfolio/stats' && request.method === 'GET') return handleGetPortfolioStats(request, env);

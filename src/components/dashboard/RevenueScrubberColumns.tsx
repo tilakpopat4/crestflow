@@ -1,91 +1,180 @@
-import React from 'react';
-import { MonthDataPoint, formatCurrency, calculateChange } from './chartUtils';
-import './dashboard-hero-kpi.css';
+import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { CorbelRevenueTooltip, type RevenueSeriesMode } from "./CorbelRevenueTooltip";
+import { MonthDataPoint, formatCompact } from "./chartUtils";
 
-interface RevenueScrubberColumnsProps {
-  months: MonthDataPoint[];
-  active: number | null;
-  yAt: (v: number) => string;
-  comparisonLabel: string;
-  hasPrevYearData: boolean;
+const EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const BACK: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+export function fillY(value: number, max: number): number {
+  if (max <= 0 || value <= 0) return 100;
+  return (1 - Math.min(1, value / max)) * 100;
 }
 
-export const RevenueScrubberColumns: React.FC<RevenueScrubberColumnsProps> = ({
-  months,
-  active,
-  yAt,
-  comparisonLabel,
-  hasPrevYearData,
-}) => {
-  return (
-    <div aria-hidden="true" className="absolute inset-0 flex">
-      {months.map((p, i) => {
-        const ch = calculateChange(p.now, p.prev);
-        return (
-          <span
-            key={`${p.year}-${p.month}`}
-            data-active={i === active ? '' : undefined}
-            className="group/pt relative min-w-0 flex-1"
-          >
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 hidden size-full overflow-visible group-data-active/pt:block"
-            >
-              <line
-                x1="50%"
-                x2="50%"
-                y1="0"
-                y2="100%"
-                className="stroke-border-default"
-              />
-              <circle
-                cx="50%"
-                cy={yAt(p.prev)}
-                r="3.5"
-                strokeWidth="2"
-                className="fill-text-secondary stroke-bg-surface-raised group-data-off-prev/plot:hidden"
-              />
-              <circle
-                cx="50%"
-                cy={yAt(p.now)}
-                r="4.5"
-                strokeWidth="2"
-                className="fill-accent-critical stroke-bg-surface-raised group-data-off-now/plot:hidden"
-              />
-            </svg>
+interface RevenueScrubberColumnsProps {
+  data: MonthDataPoint[];
+  values: number[];
+  series: RevenueSeriesMode;
+  max: number;
+  pinned: number;
+  shown: number;
+  showTooltip: boolean;
+  capKey: number;
+  entered: boolean;
+  tipY: number;
+  colsRef: RefObject<HTMLDivElement | null>;
+  btnsRef: RefObject<(HTMLButtonElement | null)[]>;
+  onHover: (idx: number) => void;
+  onLeave: () => void;
+  onSelect: (idx: number) => void;
+  onKeyNav: (idx: number) => (e: ReactKeyboardEvent<HTMLButtonElement>) => void;
+}
 
-            <span
-              aria-hidden="true"
-              className={`cf-dash-tooltip-card cf-dash-allo-inside pointer-events-none absolute top-0 z-20 hidden w-44 p-3.5 text-left text-xs group-data-active/pt:block sm:w-48 ${
-                i < months.length / 2 ? 'left-[calc(50%+12px)]' : 'right-[calc(50%+12px)]'
-              }`}
-            >
-              <span className="cf-dash-hero-sub block font-semibold text-text-primary">
-                {p.month} {p.year}
-              </span>
-              <span className="mt-1.5 flex items-center gap-1.5 whitespace-nowrap text-text-secondary group-data-off-now/plot:hidden">
-                <span className="h-0.5 w-3 shrink-0 rounded-full bg-text-primary" />
-                Paid
-                <span className="cf-dash-allo-num ml-auto pl-2 text-text-primary tabular-figures">
-                  {formatCurrency(p.now)}
-                </span>
-              </span>
-              <span className="mt-1.5 flex items-center gap-1.5 whitespace-nowrap text-text-secondary group-data-off-prev/plot:hidden">
-                <span className="w-3 shrink-0 border-t-2 border-dashed border-text-secondary" />
-                {hasPrevYearData ? `${p.year - 1}` : 'Invoiced'}
-                <span className="cf-dash-allo-num ml-auto pl-2 text-text-primary tabular-figures">
-                  {formatCurrency(p.prev)}
-                </span>
-              </span>
-              <span className="mt-2 block border-t border-border-default pt-1.5 font-medium text-text-primary group-data-off-now/plot:hidden group-data-off-prev/plot:hidden">
-                {`${ch < 0 ? '↓' : '↑'} ${Math.abs(ch).toFixed(1)}% vs ${comparisonLabel}`}
-              </span>
+/**
+ * Interactive hatched bars + gliding solid Corbel lens + hover-only floating dark tooltip.
+ */
+export function RevenueScrubberColumns({
+  data,
+  values,
+  series,
+  max,
+  pinned,
+  shown,
+  showTooltip,
+  capKey,
+  entered,
+  tipY,
+  colsRef,
+  btnsRef,
+  onHover,
+  onLeave,
+  onSelect,
+  onKeyNav,
+}: RevenueScrubberColumnsProps) {
+  const reduce = useReducedMotion();
+  const totalCols = Math.max(1, data.length);
+  const colWidthPct = `${100 / totalCols}%`;
+  const activeVal = values[shown] ?? 0;
+  const activePoint = data[shown] ?? data[0];
+
+  const glide = reduce
+    ? { duration: 0 }
+    : entered
+      ? { duration: 0.22, ease: EXPO }
+      : { duration: 0.5, ease: EXPO, delay: 0.2 };
+
+  return (
+    <div
+      ref={colsRef}
+      role="group"
+      aria-label="Monthly revenue columns. Hover a bar, tap, or use arrow keys to inspect each month."
+      style={{ gridTemplateColumns: `repeat(${totalCols}, minmax(0, 1fr))` }}
+      className="absolute inset-y-0 left-12 right-0 grid max-sm:left-10"
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") onLeave();
+      }}
+    >
+      {/* Gliding solid Corbel lens */}
+      <motion.div
+        className="pointer-events-none absolute inset-y-0 left-0 z-[1] flex justify-center"
+        style={{ width: colWidthPct }}
+        initial={reduce ? false : { x: `${shown * 100}%`, opacity: 0 }}
+        animate={{ x: `${shown * 100}%`, opacity: 1 }}
+        transition={
+          reduce
+            ? { duration: 0 }
+            : { x: glide, opacity: { duration: 0.25, delay: entered ? 0 : 0.3 } }
+        }
+        aria-hidden="true"
+      >
+        <span className="relative h-full w-[min(46px,80%)] overflow-hidden rounded-t-[8px] rounded-b-[2px]">
+          <motion.span
+            className="cf-cb-lens absolute inset-0"
+            initial={reduce ? false : { y: "100%" }}
+            animate={{ y: `${fillY(activeVal, max)}%` }}
+            transition={
+              reduce
+                ? { duration: 0 }
+                : entered
+                  ? { duration: 0.24, ease: EXPO }
+                  : { duration: 0.55, ease: EXPO, delay: 0.18 }
+            }
+          >
+            {activeVal > 0 && (
+              <motion.span
+                className="cf-cb-lens-dot absolute left-1/2 top-[7px] -ml-[5px] h-2.5 w-2.5 rounded-full"
+                animate={{ scale: 1 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.25, ease: BACK }}
+              />
+            )}
+          </motion.span>
+        </span>
+      </motion.div>
+
+      {/* Background hatched month columns */}
+      {data.map((point, i) => {
+        const val = values[i] ?? 0;
+        const isActive = i === shown;
+        return (
+          <button
+            key={`${point.shortMonth}-${point.year}`}
+            ref={(el) => {
+              if (btnsRef.current) btnsRef.current[i] = el;
+            }}
+            type="button"
+            tabIndex={i === pinned ? 0 : -1}
+            aria-label={`${point.month} ${point.year}: ${formatCompact(val)}`}
+            onClick={() => onSelect(i)}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") onHover(i);
+            }}
+            onFocus={() => onHover(i)}
+            onBlur={onLeave}
+            onKeyDown={onKeyNav(i)}
+            className="group relative flex h-full justify-center rounded-[10px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#111111]"
+          >
+            <span className="relative h-full w-[min(46px,80%)] overflow-hidden rounded-t-[8px] rounded-b-[2px]">
+              <motion.span
+                className="cf-cb-hatch absolute inset-0"
+                initial={reduce ? false : { y: "100%" }}
+                animate={{ y: `${fillY(val, max)}%` }}
+                transition={
+                  reduce
+                    ? { duration: 0 }
+                    : {
+                        duration: entered ? 0.28 : 0.65,
+                        ease: EXPO,
+                        delay: entered ? 0 : 0.08 + i * 0.025,
+                      }
+                }
+              />
             </span>
-          </span>
+            <motion.span
+              className={`cf-dash-allo-inside absolute -bottom-[26px] text-[11px] transition-colors ${
+                isActive ? "font-semibold text-[#111111]" : "text-zinc-400"
+              }`}
+              initial={reduce ? false : { opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={reduce ? { duration: 0 } : { duration: 0.4, delay: 0.18 + i * 0.02 }}
+            >
+              {point.shortMonth}
+            </motion.span>
+          </button>
         );
       })}
+
+      <AnimatePresence>
+        {showTooltip && activePoint && (
+          <CorbelRevenueTooltip
+            point={activePoint}
+            series={series}
+            shown={shown}
+            totalCols={totalCols}
+            tipY={tipY}
+            entered={entered}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
-};
-
-export default RevenueScrubberColumns;
+}

@@ -21,15 +21,15 @@ describe('PHASE 3 Verification: Core Subscriptions, Security & Direct UPI', () =
     assert.strictEqual(getTrialDisclosureText(TRIAL_PLAN), TRIAL_PROMISE_COPY);
   });
 
-  it('3. Razorpay Paid Plans Configuration (79 / 199 / 699)', () => {
+  it('3. Razorpay Paid Plans Configuration (79 / 299 / 1109)', () => {
     assert.strictEqual(PRO_PLANS.length, 3);
     const monthly = PRO_PLANS.find((p) => p.id === 'monthly');
     const quarterly = PRO_PLANS.find((p) => p.id === 'quarterly');
     const yearly = PRO_PLANS.find((p) => p.id === 'yearly');
 
     assert.ok(monthly && monthly.price === 79 && monthly.currency === 'INR');
-    assert.ok(quarterly && quarterly.price === 199 && quarterly.currency === 'INR');
-    assert.ok(yearly && yearly.price === 699 && yearly.currency === 'INR' && yearly.isBestValue);
+    assert.ok(quarterly && quarterly.price === 299 && quarterly.currency === 'INR');
+    assert.ok(yearly && yearly.price === 1109 && yearly.currency === 'INR' && yearly.isBestValue);
   });
 
   it('4. Razorpay Webhook HMAC-SHA256 Signature Verification', () => {

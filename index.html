@@ -5,41 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <script>
       try {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        window.scrollTo(0, 0);
+      } catch {}
+      try {
         const saved = localStorage.getItem('theme');
-        const sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        const theme = saved || sys;
+        const theme = saved === 'dark' ? 'dark' : 'light';
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
       } catch {
-        const sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = sys;
-        document.documentElement.style.colorScheme = sys;
+        document.documentElement.dataset.theme = 'light';
+        document.documentElement.style.colorScheme = 'light';
       }
     </script>
     <title>CrestFlow | End-to-End CRM for Freelancers &amp; UPI Invoicing</title>
 
     <!-- Primary SEO Meta Tags -->
     <meta name="title" content="CrestFlow | End-to-End CRM for Freelancers &amp; UPI Invoicing" />
-    <meta name="description" content="The complete end-to-end CRM for freelancers and creators. Manage clients, track deliverables, automate 6:00 AM invoice delivery, and receive zero-fee direct UPI payments." />
-    <meta name="keywords" content="crm for freelancers, freelance crm, end to end freelance solution, freelance client manager, freelance invoicing app, upi qr invoice generator, video editor client manager, automated invoice billing, upi invoice software india, video editing work tracker, freelancer portfolio portal, zero fee upi payment, freelance billing software india, direct upi invoice, freelance deliverables tracker" />
+    <meta name="description" content="Manage freelance clients, track deliverables, automate GST PDF &amp; zero-fee UPI QR invoices, and share your creator portfolio. Start a 7-day free trial." />
+    <meta name="keywords" content="CrestFlow, CRM for freelancers, freelance CRM India, freelancer client management software, UPI QR invoice generator, zero fee UPI invoicing, GST invoice maker for freelancers, video editor CRM, freelance video editor client manager, creative agency CRM, freelance deliverable tracker, client approval portal, freelancer portfolio builder, automated invoice delivery Gmail, Google Drive deliverable workflow, best freelance billing software India, solo studio CRM, direct UPI payment invoice" />
     <meta name="author" content="Tilak Popat Films" />
+    <meta name="publisher" content="CrestFlow (Tilak Popat Films)" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="rating" content="general" />
+    <meta name="distribution" content="global" />
     <meta name="geo.region" content="IN" />
+    <meta name="geo.placename" content="India" />
     <meta name="geo.position" content="20.5937;78.9629" />
     <meta name="ICBM" content="20.5937, 78.9629" />
     <meta name="google-site-verification" content="google8efa91a9e5ebef0d" />
     <link rel="canonical" href="https://crestflow.space/" />
+    <link rel="alternate" hreflang="en-IN" href="https://crestflow.space/" />
+    <link rel="alternate" hreflang="en" href="https://crestflow.space/" />
+    <link rel="alternate" hreflang="x-default" href="https://crestflow.space/" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+    <link rel="author" href="https://crestflow.space/contact" />
 
     <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CrestFlow" />
     <meta property="og:url" content="https://crestflow.space/" />
     <meta property="og:title" content="CrestFlow | End-to-End CRM for Freelancers &amp; UPI Invoicing" />
-    <meta property="og:description" content="The complete end-to-end CRM for freelancers and creators. Manage clients, track deliverables, automate 6:00 AM invoice delivery, and receive zero-fee direct UPI payments." />
-    <meta property="og:image" content="https://crestflow.space/app_logo_icon.png" />
-    <meta property="og:image:secure_url" content="https://crestflow.space/app_logo_icon.png" />
+    <meta property="og:description" content="Manage freelance clients, track deliverables, automate GST PDF &amp; zero-fee UPI QR invoices, and share your creator portfolio. Start a 7-day free trial." />
+    <meta property="og:image" content="https://crestflow.space/app_logo_icon.png?v=20261209-2" />
+    <meta property="og:image:secure_url" content="https://crestflow.space/app_logo_icon.png?v=20261209-2" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="512" />
     <meta property="og:image:height" content="512" />
@@ -47,41 +59,39 @@
     <meta property="og:locale" content="en_IN" />
     <meta property="og:locale:alternate" content="en_US" />
 
-    <!-- Twitter Card -->
+    <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://crestflow.space/" />
     <meta name="twitter:title" content="CrestFlow | End-to-End CRM for Freelancers &amp; UPI Invoicing" />
-    <meta name="twitter:description" content="The complete end-to-end CRM for freelancers and creators. Manage clients, track deliverables, automate 6:00 AM invoice delivery, and receive zero-fee direct UPI payments." />
-    <meta name="twitter:image" content="https://crestflow.space/app_logo_icon.png" />
-    <meta name="twitter:image:alt" content="CrestFlow App" />
+    <meta name="twitter:description" content="Manage freelance clients, track deliverables, automate GST PDF &amp; zero-fee UPI QR invoices, and share your creator portfolio. Start a 7-day free trial." />
+    <meta name="twitter:image" content="https://crestflow.space/app_logo_icon.png?v=20261209-2" />
+    <meta name="twitter:image:alt" content="CrestFlow - Freelancer CRM &amp; Zero-Fee UPI Invoicing" />
 
     <!-- App Icons & Favicons (Multi-Resolution for Search Engines & PWA) -->
-    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261118" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=20261118" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=20261118" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261118" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20261118" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261118" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=20261118" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261118" />
-    <link rel="shortcut icon" href="/favicon.ico?v=20261118" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261118" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209-2" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261209-2" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=20261209-2" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=20261209-2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261209-2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20261209-2" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261209-2" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=20261209-2" />
+    <link rel="shortcut icon" href="/favicon.ico?v=20261209-2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261209-2" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#FFFFFF" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#FFFFFF" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
     <meta name="color-scheme" content="light" />
     <meta name="application-name" content="CrestFlow" />
     <meta name="apple-mobile-web-app-title" content="CrestFlow" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <!-- Self-hosted Fonts Preload & External Origin Hints -->
     <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-400.woff2" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=Spectral:ital,wght@1,400;1,500;1,600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Spectral:ital,wght@1,400;1,500;1,600&display=swap"
       rel="stylesheet"
     />
     <link rel="preconnect" href="https://n0ohengfxq.ufs.sh" crossorigin />
@@ -94,7 +104,7 @@
     <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
     <link rel="dns-prefetch" href="https://apis.google.com" />
 
-    <!-- Schema.org JSON-LD Structured Data: WebSite, SoftwareApplication, Organization, FAQPage -->
+    <!-- Schema.org JSON-LD Structured Data: WebSite, SoftwareApplication/WebApplication, Organization, HowTo, FAQPage -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -104,36 +114,49 @@
           "@id": "https://crestflow.space/#website",
           "url": "https://crestflow.space/",
           "name": "CrestFlow",
-          "alternateName": ["CrestFlow Space", "CrestFlow CRM", "CrestFlow Freelancer CRM"],
-          "description": "The complete end-to-end CRM for freelancers. Manage clients, automate morning invoicing, track deliverables, and accept zero-fee UPI payments.",
-          "inLanguage": "en-IN",
+          "alternateName": ["CrestFlow Space", "CrestFlow CRM", "CrestFlow Freelancer CRM", "CrestFlow Invoicing"],
+          "description": "End-to-end CRM, deliverable tracker, creator portfolio, and zero-fee direct UPI QR & GST invoicing workspace for freelancers and creative studios.",
+          "keywords": "freelancer CRM, UPI QR invoice generator, GST invoicing India, video editor client manager, deliverable tracker, client approval portal",
+          "inLanguage": ["en-IN", "en-US"],
           "publisher": {
             "@id": "https://crestflow.space/#organization"
           }
         },
         {
-          "@type": "SoftwareApplication",
+          "@type": ["SoftwareApplication", "WebApplication"],
           "@id": "https://crestflow.space/#software",
           "name": "CrestFlow",
           "applicationCategory": "BusinessApplication",
-          "applicationSubCategory": "Freelance CRM",
-          "operatingSystem": "Web, All",
+          "applicationSubCategory": "Freelance CRM & Invoicing Software",
+          "operatingSystem": "Web, Windows, Android, iOS, macOS",
+          "browserRequirements": "Requires modern web browser with JavaScript enabled",
+          "softwareVersion": "1.2",
           "url": "https://crestflow.space/",
-          "image": "https://crestflow.space/app_logo_icon.png",
-          "description": "The complete end-to-end CRM and invoicing solution for creative freelancers, video editors, and agencies. Automated 6:00 AM invoice delivery, client portal, deliverable approvals, and zero-fee direct UPI QR payments.",
+          "screenshot": "https://crestflow.space/app_logo_icon.png?v=20261209-2",
+          "image": "https://crestflow.space/app_logo_icon.png?v=20261209-2",
+          "countriesSupported": "IN",
+          "isAccessibleForFree": false,
+          "description": "Complete end-to-end CRM, project deliverable workspace, creator portfolio, and GST-ready PDF + direct UPI QR invoicing software built for independent freelancers, video editors, designers, and creative agencies.",
+          "audience": {
+            "@type": "BusinessAudience",
+            "audienceType": "Freelancers, Video Editors, Graphic Designers, Content Creators, Solo Creative Studios"
+          },
           "featureList": [
-            "All-in-One CRM for Freelancers, Video Editors, and Creative Agencies",
-            "Direct UPI QR Code Invoicing with 0% platform commission",
-            "Automated 6:00 AM Scheduled Invoice Generation & Gmail Delivery",
-            "Freelance Video Deliverable Logging with Google Drive integration",
-            "Interactive Branded Client Portal for Work Approvals and Invoices",
-            "Public Creator Portfolio and Onboarding Intake Link",
-            "Verified Client Testimonials and Review Gathering"
+            "All-in-One CRM for Freelancers, Video Editors, Designers, and Creative Studios",
+            "Zero-Fee Direct UPI QR Code Invoicing (GPay, PhonePe, Paytm, BHIM) with 0% Platform Commission",
+            "GST-Ready & Non-GST Print-Ready PDF Invoices with Automatic Sequential Numbering",
+            "One-Click Invoice Generation and Optional Gmail Delivery",
+            "Daily Deliverable Work Logging with Google Drive Integration",
+            "Branded Client Portal for Deliverable Previews, Approvals, and Payment Tracking",
+            "Public Creator Portfolio Page with Project Inquiry Intake and Cookie-Free Visit Analytics",
+            "Revenue Analytics Dashboard and Verified Client Testimonials"
           ],
           "offers": [
             {
               "@type": "Offer",
               "name": "7-Day Free Trial",
+              "url": "https://crestflow.space/pricing",
+              "availability": "https://schema.org/InStock",
               "price": "0",
               "priceCurrency": "INR",
               "billingDuration": "P7D",
@@ -142,26 +165,32 @@
             {
               "@type": "Offer",
               "name": "CrestFlow Pro Monthly",
+              "url": "https://crestflow.space/pricing",
+              "availability": "https://schema.org/InStock",
               "price": "79",
               "priceCurrency": "INR",
               "billingDuration": "P1M",
-              "description": "Unlimited clients, automated 6:00 AM invoice scheduling, and Google Drive & Gmail delivery"
+              "description": "First month ₹79 (regular ₹109/month). Unlimited clients, GST & UPI QR invoicing, creator portfolio, and Google Drive & Gmail delivery."
             },
             {
               "@type": "Offer",
               "name": "CrestFlow Pro Quarterly",
-              "price": "199",
+              "url": "https://crestflow.space/pricing",
+              "availability": "https://schema.org/InStock",
+              "price": "299",
               "priceCurrency": "INR",
               "billingDuration": "P3M",
-              "description": "Best quarterly value (~₹66/month), save 16%"
+              "description": "Billed quarterly (~₹100/month), save ₹28 vs regular monthly billing."
             },
             {
               "@type": "Offer",
               "name": "CrestFlow Pro Yearly",
-              "price": "699",
+              "url": "https://crestflow.space/pricing",
+              "availability": "https://schema.org/InStock",
+              "price": "1109",
               "priceCurrency": "INR",
               "billingDuration": "P1Y",
-              "description": "Best value annual plan (~₹58/month), save 26%"
+              "description": "Best value annual plan (~₹92/month), save ₹199/year."
             }
           ],
           "aggregateRating": {
@@ -183,12 +212,27 @@
           "url": "https://crestflow.space/",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://crestflow.space/app_logo_icon.png",
+            "url": "https://crestflow.space/app_logo_icon.png?v=20261209-2",
             "width": 512,
             "height": 512
           },
-          "image": "https://crestflow.space/app_logo_icon.png",
+          "image": "https://crestflow.space/app_logo_icon.png?v=20261209-2",
           "email": "support.crestflow@gmail.com",
+          "areaServed": ["IN", "Worldwide"],
+          "knowsAbout": [
+            "Freelancer CRM",
+            "UPI QR Invoicing",
+            "GST Invoicing for Indian Freelancers",
+            "Video Editing Client Management",
+            "Creator Portfolio Websites"
+          ],
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "email": "support.crestflow@gmail.com",
+            "url": "https://crestflow.space/contact",
+            "availableLanguage": ["English", "Hindi"]
+          },
           "address": {
             "@type": "PostalAddress",
             "streetAddress": "Uvarsad",
@@ -202,6 +246,39 @@
           }
         },
         {
+          "@type": "HowTo",
+          "@id": "https://crestflow.space/#howto",
+          "name": "How to manage freelance clients and get paid with zero-fee UPI QR invoices on CrestFlow",
+          "description": "Set up your freelancer workspace, track client deliverables, and collect instant direct UPI payments without platform commissions.",
+          "totalTime": "PT5M",
+          "step": [
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Add your clients and billing terms",
+              "text": "Create client profiles with retainer amounts, billing cycles, sub-clients, and project briefs inside CrestFlow."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "Log deliverables and share previews",
+              "text": "Record completed videos, designs, or tasks and optionally attach Google Drive preview links for client sign-off."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Generate GST-ready PDF and UPI QR invoices",
+              "text": "Convert logged work into print-ready PDF invoices with an embedded dynamic UPI QR code and send directly via Gmail or a shareable link."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 4,
+              "name": "Receive instant 0% fee UPI payouts",
+              "text": "Clients scan the QR code with GPay, PhonePe, Paytm, or BHIM and pay directly into your bank account with zero platform commission."
+            }
+          ]
+        },
+        {
           "@type": "FAQPage",
           "@id": "https://crestflow.space/#faq",
           "mainEntity": [
@@ -210,7 +287,7 @@
               "name": "What is CrestFlow?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "CrestFlow is a lightweight, dedicated SaaS workspace designed for creative freelancers, video editors, and agencies to track client project cycles, log deliverables, automate morning invoice generation, and accept zero-fee UPI payments."
+                "text": "CrestFlow is an end-to-end CRM, deliverable tracker, creator portfolio builder, and UPI/GST invoicing workspace designed for freelancers, video editors, designers, and solo agencies."
               }
             },
             {
@@ -218,7 +295,15 @@
               "name": "How does the Direct Invoice UPI QR work?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "CrestFlow generates an embedded, offline-rendered dynamic UPI QR code on every invoice. Your clients scan the QR code with any UPI app (GPay, PhonePe, Paytm, BHIM) and pay directly into your personal or business bank account with zero platform fees or escrow delays."
+                "text": "CrestFlow generates an embedded dynamic UPI QR code on every invoice. Your clients scan the QR code with GPay, PhonePe, Paytm, or BHIM and pay directly into your bank account with 0% platform commission and instant settlement."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does CrestFlow support GST invoices for Indian freelancers?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. CrestFlow supports both standard and GST-compliant invoices with GSTIN, SAC/HSN codes, CGST/SGST/IGST calculations, sequential invoice numbering, credit notes, and downloadable PDFs."
               }
             },
             {
@@ -226,23 +311,31 @@
               "name": "How does the 7-day free trial work?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "7-day free trial, no card needed, no automatic charge. After your trial, choose ₹79/month, ₹199/quarter, or ₹699/year with unlimited clients, automated 6:00 AM invoice delivery, Google Drive integration, and branded client portals."
+                "text": "You get a 7-day free trial with no credit card required and no automatic charge. After the trial, choose CrestFlow Pro at ₹79 for the 1st month (₹109/month regular), ₹299/quarter, or ₹1,109/year."
               }
             },
             {
               "@type": "Question",
-              "name": "Can I automatically email invoices to clients?",
+              "name": "Can I email invoices directly to clients?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes, CrestFlow features seamless 1-click Gmail and Google Drive integration to auto-attach generated PDF invoices and deliver them straight from your authenticated email."
+                "text": "Yes. CrestFlow integrates with Gmail and Google Drive so you can attach generated PDFs, share payment reminders, and send invoices directly from your own email address."
               }
             },
             {
               "@type": "Question",
-              "name": "How do video editors use CrestFlow for client approvals?",
+              "name": "How do video editors and creative freelancers use CrestFlow?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Video editors log daily deliverables with Google Drive preview links. Clients can review sample videos, approve edits, request revisions, and view outstanding invoices inside a branded client portal."
+                "text": "Video editors and creators log daily deliverables with Google Drive preview links, track client revisions and retainers, showcase work on a custom portfolio URL, and bill completed items in one click."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does CrestFlow include a freelancer portfolio website?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. CrestFlow Pro includes a public portfolio page at crestflow.space/portfolio/yourname with sample work galleries, client testimonials, a direct project inquiry form, and cookie-free visit tracking."
               }
             },
             {
@@ -250,7 +343,7 @@
               "name": "Does CrestFlow hold client payments or charge transaction fees?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "No. Unlike traditional freelance platforms that take 10% to 20% cut and hold payments for weeks, CrestFlow uses direct UPI QR codes. Payments go directly from the client's bank account to your UPI ID with 0% platform fee and immediate settlement."
+                "text": "No. Unlike freelance marketplaces that charge 10% to 20% fees and hold payouts, CrestFlow uses direct UPI QR codes so payments go straight from your client to your UPI ID with 0% commission."
               }
             }
           ]
@@ -259,17 +352,56 @@
     }
     </script>
   </head>
-  <body style="background-color:#0F0F0F;color:#F1F1F1;">
+  <body style="background-color:#FFFFFF;color:#111111;">
     <div id="root"></div>
+    <script>
+      (function () {
+        var recovered = false;
+        window.addEventListener('error', function (event) {
+          if (recovered) return;
+          var target = event && event.target;
+          if (!target || (target.tagName !== 'SCRIPT' && target.tagName !== 'LINK')) return;
+          var src = target.src || target.href || '';
+          if (src.indexOf('/assets/') === -1) return;
+          recovered = true;
+          try {
+            var now = Date.now();
+            var last = sessionStorage.getItem('cf_asset_recovery_ts');
+            if (last && now - parseInt(last, 10) < 15000) return;
+            sessionStorage.setItem('cf_asset_recovery_ts', String(now));
+          } catch (_) {}
+          var tasks = [];
+          try {
+            if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+              tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (r) { return r.unregister(); }));
+              }));
+            }
+            if (typeof caches !== 'undefined' && caches.keys) {
+              tasks.push(caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+              }));
+            }
+          } catch (_) {}
+          Promise.all(tasks).catch(function () {}).finally(function () {
+            var url = new URL(location.href);
+            url.searchParams.set('_cf_r', String(Date.now()));
+            location.replace(url.toString());
+          });
+        }, true);
+      })();
+    </script>
     <noscript>
       <div style="background: #0F0F0F; color: #F1F1F1; padding: 2rem; max-width: 720px; margin: 0 auto;">
-        <h1>CrestFlow — End-to-End CRM for Freelancers</h1>
-        <p>Manage clients, track deliverables, automate 6:00 AM invoice delivery, and accept direct zero-fee UPI payments. Please enable JavaScript to launch the CrestFlow workspace.</p>
-        <nav style="display: flex; gap: 1rem; margin-top: 1rem;">
+        <h1>CrestFlow — End-to-End CRM for Freelancers &amp; UPI Invoicing</h1>
+        <p>Manage freelance clients, track deliverables, issue GST-ready PDF invoices with zero-fee UPI QR codes, and publish your creator portfolio. Enable JavaScript to launch the CrestFlow workspace.</p>
+        <nav style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
+          <a href="/pricing" style="color: #F1F1F1;">Pricing</a>
+          <a href="/contact" style="color: #F1F1F1;">Contact Us</a>
           <a href="/privacy" style="color: #F1F1F1;">Privacy Policy</a>
           <a href="/terms" style="color: #F1F1F1;">Terms of Service</a>
           <a href="/refund" style="color: #F1F1F1;">Refund Policy</a>
-          <a href="/contact" style="color: #F1F1F1;">Contact Us</a>
+          <a href="/cookies" style="color: #F1F1F1;">Cookie Policy</a>
         </nav>
       </div>
     </noscript>

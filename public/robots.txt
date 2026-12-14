@@ -1,5 +1,5 @@
 # CrestFlow robots.txt
-# Controls search engine indexing for crestflow.space
+# Controls search engine and AI search crawler indexing for crestflow.space
 User-agent: *
 Allow: /
 Allow: /pricing
@@ -7,17 +7,25 @@ Allow: /contact
 Allow: /privacy
 Allow: /terms
 Allow: /refund
-Allow: /onboarding/
+Allow: /cookies
+Allow: /portfolio/
+Allow: /llms.txt
 
-# Disallow internal authenticated and admin interfaces from public crawl
+# Disallow private authenticated workspace, token-scoped invoices, and admin routes
 Disallow: /admin
 Disallow: /api/
+Disallow: /invoice/
 Disallow: /dashboard
 Disallow: /clients
 Disallow: /work
+Disallow: /work-log
 Disallow: /invoices
 Disallow: /reviews
 Disallow: /profile
+Disallow: /settings
 Disallow: /billing
+Disallow: /subscription
+Disallow: /login
+Disallow: /signup
 
 Sitemap: https://crestflow.space/sitemap.xml

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Search, Users, ClipboardList, FileText, ArrowRight } from 'lucide-react';
+import { Search, Users, ClipboardList, FileText, ArrowRight, Check } from 'lucide-react';
 import { Client, WorkItem, Invoice } from '../../types';
 import { formatInvoiceNumber } from '../../lib/invoiceUtils';
 import StatusBadge from '../StatusBadge';
@@ -162,7 +162,9 @@ export default function GlobalSearchDropdown({
                   <FileText size={12} strokeWidth={1.5} /> Invoices ({filteredInvoices.length})
                 </div>
                 <div className="mt-1 space-y-1">
-                  {filteredInvoices.map((inv) => (
+                  {filteredInvoices.map((inv) => {
+                    const isPaid = inv.status === 'Paid';
+                    return (
                     <button
                       key={inv.id}
                       type="button"
@@ -170,8 +172,15 @@ export default function GlobalSearchDropdown({
                       className="w-full text-left p-3 hover:bg-bg-surface rounded-lg transition-colors duration-150 flex items-center justify-between group cursor-pointer border-0 bg-transparent"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-bg-surface border border-border-default text-text-primary text-xs font-bold flex items-center justify-center shrink-0 tabular-figures">
-                          #{inv.id.substring(0, 4).toUpperCase()}
+                        <div
+                          className="w-9 h-9 rounded-lg bg-bg-surface border border-border-default text-text-primary text-xs font-bold flex items-center justify-center shrink-0 tabular-figures"
+                          title={isPaid ? 'Paid' : undefined}
+                        >
+                          {isPaid ? (
+                            <Check size={15} strokeWidth={2.4} aria-label="Paid" />
+                          ) : (
+                            `#${inv.id.substring(0, 4).toUpperCase()}`
+                          )}
                         </div>
                         <div>
                           <div className="font-semibold text-xs md:text-sm text-text-primary flex items-center gap-2">
@@ -183,8 +192,12 @@ export default function GlobalSearchDropdown({
                             <span>{new Date(inv.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                             <span>·</span>
                             <span className="font-bold text-text-primary">₹{inv.totalAmount.toLocaleString('en-IN')}</span>
-                            <span>·</span>
-                            <StatusBadge status={inv.status} />
+                            {!isPaid && (
+                              <>
+                                <span>·</span>
+                                <StatusBadge status={inv.status} />
+                              </>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -192,7 +205,8 @@ export default function GlobalSearchDropdown({
                         View Invoice <ArrowRight size={13} strokeWidth={1.5} />
                       </span>
                     </button>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

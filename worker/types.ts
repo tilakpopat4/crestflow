@@ -40,10 +40,15 @@ export interface KVNamespace {
   put: (key: string, value: string, options?: { expirationTtl?: number }) => Promise<void>;
 }
 
+export interface WorkersAiBinding {
+  run: (model: string, input: Record<string, unknown>) => Promise<unknown>;
+}
+
 export interface Env {
   ASSETS: {
     fetch: (request: Request) => Promise<Response>;
   };
+  AI?: WorkersAiBinding;
   VIDEOS_BUCKET?: R2Bucket;
   RATE_LIMIT_KV?: KVNamespace;
   RELEASES_KV?: KVNamespace;
@@ -64,6 +69,7 @@ export interface Env {
   FIREBASE_DATABASE_ID?: string;
   TRIAL_LEDGER_PEPPER?: string;
   TURNSTILE_SECRET_KEY?: string;
+  VITE_TURNSTILE_SITE_KEY?: string;
   CSP_REPORT_ONLY?: string;
 
   RESEND_API_KEY?: string;
@@ -81,6 +87,12 @@ export interface Env {
   GOOGLE_DRIVE_CLIENT_ID?: string;
   GOOGLE_DRIVE_CLIENT_SECRET?: string;
   GEMINI_API_KEY?: string;
+  NVIDIA_API_KEY?: string;
+  NVIDIA_MODEL?: string;
+  CLOUDFLARE_AI_LORA_ID?: string;
+  CLOUDFLARE_AI_LORA_BASE_MODEL?: string;
+  CLOUDFLARE_AI_LORA_RAW?: string;
+  CLOUDFLARE_AI_LORA_MAX_TOKENS?: string;
 }
 
 export interface ServiceAccountCredentials {

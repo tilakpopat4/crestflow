@@ -147,4 +147,33 @@ describe('Public Portfolio Security, Embed Allowlist, Contrast & XSS Suite', () 
       globalThis.fetch = origFetch;
     }
   });
+
+  it('8. Turnstile site key delivery, CSP connect-src, and widget lifecycle prevent invisible-check failures', () => {
+    const staticHandler = fs.readFileSync(path.join(process.cwd(), 'worker/staticHandler.ts'), 'utf8');
+    const connectSrcLine = staticHandler.split(/\r?\n/).find((l) => l.includes('connect-src')) || '';
+    assert.ok(connectSrcLine.includes('https://challenges.cloudflare.com'), 'CSP connect-src must allow Turnstile');
+
+    const publicPortfolio = fs.readFileSync(path.join(process.cwd(), 'worker/routes/publicPortfolio.ts'), 'utf8');
+    assert.ok(publicPortfolio.includes('turnstileSiteKey:'), 'GET /api/public/portfolio must return turnstileSiteKey');
+
+    const viteConfig = fs.readFileSync(path.join(process.cwd(), 'vite.config.ts'), 'utf8');
+    assert.ok(viteConfig.includes('VITE_TURNSTILE_SITE_KEY'), 'vite.config.ts must forward VITE_TURNSTILE_SITE_KEY');
+
+    const widget = fs.readFileSync(path.join(process.cwd(), 'src/components/ui/TurnstileWidget.tsx'), 'utf8');
+    assert.ok(widget.includes("'expired-callback'"));
+    assert.ok(widget.includes("'error-callback'"));
+    assert.ok(widget.includes('window.turnstile.remove'));
+    assert.ok(widget.includes('window.turnstile.reset'));
+    assert.ok(widget.split(/\r?\n/).length <= 300, 'TurnstileWidget.tsx must stay <= 300 lines');
+
+    for (const rel of [
+      'src/components/portfolio/PortfolioHireSection.tsx',
+      'src/components/ContactPage.tsx',
+      'src/components/PublicOnboardingForm.tsx',
+    ]) {
+      const src = fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+      assert.ok(src.includes('<TurnstileWidget'), `${rel} must use shared TurnstileWidget`);
+    }
+  });
 });
+

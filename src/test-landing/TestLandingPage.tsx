@@ -3,15 +3,17 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import './landing-styles.css';
-import crestflowLogoBlackUrl from './crestflow-logo-black.png';
+import Logo from '../components/Logo';
+import { MarkerHighlight } from '../components/ui/marker-highlight';
 import { BentoBubbles } from './BentoBubbles';
 import { FallingLetter } from './FallingLetter';
-import { HoverBorderGradient } from './HoverBorderGradient';
 import { IntroLoader, shouldShowIntro } from './IntroLoader';
 import { PricingSection, type PricingZoomPayload } from './PricingSection';
 import { PricingZoomModal } from './PricingZoomModal';
 import { StickyFooter, type FooterPublicRoute } from './StickyFooter';
 import { TrueFocus } from './TrueFocus';
+import { useTheme } from '../context/ThemeContext';
+import { registerScrollResetter, resetAllScrollPositions } from '../lib/scrollReset';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -42,16 +44,24 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
   const anchorORef = useRef<HTMLSpanElement>(null);
   const footerRef = useRef<HTMLElement>(null);
   const smootherRef = useRef<ScrollSmoother | null>(null);
+  const { setTheme } = useTheme();
   const [introBlocking, setIntroBlocking] = useState(() => shouldShowIntro());
+  const [introRevealing, setIntroRevealing] = useState(false);
   const [zoomPayload, setZoomPayload] = useState<PricingZoomPayload | null>(null);
-  const [footerHeight, setFooterHeight] = useState(430);
+  const [footerHeight, setFooterHeight] = useState(260);
+
+  // Landing page is strictly bright; keep global theme aligned so outgoing pages open bright too
+  useEffect(() => {
+    setTheme('light');
+  }, [setTheme]);
 
   const handleIntroPartStart = useCallback(() => {
-    setIntroBlocking(false);
+    setIntroBlocking((wasBlocking) => { if (wasBlocking) setIntroRevealing(true); return false; });
     ScrollTrigger.refresh();
   }, []);
 
   const handleIntroComplete = useCallback(() => {
+    setIntroRevealing(false);
     ScrollTrigger.refresh();
   }, []);
 
@@ -67,6 +77,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
 
   useLayoutEffect(() => {
     if (typeof window === 'undefined' || !wrapperRef.current || !pageRef.current) return;
+    resetAllScrollPositions();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
@@ -77,19 +88,21 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
         effects: true,
         smoothTouch: false,
         normalizeScroll: false,
+        autoResize: false,
       });
+      smootherRef.current.scrollTop(0);
 
       const sec2Steps = gsap.utils.toArray<HTMLElement>('.lt-sec2-reveal', pageRef.current);
       if (sec2Steps.length) {
         gsap.fromTo(
           sec2Steps,
-          { y: 18, opacity: 0 },
+          { y: 10, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.38,
-            stagger: 0.06,
-            ease: 'power3.out',
+            duration: 0.42,
+            stagger: 0.055,
+            ease: 'power2.out',
             clearProps: 'transform',
             scrollTrigger: {
               trigger: sec2Steps[0],
@@ -101,13 +114,20 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
       }
     }, wrapperRef);
 
+    const unregisterResetter = registerScrollResetter(() => {
+      smootherRef.current?.scrollTop(0);
+    });
+
     void document.fonts?.ready.then(() => {
       ScrollTrigger.refresh();
     });
 
     return () => {
+      unregisterResetter();
+      smootherRef.current?.scrollTop(0);
       smootherRef.current = null;
       ctx.revert();
+      resetAllScrollPositions();
     };
   }, []);
 
@@ -119,25 +139,29 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
   useEffect(() => {
     const el = footerRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
+    let rafId = 0;
     const sync = () => {
       const h = Math.ceil(el.getBoundingClientRect().height);
-      if (h > 0) {
-        setFooterHeight(h);
-        requestAnimationFrame(() => ScrollTrigger.refresh());
-      }
+      if (h > 0) { setFooterHeight((p) => (p === h ? p : h)); requestAnimationFrame(() => ScrollTrigger.refresh()); }
     };
     sync();
-    const ro = new ResizeObserver(sync);
+    const ro = new ResizeObserver(() => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => { rafId = 0; sync(); });
+    });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => { if (rafId) cancelAnimationFrame(rafId); ro.disconnect(); };
   }, []);
+
+  const heroStageClass = introBlocking
+    ? 'lt-hero-stage lt-hero-stage-waiting'
+    : introRevealing
+      ? 'lt-hero-stage lt-hero-stage-revealed'
+      : '';
 
   return (
     <div className="lt-landing-root">
-      <IntroLoader
-        onPartStart={handleIntroPartStart}
-        onComplete={handleIntroComplete}
-      />
+      <IntroLoader onPartStart={handleIntroPartStart} onComplete={handleIntroComplete} />
 
       <StickyFooter ref={footerRef} onScrollTop={handleScrollTop} onNavigate={onNavigate} />
 
@@ -153,28 +177,18 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
           ref={pageRef}
           className="lt-landing-page relative min-h-screen w-full text-[#111111] selection:bg-[#111111] selection:text-[#FFFFFF]"
         >
-          <div className="pointer-events-auto relative bg-[#FFFFFF] shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)]">
-      {/* Minimal top bar with dark CrestFlow mark pinned to the top-left corner */}
+          <div className={`pointer-events-auto relative bg-[#FFFFFF] shadow-[0_24px_48px_-12px_rgba(17,17,17,0.18)] ${heroStageClass}`.trim()}>
+      {/* Minimal top bar with static minimal drop-shadow CrestFlow logo pill pinned to the top-left corner */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[7.5rem]">
-        <div className="flex h-full w-full items-center px-3 sm:px-5">
-          <HoverBorderGradient
-            as="a"
+        <div className="flex h-full w-full items-center px-4 sm:px-6">
+          <a
             href="#top"
             onClick={handleScrollTop}
             aria-label="CrestFlow home"
-            containerClassName="pointer-events-auto rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
-            className="flex h-[4.25rem] w-[6.125rem] sm:h-[4.75rem] sm:w-[7.125rem] items-center justify-center bg-[#FFFFFF] px-5 py-3"
+            className="pointer-events-auto inline-flex h-[4.25rem] w-[6.125rem] sm:h-[4.75rem] sm:w-[7.125rem] items-center justify-center rounded-full bg-[#FFFFFF] px-5 py-3 text-[#111111] shadow-[0_1px_3px_rgba(17,17,17,0.08),0_6px_14px_-6px_rgba(17,17,17,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
           >
-            <img
-              src={crestflowLogoBlackUrl}
-              alt="CrestFlow"
-              width={155}
-              height={99}
-              loading="eager"
-              decoding="async"
-              className="h-9 sm:h-[2.625rem] w-auto object-contain select-none transition-transform duration-300 ease-out"
-            />
-          </HoverBorderGradient>
+            <Logo className="h-9 sm:h-[2.625rem] w-auto" />
+          </a>
         </div>
       </header>
 
@@ -188,7 +202,17 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
             {/* Left Hero Copy */}
             <div className="flex flex-col justify-center">
               <h1 className="lt-font-hero text-[2.75rem] leading-[1.08] tracking-[-0.02em] text-[#111111] sm:text-[3.5rem] lg:text-[4rem]">
-                <span className="block">Meet CrestFlow</span>
+                <span className="block" aria-label="Meet CrestFlow">
+                  Meet{' '}
+                  <MarkerHighlight
+                    highlight="CrestFlow"
+                    markerColor="#facc15"
+                    baseColor="#111111"
+                    highlightedTextColor="#111111"
+                    active={!introBlocking}
+                    delay={0.35}
+                  />
+                </span>
                 <span className="block">For those who</span>
                 <span className="block">strive for</span>
                 <span className="block">

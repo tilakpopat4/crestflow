@@ -1,0 +1,27 @@
+/* Minimal 2D SVG vector baseline styles for the four GSAP ScrollTrigger Bento illustrations. */
+
+.lt-art-clients svg,
+.lt-art-invoice svg,
+.lt-art-portfolio svg,
+.lt-art-integrations svg {
+  shape-rendering: geometricPrecision;
+}
+
+.lt-clients-avatar-top,
+.lt-clients-avatar-left,
+.lt-clients-list,
+.lt-clients-gear,
+.lt-clients-steam,
+.lt-clients-plant,
+.lt-inv-slip,
+.lt-inv-front,
+.lt-inv-back,
+.lt-port-sheet-mid,
+.lt-port-sheet-left,
+.lt-port-sheet-right,
+.lt-port-front,
+.lt-int-drive,
+.lt-int-whatsapp,
+.lt-int-gmail {
+  will-change: transform;
+}

@@ -59,7 +59,6 @@
 .cf-bubble-g2-dock {
   border: 0;
   border-radius: 9999px;
-  corner-shape: superellipse(1.5);
   background-color: var(--cf-dock-bg);
   color: var(--cf-dock-ink);
   box-shadow: var(--cf-dock-shadow);
@@ -76,13 +75,11 @@
 .cf-bubble-g2-pill {
   border: 0;
   border-radius: 9999px;
-  corner-shape: superellipse(1.5);
 }
 
 .cf-bubble-g2-float-item {
   border: 0;
   border-radius: 9999px;
-  corner-shape: superellipse(1.5);
   background-color: transparent;
   color: var(--cf-dock-ink);
   transition: background-color 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -95,7 +92,6 @@
 .cf-bubble-g2-hover {
   border: 0;
   border-radius: 9999px;
-  corner-shape: superellipse(1.5);
   background-color: var(--cf-dock-hover);
   will-change: transform, width, opacity;
 }
@@ -103,7 +99,6 @@
 .cf-bubble-g2-active {
   border: 0;
   border-radius: 9999px;
-  corner-shape: superellipse(1.5);
   background-color: var(--cf-dock-active-bg);
   color: var(--cf-dock-active-fg);
   box-shadow: var(--cf-dock-active-shadow);
@@ -117,7 +112,6 @@
 .cf-bubble-g2-chip {
   border: 0;
   border-radius: 9999px;
-  corner-shape: superellipse(1.5);
   background-color: var(--cf-dock-chip-bg);
   color: var(--cf-dock-ink);
 }
@@ -136,7 +130,6 @@
 .cf-bubble-g2-tip {
   border: 0;
   border-radius: 9999px;
-  corner-shape: superellipse(1.5);
   background-color: var(--cf-dock-active-bg);
   color: var(--cf-dock-active-fg);
   box-shadow: var(--cf-dock-active-shadow);

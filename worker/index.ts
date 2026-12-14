@@ -50,8 +50,9 @@ import { handleSaveGstProfile, handleIssueGstInvoice, handleCancelGstInvoice } f
 import { handleWindowsUpdateFeed } from './routes/windowsUpdates';
 import { handleLicenseRequest } from './routes/license';
 import { handleOnboardingChat } from './routes/onboardingChat';
+import { handleGuideChat } from './routes/guideChat';
 
-async function handleRequest(request: Request, env: Env): Promise<Response> {
+async function handleRequest(request: Request, env: Env, ctx?: { waitUntil?: (promise: Promise<unknown>) => void }): Promise<Response> {
   const url = new URL(request.url);
 
     if (request.method === 'OPTIONS') {
@@ -73,7 +74,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     }
 
     const baseUrl = env.BASE_URL || url.origin;
-    const seoResponse = handleSeoRoutes(url, baseUrl);
+    const seoResponse = await handleSeoRoutes(url, baseUrl, env);
     if (seoResponse) return seoResponse;
 
     if (!url.pathname.startsWith('/api/')) {
@@ -143,7 +144,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
         return await handleGetPublicProfile(request, env);
       }
 
-      const portfolioRes = await handlePortfolioRoutes(request, env, url);
+      const portfolioRes = await handlePortfolioRoutes(request, env, url, ctx);
       if (portfolioRes) return portfolioRes;
 
       // Server-Enforced Entitlement Gates for Portal, AI Summarizer, Invoice Send
@@ -257,6 +258,9 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       if (url.pathname === '/api/onboarding-chat' && request.method === 'POST') {
         return await handleOnboardingChat(request, env);
       }
+      if (url.pathname === '/api/chat' && request.method === 'POST') {
+        return await handleGuideChat(request, env);
+      }
 
       return jsonResponse({ error: 'Endpoint not found' }, 404, request, env);
     } catch (err: any) {
@@ -272,8 +276,8 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    return applySecurityHeaders(await handleRequest(request, env));
+  async fetch(request: Request, env: Env, ctx?: { waitUntil?: (promise: Promise<unknown>) => void }): Promise<Response> {
+    return applySecurityHeaders(await handleRequest(request, env, ctx));
   },
 
   async scheduled(controller: any, env: Env, ctx: any): Promise<void> {

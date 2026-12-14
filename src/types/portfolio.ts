@@ -91,6 +91,7 @@ export interface PublicPortfolioResponse {
   testimonials: PortfolioTestimonial[];
   acceptingRequests: boolean;
   expiryGraceActive?: boolean;
+  turnstileSiteKey?: string;
   firebaseProjectId?: string;
   firebaseDatabaseId?: string;
 }
@@ -99,4 +100,13 @@ export interface PortfolioWeeklyStatsBucket {
   weekKey: string;
   views: number;
   submissions: number;
+}
+
+export interface PortfolioStatsSummary {
+  buckets: PortfolioWeeklyStatsBucket[];
+  totalViews: number;
+  totalSubmissions: number;
+  thisWeekViews: number;
+  thisWeekSubmissions: number;
+  currentWeekKey: string;
 }

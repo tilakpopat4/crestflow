@@ -3,22 +3,22 @@ import { Skeleton } from './Skeleton';
 
 export const ReviewsSkeleton: React.FC = () => {
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 w-full min-w-0" aria-label="Loading reviews">
+    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 w-full min-w-0" aria-label="Loading reviews">
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-2">
           <Skeleton className="h-8 w-44" />
           <Skeleton className="h-4 w-64" />
         </div>
-        <Skeleton className="h-9 w-40" />
+        <Skeleton className="h-10 w-40" rounded="full" />
       </div>
 
       {/* Summary Stats Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="p-5 rounded-lg border border-border-default bg-bg-surface-raised space-y-2">
+          <div key={i} className="p-5 sm:p-6 rounded-[24px] bg-bg-surface space-y-2.5">
             <Skeleton className="h-3 w-28" />
-            <Skeleton className="h-7 w-20" />
+            <Skeleton className="h-8 w-20" />
             <Skeleton className="h-2.5 w-32" />
           </div>
         ))}
@@ -27,7 +27,7 @@ export const ReviewsSkeleton: React.FC = () => {
       {/* Reviews Cards List */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="p-5 rounded-lg border border-border-default bg-bg-surface-raised space-y-3.5">
+          <div key={i} className="p-5 sm:p-6 rounded-[24px] bg-bg-surface space-y-3.5">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <Skeleton className="h-10 w-10" rounded="full" />
@@ -43,9 +43,9 @@ export const ReviewsSkeleton: React.FC = () => {
               <Skeleton className="h-3.5 w-5/6" />
               <Skeleton className="h-3.5 w-2/3" />
             </div>
-            <div className="flex items-center justify-between pt-2 border-t border-border-default">
+            <div className="flex items-center justify-between pt-2">
               <Skeleton className="h-2.5 w-24" />
-              <Skeleton className="h-5 w-16" rounded="sm" />
+              <Skeleton className="h-6 w-16" rounded="full" />
             </div>
           </div>
         ))}

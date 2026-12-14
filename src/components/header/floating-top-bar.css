@@ -1,8 +1,7 @@
 /* Floating G2 Top Controls (Logo, Expandable Search, Streak Badge, Notification Bell, Issue Invoice) */
 .cf-top-logo-pill {
   border: 0;
-  border-radius: 24px;
-  corner-shape: superellipse(1.5);
+  border-radius: 9999px;
   background: #ffffff;
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
@@ -21,7 +20,6 @@
 .cf-top-bubble {
   border: 0;
   border-radius: 9999px;
-  corner-shape: superellipse(1.5);
   background: var(--cf-dock-bg, rgba(255, 255, 255, 0.94));
   color: var(--cf-dock-ink, #111111);
   box-shadow: var(
@@ -50,7 +48,6 @@
 .cf-top-issue-pill {
   border: 0;
   border-radius: 9999px;
-  corner-shape: superellipse(1.5);
   background: #111111;
   color: #ffffff;
   box-shadow:

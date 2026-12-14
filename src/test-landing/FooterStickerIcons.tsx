@@ -85,7 +85,7 @@ const STICKERS: readonly StickerItem[] = [
   {
     id: 'x',
     label: 'X / Twitter',
-    href: 'https://x.com',
+    href: 'https://x.com/crestflowspace',
     external: true,
     tiltDeg: -4,
     shiftY: 1,

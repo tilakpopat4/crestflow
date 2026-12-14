@@ -16,7 +16,7 @@ import { EMAIL_REGEX } from './emailSchedule';
 import { enqueueEmailJob } from '../emailQueue';
 import { dispatchEmailJob } from '../emailDispatcher';
 import { SupportedEventType } from '../emailTemplates';
-import { incrementPortfolioStat } from './publicPortfolio';
+import { schedulePortfolioStatIncrement, WorkerExecutionContext } from './portfolioStats';
 
 const rateMap = new Map<string, { count: number; resetAt: number }>();
 
@@ -35,14 +35,18 @@ function checkRateLimit(ip: string, handle: string): boolean {
 
 async function verifyTurnstile(secret: string | undefined, token: string, ip: string): Promise<boolean> {
   if (!secret) return true; // Local dev without TURNSTILE_SECRET_KEY configured
-  if (!token) return false;
+  const cleanToken = token.trim();
+  if (!cleanToken) return false;
   try {
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+      body: new URLSearchParams({ secret, response: cleanToken, remoteip: ip }),
     });
-    const data = (await res.json()) as { success?: boolean };
+    const data = (await res.json()) as { success?: boolean; 'error-codes'?: string[] };
+    if (data.success !== true) {
+      console.warn('[PortfolioSubmit] Turnstile verification failed:', data['error-codes'] || ['unknown']);
+    }
     return data.success === true;
   } catch {
     return false;
@@ -53,7 +57,12 @@ async function verifyTurnstile(secret: string | undefined, token: string, ip: st
  * POST /api/public/portfolio/:username/submit
  * Signed-out client intake endpoint protected by Turnstile, honeypot, rate limiting, and strict sanitization.
  */
-export async function handlePublicPortfolioSubmit(request: Request, env: Env, rawUsername: string): Promise<Response> {
+export async function handlePublicPortfolioSubmit(
+  request: Request,
+  env: Env,
+  rawUsername: string,
+  ctx?: WorkerExecutionContext,
+): Promise<Response> {
   const check = validatePortfolioUsername(rawUsername);
   if (!check.valid) {
     return jsonResponse({ error: 'Portfolio not found' }, 404, request, env);
@@ -77,7 +86,8 @@ export async function handlePublicPortfolioSubmit(request: Request, env: Env, ra
     return jsonResponse({ success: true, requestId: 'accepted' }, 200, request, env);
   }
 
-  const turnstileOk = await verifyTurnstile(env.TURNSTILE_SECRET_KEY, String(body.turnstileToken || ''), ip);
+  const turnstileToken = typeof body.turnstileToken === 'string' ? body.turnstileToken.trim() : '';
+  const turnstileOk = await verifyTurnstile(env.TURNSTILE_SECRET_KEY, turnstileToken, ip);
   if (!turnstileOk) {
     return jsonResponse({ error: 'Verification failed. Please complete the human check.' }, 400, request, env);
   }
@@ -160,7 +170,7 @@ export async function handlePublicPortfolioSubmit(request: Request, env: Env, ra
   });
   if (!createRes.ok) return jsonResponse({ error: 'Failed to save request.' }, 500, request, env);
 
-  void incrementPortfolioStat(creds, token, targetUid, 'submissions', databaseId);
+  await schedulePortfolioStatIncrement(ctx, creds, token, targetUid, 'submissions', databaseId);
 
   // Non-blocking email notification using existing email service
   try {

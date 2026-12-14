@@ -1,97 +1,117 @@
-import React from 'react';
-import { formatCurrency } from './chartUtils';
-import './dashboard-hero-kpi.css';
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { CorbelCount } from "./CorbelCount";
+import type { RevenueSeriesMode } from "./CorbelRevenueTooltip";
+import { formatCurrency } from "./chartUtils";
+
+const EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 interface RevenueChartHeaderProps {
-  chartId: string;
-  overallChange: number;
-  comparisonLabel: string;
-  totalNow: number;
-  totalPrev: number;
-  shown: { now: boolean; prev: boolean };
-  toggle: (key: 'now' | 'prev') => void;
+  title?: string;
+  eyebrow?: string;
+  totalAmount: number;
+  sinceLabel: string;
+  series: RevenueSeriesMode;
   hasPrevYearData: boolean;
-  monthsCount?: number;
-  startMonthLabel?: string;
+  onSeriesChange: (series: RevenueSeriesMode) => void;
 }
 
-export const RevenueChartHeader: React.FC<RevenueChartHeaderProps> = ({
-  chartId,
-  overallChange,
-  comparisonLabel,
-  totalNow,
-  totalPrev,
-  shown,
-  toggle,
+/**
+ * Header for Corbel-styled Revenue chart:
+ * DM Serif Display heading, Inter eyebrow, Allo live odometer figure,
+ * and sliding pill segmented toggle for Paid / Invoiced (/ Prev Year).
+ */
+export function RevenueChartHeader({
+  title = "Net Revenue (INR)",
+  eyebrow = "Monthly Earnings Trend",
+  totalAmount,
+  sinceLabel,
+  series,
   hasPrevYearData,
-  monthsCount = 12,
-  startMonthLabel,
-}) => {
-  const periodLabel =
-    monthsCount === 12
-      ? 'Last 12 months'
-      : startMonthLabel
-        ? `Since ${startMonthLabel}`
-        : `Last ${monthsCount} months`;
+  onSeriesChange,
+}: RevenueChartHeaderProps) {
+  const reduce = useReducedMotion();
 
-  const seriesButtonLabel =
-    monthsCount === 12 ? 'Last 12m' : `Last ${monthsCount}m`;
+  const items: { id: RevenueSeriesMode; label: string }[] = [
+    { id: "now", label: "Paid" },
+    { id: "invoiced", label: "Invoiced" },
+    ...(hasPrevYearData ? [{ id: "prev" as const, label: "Last Year" }] : []),
+  ];
 
-  let headline = '';
-  if (totalNow === 0 && totalPrev === 0) {
-    headline = 'No revenue yet';
-  } else if (totalPrev === 0) {
-    headline = formatCurrency(totalNow);
-  } else if (totalNow === 0) {
-    headline = `₹0 / ${formatCurrency(totalPrev)}`;
-  } else if (overallChange === 0) {
-    headline = `${formatCurrency(totalNow)} / ${formatCurrency(totalPrev)} (100%)`;
-  } else {
-    headline = `${formatCurrency(totalNow)} / ${formatCurrency(totalPrev)} (${overallChange > 0 ? '+' : ''}${overallChange.toFixed(0)}%)`;
-  }
+  const activeIdx = Math.max(
+    0,
+    items.findIndex((item) => item.id === series)
+  );
+
+  const handleSegmentKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const nextIdx =
+      (activeIdx + (e.key === "ArrowRight" ? 1 : items.length - 1)) % items.length;
+    const next = items[nextIdx];
+    if (!next) return;
+    onSeriesChange(next.id);
+    const buttons = e.currentTarget.querySelectorAll("button");
+    buttons[nextIdx]?.focus();
+  };
 
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 mb-7">
-      <div className="max-w-xl min-w-0">
-        <span className="cf-dash-hero-sub block text-[11px] font-semibold uppercase tracking-[0.12em] text-text-secondary mb-1">
-          Monthly Earnings Trend
-        </span>
-        <h3
-          id={`chart-title-${chartId}`}
-          className="cf-dash-hero-title text-xl sm:text-2xl font-normal tracking-[-0.015em] text-text-primary leading-tight"
-        >
-          Net Revenue (INR)
-        </h3>
-        <p className="cf-dash-allo-inside mt-1.5 text-sm text-text-secondary tabular-figures">
-          <span className="font-medium text-text-primary">{headline}</span> · {periodLabel}
-          {totalPrev > 0 ? ` · vs ${comparisonLabel}` : ''}
+    <header className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 shrink-0">
+      <div className="min-w-0">
+        <p className="cf-dash-allo-sub text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+          {eyebrow}
         </p>
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="cf-dash-allo-heading text-[24px] text-[#111111] sm:text-[28px]">
+            {title}
+          </h2>
+          <span className="cf-dash-allo-inside text-[13.5px] font-medium text-zinc-500">
+            <strong className="cf-dash-allo-num font-semibold text-[#111111]">
+              <CorbelCount value={totalAmount} format={formatCurrency} duration={0.9} />
+            </strong>
+            <span className="mx-1.5 text-zinc-300">·</span>
+            <span className="cf-dash-hero-sub text-[12.5px]">{sinceLabel}</span>
+          </span>
+        </div>
       </div>
 
-      {/* Distinct Series Legend Toggles (Paid vs Invoiced/Prev) */}
-      <div role="group" aria-label="Series shown" className="cf-dash-seg-group inline-flex flex-wrap items-center gap-1">
-        <button
-          type="button"
-          aria-pressed={shown.now}
-          onClick={() => toggle('now')}
-          className="cf-dash-seg-pill cf-dash-seg-pill-now cf-dash-allo-inside inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs font-medium whitespace-nowrap aria-[pressed=false]:line-through"
+      <div
+        role="tablist"
+        aria-label="Revenue series view"
+        onKeyDown={handleSegmentKey}
+        className="cf-cb-seg cf-dash-allo-inside ml-auto"
+      >
+        <span
+          className="pointer-events-none absolute inset-y-[3px] left-[3px]"
+          style={{ width: `calc((100% - 6px) / ${items.length})` }}
+          aria-hidden="true"
         >
-          <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-current" />
-          <span>Paid · {seriesButtonLabel}</span>
-        </button>
+          <motion.span
+            className="cf-cb-seg-pill"
+            initial={false}
+            animate={{ x: `${activeIdx * 100}%` }}
+            transition={reduce ? { duration: 0 } : { duration: 0.45, ease: EXPO }}
+          />
+        </span>
 
-        <button
-          type="button"
-          aria-pressed={shown.prev}
-          onClick={() => toggle('prev')}
-          className="cf-dash-seg-pill cf-dash-seg-pill-prev cf-dash-allo-inside inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs font-medium whitespace-nowrap aria-[pressed=false]:line-through"
-        >
-          <span aria-hidden="true" className="cf-dash-hatch h-2.5 w-2.5 shrink-0 rounded-[3px]" />
-          <span>{hasPrevYearData ? 'Year before' : 'Invoiced'}</span>
-        </button>
+        {items.map((item) => {
+          const isActive = item.id === series;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
+              data-active={isActive}
+              onClick={() => onSeriesChange(item.id)}
+              className="cf-cb-seg-btn"
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </div>
-    </div>
+    </header>
   );
-};
-
-export default RevenueChartHeader;
+}

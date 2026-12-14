@@ -18,15 +18,14 @@ const env =
 export const firebaseConfig: FirebaseOptions = {
   apiKey: env.VITE_FIREBASE_API_KEY || 'AIzaSyBEN7rH5LuqXPeLlwhE9IoKHMXVpaCUmUE',
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || 'crestflow-92e2b.firebaseapp.com',
+  databaseURL:
+    env.VITE_FIREBASE_DATABASE_URL ||
+    'https://crestflow-92e2b-default-rtdb.asia-southeast1.firebasedatabase.app',
   projectId: env.VITE_FIREBASE_PROJECT_ID || 'crestflow-92e2b',
   storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || 'crestflow-92e2b.firebasestorage.app',
   messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '917602376159',
-  appId: env.VITE_FIREBASE_APP_ID || '1:917602376159:web:9154bba8235630ff798c6a',
-  measurementId:
-    env.VITE_FIREBASE_MEASUREMENT_ID ||
-    (env.VITE_FIREBASE_PROJECT_ID && env.VITE_FIREBASE_PROJECT_ID !== 'crestflow-92e2b'
-      ? undefined
-      : 'G-DXNXYY8WTX'),
+  appId: env.VITE_FIREBASE_APP_ID || '1:917602376159:web:a6db28783255e486798c6a',
+  measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || undefined,
 };
 
 export const firebaseProjectId = String(firebaseConfig.projectId || 'crestflow-92e2b').trim();

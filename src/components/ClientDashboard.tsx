@@ -76,7 +76,7 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
   } = useClientDashboard(client, user);
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 text-text-primary w-full min-w-0">
+    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 text-text-primary w-full min-w-0">
       {/* Top Action Bar with Back button and Quick Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full min-w-0">
         <Button variant="secondary" size="sm" onClick={onBack} className="gap-1.5 w-fit">

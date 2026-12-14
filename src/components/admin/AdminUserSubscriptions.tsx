@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { db, auth } from '../../firebase';
-import { collection, onSnapshot, doc, setDoc, deleteDoc } from 'firebase/firestore';
-import { Search, RefreshCw, Users } from 'lucide-react';
+import { collection, onSnapshot } from 'firebase/firestore';
+import { Search, RefreshCw, Users, AlertCircle, CheckCircle2 } from 'lucide-react';
 import UserSubscriptionRow, { ProfileRowData } from './UserSubscriptionRow';
 import AdminUserHistoryModal from './AdminUserHistoryModal';
 import AdminSyncAuthModal from './AdminSyncAuthModal';
@@ -37,7 +37,7 @@ export default function AdminUserSubscriptions({
   const [blockedList, setBlockedList] = useState<BlockedItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [actionLoading, setActionLoading] = useState<string | null>(null);
-  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
   const [selectedUserForHistory, setSelectedUserForHistory] = useState<AdminUserUnified | null>(null);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
 
@@ -69,24 +69,27 @@ export default function AdminUserSubscriptions({
         const res = await fetch('/api/admin/grant-subscription', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify(grantLifetime ? { userId, plan: 'lifetime' } : { userId, days: 30 }),
+          body: JSON.stringify(
+            grantLifetime ? { userId, lifetime: true, plan: 'lifetime' } : { userId, days: 30 },
+          ),
         });
-        const data = await safeReadJson<{ error?: string }>(res);
-        if (res.ok && data) apiSucceeded = true;
+        const data = await safeReadJson<{ error?: string; plan?: string }>(res);
+        if (res.ok && data && (!grantLifetime || data.plan === 'lifetime')) apiSucceeded = true;
       } catch {
         // Fallback to direct Firestore entitlement write
       }
       if (!apiSucceeded) {
         await executeAdminEntitlementGrant(userId, userName || userId, grantLifetime);
       }
-      setActionNotice(
-        grantLifetime
+      setActionNotice({
+        tone: 'success',
+        text: grantLifetime
           ? `Granted Lifetime Pro access to ${userName || userId}.`
           : `Granted 30 days of Pro access to ${userName || userId}.`,
-      );
+      });
       onRefresh();
     } catch (err: any) {
-      setActionNotice(`Error granting subscription: ${err?.message || err}`);
+      setActionNotice({ tone: 'error', text: `Error granting subscription: ${err?.message || err}` });
     } finally {
       setActionLoading(null);
     }
@@ -113,10 +116,10 @@ export default function AdminUserSubscriptions({
       if (!apiSucceeded) {
         await executeAdminEntitlementRevoke(userId, userName || userId);
       }
-      setActionNotice(`Revoked subscription access for ${userName || userId}.`);
+      setActionNotice({ tone: 'success', text: `Revoked subscription access for ${userName || userId}.` });
       onRefresh();
     } catch (err: any) {
-      setActionNotice(`Error revoking access: ${err?.message || err}`);
+      setActionNotice({ tone: 'error', text: `Error revoking access: ${err?.message || err}` });
     } finally {
       setActionLoading(null);
     }
@@ -128,10 +131,15 @@ export default function AdminUserSubscriptions({
     try {
       const targetUser = users.find((u) => u.id === userId);
       await executeToggleBlockUser(userId, targetUser?.email || userId, !currentlyBlocked);
-      setActionNotice(currentlyBlocked ? `Unblocked ${targetUser?.email || userId}.` : `Blocked ${targetUser?.email || userId}.`);
+      setActionNotice({
+        tone: 'success',
+        text: currentlyBlocked
+          ? `Unblocked ${targetUser?.email || userId}.`
+          : `Blocked ${targetUser?.email || userId}.`,
+      });
       onRefresh();
     } catch (err: any) {
-      setActionNotice(`Error updating block status: ${err?.message || err}`);
+      setActionNotice({ tone: 'error', text: `Error updating block status: ${err?.message || err}` });
     } finally {
       setActionLoading(null);
     }
@@ -193,8 +201,20 @@ export default function AdminUserSubscriptions({
         </div>
 
         {actionNotice && (
-          <div role="status" className="px-5 py-3 border-b border-border-default bg-bg-surface-raised text-xs font-medium text-text-primary flex items-center justify-between gap-2">
-            <span>{actionNotice}</span>
+          <div
+            role={actionNotice.tone === 'error' ? 'alert' : 'status'}
+            className={`px-5 py-3 border-b border-border-default bg-bg-surface-raised text-xs font-medium flex items-center justify-between gap-2 ${
+              actionNotice.tone === 'error' ? 'text-[#F0607A]' : 'text-text-primary'
+            }`}
+          >
+            <span className="inline-flex items-center gap-2">
+              {actionNotice.tone === 'error' ? (
+                <AlertCircle className="w-4 h-4 text-[#F0607A] shrink-0" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 text-[#2DD4A0] shrink-0" />
+              )}
+              <span>{actionNotice.text}</span>
+            </span>
             <button type="button" onClick={() => setActionNotice(null)} className="text-text-secondary hover:text-text-primary bg-transparent border-0 cursor-pointer text-xs font-semibold">Dismiss</button>
           </div>
         )}

@@ -19,3 +19,17 @@ scripts/out/
 .wrangler/
 bun.lock
 bun.lockb
+
+# Local AI/IDE agent tooling, knowledge graph cache, and e2e output artifacts
+graphify-out/
+.agents/
+.cursor/
+.claude/
+.codex/
+.github/agents/
+.github/hooks/
+.github/skills/
+.testmuai/
+.impeccable
+.impeccable.md
+tests/e2e/output-*/

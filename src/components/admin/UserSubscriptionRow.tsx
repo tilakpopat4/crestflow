@@ -90,8 +90,8 @@ export default function UserSubscriptionRow({
             <span>Blocked</span>
           </div>
         ) : isLifetime ? (
-          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-text-primary">
-            <span className="w-2 h-2 rounded-full bg-bg-surface-raised" />
+          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-[#FFC145]">
+            <span className="w-2 h-2 rounded-full bg-[#FFC145]" />
             <span>Lifetime Pro</span>
           </div>
         ) : isSubActive ? (
@@ -107,7 +107,7 @@ export default function UserSubscriptionRow({
         )}
       </td>
       <td className="p-4 text-text-secondary text-xs font-medium">
-        {expiryDate ? expiryDate.toLocaleDateString() : '—'}
+        {isLifetime ? 'Lifetime' : expiryDate ? expiryDate.toLocaleDateString() : '—'}
       </td>
       <td className="p-4 text-right">
         <div className="inline-flex items-center gap-1.5">
@@ -134,7 +134,7 @@ export default function UserSubscriptionRow({
             <button
               onClick={() => onGrantDays(profile.id, profile.name, true)}
               disabled={isProcessing}
-              className="bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary border border-border-default font-semibold text-xs px-2.5 py-1.5 rounded-lg transition-colors duration-120 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg inline-flex items-center gap-1 cursor-pointer"
+              className="bg-bg-surface-raised hover:bg-border-default text-text-primary border border-border-default font-semibold text-xs px-2.5 py-1.5 rounded-lg transition-colors duration-120 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg inline-flex items-center gap-1 cursor-pointer"
               title="Grant Lifetime Pro access"
             >
               <span>Lifetime</span>

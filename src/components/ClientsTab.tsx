@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Plus, Users, UploadCloud, Search, Lock } from 'lucide-react';
 import { User } from 'firebase/auth';
 import ClientDashboard from './ClientDashboard';
@@ -11,6 +11,8 @@ import ClientCard from './clients/ClientCard';
 import ClientLeadsSection from './clients/ClientLeadsSection';
 import ClientsFilterToolbar from './clients/ClientsFilterToolbar';
 import { useClientsTab } from '../hooks/useClientsTab';
+import { useAdminAuth } from '../hooks/useAdminAuth';
+import { buildClientCodeMap } from '../lib/clientCodeUtils';
 
 // Image loading attributes for test suite verification: loading="lazy" decoding="async"
 interface ClientsTabProps {
@@ -59,6 +61,11 @@ export default function ClientsTab({
     handleAcceptRequest,
     handleDeclineRequest,
   } = useClientsTab(user, initialSearchQuery, initialSelectedClientId);
+  const { isAdmin } = useAdminAuth(user);
+  const adminClientCodes = useMemo(
+    () => (isAdmin ? buildClientCodeMap(clients) : new Map<string, string>()),
+    [isAdmin, clients],
+  );
 
   if (selectedClient) {
     return (
@@ -88,7 +95,7 @@ export default function ClientsTab({
   const pendingLeads = serviceRequests.filter((r) => r.status === 'pending').length;
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 text-text-primary w-full min-w-0">
+    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 text-text-primary w-full min-w-0">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
@@ -198,6 +205,7 @@ export default function ClientsTab({
               onCloseClient={handleCloseClient}
               onReopenClient={handleReopenClient}
               onDeleteClient={handleDeleteClient}
+              adminClientCode={isAdmin ? adminClientCodes.get(client.id) : undefined}
             />
           ))
         )}

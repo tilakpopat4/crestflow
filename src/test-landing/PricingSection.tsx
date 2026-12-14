@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion, useReducedMotion, type Transition } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { ALL_DISPLAY_PLANS, type PlanPricing } from '../shared/pricing';
+import { PlanPriceLockup } from '../components/subscription/PlanPriceLockup';
 import {
   SquishyBgBlocks,
   SquishyBgCircles,
@@ -92,7 +93,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
       id="pricing"
       ref={sectionRef}
       aria-label="Pricing plans"
-      className="mx-auto w-full max-w-[76.25rem] bg-[#FFFFFF] px-6 pt-6 pb-20 sm:px-10 sm:pt-10 sm:pb-24"
+      className="mx-auto w-full max-w-[76.25rem] bg-[#FFFFFF] px-6 pt-6 pb-12 sm:px-10 sm:pt-10 sm:pb-16"
     >
       {/* 4 side-by-side pricing cards sharing identical height & shape */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -192,9 +193,14 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
                     transition={CARD_SPRING}
                     className="mt-6 origin-top-left"
                   >
-                    <div className="lt-font-number text-[2.875rem]">
-                      ₹{plan.price}/
-                    </div>
+                    <PlanPriceLockup
+                      price={plan.price}
+                      originalPrice={plan.originalPrice}
+                      discountQualifier={plan.discountQualifier}
+                      highlight={isDark}
+                      isDark={isDark}
+                      size="card"
+                    />
                     <div className="lt-font-other mt-1 text-[1.9375rem]">
                       {plan.interval}
                     </div>

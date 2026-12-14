@@ -1,0 +1,648 @@
+{
+  "Global Navigation & Header": {
+    "buttons": [
+      "Dashboard",
+      "Clients",
+      "Work Log",
+      "Invoices",
+      "Reviews",
+      "Portfolio",
+      "Open account menu",
+      "Profile & Settings",
+      "Install App",
+      "Sign Out",
+      "Minimize dock",
+      "Show navigation dock",
+      "Open Profile Settings",
+      "Clear search",
+      "+ Start Date",
+      "+ Date",
+      "Edit Date",
+      "View Celebration Card",
+      "Dismiss install prompt",
+      "Not Now"
+    ],
+    "tabs": [
+      "Dashboard",
+      "Clients",
+      "Work Log",
+      "Invoices",
+      "Reviews",
+      "Portfolio",
+      "All",
+      "Work Logs"
+    ],
+    "fields": [
+      "Search clients, work items, video links, invoices..."
+    ],
+    "statuses": [
+      "PRO",
+      "days worked",
+      "Real-time results",
+      "Freelancing Journey",
+      "Install CrestFlow App"
+    ],
+    "messages": [
+      "No matching records found",
+      "Try a client name, project description, reel title, or invoice ID."
+    ],
+    "empty_states": [
+      "No matching records found"
+    ],
+    "source": "src/components/Sidebar.tsx:55-110, src/components/GlobalHeader.tsx:93-190, src/components/ui/bubble-dock-profile.tsx:48-162, src/components/header/GlobalSearchDropdown.tsx:44-76, src/components/header/JourneyStatusPopover.tsx:38-138"
+  },
+  "Sign In & Sign Up": {
+    "buttons": [
+      "Continue with Google",
+      "Connecting...",
+      "Sign In",
+      "Sign Up"
+    ],
+    "tabs": [
+      "Sign In",
+      "Sign Up"
+    ],
+    "fields": [
+      "Full Name",
+      "Email",
+      "Password"
+    ],
+    "statuses": [
+      "Create Your Workspace",
+      "Welcome Back"
+    ],
+    "messages": [
+      "7-day free trial, no card needed, no automatic charge.",
+      "Sign in to access your clients, work items, and invoices.",
+      "Please enter your name.",
+      "Please enter your email address.",
+      "Please enter your password.",
+      "Password must be at least 6 characters.",
+      "Failed to create account.",
+      "Failed to sign in."
+    ],
+    "empty_states": [],
+    "source": "src/components/auth/SignInCard.tsx:65-177"
+  },
+  "Workspace Setup Wizard": {
+    "buttons": [
+      "Back",
+      "Continue",
+      "Open Dashboard",
+      "Create First Invoice",
+      "Saving...",
+      "Sign out",
+      "Video Editor",
+      "UI/UX Designer",
+      "Web Developer",
+      "Graphic Designer",
+      "Content Writer",
+      "Consultant",
+      "Photographer",
+      "Freelancer"
+    ],
+    "tabs": [],
+    "fields": [
+      "Full name *",
+      "e.g. Aarav Mehta",
+      "Primary service / role *",
+      "e.g. Video Editor",
+      "Phone number (optional)",
+      "e.g. +91 98765 43210",
+      "Client or brand name",
+      "e.g. Studio Craft Media",
+      "Client email",
+      "billing@client.com",
+      "Default rate (INR)",
+      "UPI ID / VPA",
+      "e.g. yourname@okicici"
+    ],
+    "statuses": [
+      "Set up your creator identity",
+      "Add your first client",
+      "Add UPI ID for instant invoices"
+    ],
+    "messages": [
+      "Name and specialty are required to set up your profile.",
+      "Please enter a valid UPI ID (e.g. yourname@okicici) or clear it for now.",
+      "Failed to save workspace setup. Please try again.",
+      "Name and role are required.",
+      "Takes under 30 seconds"
+    ],
+    "empty_states": [],
+    "source": "src/components/onboarding/UserOnboardingModal.tsx:20-285"
+  },
+  "Dashboard": {
+    "buttons": [
+      "Migrate",
+      "Export CSV",
+      "Import",
+      "Issue Invoice",
+      "Notes",
+      "AI Summarizer",
+      "Milestones",
+      "Add Client"
+    ],
+    "tabs": [
+      "Notes",
+      "AI Summarizer",
+      "Milestones"
+    ],
+    "fields": [],
+    "statuses": [
+      "Sample data",
+      "Earned / Month",
+      "Total Due",
+      "Overdue",
+      "Issued",
+      "Settled revenue",
+      "Active clients",
+      "Pending",
+      "Cleared",
+      "Past due date",
+      "On time",
+      "Follow up",
+      "Healthy",
+      "This month",
+      " -> ",
+      "1. Basic Identity & Portfolio URL",
+      "2. Availability & Bio",
+      "3. Skills, Highlights & Services",
+      "4. Sample Works & Visibility",
+      "About",
+      "Activate plan to change handle",
+      "Activating your plan...",
+      "Append to end",
+      "Billing & Membership",
+      "Billing mode",
+      "CGST",
+      "Completed",
+      "Confirm Account Deletion",
+      "Confirm your UPI payment",
+      "Copy or rotate client payment link",
+      "Current Plan",
+      "Deleting account...",
+      "Failed to send via Gmail:",
+      "IGST",
+      "Invoice",
+      "Invoice link unavailable",
+      "Pay directly via UPI",
+      "Portfolio URL",
+      "Prefix to beginning",
+      "Replace completely",
+      "Revoke public invoice link",
+      "SGST",
+      "Taxable value",
+      "Total",
+      "Trial Progress",
+      "Valid until",
+      "Workspace Tools"
+    ],
+    "messages": [
+      "Settled earnings, active receivables, and invoices issued this month.",
+      "Are you sure you want to delete this invoice record?"
+    ],
+    "empty_states": [],
+    "source": "src/components/DashboardTab.tsx:138-218, src/components/dashboard/DashboardOverviewHero.tsx:82-138, src/components/dashboard/DashboardKpiGrid.tsx:44-79"
+  },
+  "Clients": {
+    "buttons": [
+      "Import CSV",
+      "Add New Client",
+      "Add First Client",
+      "Reset Filters",
+      "Reactivate",
+      "All Clients",
+      "Payment Due",
+      "Up to Date",
+      "Closed",
+      "View Client",
+      "Back",
+      "Request Review",
+      "Link Copied!",
+      "Click to upload CSV",
+      "Close import modal",
+      "Add or edit sub-clients for this client"
+    ],
+    "tabs": [
+      "All Clients",
+      "Payment Due",
+      "Up to Date",
+      "Closed",
+      "Work Logs",
+      "Invoices",
+      "Rates & Info"
+    ],
+    "fields": [
+      "Search clients by name, sub-client, or email...",
+      "Client Name *",
+      "e.g. Acme Media Studio",
+      "Phone Number *",
+      "+91 98765 43210",
+      "Email Address (Optional)",
+      "client@example.com",
+      "Instagram (Optional)",
+      "@username or link",
+      "Acquisition Source",
+      "e.g. LinkedIn, Referral",
+      "Work Experience (Optional)",
+      "e.g. 6 months, 20+ videos",
+      "Last Payment Received Date *",
+      "Fixed Monthly Retainer",
+      "Default Rate per Reel"
+    ],
+    "statuses": [
+      "Sample data",
+      "Edit Client Profile",
+      "Add New Client Profile",
+      "This client is closed",
+      "Validating & importing file..."
+    ],
+    "messages": [
+      "Click any client profile to view their individual dashboard, work logs, and payment cycle.",
+      "CSV file exceeds the 5 MB upload limit.",
+      "No importable client, work log, or invoice rows were found in this CSV.",
+      "Please select a valid .csv file."
+    ],
+    "empty_states": [
+      "No clients added yet",
+      "No matching clients found"
+    ],
+    "source": "src/components/ClientsTab.tsx:95-185, src/components/clients/ClientsFilterToolbar.tsx:34-83, src/components/ClientFormModal.tsx:73-173, src/components/CsvImportModal.tsx:1-80, src/components/ClientDashboard.tsx:1-120"
+  },
+  "Work Log": {
+    "buttons": [
+      "Oldest",
+      "Newest",
+      "Hide Closed",
+      "Drive Upload",
+      "Log Work",
+      "Upload to Drive",
+      "Cancel",
+      "Edit",
+      "Delete",
+      "Deselect all",
+      "Add First Client",
+      "Log First Work Item",
+      "Clear existing links",
+      "Set link URL"
+    ],
+    "tabs": [],
+    "fields": [
+      "Search...",
+      "Client",
+      "Select client",
+      "Sub-Client",
+      "Date",
+      "Description",
+      "Deliverable name",
+      "Link",
+      "Drive, YouTube, or Instagram URL",
+      "Qty",
+      "Rate",
+      "Target Client",
+      "-- Choose Client --",
+      "Update Rate (₹)",
+      "Update Date Completed",
+      "Update Quantity",
+      "Update Description",
+      "Update Video / Deliverable Link",
+      "Change Client / Sub-Client"
+    ],
+    "statuses": [
+      "Sample data",
+      "Edit Entry",
+      "Log Work",
+      "Included in retainer",
+      "Uninvoiced",
+      "Invoiced",
+      "Automatic Invoice Sync Active:"
+    ],
+    "messages": [
+      "Client deliverables.",
+      "Please choose at least one file to upload.",
+      "Saves to dedicated \"Work Logs\" folder automatically",
+      "Check at least one field toggle above to enable bulk saving"
+    ],
+    "empty_states": [
+      "Add a client first",
+      "No work logged yet",
+      "No matching work"
+    ],
+    "source": "src/components/WorkLogTab.tsx:80-150, src/components/work-log/WorkLogToolbar.tsx:41-118, src/components/work-log/WorkLogFormCard.tsx:37-180, src/components/work-log/WorkLogEmptyState.tsx:1-60, src/components/BulkEditWorkModal.tsx:1-120, src/components/GoogleDriveUploadModal.tsx:1-100"
+  },
+  "Invoices": {
+    "buttons": [
+      "Deliverables",
+      "Retainer",
+      "Configure UPI ID",
+      "Cancel",
+      "Download PDF",
+      "Send via Gmail",
+      "Confirm claim",
+      "Copy Text",
+      "Mail App",
+      "Confirm Paid",
+      "Update Date",
+      "Mark as Pending (Unpaid)",
+      "Export GSTR-1 CSV",
+      "Pay with UPI app",
+      "Copy UPI ID"
+    ],
+    "tabs": [
+      "Deliverables",
+      "Retainer"
+    ],
+    "fields": [
+      "Client",
+      "Select client",
+      "From",
+      "To",
+      "Discount",
+      "Extra Cost",
+      "UPI ID",
+      "username@bank",
+      "Search invoices...",
+      "Subject",
+      "Message Body",
+      "Payment Received On",
+      "Financial year",
+      "Month filter",
+      "All months",
+      "Your name (optional)",
+      "UPI UTR / transaction ID (optional)",
+      "Note for freelancer (optional)"
+    ],
+    "statuses": [
+      "New Invoice",
+      "Edit Invoice",
+      "Paid",
+      "Pending",
+      "Generating...",
+      "Sending...",
+      "PDF Ready",
+      "Sample data",
+      "Actions",
+      "CDNR",
+      "EXP-WOPAY",
+      "Payment Date"
+    ],
+    "messages": [
+      "Create invoices and track payments.",
+      "Email with invoice PDF attachment successfully sent via Gmail!",
+      "Client notified payment. Click to confirm Paid.",
+      "GST summary & GSTR-1 export",
+      "CrestFlow does not file GST returns. Share this CSV with your CA.",
+      "CrestFlow does not file GST returns. B2CL threshold (₹2,50,000) and HSN/SAC splits should be verified with your CA.",
+      "This invoice link is incomplete or invalid.",
+      "This invoice link is unavailable or has been revoked.",
+      "This invoice cannot be printed because the creator's UPI ID is not configured yet.",
+      "Payment claim recorded.",
+      "UPI ID is not configured. Please configure your UPI ID in Settings first before printing or downloading invoices."
+    ],
+    "empty_states": [
+      "No invoices yet.",
+      "No matching invoices."
+    ],
+    "source": "src/components/InvoiceTab.tsx:154-162, src/components/invoice/InvoiceFormCard.tsx:89-160, src/components/invoice/InvoiceTable.tsx:88-180, src/components/invoice/InvoiceEmailModal.tsx:1-130, src/components/PaymentDateModal.tsx:62-114, src/components/gst/GstReportsPage.tsx:212-221, src/components/invoice/PublicInvoicePage.tsx:54-136, src/components/invoice/PublicInvoicePaymentBox.tsx:1-100"
+  },
+  "Reviews": {
+    "buttons": [
+      "Copy",
+      "Copied",
+      "Email",
+      "Clear",
+      "All",
+      "Reactivate to respond"
+    ],
+    "tabs": [
+      "All"
+    ],
+    "fields": [
+      "Client",
+      "Select client",
+      "Search reviews..."
+    ],
+    "statuses": [
+      "Client Reviews",
+      "Request Review",
+      "Sample data"
+    ],
+    "messages": [
+      "Client feedback and ratings.",
+      "Select a client to share link",
+      "Invalid review link. Missing freelancer ID.",
+      "You cannot review your own creator profile.",
+      "You must sign in with Google to leave a review.",
+      "Failed to sign in with Google. Please try again."
+    ],
+    "empty_states": [],
+    "source": "src/components/ReviewsTab.tsx:104-134, src/components/reviews/ReviewRequestCard.tsx:34-90, src/components/reviews/ReviewsToolbar.tsx:30-55, src/components/ClientFeedbackForm.tsx:62-118"
+  },
+  "Portfolio": {
+    "buttons": [
+      "Get Started",
+      "Back",
+      "Next",
+      "Cancel",
+      "Edit Details",
+      "Open Preview",
+      "Open Live"
+    ],
+    "tabs": [
+      "Portfolio",
+      "Requests"
+    ],
+    "fields": [
+      "Display Name *",
+      "Role / Job Title",
+      "Hero Headline (max 80 chars)",
+      "Availability",
+      "Reply Time",
+      "Location (optional)",
+      "Primary CTA Label",
+      "Short Bio",
+      "Tools & Skills (comma-separated)",
+      "Highlights (one per line)",
+      "Services (creates tabs for your sample works)",
+      "Service name (e.g. Reels Editing)",
+      "Starting ₹ (optional)",
+      "Search requests...",
+      "Your name *",
+      "Email *",
+      "WhatsApp / Phone (optional)",
+      "Project type",
+      "Budget range",
+      "Timeline",
+      "Project description *",
+      "Reference links (optional, https://)",
+      "within 24 hours"
+    ],
+    "statuses": [
+      "Make Your Own Portfolio",
+      "Portfolio Details",
+      "Open for new projects",
+      "Limited availability",
+      "Not taking new clients",
+      "Not accepting new requests right now"
+    ],
+    "messages": [
+      "Confirm a lowercase letters-and-numbers username below to activate your /portfolio/<username> link.",
+      "Cover image must be an allowlisted HTTPS image host.",
+      "No views recorded yet this week."
+    ],
+    "empty_states": [
+      "No skills listed.",
+      "No services listed.",
+      "No sample works added yet."
+    ],
+    "source": "src/components/portfolio/PortfolioEditorPage.tsx:114-160, src/components/portfolio/PortfolioSetupWizard.tsx:1-290, src/components/portfolio/PortfolioDetailsSummary.tsx:1-200, src/components/portfolio/PortfolioRequestsPanel.tsx:1-80, src/components/portfolio/PortfolioSharePanel.tsx:1-80, src/components/portfolio/PortfolioHireSection.tsx:1-120"
+  },
+  "Profile & Settings": {
+    "buttons": [
+      "Discard",
+      "Save changes",
+      "Saving...",
+      "Clear API Key",
+      "Hide Key",
+      "Reveal Key",
+      "Delete Account",
+      "Permanently Delete Account",
+      "Close confirmation dialog",
+      "Google AI Studio"
+    ],
+    "tabs": [
+      "Public Profile",
+      "Invoicing & Payouts",
+      "Delete Account",
+      "AI & Automations",
+      "Plan & Billing"
+    ],
+    "fields": [
+      "Full name",
+      "Job title",
+      "UPI ID / VPA",
+      "e.g. yourname@okicici",
+      "Phone number",
+      "Default invoice item",
+      "e.g. Video Editing Services",
+      "Gemini AI API Key (Optional)",
+      "AI Work Summarizer Key (AIza...)",
+      "27AAPFU0939F1ZV",
+      "DELETE"
+    ],
+    "statuses": [
+      "Public profile",
+      "Invoicing & payouts",
+      "AI & automation",
+      "Membership & plan",
+      "Delete account",
+      "Saved",
+      "Saved just now",
+      "Unsaved changes",
+      "You have unsaved changes",
+      "Up to date",
+      "All changes up to date",
+      "Key configured",
+      "Required for invoices",
+      "Optional",
+      "Unregistered (no GST charged)",
+      "Regular GSTIN (Tax Invoice — CGST/SGST or IGST)",
+      "Composition Scheme (Bill of Supply — 0% tax, intra-state only)",
+      "Trial active",
+      "Grace period",
+      "Lifetime",
+      "Cancels at period end",
+      "Active",
+      "Exploring sample data",
+      "Expired"
+    ],
+    "messages": [
+      "Handle must be 3–30 letters, numbers, hyphens, or underscores (no reserved words).",
+      "UPI ID is required to generate invoices (e.g. yourname@okicici).",
+      "AI preferences saved.",
+      "Profile changes saved.",
+      "GST registration settings verified and saved.",
+      "GSTIN must be 15 characters (e.g. 27AAPFU0939F1ZV).",
+      "Please confirm the GST registration change acknowledgement before saving.",
+      "This action is permanent and cannot be undone.",
+      "All of your clients, deliverables, invoices, notes, reviews, public portfolio, and account credentials will be permanently removed."
+    ],
+    "empty_states": [],
+    "source": "src/components/ProfilePage.tsx:132-154, src/components/profile/ProfileNavSidebar.tsx:26-33, src/components/profile/ProfilePublicSection.tsx:83-139, src/components/profile/ProfileInvoicingSection.tsx:43-140, src/components/profile/ProfileGstSection.tsx:88-115, src/components/profile/ProfilePreferencesCard.tsx:43-147, src/components/profile/ProfileSubscriptionSection.tsx:66-135, src/components/profile/ProfileDangerSection.tsx:82-153"
+  },
+  "Plan & Billing": {
+    "buttons": [
+      "Start 7-day free trial",
+      "Start Free Trial",
+      "View plans",
+      "Update payment",
+      "Export CSV",
+      "Reactivate",
+      "Reactivate Pro",
+      "Refresh status",
+      "Close upgrade sheet"
+    ],
+    "tabs": [
+      "Trial",
+      "Monthly",
+      "Quarterly",
+      "Yearly"
+    ],
+    "fields": [],
+    "statuses": [
+      "7-Day Free Trial",
+      "Pro Monthly",
+      "Pro Quarterly",
+      "Pro Yearly",
+      "CrestFlow Pro",
+      "CrestFlow Pro (7-Day Free Trial)",
+      "CrestFlow Pro (Lifetime)",
+      "No Active Paid Plan",
+      "Exploring sample data",
+      "Active · Lifetime",
+      "Active · Ends Period End",
+      "Active",
+      "Suspended",
+      "Expired",
+      "Best value"
+    ],
+    "messages": [
+      "7-day free trial started. Create your first invoice to begin.",
+      "7-day free trial activated. Let us set up your first invoice.",
+      "7-day free trial activated.",
+      "CrestFlow Pro activated.",
+      "Plan status refreshed.",
+      "You already have an active paid plan. Mid-period switching is disabled in this release.",
+      "This account is suspended. Your existing data remains readable and exportable anytime.",
+      "Payment is due on this account. Complete checkout below to unlock your workspace."
+    ],
+    "empty_states": [],
+    "source": "src/shared/pricing.ts:43-114, src/components/subscription/MembershipBanner.tsx:48-192, src/components/subscription/BillingPage.tsx:105-192, src/components/access/UpgradeSheet.tsx:64-198, src/components/access/TrialProgressCard.tsx:33-78, src/components/subscription/MonochromeComparePlans.tsx:1-120"
+  },
+  "CrestFlow Guide Chatbot": {
+    "buttons": [
+      "Start a new conversation",
+      "Close CrestFlow Guide",
+      "Close Guide",
+      "Send message",
+      "Dismiss guide tip",
+      "Retry"
+    ],
+    "tabs": [],
+    "fields": [
+      "Ask how CrestFlow works..."
+    ],
+    "statuses": [
+      "CrestFlow Guide",
+      "Step-by-step help for new users",
+      "Quick Questions",
+      "Writing guide response..."
+    ],
+    "messages": [
+      "New to CrestFlow? Ask the guide how to set up clients, invoices, or your portfolio."
+    ],
+    "empty_states": [],
+    "source": "src/components/chat/OnboardingChatWidget.tsx:84-168, src/components/chat/OnboardingChatMessages.tsx:1-80"
+  }
+}

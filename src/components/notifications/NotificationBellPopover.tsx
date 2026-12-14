@@ -1,11 +1,17 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Bell, X, Send, Mail, Copy, Check } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Bell, Check } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { Client, Invoice, WorkItem } from '../../types';
-import { getPaymentStatusInfo, calculateClientFinancials, generateWhatsAppReminder, generateEmailReminder } from '../../lib/paymentUtils';
+import { getPaymentStatusInfo, calculateClientFinancials } from '../../lib/paymentUtils';
 import { useAccess } from '../../hooks/useAccess';
-import { buildTrialEndingCycleKey, formatTrialExpiryLabel, isTrialEndingWithinOneDay } from '../../lib/trialReminder';
+import {
+  buildTrialEndingCycleKey,
+  formatTrialExpiryLabel,
+  isTrialEndingWithinOneDay,
+} from '../../lib/trialReminder';
 import TrialEndingNotificationItem from './TrialEndingNotificationItem';
+import PaymentNotificationItem from './PaymentNotificationItem';
 
 export interface NotificationBellPopoverProps {
   user: User | null;
@@ -23,6 +29,27 @@ interface ActivePaymentNotification {
   financials: ReturnType<typeof calculateClientFinancials>;
 }
 
+function readStoredSet(key: string): Set<string> {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function writeStoredSet(key: string, value: Set<string>): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(Array.from(value)));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+/**
+ * Minimal Linear/Stripe-inspired notification inbox popover anchored to the
+ * top-right bell control with smooth micro-scale open/close and row dismiss motion.
+ */
 export default function NotificationBellPopover({
   user,
   clients,
@@ -32,49 +59,36 @@ export default function NotificationBellPopover({
   onNavigateToPricing,
 }: NotificationBellPopoverProps) {
   const access = useAccess();
+  const reducedMotion = Boolean(useReducedMotion());
+  const uid = user?.uid || 'guest';
+  const dismissedStorageKey = `crestflow_dismissed_notifs_${uid}`;
+  const seenStorageKey = `crestflow_seen_notifs_${uid}`;
+
   const [isOpen, setIsOpen] = useState(false);
-  const [dismissedKeys, setDismissedKeys] = useState<Set<string>>(() => {
-    try {
-      const raw = localStorage.getItem(`crestflow_dismissed_notifs_${user?.uid || 'guest'}`);
-      return raw ? new Set(JSON.parse(raw)) : new Set();
-    } catch { return new Set(); }
-  });
-
-  const [seenKeys, setSeenKeys] = useState<Set<string>>(() => {
-    try {
-      const raw = localStorage.getItem(`crestflow_seen_notifs_${user?.uid || 'guest'}`);
-      return raw ? new Set(JSON.parse(raw)) : new Set();
-    } catch { return new Set(); }
-  });
-
+  const [dismissedKeys, setDismissedKeys] = useState<Set<string>>(() => readStoredSet(dismissedStorageKey));
+  const [seenKeys, setSeenKeys] = useState<Set<string>>(() => readStoredSet(seenStorageKey));
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [mobileTop, setMobileTop] = useState<number>(64);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Sync state if user changes
   useEffect(() => {
-    try {
-      const dismissedRaw = localStorage.getItem(`crestflow_dismissed_notifs_${user?.uid || 'guest'}`);
-      setDismissedKeys(dismissedRaw ? new Set(JSON.parse(dismissedRaw)) : new Set());
-      const seenRaw = localStorage.getItem(`crestflow_seen_notifs_${user?.uid || 'guest'}`);
-      setSeenKeys(seenRaw ? new Set(JSON.parse(seenRaw)) : new Set());
-    } catch { /* ignore */ }
-  }, [user?.uid]);
+    setDismissedKeys(readStoredSet(dismissedStorageKey));
+    setSeenKeys(readStoredSet(seenStorageKey));
+  }, [dismissedStorageKey, seenStorageKey]);
 
-  // Position popover cleanly on mobile below header
   useEffect(() => {
     if (isOpen && containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      setMobileTop(Math.round(rect.bottom + 8));
+      setMobileTop(Math.round(containerRef.current.getBoundingClientRect().bottom + 8));
     }
   }, [isOpen]);
 
-  // Close on outside click or escape
   useEffect(() => {
     const handlePointerDown = (e: MouseEvent | TouchEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) setIsOpen(false);
     };
-    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false); };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
 
     document.addEventListener('mousedown', handlePointerDown);
     document.addEventListener('touchstart', handlePointerDown);
@@ -86,20 +100,17 @@ export default function NotificationBellPopover({
     };
   }, []);
 
-  // Compute active payment notifications for current cycle
   const activeNotifications: ActivePaymentNotification[] = useMemo(() => {
     const list: ActivePaymentNotification[] = [];
-
     clients.forEach((client) => {
       if (client.isClosed) return;
-
       const statusInfo = getPaymentStatusInfo(client, invoices, workItems);
-      const isDueOrOverdue = statusInfo.code === 'DUE_TODAY' ||
+      const isDueOrOverdue =
+        statusInfo.code === 'DUE_TODAY' ||
         statusInfo.code === 'OVERDUE' ||
         statusInfo.code === 'OVERDUE_2_DAYS' ||
         statusInfo.daysRemaining <= 0 ||
         statusInfo.isNotificationRequired;
-
       if (!isDueOrOverdue) return;
 
       const cycleKey = `due_${client.id}_${statusInfo.nextDueDate}`;
@@ -109,10 +120,9 @@ export default function NotificationBellPopover({
         client,
         cycleKey,
         statusInfo,
-        financials: calculateClientFinancials(client.id, invoices, workItems)
+        financials: calculateClientFinancials(client.id, invoices, workItems),
       });
     });
-
     return list;
   }, [clients, invoices, workItems, dismissedKeys]);
 
@@ -124,44 +134,36 @@ export default function NotificationBellPopover({
 
   const totalNotificationCount = activeNotifications.length + (trialEndingCycleKey ? 1 : 0);
 
-  // Unread badge: count items that haven't been opened yet
   const hasUnread = useMemo(() => {
     const trialUnread = Boolean(trialEndingCycleKey && !seenKeys.has(trialEndingCycleKey));
     return trialUnread || activeNotifications.some((n) => !seenKeys.has(n.cycleKey));
   }, [activeNotifications, seenKeys, trialEndingCycleKey]);
 
-  // When dropdown opens, mark all visible notifications as seen
   const handleToggle = () => {
     const nextState = !isOpen;
     setIsOpen(nextState);
-
     if (nextState && totalNotificationCount > 0) {
       const updatedSeen = new Set(seenKeys);
       if (trialEndingCycleKey) updatedSeen.add(trialEndingCycleKey);
       activeNotifications.forEach((n) => updatedSeen.add(n.cycleKey));
       setSeenKeys(updatedSeen);
-      try {
-        localStorage.setItem(`crestflow_seen_notifs_${user?.uid || 'guest'}`, JSON.stringify(Array.from(updatedSeen)));
-      } catch { /* ignore */ }
+      writeStoredSet(seenStorageKey, updatedSeen);
     }
   };
 
-  const saveDismissed = (updated: Set<string>) => {
-    setDismissedKeys(updated);
-    try {
-      localStorage.setItem(`crestflow_dismissed_notifs_${user?.uid || 'guest'}`, JSON.stringify(Array.from(updated)));
-    } catch { /* ignore */ }
-  };
-
   const handleDismiss = (cycleKey: string) => {
-    saveDismissed(new Set(dismissedKeys).add(cycleKey));
+    const updated = new Set(dismissedKeys);
+    updated.add(cycleKey);
+    setDismissedKeys(updated);
+    writeStoredSet(dismissedStorageKey, updated);
   };
 
   const handleClearAll = () => {
     const updated = new Set(dismissedKeys);
     if (trialEndingCycleKey) updated.add(trialEndingCycleKey);
     activeNotifications.forEach((n) => updated.add(n.cycleKey));
-    saveDismissed(updated);
+    setDismissedKeys(updated);
+    writeStoredSet(dismissedStorageKey, updated);
   };
 
   const handleCopyEmail = (cycleKey: string, subject: string, body: string) => {
@@ -175,122 +177,120 @@ export default function NotificationBellPopover({
       <button
         type="button"
         onClick={handleToggle}
-        title="Payment Notifications"
-        aria-label="Payment Notifications"
-        className={`cf-top-bubble relative flex h-11 w-11 items-center justify-center transition-transform duration-200 hover:-translate-y-0.5 hover:scale-[1.04] active:scale-95 cursor-pointer ${isOpen ? 'text-text-primary' : 'text-pill-inactive-fg hover:text-text-primary'}`}
+        title="Notifications"
+        aria-label="Notifications"
+        aria-expanded={isOpen}
+        aria-haspopup="dialog"
+        className={`cf-top-bubble relative flex h-11 w-11 items-center justify-center transition-transform duration-200 hover:-translate-y-0.5 hover:scale-[1.04] active:scale-95 cursor-pointer ${
+          isOpen ? 'text-text-primary' : 'text-pill-inactive-fg hover:text-text-primary'
+        }`}
       >
-        <Bell size={18} strokeWidth={1.5} />
+        <Bell size={18} strokeWidth={1.6} />
         {hasUnread && (
-          <span className="w-2 h-2 rounded-full bg-btn-critical-bg-critical absolute top-1.5 right-1.5" aria-label="Unread notifications" />
+          <span
+            className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-btn-critical-bg ring-2 ring-bg-app"
+            aria-label="Unread notifications"
+          />
         )}
       </button>
 
-      {isOpen && (
-        <div
-          style={{ top: typeof window !== 'undefined' && window.innerWidth < 640 ? `${mobileTop}px` : undefined }}
-          className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 sm:top-full mt-0 sm:mt-2 w-auto sm:w-96 max-w-sm sm:max-w-none mx-auto sm:mx-0 bg-bg-surface-raised border border-border-default rounded-lg p-4 z-50 text-text-primary"
-        >
-          <div className="flex items-center justify-between pb-3 border-b border-border-default">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-sm text-text-primary">Notifications</span>
-              {totalNotificationCount > 0 && <span className="text-xs text-text-secondary">({totalNotificationCount})</span>}
-            </div>
-            {totalNotificationCount > 0 && (
-              <button type="button" onClick={handleClearAll} className="text-xs text-text-secondary hover:text-text-primary transition-colors duration-150 cursor-pointer border-0 bg-transparent">
-                Clear all
-              </button>
-            )}
-          </div>
-
-          <div className="max-h-80 overflow-y-auto divide-y divide-border-default">
-            {trialEndingCycleKey && (
-              <TrialEndingNotificationItem
-                badgeLabel={formatTrialExpiryLabel(access.validUntil)}
-                validUntil={access.validUntil}
-                onViewPlans={() => {
-                  setIsOpen(false);
-                  if (onNavigateToPricing) onNavigateToPricing();
-                  else access.openUpgradeSheet({ action: 'upgrade' });
-                }}
-                onDismiss={() => handleDismiss(trialEndingCycleKey)}
-              />
-            )}
-            {totalNotificationCount === 0 ? (
-              <div className="py-6 text-center text-text-secondary">
-                <p className="text-xs font-medium text-text-secondary">No new notifications</p>
-                <p className="text-xs text-text-secondary mt-1">Trial alerts and payment reminders will appear here.</p>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            role="dialog"
+            aria-label="Notifications"
+            style={{ top: typeof window !== 'undefined' && window.innerWidth < 640 ? `${mobileTop}px` : undefined }}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -6 }}
+            animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+            exit={
+              reducedMotion
+                ? { opacity: 0, transition: { duration: 0.01 } }
+                : { opacity: 0, scale: 0.97, y: -4, transition: { duration: 0.13, ease: [0.4, 0, 1, 1] } }
+            }
+            transition={{ duration: reducedMotion ? 0.01 : 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 sm:top-full mt-0 sm:mt-2.5 w-auto sm:w-[380px] max-w-sm sm:max-w-none mx-auto sm:mx-0 origin-top-right overflow-hidden rounded-2xl border border-border-default bg-bg-app text-text-primary shadow-[0_16px_40px_-12px_rgba(17,17,17,0.14),0_2px_8px_-2px_rgba(17,17,17,0.06)] z-50"
+          >
+            <div className="flex items-center justify-between border-b border-border-default px-4 py-3">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[13px] font-semibold tracking-[-0.01em] text-text-primary">Notifications</span>
+                {totalNotificationCount > 0 && (
+                  <>
+                    <span aria-hidden="true" className="text-xs text-border-default">/</span>
+                    <span className="text-xs font-medium text-text-secondary tabular-figures">{totalNotificationCount}</span>
+                  </>
+                )}
               </div>
-            ) : (
-              activeNotifications.map(({ client, cycleKey, statusInfo, financials }) => {
-                const emailData = generateEmailReminder(client, statusInfo);
-                const isOverdue = statusInfo.code === 'OVERDUE' || statusInfo.code === 'OVERDUE_2_DAYS';
-                const isEmailEnabled = client.emailRemindersEnabled !== false;
 
-                return (
-                  <div key={cycleKey} className="py-3 first:pt-3 last:pb-1 space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <button
-                            type="button"
-                            onClick={() => { setIsOpen(false); if (onNavigateToClients) onNavigateToClients(); }}
-                            className="font-semibold text-xs text-text-primary hover:underline text-left truncate cursor-pointer border-0 bg-transparent p-0"
-                            title="View in Clients directory"
-                          >
-                            {client.name}
-                          </button>
-                          <span className={isOverdue || statusInfo.code === 'DUE_TODAY'
-                            ? 'px-2 py-0.5 rounded-full bg-badge-overdue-bg text-badge-overdue-fg text-[15px] font-bold'
-                            : 'text-xs font-medium text-text-secondary'}>
-                            {statusInfo.label}
-                          </span>
-                        </div>
+              {totalNotificationCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearAll}
+                  className="border-0 bg-transparent p-0 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary cursor-pointer"
+                >
+                  Clear all
+                </button>
+              )}
+            </div>
 
-                        <div className="text-xs text-text-secondary flex items-center gap-2 mt-0.5 tabular-figures">
-                          <span>Due: <strong className="text-text-primary">{new Date(statusInfo.nextDueDate).toLocaleDateString('en-IN')}</strong></span>
-                          {financials.totalPendingAmount > 0 && (
-                            <span>Pending: <strong className="text-text-primary">₹{financials.totalPendingAmount.toLocaleString('en-IN')}</strong></span>
-                          )}
-                        </div>
-                      </div>
+            <div className="max-h-80 overflow-y-auto">
+              <AnimatePresence initial={false} mode="popLayout">
+                {trialEndingCycleKey && (
+                  <TrialEndingNotificationItem
+                    key={trialEndingCycleKey}
+                    badgeLabel={formatTrialExpiryLabel(access.validUntil)}
+                    validUntil={access.validUntil}
+                    reducedMotion={reducedMotion}
+                    onViewPlans={() => {
+                      setIsOpen(false);
+                      if (onNavigateToPricing) onNavigateToPricing();
+                      else access.openUpgradeSheet({ action: 'upgrade' });
+                    }}
+                    onDismiss={() => handleDismiss(trialEndingCycleKey)}
+                  />
+                )}
 
-                      <button
-                        type="button" onClick={() => handleDismiss(cycleKey)} title="Dismiss notification" aria-label="Dismiss notification"
-                        className="p-1 text-pill-inactive-fg hover:text-pill-hover-fg rounded-md transition-colors duration-150 cursor-pointer shrink-0 border-0 bg-transparent"
-                      >
-                        <X size={14} strokeWidth={1.5} />
-                      </button>
-                    </div>
+                {activeNotifications.map(({ client, cycleKey, statusInfo, financials }) => (
+                  <PaymentNotificationItem
+                    key={cycleKey}
+                    client={client}
+                    cycleKey={cycleKey}
+                    statusInfo={statusInfo}
+                    financials={financials}
+                    isCopied={copiedKey === cycleKey}
+                    reducedMotion={reducedMotion}
+                    onSelectClient={() => {
+                      setIsOpen(false);
+                      if (onNavigateToClients) onNavigateToClients();
+                    }}
+                    onDismiss={handleDismiss}
+                    onCopyEmail={handleCopyEmail}
+                  />
+                ))}
+              </AnimatePresence>
 
-                    <div className="flex items-center gap-1.5 pt-0.5">
-                      <a
-                        href={generateWhatsAppReminder(client, statusInfo)} target="_blank" rel="noopener noreferrer" title="Send WhatsApp Reminder"
-                        className="inline-flex items-center gap-1 px-[11px] py-[5px] bg-bg-surface hover:bg-btn-secondary-hover border-0 text-btn-secondary-fg rounded-lg text-xs font-medium no-underline transition-colors duration-150"
-                      >
-                        <Send size={12} strokeWidth={1.5} /> WhatsApp
-                      </a>
-                      {isEmailEnabled && (
-                        <a
-                          href={emailData.mailtoLink} title="Draft Email Reminder"
-                          className="p-[7px] bg-bg-surface hover:bg-btn-secondary-hover border-0 text-btn-secondary-fg rounded-lg text-xs no-underline transition-colors duration-150"
-                        >
-                          <Mail size={12} strokeWidth={1.5} />
-                        </a>
-                      )}
-                      <button
-                        type="button" onClick={() => handleCopyEmail(cycleKey, emailData.subject, emailData.body)} title="Copy Email Template"
-                        className="p-[7px] bg-bg-surface hover:bg-btn-secondary-hover border-0 text-btn-secondary-fg rounded-lg text-xs transition-colors duration-150 cursor-pointer"
-                      >
-                        {copiedKey === cycleKey ? <Check size={12} strokeWidth={1.5} /> : <Copy size={12} strokeWidth={1.5} />}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </div>
-      )}
+              {totalNotificationCount === 0 && (
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: reducedMotion ? 0.01 : 0.16 }}
+                  className="flex flex-col items-center justify-center px-6 py-10 text-center"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl border border-border-default bg-bg-surface text-text-secondary"
+                  >
+                    <Check size={16} strokeWidth={1.75} />
+                  </span>
+                  <p className="text-[13px] font-medium text-text-primary">You&apos;re all caught up</p>
+                  <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+                    Payment reminders and trial alerts will appear here.
+                  </p>
+                </motion.div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

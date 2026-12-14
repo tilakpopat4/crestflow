@@ -1,0 +1,25 @@
+# CrestFlow
+
+> CrestFlow (https://crestflow.space) is an end-to-end CRM, deliverable workspace, creator portfolio builder, and GST-ready + zero-fee direct UPI QR invoicing platform for independent freelancers, video editors, designers, and solo creative studios. Built by Tilak Popat Films in India.
+
+## Key Capabilities
+- **Freelancer CRM**: Track client retainers, sub-clients, billing cycles, revenue analytics, and approval history.
+- **Deliverable Work Log & Google Drive Integration**: Log videos, edits, and deliverables with optional Google Drive uploads (`drive.file` scope only for CrestFlow-created files).
+- **GST & Zero-Fee Direct UPI QR Invoicing**: Generate print-ready PDF invoices with GSTIN/HSN/SAC/CGST/SGST/IGST support and embedded dynamic UPI QR codes (GPay, PhonePe, Paytm, BHIM) with 0% platform commission.
+- **Optional Gmail Invoice Delivery**: Compose and send PDF invoices and payment reminders directly from the freelancer's own Gmail account (`gmail.send` and `gmail.compose` strictly on user action).
+- **Creator Portfolio & Client Intake**: Publish a custom portfolio page (`https://crestflow.space/portfolio/<username>`) with work samples, verified client testimonials, inquiry form, and cookie-free visit analytics.
+
+## Pricing
+- **7-Day Free Trial**: ₹0, no card required, no automatic charge.
+- **CrestFlow Pro Monthly**: ₹79 for the 1st month (regular ₹109/month, 28% OFF intro).
+- **CrestFlow Pro Quarterly**: ₹299/quarter (~₹100/month, save ₹28 vs ₹327).
+- **CrestFlow Pro Yearly**: ₹1,109/year (~₹92/month, best value — save ₹199 vs ₹1,308).
+
+## Public Pages
+- [Home](https://crestflow.space/): Overview of CrestFlow freelancer CRM, deliverable tracking, and direct UPI invoicing.
+- [Pricing](https://crestflow.space/pricing): Transparent zero-commission pricing plans and 7-day free trial details.
+- [Contact & Support](https://crestflow.space/contact): Support and grievance contact details (`support.crestflow@gmail.com`).
+- [Privacy Policy](https://crestflow.space/privacy): Data protection and Google API Services User Data Policy (Limited Use) compliance.
+- [Terms of Service](https://crestflow.space/terms): Usage guidelines and subscription policies.
+- [Cancellation & Refund Policy](https://crestflow.space/refund): Subscription cancellation and refund policy.
+- [Cookie Policy](https://crestflow.space/cookies): Essential session storage and cookie disclosure.

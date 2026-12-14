@@ -104,17 +104,26 @@ export function useCachedChildRects(
     });
 
     const container = containerRef.current;
+    let resizeRaf = 0;
+    const scheduleMeasure = () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        if (active) measureAll();
+      });
+    };
     const observer =
       typeof ResizeObserver !== 'undefined' && container
-        ? new ResizeObserver(() => measureAll())
+        ? new ResizeObserver(scheduleMeasure)
         : null;
     if (observer && container) observer.observe(container);
-    window.addEventListener('resize', measureAll);
+    window.addEventListener('resize', scheduleMeasure);
 
     return () => {
       active = false;
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
       observer?.disconnect();
-      window.removeEventListener('resize', measureAll);
+      window.removeEventListener('resize', scheduleMeasure);
     };
   }, [containerRef, measureAll]);
 

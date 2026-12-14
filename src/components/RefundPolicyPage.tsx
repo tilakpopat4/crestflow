@@ -52,9 +52,9 @@ export default function RefundPolicyPage({
         <p>New accounts can activate a single-use free trial or choose any Pro pass:</p>
         <ul className="list-disc pl-5 space-y-1.5 tabular-figures">
           <li><strong className={t.strong}>7-Day Free Trial:</strong> &#8377;0 ({TRIAL_PROMISE_COPY})</li>
-          <li><strong className={t.strong}>Pro Monthly:</strong> &#8377;79 per month</li>
-          <li><strong className={t.strong}>Pro Quarterly:</strong> &#8377;199 per quarter</li>
-          <li><strong className={t.strong}>Pro Yearly:</strong> &#8377;699 per year</li>
+          <li><strong className={t.strong}>Pro Monthly:</strong> &#8377;79 for the 1st month, then &#8377;109 per month</li>
+          <li><strong className={t.strong}>Pro Quarterly:</strong> &#8377;299 per quarter</li>
+          <li><strong className={t.strong}>Pro Yearly:</strong> &#8377;1,109 per year</li>
         </ul>
       </LegalSection>
 

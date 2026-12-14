@@ -17,25 +17,25 @@ describe('Tab Layout & Ratio Consistency Suite', () => {
     'src/components/AdminTab.tsx'
   ];
 
-  it('all tabs use consistent max-w-7xl mx-auto container width', () => {
+  it('all tabs use consistent max-w-[1440px] mx-auto container width', () => {
     for (const relPath of tabFiles) {
       const fullPath = path.resolve(process.cwd(), relPath);
       const content = fs.readFileSync(fullPath, 'utf8');
 
       assert.ok(
-        content.includes('max-w-7xl mx-auto'),
-        `${relPath} must use max-w-7xl mx-auto for consistent workspace width`
+        content.includes('max-w-[1440px] mx-auto'),
+        `${relPath} must use max-w-[1440px] mx-auto for consistent workspace width`
       );
     }
   });
 
-  it('no tab root container contains max-w-full overriding max-w-7xl', () => {
+  it('no tab root container contains max-w-full overriding max-w-[1440px]', () => {
     for (const relPath of tabFiles) {
       const fullPath = path.resolve(process.cwd(), relPath);
       const content = fs.readFileSync(fullPath, 'utf8');
 
-      // Assert that max-w-7xl is not immediately followed by max-w-full on root container
-      const rootContainerMatches = content.match(/<div[^>]*className=["'][^"']*max-w-7xl[^"']*["']/g) || [];
+      // Assert that max-w-[1440px] is not immediately followed by max-w-full on root container
+      const rootContainerMatches = content.match(/<div[^>]*className=["'][^"']*max-w-\[1440px\][^"']*["']/g) || [];
       for (const match of rootContainerMatches) {
         assert.ok(
           !match.includes('max-w-full'),
@@ -216,5 +216,29 @@ describe('Tab Layout & Ratio Consistency Suite', () => {
     assert.strictEqual(multiMonthResult.data[0].year, 2026);
     assert.strictEqual(multiMonthResult.data.some((m) => m.month === 'June' && m.year === 2026), false);
     assert.strictEqual(multiMonthResult.data.some((m) => m.year === 2025), false);
+  });
+
+  it('buildMonthlyDataFromInvoices caps the chart window strictly at the most recent 6 months', () => {
+    const now = new Date();
+    const tenMonthsInvoices = Array.from({ length: 10 }, (_, idx) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - idx, 10);
+      const iso = d.toISOString().slice(0, 10);
+      return {
+        id: `inv_m_${idx}`,
+        totalAmount: 4000,
+        status: 'Paid',
+        date: iso,
+        lastPaymentDate: iso,
+      } as any;
+    });
+
+    const withoutStartDate = buildMonthlyDataFromInvoices(tenMonthsInvoices);
+    assert.strictEqual(withoutStartDate.data.length, 6, 'Must show at most 6 recent months');
+
+    const withOldStartDate = buildMonthlyDataFromInvoices(tenMonthsInvoices, '2024-01-01');
+    assert.strictEqual(withOldStartDate.data.length, 6, 'Old freelanceStartDate must still cap at 6 recent months');
+    const latestSlot = withOldStartDate.data[withOldStartDate.data.length - 1];
+    assert.strictEqual(latestSlot.year, now.getFullYear());
+    assert.strictEqual(latestSlot.month, now.toLocaleDateString('en-US', { month: 'long' }));
   });
 });

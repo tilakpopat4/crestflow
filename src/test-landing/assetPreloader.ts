@@ -35,8 +35,8 @@ interface NetworkInfoLike {
 }
 
 /**
- * Detects slow connections (2G/3G or Save-Data) so heavy visual passes like blur
- * filters can gracefully degrade to pure transform + opacity compositing.
+ * Detects slow connections (2G/3G or Save-Data) so heavy visual passes or
+ * background prefetching can gracefully degrade.
  */
 export function isConstrainedNetwork(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -102,8 +102,7 @@ export function preloadLandingFonts(timeoutMs = 2400): Promise<void> {
 }
 
 /**
- * Preloads and decodes all landing images + critical fonts in parallel while the
- * IntroLoader plays, ensuring zero pop-in or layout shift when curtains part.
+ * Preloads and decodes all landing images and critical fonts while the IntroLoader plays.
  */
 export function warmLandingAssets(maxWaitMs = 2800): Promise<void> {
   if (warmPromise) return warmPromise;
@@ -126,8 +125,7 @@ export function warmLandingAssets(maxWaitMs = 2800): Promise<void> {
 }
 
 /**
- * Prefetches downstream app route/UI chunks during idle time once the hero is ready,
- * without competing with entrance animation frame budgets.
+ * Prefetches downstream app route/UI chunks during idle time once the hero is ready.
  */
 export function warmNextRouteResources(): void {
   if (typeof window === 'undefined' || isConstrainedNetwork()) return;

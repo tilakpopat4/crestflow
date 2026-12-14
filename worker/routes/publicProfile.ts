@@ -88,6 +88,7 @@ export async function handleGetPublicProfile(request: Request, env: Env): Promis
       success: true,
       profile: foundProfile,
       acceptingRequests,
+      turnstileSiteKey: (env.VITE_TURNSTILE_SITE_KEY || '').trim() || undefined,
       firebaseProjectId: projectId,
       firebaseDatabaseId: databaseId,
     },

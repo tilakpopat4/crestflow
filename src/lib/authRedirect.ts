@@ -22,6 +22,7 @@ const PROTECTED_WORKSPACE_ROUTES = new Set<AppRoute>([
   'profile',
   'pricing',
   'billing',
+  'utils',
 ]);
 
 export type AuthenticatedView = 'blocked' | 'admin' | 'paywall' | 'onboarding' | 'crm';
@@ -90,7 +91,12 @@ export function resolveUnauthenticatedRedirect(
     return null;
   }
 
-  if (route === 'not_found' || route === 'admin' || isPublicSupportingRoute(route)) {
+  if (
+    route === 'not_found' ||
+    route === 'admin' ||
+    route === 'feature_tile' ||
+    isPublicSupportingRoute(route)
+  ) {
     return null;
   }
 
@@ -121,11 +127,16 @@ export function resolveAuthCardModeFromPath(
 
 /**
  * Determines whether an authenticated visitor on landing/auth/promo URLs should be redirected to `/dashboard`.
+ * Never redirects standalone Admin Host Mode (`route === 'admin'`) away from the Admin Command Center.
  */
 export function resolveAuthenticatedRedirect(
   pathname: string,
   isSpecialMode?: RouteMatch['isSpecialMode'],
+  route?: AppRoute,
 ): AppRoute | null {
+  if (route === 'admin') {
+    return null;
+  }
   if (isSpecialMode === 'auth' || isSpecialMode === 'promo') {
     return 'dashboard';
   }

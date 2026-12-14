@@ -4,14 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PRO_PLANS, TRIAL_PLAN, getTrialDisclosureText } from '../src/lib/subscriptionPlans';
-import { TRIAL_PROMISE_COPY, getPlanDisclosureText } from '../src/shared/pricing';
+import { TRIAL_PROMISE_COPY, getPlanDisclosureText, getPlanDiscountPercent } from '../src/shared/pricing';
 import { resolveAccessFromSnapshot, normalizeEntitlementPayload } from '../src/lib/accessState';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 describe('Pricing Page, Plans Disclosure & Server-Governed Access Suite', () => {
-  it('1. 3 Paid Plans + Trial Configuration: contains Trial (7d), Monthly (79), Quarterly (199), Yearly (699)', () => {
+  it('1. 3 Paid Plans + Trial Configuration: contains Trial (7d), Monthly (79/109), Quarterly (299/327), Yearly (1109/1308)', () => {
     assert.equal(PRO_PLANS.length, 3);
     assert.deepEqual(PRO_PLANS.map((p) => p.id), ['monthly', 'quarterly', 'yearly']);
 
@@ -22,11 +22,18 @@ describe('Pricing Page, Plans Disclosure & Server-Governed Access Suite', () => 
     assert.equal(TRIAL_PLAN.price, 0);
     assert.equal(TRIAL_PLAN.durationDays, 7);
     assert.equal(monthly.price, 79);
-    assert.equal(quarterly.price, 199);
-    assert.equal(yearly.price, 699);
+    assert.equal(monthly.originalPrice, 109);
+    assert.equal(monthly.discountQualifier, '1st month');
+    assert.equal(getPlanDiscountPercent(monthly.price, monthly.originalPrice), 28);
+    assert.equal(quarterly.price, 299);
+    assert.equal(quarterly.originalPrice, 327);
+    assert.equal(getPlanDiscountPercent(quarterly.price, quarterly.originalPrice), 9);
+    assert.equal(yearly.price, 1109);
+    assert.equal(yearly.originalPrice, 1308);
+    assert.equal(getPlanDiscountPercent(yearly.price, yearly.originalPrice), 15);
     assert.equal(yearly.isBestValue, true);
-    assert.equal(yearly.savingsBadge, 'Best value · Save 26%');
-    assert.equal(yearly.monthlyEquivalent, 58);
+    assert.equal(yearly.savingsBadge, 'Best value · Save ₹199');
+    assert.equal(yearly.monthlyEquivalent, 92);
   });
 
   it('2. Mandatory Disclosure Text: identical 7-day trial copy & clear subscription vs order disclosure', () => {
@@ -37,7 +44,7 @@ describe('Pricing Page, Plans Disclosure & Server-Governed Access Suite', () => 
     assert.match(getPlanDisclosureText(monthly, 'order'), /Pay once, valid until .*no auto-renewal/i);
 
     const yearly = PRO_PLANS.find((p) => p.id === 'yearly')!;
-    assert.match(getPlanDisclosureText(yearly, 'subscription'), /Charged ₹699 today.*year/i);
+    assert.match(getPlanDisclosureText(yearly, 'subscription'), /Charged ₹1,109 today.*year/i);
   });
 
   it('3. Access Authority: Client resolves purely from server validUntil > now & status', () => {
@@ -68,7 +75,7 @@ describe('Pricing Page, Plans Disclosure & Server-Governed Access Suite', () => 
     assert.equal(explorer.canWrite, false);
   });
 
-  it('4. Valid Prices [79, 199, 699] across HTML, components and docs (zero 449 / 899)', () => {
+  it('4. Valid Prices [79, 299, 1109] across HTML, components and docs (zero 449 / 899)', () => {
     const filesToCheck = [
       'index.html',
       'public/refund-policy.html',
@@ -80,8 +87,8 @@ describe('Pricing Page, Plans Disclosure & Server-Governed Access Suite', () => 
     for (const relPath of filesToCheck) {
       const content = fs.readFileSync(path.resolve(__dirname, '..', relPath), 'utf8');
       assert.ok(content.includes('79'), `${relPath} must include 79`);
-      assert.ok(content.includes('199'), `${relPath} must include 199`);
-      assert.ok(content.includes('699'), `${relPath} must include 699`);
+      assert.ok(content.includes('299'), `${relPath} must include 299`);
+      assert.ok(content.includes('1,109') || content.includes('1109'), `${relPath} must include 1,109 or 1109`);
       assert.ok(!/₹\s*449\b/.test(content), `${relPath} must not reference retired ₹449`);
       assert.ok(!/₹\s*899\b/.test(content), `${relPath} must not reference retired ₹899`);
     }

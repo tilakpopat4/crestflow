@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { UserProfile } from '../types';
 import { auth } from '../firebase';
 import { Loader2 } from 'lucide-react';
+import { TurnstileWidget } from './ui/TurnstileWidget';
 
 interface PublicOnboardingFormProps {
   profile: UserProfile;
@@ -24,6 +25,8 @@ interface PublicOnboardingFormProps {
   onClear: () => void;
   onTurnstileToken?: (token: string) => void;
   turnstileError?: string;
+  turnstileSiteKey?: string;
+  turnstileResetNonce?: number;
 }
 
 /**
@@ -51,35 +54,10 @@ export default function PublicOnboardingForm({
   onClear,
   onTurnstileToken,
   turnstileError,
+  turnstileSiteKey,
+  turnstileResetNonce = 0,
 }: PublicOnboardingFormProps) {
-  const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
-  const widgetRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!siteKey || !widgetRef.current) return;
-    let mounted = true;
-    const renderWidget = () => {
-      if (mounted && (window as any).turnstile && widgetRef.current) {
-        widgetRef.current.innerHTML = '';
-        (window as any).turnstile.render(widgetRef.current, {
-          sitekey: siteKey,
-          callback: (tok: string) => onTurnstileToken?.(tok),
-        });
-      }
-    };
-    if ((window as any).turnstile) {
-      renderWidget();
-    } else {
-      const script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.async = true;
-      script.onload = renderWidget;
-      document.head.appendChild(script);
-    }
-    return () => {
-      mounted = false;
-    };
-  }, [siteKey, onTurnstileToken]);
+  const siteKey = (turnstileSiteKey || (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || '').trim();
   return (
     <div className="bg-bg-surface border-0 rounded-xl p-6 md:p-8 flex-1 flex flex-col justify-between">
       <h2 className="text-xl md:text-2xl font-bold text-text-primary tracking-tight">
@@ -193,9 +171,14 @@ export default function PublicOnboardingForm({
 
         {siteKey && (
           <div>
-            <div ref={widgetRef} />
+            <TurnstileWidget
+              siteKey={siteKey}
+              theme="auto"
+              resetNonce={turnstileResetNonce}
+              onTokenChange={(tok) => onTurnstileToken?.(tok)}
+            />
             {turnstileError && (
-              <p className="text-xs text-accent-critical-critical mt-1">{turnstileError}</p>
+              <p className="text-xs text-accent-critical mt-1">{turnstileError}</p>
             )}
           </div>
         )}

@@ -1,0 +1,482 @@
+[
+  {
+    "question": "Can I switch between light and dark mode inside the logged-in workspace?",
+    "verified_by": "searched toggleTheme in src/components/*.tsx and src/components/profile/*.tsx; only present on SignInScreen and AccessPaywallGate"
+  },
+  {
+    "question": "Is there a high-contrast or custom accent color theme picker for my dashboard?",
+    "verified_by": "searched accentColor and themePreset in src/components/profile/*.tsx; none found for workspace UI"
+  },
+  {
+    "question": "Can I change the CrestFlow app language to Hindi, Tamil, or Spanish?",
+    "verified_by": "searched i18n, locale, and languageSwitcher across src/components/; app UI is English-only"
+  },
+  {
+    "question": "Can I customize the font size or compact density of tables in Work Log and Invoices?",
+    "verified_by": "searched fontSize and tableDensity across src/components/; none found"
+  },
+  {
+    "question": "Can I hide specific tabs from the bottom navigation dock?",
+    "verified_by": "inspected src/components/Sidebar.tsx:55-68; navigation dock items are fixed"
+  },
+  {
+    "question": "Can I pin the navigation dock to the left sidebar instead of the bottom?",
+    "verified_by": "inspected src/components/ui/bubble-dock-nav.tsx:131-137; dock is fixed at bottom-4"
+  },
+  {
+    "question": "Can I reorder the KPI cards on the Dashboard?",
+    "verified_by": "inspected src/components/dashboard/DashboardKpiGrid.tsx:41-80; KPI card order is fixed"
+  },
+  {
+    "question": "Can I change the default Dashboard currency from INR to USD?",
+    "verified_by": "inspected src/components/dashboard/DashboardKpiGrid.tsx:20; Dashboard KPIs format in INR"
+  },
+  {
+    "question": "Can I set a custom keyboard shortcut for logging work or opening search?",
+    "verified_by": "searched keydown shortcuts across src/components/GlobalHeader.tsx and src/components/WorkLogTab.tsx; none found"
+  },
+  {
+    "question": "Can I collapse or hide the Revenue Comparison chart on the Dashboard?",
+    "verified_by": "inspected src/components/DashboardTab.tsx:183-185; chart is always rendered"
+  },
+  {
+    "question": "Can I add custom widgets to Workspace Tools besides Notes, AI Summarizer, and Milestones?",
+    "verified_by": "inspected src/components/DashboardTab.tsx:62 and 195-218; only notes, ai, milestones exist"
+  },
+  {
+    "question": "Can I export Sticky Notes to PDF or Markdown?",
+    "verified_by": "searched stickyNotes export across src/components/StickyNotesWidget.tsx and src/lib/workspaceExport.ts; none found"
+  },
+  {
+    "question": "Can I enable two-factor authentication (2FA) or an authenticator app for my CrestFlow login?",
+    "verified_by": "searched mfa, twoFactor, and totp across src/; none found"
+  },
+  {
+    "question": "Can I reset my password from inside Profile & Settings?",
+    "verified_by": "inspected src/components/ProfilePage.tsx and src/components/profile/*.tsx; no password change form exists"
+  },
+  {
+    "question": "Can I change my account's primary login email address in Profile & Settings?",
+    "verified_by": "inspected src/components/profile/ProfilePublicSection.tsx:116; email is read-only from auth"
+  },
+  {
+    "question": "Can I link both Google Sign-In and an email/password to the same account from Settings?",
+    "verified_by": "searched linkWithPopup and linkWithCredential across src/; none found"
+  },
+  {
+    "question": "Can I view a login history or list of active sessions and sign out other devices?",
+    "verified_by": "searched activeSessions and loginHistory across src/; none found"
+  },
+  {
+    "question": "Can I set a PIN or biometric lock (fingerprint/Face ID) for the Android or desktop app?",
+    "verified_by": "searched biometric and pinLock across src/ and electron/; none found"
+  },
+  {
+    "question": "Can I invite team members, editors, or an accountant to log into my CrestFlow workspace?",
+    "verified_by": "searched inviteMember and teamMember across src/components/; workspaces are single-user"
+  },
+  {
+    "question": "Can I assign role-based permissions (view-only vs editor) to collaborators?",
+    "verified_by": "searched rbac and rolePermissions across src/components/; none found"
+  },
+  {
+    "question": "Can I merge two separate CrestFlow accounts into one?",
+    "verified_by": "searched mergeAccount across src/; none found"
+  },
+  {
+    "question": "Can I pause or freeze my account temporarily instead of deleting it?",
+    "verified_by": "inspected src/components/profile/ProfileDangerSection.tsx; only permanent Delete Account exists"
+  },
+  {
+    "question": "Can I log in with Apple ID, GitHub, or phone OTP?",
+    "verified_by": "inspected src/components/auth/SignInCard.tsx; only Google and email/password exist"
+  },
+  {
+    "question": "Can I import clients directly from Google Contacts or HubSpot?",
+    "verified_by": "inspected src/components/ClientsTab.tsx and CsvImportModal.tsx; only CSV import is supported"
+  },
+  {
+    "question": "Can I export a single client's profile and history as a standalone PDF dossier?",
+    "verified_by": "searched exportClientPdf across src/components/ClientDashboard.tsx; none found"
+  },
+  {
+    "question": "Can I attach contracts, NDAs, or PDF agreements to a client profile?",
+    "verified_by": "searched contractUpload and attachment across src/components/ClientFormModal.tsx; none found"
+  },
+  {
+    "question": "Can I add custom fields (like Birthday or Company Size) to a client profile?",
+    "verified_by": "inspected src/components/ClientFormModal.tsx:10-31; client schema fields are fixed"
+  },
+  {
+    "question": "Can I tag or group clients into custom folders or categories?",
+    "verified_by": "inspected src/components/clients/ClientsFilterToolbar.tsx; filters are All Clients, Payment Due, Up to Date, Closed only"
+  },
+  {
+    "question": "Can I set a custom payment cycle per sub-client different from the parent client?",
+    "verified_by": "inspected src/components/client-dashboard/SubClientsModal.tsx; sub-clients only store name and code"
+  },
+  {
+    "question": "Can I merge two duplicate client profiles together?",
+    "verified_by": "searched mergeClient across src/components/; none found"
+  },
+  {
+    "question": "Can I give a client their own login portal to see all their past invoices and work logs?",
+    "verified_by": "searched clientLogin across src/; clients only view individual token-scoped invoice links"
+  },
+  {
+    "question": "Can I send automated SMS payment reminders instead of WhatsApp or email?",
+    "verified_by": "searched twilio and smsReminder across src/ and worker/; only WhatsApp and email reminders exist"
+  },
+  {
+    "question": "Can I customize the WhatsApp payment reminder template permanently in Settings?",
+    "verified_by": "inspected src/components/profile/ProfileInvoicingSection.tsx; no WhatsApp template editor exists"
+  },
+  {
+    "question": "Can I track client retainers with rollover hours or deliverable caps?",
+    "verified_by": "inspected src/components/ClientFormModal.tsx:141-169; retainers are fixed monthly amounts only"
+  },
+  {
+    "question": "Can I set multiple email recipients (CC/BCC) on a client profile for invoices?",
+    "verified_by": "inspected src/components/ClientFormModal.tsx:10-31; only a single email string is stored"
+  },
+  {
+    "question": "Can I schedule a WhatsApp reminder to send automatically at a future time?",
+    "verified_by": "inspected src/components/notifications/NotificationBellPopover.tsx; WhatsApp opens manually on click"
+  },
+  {
+    "question": "Can I view a combined profit-and-loss statement per client including my expenses?",
+    "verified_by": "searched expenses and profitLoss across src/components/; CrestFlow does not track expenses"
+  },
+  {
+    "question": "Does CrestFlow have a built-in stopwatch or live time tracker for hourly billing?",
+    "verified_by": "searched stopwatch and timer across src/components/work-log/; none found"
+  },
+  {
+    "question": "Can I log billable hours and hourly rates automatically with start/stop timestamps?",
+    "verified_by": "inspected src/components/work-log/WorkLogFormCard.tsx; tracks Qty and Rate, not start/stop time"
+  },
+  {
+    "question": "Can I upload files directly to Dropbox, OneDrive, or AWS S3 instead of Google Drive?",
+    "verified_by": "inspected src/components/GoogleDriveUploadModal.tsx; only Google Drive is integrated"
+  },
+  {
+    "question": "Is there a built-in video player or frame-by-frame review annotation tool like Frame.io?",
+    "verified_by": "searched frameAnnotation and timecode across src/components/MediaEmbedModal.tsx; embeds URL only"
+  },
+  {
+    "question": "Can I track revision rounds or client approval status on individual work log items?",
+    "verified_by": "inspected src/components/work-log/WorkLogFormCard.tsx; statuses are Uninvoiced and Invoiced only"
+  },
+  {
+    "question": "Can I set recurring work log items that repeat every week or month automatically?",
+    "verified_by": "searched recurringWork across src/components/work-log/; none found"
+  },
+  {
+    "question": "Can I duplicate an existing work log entry in one click?",
+    "verified_by": "inspected src/components/work-log/WorkLogTable.tsx; only Edit and Delete actions exist"
+  },
+  {
+    "question": "Can I filter Work Log by date range (From / To) or by Uninvoiced vs Invoiced only?",
+    "verified_by": "inspected src/components/work-log/WorkLogToolbar.tsx; toolbar has Search, Oldest/Newest, and Closed toggle only"
+  },
+  {
+    "question": "Can I export only Work Log entries for a specific client to Excel (.xlsx)?",
+    "verified_by": "inspected src/lib/workspaceExport.ts; exports CSV/JSON, not .xlsx"
+  },
+  {
+    "question": "Can I import work logs from Toggl, Clockify, or Trello?",
+    "verified_by": "inspected src/components/CsvImportModal.tsx; only CrestFlow CSV format is supported"
+  },
+  {
+    "question": "Can I attach multiple links or files to a single work log entry?",
+    "verified_by": "inspected src/components/work-log/WorkLogFormCard.tsx:135-142; stores a single Link string"
+  },
+  {
+    "question": "Can I choose a different Google Drive folder name instead of Work Logs?",
+    "verified_by": "inspected src/components/GoogleDriveUploadModal.tsx:82; saves to Work Logs folder automatically"
+  },
+  {
+    "question": "Can I track internal expenses, software subscriptions, or contractor payouts in CrestFlow?",
+    "verified_by": "searched expenseTracker across src/components/; CrestFlow tracks client work and invoices only"
+  },
+  {
+    "question": "Can clients pay my invoices using credit card, debit card, or netbanking inside CrestFlow?",
+    "verified_by": "inspected src/components/invoice/PublicInvoicePaymentBox.tsx; supports UPI QR and Pay with UPI app only"
+  },
+  {
+    "question": "Does CrestFlow support Stripe, PayPal, or Wise links on client invoices?",
+    "verified_by": "searched stripe and paypal across src/components/invoice/; none found"
+  },
+  {
+    "question": "Can I accept partial payments or record split installments on a single invoice?",
+    "verified_by": "inspected src/components/PaymentDateModal.tsx; invoice status is binary Paid or Pending"
+  },
+  {
+    "question": "Can I automatically generate and send recurring monthly invoices on a schedule?",
+    "verified_by": "searched recurringInvoice across src/components/invoice/; invoices are created manually"
+  },
+  {
+    "question": "Can I password-protect a shared public invoice link?",
+    "verified_by": "inspected src/components/invoice/PublicInvoicePage.tsx; uses token ?t= without a password"
+  },
+  {
+    "question": "Can I set an automatic expiration date on a shared public invoice link?",
+    "verified_by": "inspected src/components/invoice/InvoiceTable.tsx; links stay valid until rotated or revoked"
+  },
+  {
+    "question": "Can I customize the invoice PDF layout, fonts, colors, or upload a custom signature image?",
+    "verified_by": "inspected src/components/profile/ProfileInvoicingSection.tsx and src/lib/invoiceRenderer.ts; no PDF theme or signature uploader"
+  },
+  {
+    "question": "Can I add my business logo to the top of generated invoice PDFs?",
+    "verified_by": "inspected src/components/profile/ProfileInvoicingSection.tsx; no invoice logo setting exists"
+  },
+  {
+    "question": "Can I add bank account details (IFSC, account number, SWIFT) for wire transfers on non-UPI invoices?",
+    "verified_by": "inspected src/components/profile/ProfileInvoicingSection.tsx; stores UPI ID / VPA, not bank IFSC/SWIFT"
+  },
+  {
+    "question": "Can I issue a proforma invoice or quotation/estimate before converting it to an invoice?",
+    "verified_by": "searched quotation and proforma across src/components/invoice/; none found"
+  },
+  {
+    "question": "Can I duplicate an existing invoice to create a new one faster?",
+    "verified_by": "inspected src/components/invoice/InvoiceTable.tsx; actions are Download PDF, Send via Gmail, Share link, Edit, Delete"
+  },
+  {
+    "question": "Can I send an invoice directly to a client via WhatsApp with the PDF attached?",
+    "verified_by": "inspected src/components/invoice/InvoiceTable.tsx; WhatsApp is used for payment reminders, not PDF invoice delivery"
+  },
+  {
+    "question": "Can I configure automatic late fees or interest on overdue invoices?",
+    "verified_by": "searched lateFee across src/components/invoice/; none found"
+  },
+  {
+    "question": "Can I set a custom invoice due date per invoice instead of using the client's payment cycle?",
+    "verified_by": "inspected src/components/invoice/InvoiceFormCard.tsx; no per-invoice due date field"
+  },
+  {
+    "question": "Can I include TDS deductions on an invoice or track Form 26AS / TDS certificates?",
+    "verified_by": "searched tdsDeduction across src/components/invoice/ and src/components/gst/; none found"
+  },
+  {
+    "question": "Can I send invoices from a custom SMTP server or Outlook instead of Gmail?",
+    "verified_by": "inspected src/components/invoice/InvoiceEmailModal.tsx; supports Send via Gmail, Copy Text, and Mail App"
+  },
+  {
+    "question": "Can I bulk-download all invoices for a month as a single ZIP of PDFs?",
+    "verified_by": "searched downloadZip across src/components/invoice/; PDFs are downloaded one by one"
+  },
+  {
+    "question": "Can I filter the Invoices table by Paid vs Pending status or by date range?",
+    "verified_by": "inspected src/components/invoice/InvoiceTable.tsx:81-114; table has Search invoices... and Closed toggle only"
+  },
+  {
+    "question": "Can I generate an e-Invoice IRN or QR code from the NIC GST portal inside CrestFlow?",
+    "verified_by": "searched generateIrn across src/components/gst/; CrestFlow does not connect to NIC e-Invoice APIs"
+  },
+  {
+    "question": "Can I export GSTR-2B purchase reconciliation or ITC reports?",
+    "verified_by": "inspected src/components/gst/GstReportsPage.tsx; only GSTR-1 CSV export is supported"
+  },
+  {
+    "question": "Can I add custom questions or multiple-choice fields to the client feedback form?",
+    "verified_by": "inspected src/components/ClientFeedbackForm.tsx; collects star rating, project name, client name, and feedback text only"
+  },
+  {
+    "question": "Can I reply publicly to a client review so my response shows on my portfolio?",
+    "verified_by": "inspected src/components/ReviewsTab.tsx; reviews can be viewed or deleted, not replied to"
+  },
+  {
+    "question": "Can I manually import or type in old reviews from Fiverr, Upwork, or Google?",
+    "verified_by": "inspected src/components/ReviewsTab.tsx; reviews come only from client-submitted feedback links"
+  },
+  {
+    "question": "Can I edit a client's review text or fix a typo in their testimonial?",
+    "verified_by": "inspected src/components/ReviewsTab.tsx; no edit review action exists"
+  },
+  {
+    "question": "Can I pin or hide specific reviews from appearing on my public portfolio?",
+    "verified_by": "inspected src/components/ReviewsTab.tsx; no pin/hide toggle per review"
+  },
+  {
+    "question": "Can I generate a single generic review link that is not tied to a specific client?",
+    "verified_by": "inspected src/components/reviews/ReviewRequestCard.tsx:88-90; requires selecting a client"
+  },
+  {
+    "question": "Can clients attach a video testimonial or image to their review?",
+    "verified_by": "inspected src/components/ClientFeedbackForm.tsx; text feedback only"
+  },
+  {
+    "question": "Can I export my reviews to CSV or PDF?",
+    "verified_by": "inspected src/components/ReviewsTab.tsx and src/lib/workspaceExport.ts; reviews export is not supported"
+  },
+  {
+    "question": "Can I connect a custom domain (like myname.com) to my CrestFlow portfolio?",
+    "verified_by": "searched customDomain across src/components/portfolio/; portfolios use /portfolio/<username>"
+  },
+  {
+    "question": "Can I switch my public portfolio between multiple visual templates or light mode?",
+    "verified_by": "inspected src/components/portfolio/PortfolioEditorPage.tsx:64; themePreset is studio_dark"
+  },
+  {
+    "question": "Can I password-protect my public portfolio or restrict it to invited clients?",
+    "verified_by": "searched portfolioPassword across src/components/portfolio/; none found"
+  },
+  {
+    "question": "Can I upload raw video files directly to CrestFlow to host on my portfolio?",
+    "verified_by": "inspected src/components/portfolio/PortfolioWorksManager.tsx; uses external media links"
+  },
+  {
+    "question": "Can I add Google Analytics or Meta Pixel tracking codes to my portfolio?",
+    "verified_by": "searched googleAnalytics and metaPixel across src/components/portfolio/; none found"
+  },
+  {
+    "question": "Can I embed a Calendly booking widget directly inside my portfolio?",
+    "verified_by": "searched calendly across src/components/portfolio/; uses built-in brief form"
+  },
+  {
+    "question": "Can I customize the fields in the portfolio project brief form?",
+    "verified_by": "inspected src/components/portfolio/PortfolioHireSection.tsx; form fields are fixed"
+  },
+  {
+    "question": "Can I add a downloadable resume or CV PDF button to my portfolio?",
+    "verified_by": "searched resumeUpload across src/components/portfolio/; none found"
+  },
+  {
+    "question": "Can I add a blog or articles section to my CrestFlow portfolio?",
+    "verified_by": "inspected src/components/portfolio/PortfolioEditorPage.tsx; supports works and testimonials sections"
+  },
+  {
+    "question": "Can I see geographic location, referrers, or device breakdown in Portfolio analytics?",
+    "verified_by": "inspected src/components/portfolio/PortfolioSharePanel.tsx; shows weekly view counts only"
+  },
+  {
+    "question": "Can I reply directly to a Client Request from inside CrestFlow by email or chat?",
+    "verified_by": "inspected src/components/portfolio/PortfolioRequestsPanel.tsx; supports Accept and Decline"
+  },
+  {
+    "question": "Can I export Client Requests to CSV?",
+    "verified_by": "inspected src/lib/workspaceExport.ts; exports clients, work items, and invoices only"
+  },
+  {
+    "question": "Can I pay for CrestFlow Pro using PayPal, Stripe, or cryptocurrency?",
+    "verified_by": "inspected src/lib/razorpay.ts and UpgradeSheet.tsx; checkout is powered by Razorpay"
+  },
+  {
+    "question": "Can I pause my CrestFlow Pro subscription for a month when I am on break?",
+    "verified_by": "inspected src/components/subscription/BillingPage.tsx; supports cancel auto-renewal, not pause"
+  },
+  {
+    "question": "Can I get a prorated automatic refund directly inside the Billing page?",
+    "verified_by": "inspected src/components/subscription/BillingPage.tsx; no self-serve refund button"
+  },
+  {
+    "question": "Can I download GST tax invoices for my CrestFlow Pro subscription payments inside Billing?",
+    "verified_by": "inspected src/components/subscription/BillingPage.tsx; no subscription invoice downloader"
+  },
+  {
+    "question": "Can I extend my 7-day free trial to 14 or 30 days from Settings?",
+    "verified_by": "inspected src/shared/pricing.ts:9; TRIAL_DURATION_DAYS is 7"
+  },
+  {
+    "question": "Can I add multiple freelancers under one CrestFlow Pro billing account?",
+    "verified_by": "inspected src/components/subscription/BillingPage.tsx; subscriptions are per-account"
+  },
+  {
+    "question": "Can I pay for CrestFlow Pro in USD or EUR instead of INR?",
+    "verified_by": "inspected src/shared/pricing.ts:140-150; plan catalog is denominated in INR"
+  },
+  {
+    "question": "Can I apply a promo code or coupon at checkout inside UpgradeSheet?",
+    "verified_by": "inspected src/components/access/UpgradeSheet.tsx; no coupon/promo code input"
+  },
+  {
+    "question": "Can I transfer my remaining Pro subscription days to another email account?",
+    "verified_by": "searched transferSubscription across src/; none found"
+  },
+  {
+    "question": "Is there a native macOS (.dmg) or Linux (.AppImage) desktop installer?",
+    "verified_by": "inspected package.json:31; desktop:pack builds Windows NSIS x64 only"
+  },
+  {
+    "question": "Is there an iOS App Store app for iPhone or iPad?",
+    "verified_by": "inspected package.json and capacitor.config.ts; only Android Capacitor is configured"
+  },
+  {
+    "question": "Can I use CrestFlow completely offline on Windows or Android and sync later?",
+    "verified_by": "inspected capacitor.config.ts:8 (loads https://crestflow.space) and Profile/Billing API calls; requires network for auth/API"
+  },
+  {
+    "question": "Does CrestFlow have a public REST API or Zapier / Make integration?",
+    "verified_by": "searched zapier and publicApi across src/ and worker/; none found"
+  },
+  {
+    "question": "Can I connect Slack or Discord to get notifications when a client claims payment?",
+    "verified_by": "searched slackWebhook and discordWebhook across src/ and worker/; none found"
+  },
+  {
+    "question": "Can I sync CrestFlow work items with Google Calendar or Notion?",
+    "verified_by": "searched googleCalendar and notionSync across src/; none found"
+  },
+  {
+    "question": "Can I sync CrestFlow invoices automatically with Tally, Zoho Books, or QuickBooks?",
+    "verified_by": "searched tallyExport and zohoBooks across src/; none found"
+  },
+  {
+    "question": "Can I open Chrome DevTools in the packaged Windows desktop app?",
+    "verified_by": "inspected electron/main.ts:92-104; DevTools and shortcuts are blocked in production"
+  },
+  {
+    "question": "Can I run multiple CrestFlow accounts in separate windows in the Windows desktop app?",
+    "verified_by": "inspected electron/main.ts:33; single mainWindow"
+  },
+  {
+    "question": "Can CrestFlow Guide chatbot create clients or invoices for me when I ask it in chat?",
+    "verified_by": "inspected src/components/chat/OnboardingChatWidget.tsx; CrestFlow Guide is a Q&A help assistant only, not an action agent"
+  },
+  {
+    "question": "Can I set up automated bank feed reconciliation (like Plaid or Account Aggregator)?",
+    "verified_by": "searched plaid and bankFeed across src/ and worker/; none found"
+  },
+  {
+    "question": "Can I generate e-Way bills for physical goods shipments?",
+    "verified_by": "searched ewayBill across src/components/gst/; CrestFlow is for freelancer services only"
+  },
+  {
+    "question": "Can I track inventory, SKUs, or product stock levels in CrestFlow?",
+    "verified_by": "searched inventory and sku across src/components/; none found"
+  },
+  {
+    "question": "Can I create purchase orders or vendor bills for subcontractors I hire?",
+    "verified_by": "searched purchaseOrder and vendorBill across src/components/; none found"
+  },
+  {
+    "question": "Can I run payroll or generate employee salary slips?",
+    "verified_by": "searched payroll and salarySlip across src/; none found"
+  },
+  {
+    "question": "Can I integrate CrestFlow with WhatsApp Business Cloud API for automated bot replies?",
+    "verified_by": "searched whatsappCloud and metaWebhook across worker/; none found"
+  },
+  {
+    "question": "Can I record voice notes or audio memos inside Sticky Notes?",
+    "verified_by": "inspected src/components/StickyNotesWidget.tsx; text notes only"
+  },
+  {
+    "question": "Can I embed interactive Figma prototypes or Loom videos natively with custom players?",
+    "verified_by": "inspected src/components/MediaEmbedModal.tsx; standard URL embed only"
+  },
+  {
+    "question": "Can I set up a client referral program or affiliate commission tracking?",
+    "verified_by": "searched affiliate and referralCode across src/; none found"
+  },
+  {
+    "question": "Can I export my entire workspace as a formatted Notion or Airtable database?",
+    "verified_by": "searched notionExport and airtable across src/; none found"
+  },
+  {
+    "question": "Can I use CrestFlow as a Chrome extension to log work directly from YouTube Studio?",
+    "verified_by": "searched chromeExtension and manifest.json extension keys; none found"
+  }
+]

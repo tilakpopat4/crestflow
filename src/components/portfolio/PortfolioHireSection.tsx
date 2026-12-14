@@ -1,36 +1,30 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Lock } from 'lucide-react';
+import React, { useState } from 'react';
+import { AlertCircle, CheckCircle2, Lock } from 'lucide-react';
 import { PublicPortfolioProfile } from '../../types/portfolio';
 import { safeReadJson } from '../../lib/safeJson';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
+import { TurnstileWidget } from '../ui/TurnstileWidget';
 
 interface PortfolioHireSectionProps {
   profile: PublicPortfolioProfile;
   acceptingRequests: boolean;
+  turnstileSiteKey?: string;
   tokens: PresetSurfaceTokens;
   accent: string;
   onAccent: string;
 }
 
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (el: HTMLElement, opts: { sitekey: string; callback: (token: string) => void }) => string;
-      reset: (id?: string) => void;
-    };
-  }
-}
-
 export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
   profile,
   acceptingRequests,
+  turnstileSiteKey,
   tokens,
   accent,
   onAccent,
 }) => {
   const firstName = (profile.name || 'Creator').split(/\s+/)[0];
   const replyWindow = profile.responseTimeText || 'within 24 hours';
-  const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+  const siteKey = (turnstileSiteKey || (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || '').trim();
 
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
@@ -43,36 +37,10 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
   const [consentGiven, setConsentGiven] = useState(false);
   const [websiteTrap, setWebsiteTrap] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetNonce, setTurnstileResetNonce] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const widgetRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!siteKey || !widgetRef.current || !acceptingRequests) return;
-    let mounted = true;
-    const renderWidget = () => {
-      if (mounted && window.turnstile && widgetRef.current) {
-        widgetRef.current.innerHTML = '';
-        window.turnstile.render(widgetRef.current, {
-          sitekey: siteKey,
-          callback: (tok) => setTurnstileToken(tok),
-        });
-      }
-    };
-    if (window.turnstile) {
-      renderWidget();
-    } else {
-      const script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.async = true;
-      script.onload = renderWidget;
-      document.head.appendChild(script);
-    }
-    return () => {
-      mounted = false;
-    };
-  }, [siteKey, acceptingRequests]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,7 +50,7 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
       return;
     }
     if (siteKey && !turnstileToken) {
-      setErrorMsg('Please complete the verification check.');
+      setErrorMsg('Please complete the human verification check.');
       return;
     }
     setSubmitting(true);
@@ -108,11 +76,20 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
       const json = await safeReadJson<{ success?: boolean; error?: string }>(res);
       if (!res.ok || !json?.success) {
         setErrorMsg(json?.error || 'Could not submit your request. Please check your details.');
+        if (siteKey) {
+          setTurnstileToken('');
+          setTurnstileResetNonce((n) => n + 1);
+        }
       } else {
         setSubmitted(true);
+        setTurnstileToken('');
       }
     } catch {
       setErrorMsg('Network error while submitting. Please try again.');
+      if (siteKey) {
+        setTurnstileToken('');
+        setTurnstileResetNonce((n) => n + 1);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -224,8 +201,23 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
               <input type="checkbox" checked={consentGiven} onChange={(e) => setConsentGiven(e.target.checked)} className="mt-0.5" />
               <span>I agree that my details are shared with {profile.name} to respond to this inquiry.</span>
             </label>
-            {siteKey && <div ref={widgetRef} />}
-            {errorMsg && <p className="text-xs font-medium text-accent-critical-critical">{errorMsg}</p>}
+            {siteKey && (
+              <TurnstileWidget
+                siteKey={siteKey}
+                theme="dark"
+                resetNonce={turnstileResetNonce}
+                onTokenChange={(tok) => {
+                  setTurnstileToken(tok);
+                  if (tok) setErrorMsg('');
+                }}
+              />
+            )}
+            {errorMsg && (
+              <p className="flex items-center gap-1.5 text-xs font-medium text-accent-critical" role="alert">
+                <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
+                <span>{errorMsg}</span>
+              </p>
+            )}
             <button
               type="submit"
               disabled={submitting}

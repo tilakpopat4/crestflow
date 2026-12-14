@@ -3,10 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useLayoutEffect, Suspense, type ComponentType } from 'react';
 import { User } from 'firebase/auth';
-import Sidebar from './components/Sidebar';
-import GlobalHeader from './components/GlobalHeader';
 import { useAuthSession } from './hooks/useAuthSession';
 import { AccessProvider } from './context/AccessContext';
 import { useAccess } from './hooks/useAccess';
@@ -18,21 +16,21 @@ import { useAnniversaryCheck } from './hooks/useAnniversaryCheck';
 import { AppRoute } from './lib/router';
 import { hasAuthSessionCookie, isPublicSupportingRoute, resolveAuthCardModeFromPath, resolveAuthenticatedView, resolveUnauthenticatedRedirect } from './lib/authRedirect';
 import { useWorkspaceRedirects } from './hooks/useWorkspaceRedirects'; // resolveAuthenticatedRedirect
-import { BlockedUserScreen } from './components/auth/BlockedUserScreen';
 import { SignInScreen } from './components/auth/SignInScreen';
-import { AccessPaywallGate, AdminGateView, OnboardingGateView } from './components/access/AccessPaywallGate';
-import { AppRouterView } from './components/layout/AppRouterView';
-import { SidebarSwipeReveal } from './components/layout/SidebarSwipeReveal';
-import { MembershipBanner } from './components/subscription/MembershipBanner';
-import { UpgradeSheet } from './components/access/UpgradeSheet';
-import { PwaInstallPrompt } from './components/pwa/PwaInstallPrompt';
 import { lazyWithRetry } from './lib/lazyWithRetry';
 import { WorkspaceShellSkeleton } from './components/skeletons';
-import PublicPageView from './components/layout/PublicPageView';
-import { SpecialRouteView } from './components/layout/SpecialRouteView';
-import { OnboardingChatHost } from './components/chat/OnboardingChatHost';
 import { updatePageMeta } from './lib/seoMeta';
-const AnniversaryModal = lazyWithRetry(() => import('./components/AnniversaryModal'));
+import { scheduleScrollReset } from './lib/scrollReset';
+import { isBrowserAdminHost } from './shared/adminHost';
+
+const BlockedUserScreen: ComponentType<any> = lazyWithRetry(() => import('./components/auth/BlockedUserScreen'), m => ({ default: m.BlockedUserScreen }));
+const AccessPaywallGate: ComponentType<any> = lazyWithRetry(() => import('./components/access/AccessPaywallGate'), m => ({ default: m.AccessPaywallGate }));
+const AdminGateView: ComponentType<any> = lazyWithRetry(() => import('./components/access/AccessPaywallGate'), m => ({ default: m.AdminGateView }));
+const OnboardingGateView: ComponentType<any> = lazyWithRetry(() => import('./components/access/AccessPaywallGate'), m => ({ default: m.OnboardingGateView }));
+const WorkspaceShell: ComponentType<any> = lazyWithRetry(() => import('./components/layout/WorkspaceShell'), m => ({ default: m.WorkspaceShell }));
+const UpgradeSheet: ComponentType<any> = lazyWithRetry(() => import('./components/access/UpgradeSheet'), m => ({ default: m.UpgradeSheet }));
+const PublicPageView = lazyWithRetry(() => import('./components/layout/PublicPageView'));
+const SpecialRouteView: ComponentType<any> = lazyWithRetry(() => import('./components/layout/SpecialRouteView'), m => ({ default: m.SpecialRouteView }));
 
 const ViewLoadingFallback = () => (
   <div className="flex-1 flex flex-col items-center justify-center p-12 min-h-[360px] bg-bg-app select-none">
@@ -64,7 +62,7 @@ function AppWorkspace({
   handleEmailSignIn,
   handleLogout,
 }: AppWorkspaceProps) {
-  const { currentRoute, params, isSpecialMode, navigate } = useAppRouter();
+  const { currentRoute, currentPath, params, isSpecialMode, navigate } = useAppRouter();
   const access = useAccess();
   const subscriptionState = useSubscription(user?.uid, user?.email || undefined);
   const { isCollapsed: isSidebarCollapsed, toggleSidebar, collapseSidebar, expandSidebar } = useSidebarCollapse();
@@ -84,6 +82,10 @@ function AppWorkspace({
     updatePageMeta(currentRoute);
   }, [currentRoute]);
 
+  useLayoutEffect(() => {
+    scheduleScrollReset();
+  }, [currentRoute, currentPath, isSpecialMode, user?.uid]);
+
   const { redirectPortfolioToPricing } = useWorkspaceRedirects({
     authLoading,
     user,
@@ -99,17 +101,20 @@ function AppWorkspace({
     (isSpecialMode === 'public_invoice' && Boolean(params.invoiceId)) ||
     isSpecialMode === 'feedback' ||
     (isSpecialMode === 'freelancer_profile' && Boolean(params.freelancerId || params.username)) ||
+    currentRoute === 'feature_tile' ||
     currentRoute === 'not_found';
 
   if (isSpecialRender) {
     return (
-      <SpecialRouteView
-        currentRoute={currentRoute}
-        isSpecialMode={isSpecialMode}
-        params={params}
-        onNavigate={(r) => navigate(r)}
-        fallback={<ViewLoadingFallback />}
-      />
+      <Suspense fallback={<ViewLoadingFallback />}>
+        <SpecialRouteView
+          currentRoute={currentRoute}
+          isSpecialMode={isSpecialMode}
+          params={params}
+          onNavigate={(r) => navigate(r)}
+          fallback={<ViewLoadingFallback />}
+        />
+      </Suspense>
     );
   }
 
@@ -122,7 +127,7 @@ function AppWorkspace({
   }
 
   const isPublicHomeVisit =
-    !user && !hasAuthSessionCookie() && currentRoute !== 'admin' && (rawPathname === '/' || rawPathname === '' || isSpecialMode === 'promo');
+    !user && !hasAuthSessionCookie() && !isBrowserAdminHost() && currentRoute !== 'admin' && (rawPathname === '/' || rawPathname === '' || isSpecialMode === 'promo');
 
   // Flicker-free initialization for signed-in users without blocking public homepage or legal pages
   if ((authLoading && !isPublicHomeVisit) || (user && (profilesLoading || access.isLoading))) {
@@ -165,41 +170,53 @@ function AppWorkspace({
   });
 
   if (authView === 'blocked') {
-    return <BlockedUserScreen user={user} onLogout={handleLogout} />;
+    return (
+      <Suspense fallback={<ViewLoadingFallback />}>
+        <BlockedUserScreen user={user} onLogout={handleLogout} />
+      </Suspense>
+    );
   }
 
   if (authView === 'admin') {
-    return <AdminGateView user={user} fallback={<ViewLoadingFallback />} onNavigate={(r) => navigate(r)} />;
+    return (
+      <Suspense fallback={<ViewLoadingFallback />}>
+        <AdminGateView user={user} fallback={<ViewLoadingFallback />} onNavigate={(r) => navigate(r)} />
+      </Suspense>
+    );
   }
 
   if (authView === 'paywall' || currentRoute === 'pricing') {
     return (
-      <AccessPaywallGate
-        user={user}
-        profile={profile}
-        reason={params.reason}
-        onNavigate={(r) => navigate(r)}
-        onLogout={handleLogout}
-      />
+      <Suspense fallback={<ViewLoadingFallback />}>
+        <AccessPaywallGate
+          user={user}
+          profile={profile}
+          reason={params.reason}
+          onNavigate={(r) => navigate(r)}
+          onLogout={handleLogout}
+        />
+      </Suspense>
     );
   }
 
   if (authView === 'onboarding') {
     return (
-      <OnboardingGateView
-        user={user}
-        profile={profile}
-        fallback={<ViewLoadingFallback />}
-        onSaveProfile={handleSaveProfile}
-        onLogout={handleLogout}
-        onNavigate={(r) => navigate(r)}
-        onComplete={(nextRoute) => {
-          localStorage.setItem(`crestflow_onboarded_${user.uid}`, 'true');
-          setIsOnboardingCompleted(true);
-          access.clearJustStartedTrial();
-          if (nextRoute) navigate(nextRoute);
-        }}
-      />
+      <Suspense fallback={<ViewLoadingFallback />}>
+        <OnboardingGateView
+          user={user}
+          profile={profile}
+          fallback={<ViewLoadingFallback />}
+          onSaveProfile={handleSaveProfile}
+          onLogout={handleLogout}
+          onNavigate={(r) => navigate(r)}
+          onComplete={(nextRoute) => {
+            localStorage.setItem(`crestflow_onboarded_${user.uid}`, 'true');
+            setIsOnboardingCompleted(true);
+            access.clearJustStartedTrial();
+            if (nextRoute) navigate(nextRoute);
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -222,65 +239,32 @@ function AppWorkspace({
   const activeNavTab = isSupportingRoute ? ('' as any) : sidebarTab;
 
   return (
-    <div className="flex flex-col h-[100dvh] max-h-[100dvh] w-full bg-bg-app text-text-primary overflow-hidden font-sans relative">
-      <SidebarSwipeReveal isCollapsed={isSidebarCollapsed} onExpand={expandSidebar} />
-
-      <Sidebar
-        activeTab={activeNavTab}
-        setActiveTab={handleTabSelect}
+    <Suspense fallback={<WorkspaceShellSkeleton />}>
+      <WorkspaceShell
         user={user}
-        onLogout={handleLogout}
+        activeNavTab={activeNavTab}
+        currentRoute={currentRoute}
         profile={profile}
-        onEditProfile={() => navigate('profile')}
         subscriptionState={subscriptionState}
-        onOpenSubscriptionModal={openUpgrade}
-        onRedirectToPricing={redirectPortfolioToPricing}
-        isCollapsed={isSidebarCollapsed}
-        onCollapse={toggleSidebar}
+        globalSearchQuery={globalSearchQuery}
+        setGlobalSearchQuery={setGlobalSearchQuery}
+        selectedClientId={selectedClientIdFromSearch || params.id || null}
+        setSelectedClientIdFromSearch={setSelectedClientIdFromSearch}
+        isSidebarCollapsed={isSidebarCollapsed}
+        toggleSidebar={toggleSidebar}
+        expandSidebar={expandSidebar}
+        handleTabSelect={handleTabSelect}
+        navigate={navigate}
+        handleLogout={handleLogout}
+        handleSaveProfile={handleSaveProfile}
+        openUpgrade={openUpgrade}
+        redirectPortfolioToPricing={redirectPortfolioToPricing}
+        isAnniversaryModalOpen={isAnniversaryModalOpen}
+        openAnniversaryModal={openAnniversaryModal}
+        closeAnniversaryModal={closeAnniversaryModal}
+        journey={journey}
       />
-
-      <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative bg-bg-app">
-        <GlobalHeader
-          user={user}
-          activeTab={activeNavTab}
-          setActiveTab={handleTabSelect}
-          onSearchSelect={(type, id, query) => {
-            if (query !== undefined) setGlobalSearchQuery(query);
-            if (type === 'client') {
-              setSelectedClientIdFromSearch(id);
-              navigate('clients', { id });
-            } else if (type === 'work') {
-              navigate('work');
-            } else if (type === 'invoice') {
-              navigate('invoices');
-            }
-          }}
-          globalQuery={globalSearchQuery}
-          setGlobalQuery={setGlobalSearchQuery}
-          profile={profile}
-          onEditProfile={() => navigate('profile')}
-          onOpenAnniversaryModal={openAnniversaryModal}
-          onLogout={handleLogout}
-          subscriptionState={subscriptionState}
-          onOpenSubscriptionModal={openUpgrade} onNavigateToPricing={() => navigate('pricing')}
-          isSidebarCollapsed={isSidebarCollapsed}
-          onToggleSidebar={toggleSidebar}
-        />
-
-        <MembershipBanner subscriptionState={subscriptionState} profile={profile} onOpenPricing={() => navigate('pricing')} onOpenBilling={() => navigate('billing')} />
-        <AppRouterView
-          currentRoute={currentRoute} user={user} profile={profile} subscriptionState={subscriptionState}
-          globalSearchQuery={globalSearchQuery} selectedClientId={selectedClientIdFromSearch || params.id || null}
-          onNavigate={(r) => navigate(r)} onSaveProfile={handleSaveProfile} onOpenSubscriptionModal={openUpgrade}
-        />
-      </main>
-      {user && isAnniversaryModalOpen && (
-        <Suspense fallback={null}>
-          <AnniversaryModal isOpen={isAnniversaryModalOpen} onClose={closeAnniversaryModal} milestone={journey?.currentAnniversary || null} stats={journey} freelancerName={profile?.name || user.displayName || undefined} />
-        </Suspense>
-      )}
-      <PwaInstallPrompt />
-    </div>
+    </Suspense>
   );
 }
 
@@ -292,8 +276,9 @@ export default function App() {
         user={user} authLoading={loading} isSigningIn={isSigningIn} isBlocked={isBlocked}
         handleLogin={handleLogin} handleEmailSignUp={handleEmailSignUp} handleEmailSignIn={handleEmailSignIn} handleLogout={handleLogout}
       />
-      <UpgradeSheet />
-      <OnboardingChatHost user={user} />
+      <Suspense fallback={null}>
+        <UpgradeSheet />
+      </Suspense>
     </AccessProvider>
   );
 }

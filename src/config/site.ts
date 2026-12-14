@@ -13,7 +13,19 @@ export interface HeroVideoConfig {
 
 export interface SiteConfig {
   heroVideo: HeroVideoConfig;
+  introVideoMp4: string;
+  introVideoDesktopMp4: string;
+  introVideoMobilePortraitMp4: string;
 }
+
+const INTRO_VIDEO_DESKTOP_MP4 =
+  (import.meta as any).env?.VITE_INTRO_VIDEO_DESKTOP_MP4 ||
+  (import.meta as any).env?.VITE_INTRO_VIDEO_MP4 ||
+  'https://n0ohengfxq.ufs.sh/f/5eQObb6EGfZUBFok8FHIWHiLpbyM8ClU6v3uhVrX7gn1oD9O';
+
+const INTRO_VIDEO_MOBILE_PORTRAIT_MP4 =
+  (import.meta as any).env?.VITE_INTRO_VIDEO_MOBILE_PORTRAIT_MP4 ||
+  'https://n0ohengfxq.ufs.sh/f/5eQObb6EGfZUm3HUh1oQIngbNaCZ7hW4ic96rfdpYJOK8RyM';
 
 export const siteConfig: SiteConfig = {
   heroVideo: {
@@ -23,4 +35,7 @@ export const siteConfig: SiteConfig = {
       'https://n0ohengfxq.ufs.sh/f/5eQObb6EGfZURJzJcIAi9haOpYM4NLEoy2zs3KJtPI1DB6xn',
     poster: '/hero-v1-poster.jpg',
   },
+  introVideoMp4: INTRO_VIDEO_DESKTOP_MP4,
+  introVideoDesktopMp4: INTRO_VIDEO_DESKTOP_MP4,
+  introVideoMobilePortraitMp4: INTRO_VIDEO_MOBILE_PORTRAIT_MP4,
 };

@@ -7,6 +7,7 @@ import {
   SquishyBgDiamonds,
   TrialModalBg,
 } from './PricingSquishyBg';
+import { PlanPriceLockup } from '../components/subscription/PlanPriceLockup';
 import type { PricingZoomPayload } from './PricingSection';
 
 interface PricingZoomModalProps {
@@ -166,9 +167,14 @@ export const PricingZoomModal: React.FC<PricingZoomModalProps> = ({ payload, onC
           </div>
 
           <div className="mt-5">
-            <div className="lt-font-number text-[3rem]">
-              ₹{plan.price}/
-            </div>
+            <PlanPriceLockup
+              price={plan.price}
+              originalPrice={plan.originalPrice}
+              discountQualifier={plan.discountQualifier}
+              highlight={isDark}
+              isDark={isDark}
+              size="modal"
+            />
             <div className="lt-font-other mt-1 text-[2.125rem]">
               {plan.interval}
             </div>

@@ -6,10 +6,14 @@
 
 import express from 'express';
 import type { Request, Response } from 'express';
+import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, type GenerateContentResponse } from '@google/genai';
+import { handleGuideChatRequest } from './server/guideChatHandler.ts';
+import { attachLiveChatWebSocket } from './server/liveChatHub.ts';
+import { renderDevConsoleHtml } from './crestflow-bot-worker/src/devConsoleHtml.ts';
 import {
   ONBOARDING_CHAT_MODEL,
   ONBOARDING_CHAT_FALLBACK_MODEL,
@@ -18,6 +22,13 @@ import {
   sanitizeUserMessage,
   type OnboardingChatContext,
 } from './src/shared/onboardingChatPrompt.ts';
+import {
+  buildWorkersAiLoraPayload,
+  invokeWorkersAiLoraRest,
+  isDeprecatedWorkersAiModelError,
+  resolveWorkersAiLoraConfig,
+  sanitizeWorkersAiValue,
+} from './src/shared/workersAiLora.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -80,12 +91,6 @@ function isRateLimited(ipKey: string): boolean {
   return entry.count > RATE_LIMIT_MAX_REQUESTS;
 }
 
-/**
- * Strips accidental surrounding quotes or whitespace from environment secrets.
- */
-function sanitizeApiKey(raw: string | undefined): string {
-  return (raw || '').trim().replace(/^["']+|["']+$/g, '').trim();
-}
 
 /**
  * Extracts visible text output from a GenerateContentResponse safely.
@@ -164,7 +169,29 @@ async function handleOnboardingChat(req: Request, res: Response): Promise<void> 
     return;
   }
 
-  const apiKey = sanitizeApiKey(process.env.GEMINI_API_KEY);
+  const history = sanitizeOnboardingHistory(body.history);
+  const systemInstruction = buildOnboardingSystemInstruction(body.context);
+  const loraConfig = resolveWorkersAiLoraConfig(process.env);
+  const cfAccountId = sanitizeWorkersAiValue(process.env.CLOUDFLARE_ACCOUNT_ID);
+  const cfApiToken = sanitizeWorkersAiValue(process.env.CLOUDFLARE_API_TOKEN);
+
+  if (loraConfig && cfAccountId && cfApiToken) {
+    try {
+      const payload = buildWorkersAiLoraPayload(loraConfig, systemInstruction, history, message);
+      const loraReply = await invokeWorkersAiLoraRest({ accountId: cfAccountId, apiToken: cfApiToken, config: loraConfig, payload });
+      if (loraReply) {
+        res.status(200).json({ reply: loraReply, model: `${loraConfig.baseModel}:${loraConfig.loraId}`, provider: 'cloudflare-workers-ai' });
+        return;
+      }
+      console.warn(`[OnboardingChat] Empty reply from Workers AI LoRA (${loraConfig.baseModel}:${loraConfig.loraId}); falling back to Gemini.`);
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : String(err || '');
+      const prefix = isDeprecatedWorkersAiModelError(err) ? 'Workers AI base model deprecated/410' : 'WorkersAI Error';
+      console.warn(`[OnboardingChat ${prefix} model=${loraConfig.baseModel} lora=${loraConfig.loraId}] ${errMsg}`);
+    }
+  }
+
+  const apiKey = sanitizeWorkersAiValue(process.env.GEMINI_API_KEY);
   if (!apiKey) {
     res.status(500).json({
       error: 'The onboarding guide assistant needs GEMINI_API_KEY configured in Settings > Secrets.',
@@ -172,8 +199,6 @@ async function handleOnboardingChat(req: Request, res: Response): Promise<void> 
     return;
   }
 
-  const history = sanitizeOnboardingHistory(body.history);
-  const systemInstruction = buildOnboardingSystemInstruction(body.context);
   const ai = new GoogleGenAI({
     apiKey,
     httpOptions: {
@@ -207,7 +232,7 @@ async function handleOnboardingChat(req: Request, res: Response): Promise<void> 
       const response = await chat.sendMessage({ message });
       const reply = extractReplyText(response);
       if (reply) {
-        res.status(200).json({ reply, model });
+        res.status(200).json({ reply, model, provider: 'gemini' });
         return;
       }
     } catch (err) {
@@ -234,36 +259,29 @@ async function startServer(): Promise<void> {
   loadLocalEnvFiles();
   const port = resolveListenPort();
   const app = express();
-
+  app.get('/api/health', (_req, res) => { res.status(200).json({ ok: true }); });
+  app.post('/api/chat', express.json({ limit: '2mb' }), handleGuideChatRequest);
   app.use(express.json({ limit: '64kb' }));
-  app.get('/api/health', (_req, res) => {
-    res.status(200).json({ ok: true });
-  });
   app.post('/api/onboarding-chat', handleOnboardingChat);
-  app.use('/api', (_req, res) => {
-    res.status(404).json({ error: 'API endpoint not found on local preview server.' });
-  });
+  app.get('/dev-console', (_req, res) => { res.status(200).type('html').send(renderDevConsoleHtml()); });
+  app.use('/api', (_req, res) => { res.status(404).json({ error: 'API endpoint not found on local preview server.' }); });
 
   if (process.env.NODE_ENV === 'production') {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
     app.use((req, res, next) => {
-      if (req.method !== 'GET' || req.path.startsWith('/api/')) {
-        next();
-        return;
-      }
+      if (req.method !== 'GET' || req.path.startsWith('/api/')) { next(); return; }
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
     const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
+    const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
     app.use(vite.middlewares);
   }
 
-  app.listen(port, '0.0.0.0', () => {
+  const httpServer = http.createServer(app);
+  attachLiveChatWebSocket(httpServer);
+  httpServer.listen(port, '0.0.0.0', () => {
     console.log(`[CrestFlow Server] Listening on http://0.0.0.0:${port}`);
   });
 }

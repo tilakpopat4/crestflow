@@ -13,10 +13,9 @@ import { useGlobalHeaderSearch } from "../hooks/useGlobalHeaderSearch";
 import NotificationBellPopover from "./notifications/NotificationBellPopover";
 import JourneyStatusPopover from "./header/JourneyStatusPopover";
 import { ExpandableSearchPill } from "./header/ExpandableSearchPill";
+import Logo, { BrandWordmark } from "./Logo";
 import { useTrialEndingNotifier } from "../hooks/useTrialEndingNotifier";
-import { resolveUserAvatarUrl } from "../shared/avatarUtils";
 import { useViewportScale } from "../lib/viewportScale";
-import { CrestFlowGlassLogo } from "./ui/liquid-glass-logo-reveal";
 import "./ui/bubble-dock-nav.css";
 import "./header/floating-top-bar.css";
 import "./dashboard/dashboard-hero-kpi.css";
@@ -58,7 +57,6 @@ export default function GlobalHeader({
   useViewportScale(true);
   const reduced = useReducedMotion();
   const journey = calculateWorkJourney(profile?.freelanceStartDate);
-  const avatarUrl = resolveUserAvatarUrl(profile?.photoURL, user?.photoURL);
   const access = useAccess();
   useTrialEndingNotifier(user, access.state, access.validUntil);
   const isExploring = access.state === "none";
@@ -87,29 +85,27 @@ export default function GlobalHeader({
   };
 
   return (
-    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent px-4 sm:px-6 lg:px-8 pt-[max(env(safe-area-inset-top),0.65rem)] pb-0.5 transition-colors duration-150">
-      <div className="w-full flex items-center justify-between gap-2.5 sm:gap-3">
-        <div className="pointer-events-auto flex items-center shrink-0">
-          <CrestFlowGlassLogo onClick={() => setActiveTab("dashboard")} />
-          <span className="sr-only">CrestFlow</span>
+    <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 sm:pb-5 transition-colors duration-150">
+      <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center justify-between gap-3">
+        <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
+          <button
+            type="button"
+            onClick={() => setActiveTab("dashboard")}
+            aria-label="CrestFlow dashboard"
+            className="cf-top-logo-pill inline-flex h-12 sm:h-[3.25rem] items-center gap-3 px-4 sm:px-5 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary transition-transform duration-200 hover:scale-[1.02]"
+          >
+            <Logo className="h-7 sm:h-8 w-auto" />
+            <BrandWordmark className="h-5.5 sm:h-6" />
+          </button>
         </div>
 
-        <div className="pointer-events-auto flex items-center justify-end gap-2 shrink-0 min-w-0">
+        <div className="pointer-events-auto flex items-center justify-end gap-2.5 shrink-0 min-w-0">
           <ExpandableSearchPill
             search={search}
             clients={clients}
             invoices={invoices}
             globalQuery={globalQuery}
             setGlobalQuery={setGlobalQuery}
-          />
-
-          <NotificationBellPopover
-            user={user}
-            clients={clients}
-            invoices={invoices}
-            workItems={workItems}
-            onNavigateToClients={() => setActiveTab("clients")}
-            onNavigateToPricing={onNavigateToPricing}
           />
 
           <JourneyStatusPopover
@@ -120,6 +116,15 @@ export default function GlobalHeader({
             onEditProfile={onEditProfile}
             onOpenAnniversaryModal={onOpenAnniversaryModal}
             menuRef={search.journeyMenuRef}
+          />
+
+          <NotificationBellPopover
+            user={user}
+            clients={clients}
+            invoices={invoices}
+            workItems={workItems}
+            onNavigateToClients={() => setActiveTab("clients")}
+            onNavigateToPricing={onNavigateToPricing}
           />
 
           {activeTab !== "invoice" && (
@@ -142,43 +147,17 @@ export default function GlobalHeader({
             </motion.button>
           )}
 
-          <div className="flex md:hidden items-center gap-1.5 shrink-0">
-            {onEditProfile && (
-              <button
-                type="button"
-                onClick={onEditProfile}
-                className="cf-top-bubble flex h-11 w-11 items-center justify-center cursor-pointer"
-                title="Open Profile Settings"
-                aria-label="Open Profile Settings"
-              >
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt="Profile"
-                    className="w-7 h-7 rounded-full object-cover"
-                    referrerPolicy="no-referrer"
-                    decoding="async"
-                  />
-                ) : (
-                  <div className="w-7 h-7 rounded-full bg-avatar-bg text-avatar-fg flex items-center justify-center text-xs font-semibold">
-                    {(profile?.name || user?.displayName)?.charAt(0) || "U"}
-                  </div>
-                )}
-              </button>
-            )}
-
-            {onLogout && (
-              <button
-                type="button"
-                onClick={onLogout}
-                className="cf-top-bubble flex h-11 w-11 items-center justify-center text-pill-inactive-fg hover:text-text-primary cursor-pointer"
-                title="Sign Out"
-                aria-label="Sign Out"
-              >
-                <LogOut size={16} strokeWidth={1.6} />
-              </button>
-            )}
-          </div>
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="flex md:hidden cf-top-bubble h-11 w-11 items-center justify-center text-pill-inactive-fg hover:text-text-primary cursor-pointer shrink-0"
+              title="Sign Out"
+              aria-label="Sign Out"
+            >
+              <LogOut size={16} strokeWidth={1.6} />
+            </button>
+          )}
         </div>
       </div>
     </header>

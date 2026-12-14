@@ -48,7 +48,7 @@ export const DEFAULT_FOOTER_CONFIG: FooterConfig = {
   ],
   socialLinks: [
     { id: 'soc_ig', platform: 'instagram', name: 'CrestFlow on Instagram', url: 'https://instagram.com' },
-    { id: 'soc_x', platform: 'x', name: 'CrestFlow on X', url: 'https://x.com' },
+    { id: 'soc_x', platform: 'x', name: 'CrestFlow on X', url: 'https://x.com/crestflowspace' },
     { id: 'soc_gh', platform: 'github', name: 'CrestFlow on GitHub', url: 'https://github.com' },
     { id: 'soc_li', platform: 'linkedin', name: 'CrestFlow on LinkedIn', url: 'https://linkedin.com' },
     { id: 'soc_yt', platform: 'youtube', name: 'CrestFlow on YouTube', url: 'https://youtube.com' },
@@ -92,12 +92,20 @@ export function mergeFooterConfig(raw?: Partial<FooterConfig> | null): FooterCon
         }))
       : DEFAULT_FOOTER_CONFIG.legalLinks,
     socialLinks: Array.isArray(raw.socialLinks)
-      ? raw.socialLinks.map((s) => ({
-          id: String(s?.id || `soc_${Math.random().toString(36).substring(2, 7)}`),
-          platform: s?.platform || 'custom',
-          name: String(s?.name || '').trim(),
-          url: String(s?.url || '#').trim(),
-        }))
+      ? raw.socialLinks.map((s) => {
+          const rawUrl = String(s?.url || '#').trim();
+          const platform = s?.platform || 'custom';
+          const normalizedUrl =
+            platform === 'x' && /^https?:\/\/(www\.)?x\.com\/?$/i.test(rawUrl)
+              ? 'https://x.com/crestflowspace'
+              : rawUrl;
+          return {
+            id: String(s?.id || `soc_${Math.random().toString(36).substring(2, 7)}`),
+            platform,
+            name: String(s?.name || '').trim(),
+            url: normalizedUrl,
+          };
+        })
       : DEFAULT_FOOTER_CONFIG.socialLinks,
   };
 }

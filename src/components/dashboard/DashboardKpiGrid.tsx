@@ -41,21 +41,21 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
   const items: KpiItemConfig[] = [
     {
       id: 'earned',
-      label: 'Earned / Month',
+      label: 'Earned',
       value: metrics.totalEarned,
       format: formatInr,
-      note: 'Settled revenue',
-      badgeText: `${metrics.totalInvoicesThisMonth} this month`,
+      note: 'This month',
+      badgeText: `${metrics.totalInvoicesThisMonth} paid`,
       hero: true,
       icon: IndianRupee,
     },
     {
       id: 'due',
-      label: 'Total Due',
+      label: 'Total due',
       value: metrics.totalDue,
       format: formatInr,
-      note: 'Active clients',
-      badgeText: metrics.totalDue > 0 ? 'Pending' : 'Cleared',
+      note: 'Active',
+      badgeText: metrics.totalDue > 0 ? 'Pending' : 'Clear',
       icon: Clock,
     },
     {
@@ -63,7 +63,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
       label: 'Overdue',
       value: metrics.overdueAmount,
       format: formatInr,
-      note: metrics.overdueAmount > 0 ? 'Past due date' : 'On time',
+      note: metrics.overdueAmount > 0 ? 'Past due' : 'On time',
       badgeText: metrics.overdueAmount > 0 ? 'Follow up' : 'Healthy',
       critical: true,
       icon: AlertCircle,
@@ -80,7 +80,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+    <div className="grid grid-cols-2 gap-3.5 sm:gap-4 flex-1">
       {items.map((item, i) => {
         const Icon = item.icon;
         const isHero = Boolean(item.hero);
@@ -89,12 +89,12 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
         return (
           <motion.article
             key={item.id}
-            initial={reduced ? undefined : { opacity: 0, y: 16, scale: 0.985 }}
+            initial={reduced ? undefined : { opacity: 0, y: 14, scale: 0.985 }}
             animate={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.55, ease: EASE_OUT, delay: 0.08 + i * 0.06 }}
-            whileHover={reduced ? undefined : { y: -4, transition: { duration: 0.35, ease: EASE_OUT } }}
-            className={`group/kpi relative flex min-h-[154px] flex-col p-5 sm:p-6 ${
-              isHero ? 'cf-dash-kpi-hero' : 'cf-dash-kpi-card'
+            transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.06 + i * 0.05 }}
+            whileHover={reduced ? undefined : { y: -4, scale: 1.015, transition: { duration: 0.28, ease: EASE_OUT } }}
+            className={`group/kpi relative flex min-h-[126px] flex-col p-4 sm:p-5 ${
+              isHero ? 'cf-dash-kpi-hero cf-dash-bubble-float' : 'cf-dash-kpi-card'
             }`}
           >
             <div className="flex items-start justify-between gap-2.5">
@@ -111,7 +111,7 @@ export function DashboardKpiGrid({ metrics, onNavigateToInvoices }: DashboardKpi
                   }
                 />
                 <span
-                  className={`cf-dash-hero-sub truncate text-[12px] font-semibold uppercase tracking-[0.07em] ${
+                  className={`cf-dash-allo-sub truncate text-[11px] font-semibold uppercase tracking-[0.07em] ${
                     isHero ? 'text-white/75' : 'text-text-secondary'
                   }`}
                 >
