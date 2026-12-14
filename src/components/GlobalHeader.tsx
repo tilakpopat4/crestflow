@@ -13,7 +13,7 @@ import { useGlobalHeaderSearch } from "../hooks/useGlobalHeaderSearch";
 import NotificationBellPopover from "./notifications/NotificationBellPopover";
 import JourneyStatusPopover from "./header/JourneyStatusPopover";
 import { ExpandableSearchPill } from "./header/ExpandableSearchPill";
-import Logo, { BrandWordmark } from "./Logo";
+import Logo from "./Logo";
 import { useTrialEndingNotifier } from "../hooks/useTrialEndingNotifier";
 import { useViewportScale } from "../lib/viewportScale";
 import "./ui/bubble-dock-nav.css";
@@ -148,10 +148,9 @@ export default function GlobalHeader({
             type="button"
             onClick={() => setActiveTab("dashboard")}
             aria-label="CrestFlow dashboard"
-            className="cf-top-logo-pill inline-flex h-12 sm:h-[3.25rem] items-center gap-3 px-4 sm:px-5 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary transition-transform duration-200 hover:scale-[1.02]"
+            className="cf-top-logo-pill inline-flex h-11 sm:h-12 items-center justify-center px-3 sm:px-3.5 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary transition-transform duration-200 hover:scale-[1.03]"
           >
-            <Logo className="h-7 sm:h-8 w-auto" />
-            <BrandWordmark className="h-5.5 sm:h-6" />
+            <Logo className="h-6 sm:h-7 w-auto" />
           </button>
         </div>
 
