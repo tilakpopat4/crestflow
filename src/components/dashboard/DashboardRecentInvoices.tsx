@@ -36,7 +36,7 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
     >
       <div className="flex flex-wrap justify-between items-end gap-3">
         <div>
-          <span className="cf-dash-allo-sub block text-[11px] uppercase tracking-[0.12em] text-text-secondary mb-0.5">
+          <span className="cf-dash-allo-sub block text-[0.6875rem] uppercase tracking-[0.12em] text-text-secondary mb-0.5">
             Billing Ledger
           </span>
           <h3 className="cf-dash-allo-heading text-lg sm:text-xl text-text-primary leading-tight">
@@ -114,10 +114,10 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="cf-dash-allo-heading text-[13.5px] text-text-primary truncate">
+                    <div className="cf-dash-allo-heading text-[0.84375rem] text-text-primary truncate">
                       {inv.clientName}
                     </div>
-                    <div className="cf-dash-allo-inside text-[11.5px] text-text-secondary truncate">
+                    <div className="cf-dash-allo-inside text-[0.71875rem] text-text-secondary truncate">
                       {formattedDate}
                       {inv.discountAmount ? ` · -₹${inv.discountAmount.toLocaleString('en-IN')}` : ''}
                     </div>
@@ -125,7 +125,7 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="cf-dash-allo-num text-[13.5px] text-text-primary">
+                  <span className="cf-dash-allo-num text-[0.84375rem] text-text-primary">
                     ₹{inv.totalAmount.toLocaleString('en-IN')}
                   </span>
                   {!isPaid && (

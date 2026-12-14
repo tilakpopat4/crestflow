@@ -64,7 +64,7 @@ export const DashboardNotesPanel: React.FC<DashboardNotesPanelProps> = ({ user }
 
   return (
     <div
-      className="cf-blocknote-shell rounded-2xl bg-bg-app/60 p-2 sm:p-3 max-h-[270px] overflow-y-auto overflow-x-hidden"
+      className="cf-blocknote-shell rounded-2xl bg-bg-app/60 p-2 sm:p-3 max-h-[16.875rem] overflow-y-auto overflow-x-hidden"
       data-color-scheme="light"
     >
       <BlockNoteView

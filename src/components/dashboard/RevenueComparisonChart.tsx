@@ -124,7 +124,7 @@ export function RevenueComparisonChart({
       />
 
       <div className="relative flex-1 flex flex-col pb-6">
-        <div ref={plotRef} className="relative flex-1 min-h-[185px] max-sm:min-h-[175px]">
+        <div ref={plotRef} className="relative flex-1 min-h-[11.5625rem] max-sm:min-h-[10.9375rem]">
           {/* Animated 5-line dashed Y-axis scale */}
           <div className="absolute inset-0 flex flex-col justify-between" aria-hidden="true">
             {Array.from({ length: 5 }, (_, i) => (
@@ -135,7 +135,7 @@ export function RevenueComparisonChart({
                   animate={{ scaleX: 1 }}
                   transition={reduce ? { duration: 0 } : { duration: 0.85, ease: EXPO, delay: 0.1 + i * 0.04 }}
                 />
-                <span className="cf-dash-allo-inside absolute left-0 -top-2 w-10 text-right text-[11px] font-medium text-zinc-400 max-sm:w-8">
+                <span className="cf-dash-allo-inside absolute left-0 -top-2 w-10 text-right text-[0.6875rem] font-medium text-zinc-400 max-sm:w-8">
                   <CorbelCount
                     value={max * (1 - i / 4)}
                     format={(n) => (n < 50 ? "₹0" : formatCompact(Math.round(n)))}
@@ -162,7 +162,7 @@ export function RevenueComparisonChart({
               }
               aria-hidden="true"
             >
-              <span className="cf-cb-avg-badge cf-dash-allo-inside absolute -top-[22px] right-0 text-[11px] font-semibold">
+              <span className="cf-cb-avg-badge cf-dash-allo-inside absolute -top-[1.375rem] right-0 text-[0.6875rem] font-semibold">
                 avg {formatCompact(Math.round(avg))}
               </span>
             </motion.div>

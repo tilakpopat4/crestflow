@@ -9,6 +9,7 @@ import { PwaInstallPrompt } from '../pwa/PwaInstallPrompt';
 import { OnboardingChatHost } from '../chat/OnboardingChatHost';
 import { lazyWithRetry } from '../../lib/lazyWithRetry';
 import { AppRoute } from '../../lib/router';
+import { useViewportScale } from '../../lib/viewportScale';
 import { SubscriptionState } from '../../hooks/useSubscription';
 import { UserProfile } from '../../types';
 import type { Tab } from '../../App';
@@ -68,8 +69,10 @@ export function WorkspaceShell({
   closeAnniversaryModal,
   journey,
 }: WorkspaceShellProps) {
+  useViewportScale(true);
+
   return (
-    <div className="flex flex-col h-[100dvh] max-h-[100dvh] w-full bg-bg-app text-text-primary overflow-hidden font-sans relative">
+    <div className="cf-workspace-scaled flex flex-col h-[100dvh] max-h-[100dvh] w-full bg-bg-app text-text-primary overflow-hidden font-sans relative">
       <SidebarSwipeReveal isCollapsed={isSidebarCollapsed} onExpand={expandSidebar} />
 
       <Sidebar

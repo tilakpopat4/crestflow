@@ -6,16 +6,16 @@ export interface ViewportScaleMetrics {
   isScaled: boolean;
 }
 
-const BASELINE_WIDTH = 1380;
-const BASELINE_HEIGHT = 820;
+const BASELINE_WIDTH = 1600;
+const BASELINE_HEIGHT = 900;
 const BASE_FONT_PX = 16;
 const DESKTOP_MIN_WIDTH = 1024;
-const MIN_SCALE = 0.86;
-const MAX_SCALE = 1.05;
+const MIN_SCALE = 0.80;
+const MAX_SCALE = 1.00;
 
 /**
- * Dynamically computes a proportional workspace zoom factor from viewport dimensions
- * so 80rem containers and rem-based UI elements fill ~85-92% of desktop screens.
+ * Dynamically computes a proportional workspace zoom factor (~0.90 on 1440-1536 laptops)
+ * so rem-based UI elements and 90rem containers preserve consistent whitespace across browsers.
  */
 export function computeViewportScale(width: number, height: number): ViewportScaleMetrics {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width < DESKTOP_MIN_WIDTH) {
