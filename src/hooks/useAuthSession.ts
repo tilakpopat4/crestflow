@@ -167,9 +167,9 @@ export function useAuthSession() {
     } catch (err: any) {
       let msg = err.message || 'Sign in failed';
       if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
-        msg = 'Invalid email or password. Please verify your credentials.';
+        msg = 'Invalid email or password.';
       } else if (err.code === 'auth/too-many-requests') {
-        msg = 'Too many failed login attempts. Please try again later or reset password.';
+        msg = 'Too many failed sign-in attempts. Please wait 15 minutes and try again.';
       } else if (err.code === 'auth/operation-not-allowed') {
         msg = 'Email/Password sign-in is not enabled in Firebase Console. Please sign in with Google or enable Email/Password provider in Firebase Console.';
       }

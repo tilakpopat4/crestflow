@@ -81,6 +81,7 @@ function loadTurnstileScript(): Promise<TurnstileApi> {
     const script = document.createElement('script');
     script.id = TURNSTILE_SCRIPT_ID;
     script.src = TURNSTILE_SCRIPT_SRC;
+    script.crossOrigin = 'anonymous';
     script.async = true;
     script.defer = true;
     script.onload = () => {

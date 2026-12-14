@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, type GenerateContentResponse } from '@google/genai';
 import { handleGuideChatRequest } from './server/guideChatHandler.ts';
+import { registerAuthOtpRoutes } from './server/authOtpRoutes.ts';
 import { attachLiveChatWebSocket } from './server/liveChatHub.ts';
 import { renderDevConsoleHtml } from './crestflow-bot-worker/src/devConsoleHtml.ts';
 import {
@@ -255,6 +256,7 @@ async function startServer(): Promise<void> {
   app.get('/api/health', (_req, res) => { res.status(200).json({ ok: true }); });
   app.post('/api/chat', express.json({ limit: '2mb' }), handleGuideChatRequest);
   app.use(express.json({ limit: '64kb' }));
+  registerAuthOtpRoutes(app);
   app.post('/api/onboarding-chat', handleOnboardingChat);
   app.get('/dev-console', (_req, res) => { res.status(200).type('html').send(renderDevConsoleHtml()); });
   app.use('/api', (_req, res) => { res.status(404).json({ error: 'API endpoint not found on local preview server.' }); });

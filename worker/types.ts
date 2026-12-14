@@ -38,6 +38,18 @@ export interface R2Bucket {
 export interface KVNamespace {
   get: (key: string) => Promise<string | null>;
   put: (key: string, value: string, options?: { expirationTtl?: number }) => Promise<void>;
+  delete?: (key: string) => Promise<void>;
+}
+
+export interface D1PreparedStatementLike {
+  bind: (...values: unknown[]) => D1PreparedStatementLike;
+  first: <T = Record<string, unknown>>() => Promise<T | null>;
+  run: () => Promise<unknown>;
+}
+
+export interface D1DatabaseLike {
+  prepare: (query: string) => D1PreparedStatementLike;
+  exec?: (query: string) => Promise<unknown>;
 }
 
 export interface WorkersAiBinding {
@@ -49,6 +61,7 @@ export interface Env {
     fetch: (request: Request) => Promise<Response>;
   };
   AI?: WorkersAiBinding;
+  DB?: D1DatabaseLike;
   VIDEOS_BUCKET?: R2Bucket;
   RATE_LIMIT_KV?: KVNamespace;
   RELEASES_KV?: KVNamespace;
@@ -67,7 +80,10 @@ export interface Env {
   FIREBASE_SERVICE_ACCOUNT: string;
   FIREBASE_PROJECT_ID?: string;
   FIREBASE_DATABASE_ID?: string;
+  FIREBASE_WEB_API_KEY?: string;
+  VITE_FIREBASE_API_KEY?: string;
   TRIAL_LEDGER_PEPPER?: string;
+  AUTH_OTP_SECRET?: string;
   TURNSTILE_SECRET_KEY?: string;
   VITE_TURNSTILE_SITE_KEY?: string;
   CSP_REPORT_ONLY?: string;

@@ -51,6 +51,7 @@ import { handleWindowsUpdateFeed } from './routes/windowsUpdates';
 import { handleLicenseRequest } from './routes/license';
 import { handleOnboardingChat } from './routes/onboardingChat';
 import { handleGuideChat } from './routes/guideChat';
+import { handleAuthOtpRoutes } from './routes/authOtp';
 
 async function handleRequest(request: Request, env: Env, ctx?: { waitUntil?: (promise: Promise<unknown>) => void }): Promise<Response> {
   const url = new URL(request.url);
@@ -83,6 +84,11 @@ async function handleRequest(request: Request, env: Env, ctx?: { waitUntil?: (pr
 
     try {
       await enforceNotBlocked(request, env);
+
+      if (url.pathname.startsWith('/api/auth/')) {
+        const authOtpRes = await handleAuthOtpRoutes(request, url, env);
+        if (authOtpRes) return authOtpRes;
+      }
 
       // Billing, Trial & Entitlement Endpoints
       if (url.pathname === '/api/create-subscription' && request.method === 'POST') {
