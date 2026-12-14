@@ -69,7 +69,6 @@ interface AppRouterViewProps {
   onNavigate: (route: AppRoute) => void;
   onSaveProfile: (profile: UserProfile) => Promise<void>;
   onOpenSubscriptionModal: () => void;
-  dashboardTopBar?: React.ReactNode;
 }
 
 export const AppRouterView: React.FC<AppRouterViewProps> = ({
@@ -81,8 +80,7 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
   selectedClientId,
   onNavigate,
   onSaveProfile,
-  onOpenSubscriptionModal,
-  dashboardTopBar
+  onOpenSubscriptionModal
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -130,7 +128,6 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                     onEditProfile={() => onNavigate('profile')}
                     onNavigateToUtils={() => onNavigate('utils')}
                     onNavigateToReviews={() => onNavigate('reviews')}
-                    dashboardTopBar={dashboardTopBar}
                   />
                 )}
 

@@ -13,6 +13,7 @@ import { useGlobalHeaderSearch } from "../hooks/useGlobalHeaderSearch";
 import NotificationBellPopover from "./notifications/NotificationBellPopover";
 import JourneyStatusPopover from "./header/JourneyStatusPopover";
 import { ExpandableSearchPill } from "./header/ExpandableSearchPill";
+import Logo, { BrandWordmark } from "./Logo";
 import { useTrialEndingNotifier } from "../hooks/useTrialEndingNotifier";
 import { useViewportScale } from "../lib/viewportScale";
 import "./ui/bubble-dock-nav.css";
@@ -35,11 +36,10 @@ interface GlobalHeaderProps {
   onNavigateToPricing?: () => void;
   isSidebarCollapsed?: boolean;
   onToggleSidebar?: () => void;
-  mode?: "header" | "dashboard-inline";
 }
 
 /**
- * Floating G2-bubble action bar matching either the top workspace header or the inline Dashboard Graph header.
+ * Backgroundless floating G2-bubble top bar matching the landing-page logo pill aesthetic.
  */
 export default function GlobalHeader({
   user,
@@ -53,7 +53,6 @@ export default function GlobalHeader({
   onOpenAnniversaryModal,
   onLogout,
   onNavigateToPricing,
-  mode = "header",
 }: GlobalHeaderProps) {
   useViewportScale(true);
   const reduced = useReducedMotion();
@@ -141,17 +140,21 @@ export default function GlobalHeader({
     </>
   );
 
-  if (mode === "dashboard-inline") {
-    return (
-      <div className="cf-bubble-g2-scope flex items-center justify-end gap-2.5 w-full shrink-0">
-        {actionCluster}
-      </div>
-    );
-  }
-
   return (
     <header className="cf-bubble-g2-scope cf-tune-header pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 sm:pb-5 transition-colors duration-150">
-      <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center justify-end gap-2.5">
+      <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center justify-between gap-3">
+        <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
+          <button
+            type="button"
+            onClick={() => setActiveTab("dashboard")}
+            aria-label="CrestFlow dashboard"
+            className="cf-top-logo-pill inline-flex h-12 sm:h-[3.25rem] items-center gap-3 px-4 sm:px-5 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary transition-transform duration-200 hover:scale-[1.02]"
+          >
+            <Logo className="h-7 sm:h-8 w-auto" />
+            <BrandWordmark className="h-5.5 sm:h-6" />
+          </button>
+        </div>
+
         <div className="pointer-events-auto flex items-center justify-end gap-2.5 shrink-0 min-w-0">
           {actionCluster}
 

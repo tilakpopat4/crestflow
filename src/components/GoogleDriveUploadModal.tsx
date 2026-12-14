@@ -272,24 +272,12 @@ export default function GoogleDriveUploadModal({
               />
 
               <div className="pt-4 flex items-center justify-end gap-2.5 border-t border-border-default">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  disabled={isUploading}
-                  className="cf-dash-action-pill h-9 px-4 text-xs font-medium inline-flex items-center justify-center cursor-pointer disabled:opacity-45"
-                >
+                <button type="button" onClick={onClose} disabled={isUploading} className="cf-dash-action-pill h-9 px-4 text-xs font-medium inline-flex items-center justify-center cursor-pointer disabled:opacity-45">
                   Cancel
                 </button>
-                <button
-                  type="button"
-                  onClick={handleStartUpload}
-                  disabled={isUploading || selectedFiles.length === 0}
-                  className="cf-dash-action-pill-primary h-9 px-5 text-xs font-medium inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                >
+                <button type="button" onClick={handleStartUpload} disabled={isUploading || selectedFiles.length === 0} className="cf-dash-action-pill-primary h-9 px-5 text-xs font-medium inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
                   <UploadCloud size={14} />
-                  <span>
-                    {isUploading ? 'Uploading...' : selectedFiles.length > 1 ? `Upload ${selectedFiles.length} Files to "Work Logs"` : 'Upload to "Work Logs"'}
-                  </span>
+                  <span>{isUploading ? 'Uploading...' : selectedFiles.length > 1 ? `Upload ${selectedFiles.length} Files to "Work Logs"` : 'Upload to "Work Logs"'}</span>
                 </button>
               </div>
             </>
