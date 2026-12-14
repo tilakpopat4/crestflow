@@ -32,8 +32,9 @@
 
 .cf-dash-bubble {
   border: 0;
-  border-radius: 26px;
+  border-radius: var(--cf-tune-radius, 26px);
   corner-shape: superellipse(1.5);
+  corner-shape: superellipse(var(--cf-tune-g2, 1.5));
   background-color: var(--bg-surface);
   color: var(--text-primary);
   box-shadow:
@@ -54,8 +55,11 @@
 
 .cf-dash-kpi-card {
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--cf-tune-radius, 24px);
   corner-shape: superellipse(1.5);
+  corner-shape: superellipse(var(--cf-tune-g2, 1.5));
+  padding: var(--cf-tune-kpi-p, 1.25rem);
+  min-height: var(--cf-tune-kpi-min-h, 7.875rem);
   background-color: var(--bg-surface);
   color: var(--text-primary);
   box-shadow:
@@ -77,8 +81,11 @@
 
 .cf-dash-kpi-hero {
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--cf-tune-radius, 24px);
   corner-shape: superellipse(1.5);
+  corner-shape: superellipse(var(--cf-tune-g2, 1.5));
+  padding: var(--cf-tune-kpi-p, 1.25rem);
+  min-height: var(--cf-tune-kpi-min-h, 7.875rem);
   background-color: #111111;
   color: #ffffff;
   box-shadow:

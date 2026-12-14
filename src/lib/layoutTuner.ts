@@ -1,0 +1,154 @@
+/**
+ * Live layout calibration state & CSS custom property manager for visual testing on MASTER.
+ * Persists user-adjusted margins, scale, grid stretch, bubble sizing, and chart geometry in localStorage.
+ */
+
+import { useEffect, useState } from 'react';
+import { applyViewportScale } from './viewportScale';
+
+export interface LayoutTunerConfig {
+  /** 'auto' uses computeViewportScale; numeric overrides root UI scale directly (0.70..1.20). */
+  uiScaleMode: 'auto' | 'manual';
+  uiScale: number;
+  containerMaxWidth: number;
+  sidePadding: number;
+  headerTopPad: number;
+  headerBottomPad: number;
+  dashTopPad: number;
+  gridGap: number;
+  rowGap: number;
+  kpiColSpan: number;
+  invoicesColSpan: number;
+  bubblePadding: number;
+  kpiPadding: number;
+  kpiMinHeight: number;
+  bubbleRadius: number;
+  g2Shape: number;
+  chartHeight: number;
+  barWidth: number;
+  lowerPanelHeight: number;
+}
+
+export const DEFAULT_LAYOUT_TUNER: LayoutTunerConfig = {
+  uiScaleMode: 'auto',
+  uiScale: 0.9,
+  containerMaxWidth: 1440,
+  sidePadding: 32,
+  headerTopPad: 24,
+  headerBottomPad: 20,
+  dashTopPad: 8,
+  gridGap: 16,
+  rowGap: 16,
+  kpiColSpan: 6,
+  invoicesColSpan: 6,
+  bubblePadding: 24,
+  kpiPadding: 20,
+  kpiMinHeight: 126,
+  bubbleRadius: 26,
+  g2Shape: 1.5,
+  chartHeight: 190,
+  barWidth: 40,
+  lowerPanelHeight: 270,
+};
+
+const STORAGE_KEY = 'crestflow_layout_tuner_v1';
+const TUNER_EVENT = 'crestflow:layout-tuner';
+
+export function loadLayoutTunerConfig(): LayoutTunerConfig {
+  if (typeof window === 'undefined') return DEFAULT_LAYOUT_TUNER;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_LAYOUT_TUNER;
+    return { ...DEFAULT_LAYOUT_TUNER, ...JSON.parse(raw) };
+  } catch {
+    return DEFAULT_LAYOUT_TUNER;
+  }
+}
+
+export function saveLayoutTunerConfig(config: LayoutTunerConfig): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  } catch {
+    // Ignore storage quota errors
+  }
+  applyLayoutTunerConfig(config);
+  window.dispatchEvent(new CustomEvent(TUNER_EVENT, { detail: config }));
+}
+
+export function resetLayoutTunerConfig(): LayoutTunerConfig {
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  applyLayoutTunerConfig(DEFAULT_LAYOUT_TUNER);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(TUNER_EVENT, { detail: DEFAULT_LAYOUT_TUNER }));
+  }
+  return DEFAULT_LAYOUT_TUNER;
+}
+
+/**
+ * Applies tuner CSS custom properties and root font scaling across header, workspace, and chart.
+ */
+export function applyLayoutTunerConfig(config: LayoutTunerConfig): void {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  const root = document.documentElement;
+
+  if (config.uiScaleMode === 'manual') {
+    const clamped = Math.max(0.65, Math.min(1.25, config.uiScale));
+    const px = Number((16 * clamped).toFixed(2));
+    root.dataset.cfManualScale = 'true';
+    root.style.fontSize = `${px}px`;
+    root.style.setProperty('--cf-ui-scale', String(clamped));
+  } else {
+    delete root.dataset.cfManualScale;
+    applyViewportScale(window.innerWidth, window.innerHeight);
+  }
+
+  const vars: Record<string, string> = {
+    '--cf-tune-max-w': `${config.containerMaxWidth}px`,
+    '--cf-tune-side-px': `${config.sidePadding}px`,
+    '--cf-tune-header-pt': `${config.headerTopPad}px`,
+    '--cf-tune-header-pb': `${config.headerBottomPad}px`,
+    '--cf-tune-dash-pt': `${config.dashTopPad}px`,
+    '--cf-tune-grid-gap': `${config.gridGap}px`,
+    '--cf-tune-row-gap': `${config.rowGap}px`,
+    '--cf-tune-kpi-cols': String(config.kpiColSpan),
+    '--cf-tune-inv-cols': String(config.invoicesColSpan),
+    '--cf-tune-bubble-p': `${config.bubblePadding}px`,
+    '--cf-tune-kpi-p': `${config.kpiPadding}px`,
+    '--cf-tune-kpi-min-h': `${config.kpiMinHeight}px`,
+    '--cf-tune-radius': `${config.bubbleRadius}px`,
+    '--cf-tune-g2': String(config.g2Shape),
+    '--cf-tune-bar-w': `${config.barWidth}px`,
+    '--cf-tune-lower-h': `${config.lowerPanelHeight}px`,
+  };
+  for (const [k, v] of Object.entries(vars)) {
+    root.style.setProperty(k, v);
+  }
+}
+
+/**
+ * React hook subscribing to live manual layout tuner state across components.
+ */
+export function useLayoutTuner(): [LayoutTunerConfig, (next: LayoutTunerConfig) => void] {
+  const [config, setConfig] = useState<LayoutTunerConfig>(loadLayoutTunerConfig);
+
+  useEffect(() => {
+    applyLayoutTunerConfig(config);
+    const sync = () => setConfig(loadLayoutTunerConfig());
+    window.addEventListener(TUNER_EVENT, sync);
+    return () => window.removeEventListener(TUNER_EVENT, sync);
+  }, []);
+
+  const update = (next: LayoutTunerConfig) => {
+    setConfig(next);
+    saveLayoutTunerConfig(next);
+  };
+
+  return [config, update];
+}

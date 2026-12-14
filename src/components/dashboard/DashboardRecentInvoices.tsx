@@ -11,6 +11,7 @@ interface DashboardRecentInvoicesProps {
   toggleInvoiceStatus: (id: string) => void;
   deleteInvoice: (id: string) => void;
   onNavigateToInvoices?: () => void;
+  maxListHeight?: number;
 }
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -24,6 +25,7 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
   toggleInvoiceStatus,
   deleteInvoice,
   onNavigateToInvoices,
+  maxListHeight = 270,
 }) => {
   const reduced = useReducedMotion();
 
@@ -80,7 +82,7 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
           theme="crestflow"
           animation="pop"
           stagger={0.025}
-          maxHeight={300}
+          maxHeight={maxListHeight}
           radius={16}
           gap={8}
           frame={false}

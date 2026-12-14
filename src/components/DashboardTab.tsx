@@ -18,6 +18,7 @@ import { useAiSummarizerConfig } from '../lib/aiConfig';
 import { DashboardOverviewHero } from './dashboard/DashboardOverviewHero';
 import { DashboardKpiGrid } from './dashboard/DashboardKpiGrid';
 import { useDashboardBackup } from '../hooks/useDashboardBackup';
+import { useLayoutTuner } from '../lib/layoutTuner';
 
 // Theme tokens reference for dashboard charts: semantic tokens (bg-bg-surface-raised, border-border-default)
 interface DashboardTabProps {
@@ -156,12 +157,13 @@ export default function DashboardTab({
 
   if (loading) return <DashboardSkeleton />;
 
+  const [layoutTuner] = useLayoutTuner();
   const modalInv = invoices.find((i) => i.id === paymentModalState.invoiceId);
 
   const hasLegacyLocalData = Boolean(localStorage.getItem('clients') || localStorage.getItem('monthlyWork'));
 
   return (
-    <div className="cf-dash-allo-inside p-4 md:p-8 pt-1 md:pt-2 pb-6 max-w-[1440px] mx-auto space-y-6 w-full min-w-0">
+    <div className="cf-dash-allo-inside cf-tune-dash-root p-4 md:p-8 pt-1 md:pt-2 pb-6 max-w-[1440px] mx-auto space-y-6 w-full min-w-0">
       <DashboardOverviewHero
         hasLegacyLocalData={hasLegacyLocalData}
         onMigrateLocalData={() => {
@@ -171,23 +173,35 @@ export default function DashboardTab({
       />
 
       {/* Metric Cards: Total Earned This Month, Total Due, Overdue Amount, Invoices Issued */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch !mt-0">
+      <div className="cf-tune-row-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch !mt-0">
         <div className="lg:col-span-6 flex flex-col min-w-0">
           <DashboardKpiGrid metrics={metrics} onNavigateToInvoices={onNavigateToInvoices} />
         </div>
 
-        <div className="lg:col-span-6 cf-dash-bubble cf-dash-surface-card p-5 sm:p-6 flex flex-col min-w-0">
-          <RevenueComparisonChart invoices={invoices} freelanceStartDate={profile?.freelanceStartDate} workItems={workItems} onNavigateToInvoices={onNavigateToInvoices} />
+        <div className="lg:col-span-6 cf-dash-bubble cf-tune-bubble-pad cf-dash-surface-card p-5 sm:p-6 flex flex-col min-w-0">
+          <RevenueComparisonChart
+            invoices={invoices}
+            freelanceStartDate={profile?.freelanceStartDate}
+            workItems={workItems}
+            onNavigateToInvoices={onNavigateToInvoices}
+            chartHeight={layoutTuner.chartHeight}
+          />
         </div>
       </div>
 
       {/* Row 2 (Image Ref 2): Left = Recent Invoice | Right = NOTE and Utils */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch !mt-4">
-        <div className="lg:col-span-6 cf-dash-bubble p-5 sm:p-6 min-w-0 flex flex-col">
-          <DashboardRecentInvoices recentInvoices={recentInvoices} toggleInvoiceStatus={toggleInvoiceStatus} deleteInvoice={deleteInvoice} onNavigateToInvoices={onNavigateToInvoices} />
+      <div className="cf-tune-row-2 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch !mt-4">
+        <div className="lg:col-span-6 cf-dash-bubble cf-tune-bubble-pad p-5 sm:p-6 min-w-0 flex flex-col">
+          <DashboardRecentInvoices
+            recentInvoices={recentInvoices}
+            toggleInvoiceStatus={toggleInvoiceStatus}
+            deleteInvoice={deleteInvoice}
+            onNavigateToInvoices={onNavigateToInvoices}
+            maxListHeight={layoutTuner.lowerPanelHeight}
+          />
         </div>
 
-        <div aria-label="Workspace Tools" className="lg:col-span-6 cf-dash-bubble p-5 sm:p-6 min-w-0 flex flex-col">
+        <div aria-label="Workspace Tools" className="lg:col-span-6 cf-dash-bubble cf-tune-bubble-pad p-5 sm:p-6 min-w-0 flex flex-col">
           <div className="flex items-center justify-between gap-2 mb-3">
             <div>
               <span className="cf-dash-allo-sub text-[0.6875rem] uppercase tracking-[0.12em] opacity-60 block">Workspace</span>
@@ -227,7 +241,7 @@ export default function DashboardTab({
       </div>
 
       {/* Row 3 (Image Ref 2): Full-width Client Reviews Bubble with GSAP Monochrome Filling Glass Coffee Cup */}
-      <div className="!mt-4">
+      <div className="cf-tune-row-3 !mt-4">
         <DashboardReviewsCupCard uid={user?.uid} onOpenReviews={handleOpenReviews} />
       </div>
 

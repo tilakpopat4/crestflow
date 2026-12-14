@@ -47,6 +47,7 @@ export interface BarChartProps {
   tickGutterClassName?: string;
   formatTick?: (tick: number) => string;
   formatTooltip?: (datum: BarDatum) => React.ReactNode;
+  plotHeight?: number;
   showGridLines?: boolean;
   averageValue?: number;
   averageLabel?: string;
@@ -60,6 +61,7 @@ export function BarChart({
   tickGutterClassName = "w-6",
   formatTick = (t) => String(t),
   formatTooltip,
+  plotHeight = PLOT_H,
   showGridLines = false,
   averageValue,
   averageLabel,
@@ -77,20 +79,20 @@ export function BarChart({
     barRefs.current[next]?.focus();
   };
   const avgTop =
-    averageValue && averageValue > 0 ? PLOT_H - Math.min(1, averageValue / safeMax) * PLOT_H : null;
+    averageValue && averageValue > 0 ? plotHeight - Math.min(1, averageValue / safeMax) * plotHeight : null;
 
   return (
     <div className={cn("flex w-[520px] max-w-full", className)}>
       <div
         aria-hidden
         className={cn("relative mr-3 shrink-0 text-right text-xs text-text-secondary tabular-nums", tickGutterClassName)}
-        style={{ height: PLOT_H }}
+        style={{ height: plotHeight }}
       >
         {ticks.map((t) => (
           <span
             key={t}
             className="absolute right-0 -translate-y-1/2 leading-none"
-            style={{ top: PLOT_H - (t / safeMax) * PLOT_H }}
+            style={{ top: plotHeight - (t / safeMax) * plotHeight }}
           >
             {formatTick(t)}
           </span>
@@ -103,11 +105,11 @@ export function BarChart({
           role="group"
           aria-label={label}
           className="relative flex"
-          style={{ height: PLOT_H }}
+          style={{ height: plotHeight }}
           onPointerLeave={(e) => { if (e.pointerType !== "touch") setActive(null); }}
         >
           {showGridLines && ticks.map((t) => (
-            <div key={t} aria-hidden className="absolute inset-x-0 h-px bg-border-default" style={{ top: PLOT_H - (t / safeMax) * PLOT_H }} />
+            <div key={t} aria-hidden className="absolute inset-x-0 h-px bg-border-default" style={{ top: plotHeight - (t / safeMax) * plotHeight }} />
           ))}
           {avgTop !== null && (
             <div aria-hidden className="pointer-events-none absolute inset-x-0 z-[2] border-t border-dashed border-text-secondary/50" style={{ top: avgTop }}>
@@ -120,6 +122,7 @@ export function BarChart({
               ref={(el) => { barRefs.current[i] = el; }}
               datum={d}
               fraction={Math.min(1, Math.max(0, d.value / safeMax))}
+              plotHeight={plotHeight}
               index={i}
               started={inView}
               unit={unit}
@@ -156,11 +159,11 @@ export function BarChart({
 }
 
 function Bar({
-  ref, datum, fraction, index, started, unit, suffix, formatTooltip,
+  ref, datum, fraction, plotHeight, index, started, unit, suffix, formatTooltip,
   active, dimmed, tabIndex, onActivate, onFocus, onBlur, onKeyDown,
 }: {
   ref: (el: HTMLDivElement | null) => void;
-  datum: BarDatum; fraction: number; index: number; started: boolean;
+  datum: BarDatum; fraction: number; plotHeight: number; index: number; started: boolean;
   unit: string; suffix: string; formatTooltip?: (d: BarDatum) => React.ReactNode;
   active: boolean; dimmed: boolean; tabIndex: number;
   onActivate: () => void; onFocus: () => void;
@@ -173,11 +176,11 @@ function Bar({
 
   useEffect(() => {
     if (!started) return;
-    const target = fraction * PLOT_H;
+    const target = fraction * plotHeight;
     if (reduceMotion) height.jump(target);
     else controls.current = animate(height, target, { ...GROW, delay: grown.current ? 0 : index * STAGGER });
     grown.current = true;
-  }, [started, fraction, index, reduceMotion, height]);
+  }, [started, fraction, plotHeight, index, reduceMotion, height]);
 
   useEffect(() => () => controls.current?.stop(), []);
 
@@ -194,7 +197,7 @@ function Bar({
       onBlur={onBlur}
       onKeyDown={onKeyDown}
     >
-      <BarShape height={height} dimmed={dimmed} />
+      <BarShape height={height} plotHeight={plotHeight} dimmed={dimmed} />
       <Tooltip height={height} visible={active}>
         {formatTooltip ? formatTooltip(datum) : (<><span className="font-semibold tabular-nums">{datum.value}</span> {suffix}</>)}
       </Tooltip>
@@ -202,18 +205,19 @@ function Bar({
   );
 }
 
-function BarShape({ height, dimmed }: { height: MotionValue<number>; dimmed: boolean }) {
-  const body = useTransform(height, (h) => `scaleY(${Math.max(h - CAP, 0) / (PLOT_H - CAP)})`);
+function BarShape({ height, plotHeight, dimmed }: { height: MotionValue<number>; plotHeight: number; dimmed: boolean }) {
+  const bodyH = Math.max(1, plotHeight - CAP);
+  const body = useTransform(height, (h) => `scaleY(${Math.max(h - CAP, 0) / bodyH})`);
   const cap = useTransform(height, (h) => `translateY(${-Math.max(h - CAP - 1, 0)}px)`);
   const capOpacity = useTransform(height, (h) => (h < 0.5 ? 0 : 1));
 
   return (
     <div
       aria-hidden
-      className={cn("absolute bottom-0 left-1/2 w-[min(2.5rem,72%)] -translate-x-1/2 transition-opacity duration-150 ease-out", dimmed ? "opacity-40" : "opacity-100")}
-      style={{ height: PLOT_H }}
+      className={cn("absolute bottom-0 left-1/2 w-[min(var(--cf-tune-bar-w,2.5rem),72%)] -translate-x-1/2 transition-opacity duration-150 ease-out", dimmed ? "opacity-40" : "opacity-100")}
+      style={{ height: plotHeight }}
     >
-      <motion.div className="absolute inset-x-0 bottom-0 origin-bottom bg-text-primary" style={{ height: PLOT_H - CAP, transform: body }} />
+      <motion.div className="absolute inset-x-0 bottom-0 origin-bottom bg-text-primary" style={{ height: bodyH, transform: body }} />
       <motion.div className="absolute inset-x-0 bottom-0 rounded-t-[6px] bg-text-primary" style={{ height: CAP + 1, transform: cap, opacity: capOpacity }} />
     </div>
   );

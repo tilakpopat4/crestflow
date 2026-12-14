@@ -36,6 +36,9 @@ export function applyViewportScale(width: number, height: number): ViewportScale
   const metrics = computeViewportScale(width, height);
   if (typeof document === "undefined") return metrics;
   const root = document.documentElement;
+  if (root.dataset.cfManualScale === "true") {
+    return metrics;
+  }
   if (!metrics.isScaled) {
     root.style.fontSize = "";
     root.style.removeProperty("--cf-ui-scale");

@@ -25,6 +25,7 @@ interface RevenueComparisonChartProps {
   freelanceStartDate?: string | null;
   workItems?: { date?: string | number; createdAt?: number | string; [key: string]: any }[];
   onNavigateToInvoices?: () => void;
+  chartHeight?: number;
 }
 
 /**
@@ -36,6 +37,7 @@ export function RevenueComparisonChart({
   freelanceStartDate,
   workItems,
   onNavigateToInvoices,
+  chartHeight,
 }: RevenueComparisonChartProps) {
   const { data, hasData, hasPrevYearData } = useMemo(
     () => buildMonthlyDataFromInvoices(invoices, freelanceStartDate, workItems),
@@ -91,6 +93,7 @@ export function RevenueComparisonChart({
           label={`Monthly net revenue trend (${series === "now" ? "Paid" : "Invoiced"})`}
           className="w-full cf-dash-allo-inside"
           tickGutterClassName="w-10 max-sm:w-8"
+          plotHeight={chartHeight}
           formatTick={(tick) => (tick < 50 ? "₹0" : formatCompact(Math.round(tick)))}
           formatTooltip={(datum) => (
             <span className="cf-dash-allo-num text-xs font-semibold tabular-nums">
