@@ -227,7 +227,7 @@ export default function PortfolioEditorPage({
   const inputCls = 'w-full px-3 py-2 bg-input-bg border border-input-border focus:border-input-border-focus rounded-lg text-sm text-input-fg placeholder:text-input-placeholder';
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 text-text-primary">
+    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 text-text-primary">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Portfolio</h1>

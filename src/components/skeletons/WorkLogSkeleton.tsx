@@ -3,7 +3,7 @@ import { Skeleton } from './Skeleton';
 
 export const WorkLogSkeleton: React.FC = () => {
   return (
-    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-7xl mx-auto space-y-6 w-full min-w-0" aria-label="Loading work logs">
+    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 w-full min-w-0" aria-label="Loading work logs">
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-2">

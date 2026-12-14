@@ -76,7 +76,7 @@ export function WorkLogTab({ user, initialSearchQuery = '', onNavigateToClients 
   }
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 w-full min-w-0">
+    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 w-full min-w-0">
       <WorkLogToolbar
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}

@@ -133,7 +133,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
   ];
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 text-text-primary w-full min-w-0">
+    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 text-text-primary w-full min-w-0">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border-default pb-5">
         <div>

@@ -17,25 +17,25 @@ describe('Tab Layout & Ratio Consistency Suite', () => {
     'src/components/AdminTab.tsx'
   ];
 
-  it('all tabs use consistent max-w-7xl mx-auto container width', () => {
+  it('all tabs use consistent max-w-[1440px] mx-auto container width', () => {
     for (const relPath of tabFiles) {
       const fullPath = path.resolve(process.cwd(), relPath);
       const content = fs.readFileSync(fullPath, 'utf8');
 
       assert.ok(
-        content.includes('max-w-7xl mx-auto'),
-        `${relPath} must use max-w-7xl mx-auto for consistent workspace width`
+        content.includes('max-w-[1440px] mx-auto'),
+        `${relPath} must use max-w-[1440px] mx-auto for consistent workspace width`
       );
     }
   });
 
-  it('no tab root container contains max-w-full overriding max-w-7xl', () => {
+  it('no tab root container contains max-w-full overriding max-w-[1440px]', () => {
     for (const relPath of tabFiles) {
       const fullPath = path.resolve(process.cwd(), relPath);
       const content = fs.readFileSync(fullPath, 'utf8');
 
-      // Assert that max-w-7xl is not immediately followed by max-w-full on root container
-      const rootContainerMatches = content.match(/<div[^>]*className=["'][^"']*max-w-7xl[^"']*["']/g) || [];
+      // Assert that max-w-[1440px] is not immediately followed by max-w-full on root container
+      const rootContainerMatches = content.match(/<div[^>]*className=["'][^"']*max-w-\[1440px\][^"']*["']/g) || [];
       for (const match of rootContainerMatches) {
         assert.ok(
           !match.includes('max-w-full'),

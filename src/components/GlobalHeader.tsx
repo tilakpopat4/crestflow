@@ -86,7 +86,7 @@ export default function GlobalHeader({
 
   return (
     <header className="cf-bubble-g2-scope pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 sm:pb-5 transition-colors duration-150">
-      <div className="mx-auto w-full max-w-7xl px-4 md:px-8 flex items-center justify-between gap-3">
+      <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center justify-between gap-3">
         <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
           <button
             type="button"

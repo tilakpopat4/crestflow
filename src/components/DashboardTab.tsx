@@ -161,7 +161,7 @@ export default function DashboardTab({
   const hasLegacyLocalData = Boolean(localStorage.getItem('clients') || localStorage.getItem('monthlyWork'));
 
   return (
-    <div className="cf-dash-allo-inside p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-7xl mx-auto space-y-6 w-full min-w-0">
+    <div className="cf-dash-allo-inside p-4 md:p-8 pt-1 md:pt-2 pb-6 max-w-[1440px] mx-auto space-y-6 w-full min-w-0">
       <DashboardOverviewHero
         hasLegacyLocalData={hasLegacyLocalData}
         onMigrateLocalData={() => {

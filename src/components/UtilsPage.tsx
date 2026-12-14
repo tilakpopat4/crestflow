@@ -10,7 +10,7 @@ interface UtilsPageProps {
  */
 export default function UtilsPage({ onBackToDashboard }: UtilsPageProps) {
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto w-full min-h-[70vh] flex flex-col gap-6">
+    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto w-full min-h-[70vh] flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
           <span className="cf-dash-allo-sub text-[11px] uppercase tracking-[0.12em] opacity-60 block">

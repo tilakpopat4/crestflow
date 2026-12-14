@@ -95,7 +95,7 @@ export default function ClientsTab({
   const pendingLeads = serviceRequests.filter((r) => r.status === 'pending').length;
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 text-text-primary w-full min-w-0">
+    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 text-text-primary w-full min-w-0">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">

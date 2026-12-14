@@ -11,7 +11,7 @@ const BASELINE_HEIGHT = 820;
 const BASE_FONT_PX = 16;
 const DESKTOP_MIN_WIDTH = 1024;
 const MIN_SCALE = 0.86;
-const MAX_SCALE = 1.85;
+const MAX_SCALE = 1.05;
 
 /**
  * Dynamically computes a proportional workspace zoom factor from viewport dimensions

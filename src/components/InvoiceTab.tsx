@@ -146,7 +146,7 @@ export default function InvoiceTab({
           {UPI_REQUIRED_MESSAGE}
         </div>
       )}
-    <div className={`p-4 md:p-8 max-w-7xl mx-auto space-y-6 w-full min-w-0 ${!hasValidUpi ? 'print:hidden' : ''}`}>
+    <div className={`p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 w-full min-w-0 ${!hasValidUpi ? 'print:hidden' : ''}`}>
       {/* Workspace Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex items-center gap-2.5 flex-wrap">

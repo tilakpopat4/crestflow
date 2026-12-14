@@ -97,7 +97,7 @@ export default function ReviewsTab({ user, profile }: ReviewsTabProps) {
   }
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 w-full min-w-0 pb-24 md:pb-8">
+    <div className="p-4 md:p-8 pt-1 md:pt-2 max-w-[1440px] mx-auto space-y-6 w-full min-w-0 pb-24">
       {/* Workspace Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>

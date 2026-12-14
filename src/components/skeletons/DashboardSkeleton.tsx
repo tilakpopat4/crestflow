@@ -4,7 +4,7 @@ import { Skeleton } from './Skeleton';
 export const DashboardSkeleton: React.FC = () => {
   return (
     <div
-      className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-7xl mx-auto space-y-4 w-full min-w-0"
+      className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 w-full min-w-0"
       aria-label="Loading dashboard"
     >
       {/* Row 1: 2x2 KPI Grid (Left) + Monthly Earnings Trend Chart (Right) */}
