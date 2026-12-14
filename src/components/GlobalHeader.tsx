@@ -105,83 +105,55 @@ export default function GlobalHeader({
     </motion.button>
   );
 
+  const actionCluster = (
+    <>
+      <ExpandableSearchPill
+        search={search}
+        clients={clients}
+        workItems={workItems}
+        invoices={invoices}
+        globalQuery={globalQuery}
+        setGlobalQuery={setGlobalQuery}
+      />
+
+      <JourneyStatusPopover
+        journey={journey}
+        isOpen={search.showJourneyMenu}
+        onToggle={() => search.setShowJourneyMenu((v) => !v)}
+        onClose={() => search.setShowJourneyMenu(false)}
+        onEditProfile={onEditProfile}
+        onOpenAnniversaryModal={onOpenAnniversaryModal}
+        menuRef={search.journeyMenuRef}
+        align="right"
+      />
+
+      <NotificationBellPopover
+        user={user}
+        clients={clients}
+        invoices={invoices}
+        workItems={workItems}
+        onNavigateToClients={() => setActiveTab("clients")}
+        onNavigateToPricing={onNavigateToPricing}
+        align="right"
+      />
+
+      {issueInvoiceButton}
+    </>
+  );
+
   if (mode === "dashboard-inline") {
     return (
-      <div className="cf-bubble-g2-scope flex items-center justify-between gap-2.5 w-full shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <ExpandableSearchPill
-            search={search}
-            clients={clients}
-            workItems={workItems}
-            invoices={invoices}
-            globalQuery={globalQuery}
-            setGlobalQuery={setGlobalQuery}
-          />
-          <NotificationBellPopover
-            user={user}
-            clients={clients}
-            invoices={invoices}
-            workItems={workItems}
-            onNavigateToClients={() => setActiveTab("clients")}
-            onNavigateToPricing={onNavigateToPricing}
-            align="left"
-          />
-        </div>
-
-        <div className="flex items-center justify-end gap-2 shrink-0">
-          <JourneyStatusPopover
-            journey={journey}
-            isOpen={search.showJourneyMenu}
-            onToggle={() => search.setShowJourneyMenu((v) => !v)}
-            onClose={() => search.setShowJourneyMenu(false)}
-            onEditProfile={onEditProfile}
-            onOpenAnniversaryModal={onOpenAnniversaryModal}
-            menuRef={search.journeyMenuRef}
-            align="right"
-          />
-          {issueInvoiceButton}
-        </div>
+      <div className="cf-bubble-g2-scope flex items-center justify-end gap-2.5 w-full shrink-0">
+        {actionCluster}
       </div>
     );
   }
 
   return (
     <header className="cf-bubble-g2-scope cf-tune-header pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 sm:pb-5 transition-colors duration-150">
-      <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center justify-between gap-3">
-        <div className="pointer-events-auto flex items-center gap-2.5 shrink-0 min-w-0">
-          <JourneyStatusPopover
-            journey={journey}
-            isOpen={search.showJourneyMenu}
-            onToggle={() => search.setShowJourneyMenu((v) => !v)}
-            onClose={() => search.setShowJourneyMenu(false)}
-            onEditProfile={onEditProfile}
-            onOpenAnniversaryModal={onOpenAnniversaryModal}
-            menuRef={search.journeyMenuRef}
-            align="left"
-          />
-
-          <NotificationBellPopover
-            user={user}
-            clients={clients}
-            invoices={invoices}
-            workItems={workItems}
-            onNavigateToClients={() => setActiveTab("clients")}
-            onNavigateToPricing={onNavigateToPricing}
-            align="left"
-          />
-        </div>
-
+      <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center justify-end gap-2.5">
         <div className="pointer-events-auto flex items-center justify-end gap-2.5 shrink-0 min-w-0">
-          <ExpandableSearchPill
-            search={search}
-            clients={clients}
-            workItems={workItems}
-            invoices={invoices}
-            globalQuery={globalQuery}
-            setGlobalQuery={setGlobalQuery}
-          />
-
-          {issueInvoiceButton}
+          {actionCluster}
 
           {onLogout && (
             <button
