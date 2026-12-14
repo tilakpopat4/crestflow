@@ -47,6 +47,7 @@ export function ExpandableSearchPill({
   const [tuner] = useLayoutTuner();
   const isExpanded = search.isOpen;
   const isCompactIcon = tuner.searchPillWidth > 0 && tuner.searchPillWidth <= 74;
+  const hideShortcutHint = tuner.searchPillWidth > 0 && tuner.searchPillWidth <= 128;
   const shortcutLabel =
     typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
       ? "⌘K"
@@ -90,7 +91,7 @@ export function ExpandableSearchPill({
             </span>
           )}
         </span>
-        {!isCompactIcon && (
+        {!isCompactIcon && !hideShortcutHint && (
           <kbd className="hidden sm:inline-flex shrink-0 items-center rounded-full bg-bg-surface px-2 py-0.5 text-[10.5px] font-medium text-text-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_1px_2px_rgba(17,17,17,0.06)]">
             {shortcutLabel}
           </kbd>

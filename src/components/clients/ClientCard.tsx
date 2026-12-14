@@ -52,7 +52,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
   return (
     <div
       className={cn(
-        'cf-dash-bubble cf-tune-bubble-pad cf-dash-surface-card transition-[transform,box-shadow,opacity] duration-200 hover:-translate-y-0.5 flex flex-col justify-between space-y-4 overflow-hidden w-full min-w-0',
+        'cf-dash-surface-card cf-tune-bubble-pad transition-[transform,box-shadow,opacity] duration-200 hover:-translate-y-0.5 flex flex-col justify-between space-y-4 overflow-hidden w-full min-w-0',
         client.isClosed ? 'opacity-80' : '',
       )}
     >
@@ -67,14 +67,14 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="w-11 h-11 rounded-[16px] object-cover bg-bg-app shrink-0 shadow-[0_2px_6px_-1px_rgba(17,17,17,0.08)]"
+                className="w-11 h-11 rounded-[16px] object-cover bg-bg-app shrink-0"
                 onError={(e) => {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(client.name)}&background=282828&color=f1f1f1&size=128&rounded=true&bold=true`;
                 }}
               />
             ) : (
-              <div className="cf-dash-allo-heading w-11 h-11 rounded-[16px] bg-bg-app text-text-primary flex items-center justify-center font-bold text-base shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_6px_-1px_rgba(17,17,17,0.06)]">
+              <div className="cf-dash-allo-heading w-11 h-11 rounded-[16px] bg-bg-app text-text-primary flex items-center justify-center font-bold text-base shrink-0">
                 {client.name.charAt(0).toUpperCase()}
               </div>
             )}
@@ -148,7 +148,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
               label={`Closed${client.closedAt ? ` · ${new Date(client.closedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}` : ''}`}
             />
           )}
-          <span className="cf-dash-allo-sub inline-flex items-center rounded-full bg-bg-app px-2.5 py-0.5 text-[11px] font-medium text-text-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_3px_-1px_rgba(17,17,17,0.05)]">
+          <span className="cf-dash-allo-sub inline-flex items-center rounded-full bg-bg-app px-2.5 py-0.5 text-[11px] font-medium text-text-secondary">
             {isRetainer ? 'Monthly Retainer' : 'Per-Reel Rate'}
           </span>
           {client.subClients && client.subClients.length > 0 && (
@@ -159,7 +159,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
         </div>
 
         {/* 30-Day Cycle Dates Bubble Well */}
-        <div className="bg-bg-app p-3 sm:p-3.5 rounded-[20px] grid grid-cols-2 gap-3 text-xs w-full min-w-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_6px_-2px_rgba(17,17,17,0.05)]">
+        <div className="bg-bg-app p-3 sm:p-3.5 rounded-[20px] grid grid-cols-2 gap-3 text-xs w-full min-w-0">
           <div className="min-w-0">
             <span className="cf-dash-allo-sub text-text-secondary block text-[10px] font-semibold uppercase tracking-wider truncate">
               Prev Payment
