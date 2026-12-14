@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Search, X } from "lucide-react";
+import { Search } from "lucide-react";
 import { Client, Invoice, WorkItem } from "../../types";
-import GlobalSearchDropdown from "./GlobalSearchDropdown";
+import { SearchCommandPalette } from "./SearchCommandPalette";
 
 interface ExpandableSearchPillProps {
   search: {
@@ -21,6 +20,7 @@ interface ExpandableSearchPillProps {
     handleSelectInvoice: (invoice: Invoice) => void;
   };
   clients: Client[];
+  workItems?: WorkItem[];
   invoices: Invoice[];
   globalQuery: string;
   setGlobalQuery: (q: string) => void;
@@ -31,141 +31,66 @@ interface ExpandableSearchPillProps {
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 /**
- * Floating G2 bubble search pill that starts compact and expands smoothly on click or Cmd/Ctrl+K.
+ * Compact G2 bubble Search trigger ("Search  Ctrl K") that opens the blurred Command Palette
+ * without resizing inline or covering surrounding workspace cards.
  */
 export function ExpandableSearchPill({
   search,
   clients,
+  workItems = [],
   invoices,
   globalQuery,
   setGlobalQuery,
-  align = "right",
-  expandedWidth = 310,
 }: ExpandableSearchPillProps) {
   const reduced = useReducedMotion();
-  const [expanded, setExpanded] = useState(() => Boolean(globalQuery));
-
-  const isExpanded = expanded || search.isOpen || globalQuery.trim().length > 0;
-
-  useEffect(() => {
-    const onShortcut = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        setExpanded(true);
-      } else if (e.key === "/" && !(document.activeElement instanceof HTMLInputElement)) {
-        setExpanded(true);
-      } else if (e.key === "Escape" && !globalQuery) {
-        setExpanded(false);
-      }
-    };
-    window.addEventListener("keydown", onShortcut);
-    return () => window.removeEventListener("keydown", onShortcut);
-  }, [globalQuery]);
-
-  const handleOpenSearch = () => {
-    setExpanded(true);
-    search.setIsOpen(true);
-    requestAnimationFrame(() => search.inputRef.current?.focus());
-  };
-
-  const handleClearOrCollapse = () => {
-    setGlobalQuery("");
-    search.setIsOpen(false);
-    setExpanded(false);
-  };
+  const isExpanded = search.isOpen;
+  const shortcutLabel =
+    typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
+      ? "⌘K"
+      : "Ctrl K";
 
   return (
-    <div ref={search.searchRef} className="relative flex items-center">
-      <motion.div
-        layout
-        initial={false}
-        animate={{ width: isExpanded ? expandedWidth : 44 }}
-        whileHover={!isExpanded && !reduced ? { y: -2, scale: 1.04 } : undefined}
-        transition={reduced ? { duration: 0 } : { duration: 0.34, ease: EASE_OUT }}
-        className="cf-top-bubble relative flex h-11 max-w-[calc(100vw-8.5rem)] items-center overflow-hidden"
+    <div ref={search.searchRef} className="relative flex items-center shrink-0">
+      <motion.button
+        type="button"
+        onClick={() => search.setIsOpen(true)}
+        whileHover={reduced ? undefined : { y: -2, scale: 1.03 }}
+        whileTap={reduced ? undefined : { scale: 0.96 }}
+        transition={reduced ? { duration: 0 } : { duration: 0.2, ease: EASE_OUT }}
+        aria-label="Open workspace search (Ctrl+K)"
+        aria-expanded={isExpanded}
+        aria-haspopup="dialog"
+        title="Search clients, work items, invoices (Ctrl+K)"
+        className="cf-top-bubble cf-dash-allo-inside inline-flex h-11 items-center gap-2.5 px-3.5 sm:pr-2 text-xs font-medium text-text-secondary hover:text-text-primary cursor-pointer shrink-0"
       >
-        {!isExpanded ? (
-          <button
-            type="button"
-            onClick={handleOpenSearch}
-            aria-label="Open workspace search"
-            title="Search clients, work items, invoices (⌘K)"
-            className="flex h-11 w-11 items-center justify-center border-0 bg-transparent text-inherit cursor-pointer"
-          >
-            <Search size={17} strokeWidth={1.8} aria-hidden="true" />
-          </button>
-        ) : (
-          <div className="flex h-11 w-full items-center pl-3.5 pr-2">
-            <Search
-              size={16}
-              strokeWidth={1.75}
-              className="mr-2.5 shrink-0 text-text-secondary pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              ref={search.inputRef}
-              type="text"
-              value={globalQuery}
-              onChange={(e) => {
-                setGlobalQuery(e.target.value);
-                search.setIsOpen(true);
-              }}
-              onFocus={() => {
-                setExpanded(true);
-                search.setIsOpen(true);
-              }}
-              onBlur={() => {
-                window.setTimeout(() => {
-                  if (!globalQuery.trim() && !search.searchRef.current?.contains(document.activeElement)) {
-                    setExpanded(false);
-                    search.setIsOpen(false);
-                  }
-                }, 140);
-              }}
-              placeholder="Search clients, work, invoices..."
-              className="min-w-0 flex-1 border-0 bg-transparent text-sm text-input-fg placeholder:text-input-placeholder focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={handleClearOrCollapse}
-              title={globalQuery ? "Clear search" : "Close search"}
-              aria-label={globalQuery ? "Clear search" : "Close search"}
-              className="ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-text-secondary hover:bg-pill-hover-bg hover:text-text-primary cursor-pointer"
-            >
-              <X size={14} strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          </div>
-        )}
-      </motion.div>
+        <Search size={15} strokeWidth={1.85} aria-hidden="true" className="shrink-0" />
+        <span className="hidden sm:inline text-[13px] font-medium text-text-secondary">
+          Search
+        </span>
+        <kbd className="hidden sm:inline-flex items-center rounded-full bg-bg-surface px-2 py-0.5 text-[10.5px] font-medium text-text-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_1px_2px_rgba(17,17,17,0.06)]">
+          {shortcutLabel}
+        </kbd>
+      </motion.button>
 
-      {isExpanded && search.isOpen && search.cleanQuery.length > 0 && (
-        <div
-          className={`absolute ${
-            align === "left" ? "left-0" : "right-0"
-          } top-full w-[min(24rem,calc(100vw-2rem))] z-50`}
-        >
-          <GlobalSearchDropdown
-            activeCategory={search.activeCategory}
-            setActiveCategory={search.setActiveCategory}
-            clients={clients}
-            filteredClients={search.filteredClients}
-            filteredWork={search.filteredWork}
-            filteredInvoices={search.filteredInvoices}
-            invoices={invoices}
-            onSelectClient={(c) => {
-              search.handleSelectClient(c);
-              setExpanded(false);
-            }}
-            onSelectWork={(w) => {
-              search.handleSelectWork(w);
-              setExpanded(false);
-            }}
-            onSelectInvoice={(inv) => {
-              search.handleSelectInvoice(inv);
-              setExpanded(false);
-            }}
-          />
-        </div>
-      )}
+      <SearchCommandPalette
+        isOpen={search.isOpen}
+        onClose={() => search.setIsOpen(false)}
+        inputRef={search.inputRef}
+        activeCategory={search.activeCategory}
+        setActiveCategory={search.setActiveCategory}
+        globalQuery={globalQuery}
+        setGlobalQuery={setGlobalQuery}
+        cleanQuery={search.cleanQuery}
+        clients={clients}
+        workItems={workItems}
+        invoices={invoices}
+        filteredClients={search.filteredClients}
+        filteredWork={search.filteredWork}
+        filteredInvoices={search.filteredInvoices}
+        onSelectClient={search.handleSelectClient}
+        onSelectWork={search.handleSelectWork}
+        onSelectInvoice={search.handleSelectInvoice}
+      />
     </div>
   );
 }

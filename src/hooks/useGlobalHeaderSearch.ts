@@ -55,6 +55,8 @@ export function useGlobalHeaderSearch({
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Element | null;
+      if (target?.closest?.('[data-search-palette="true"]')) return;
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) setIsOpen(false);
       if (journeyMenuRef.current && !journeyMenuRef.current.contains(e.target as Node)) setShowJourneyMenu(false);
     };

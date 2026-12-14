@@ -112,11 +112,10 @@ export default function GlobalHeader({
           <ExpandableSearchPill
             search={search}
             clients={clients}
+            workItems={workItems}
             invoices={invoices}
             globalQuery={globalQuery}
             setGlobalQuery={setGlobalQuery}
-            align="left"
-            expandedWidth={240}
           />
           <NotificationBellPopover
             user={user}
@@ -176,6 +175,7 @@ export default function GlobalHeader({
           <ExpandableSearchPill
             search={search}
             clients={clients}
+            workItems={workItems}
             invoices={invoices}
             globalQuery={globalQuery}
             setGlobalQuery={setGlobalQuery}
