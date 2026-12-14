@@ -7,7 +7,7 @@
 .cf-workspace-scaled h3 {
   font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
   font-weight: 700;
-  font-variation-settings: "ROND" var(--cf-tune-rond-head, 12);
+  font-variation-settings: "ROND" var(--cf-tune-rond-head, 90);
   letter-spacing: -0.025em;
 }
 
@@ -15,7 +15,7 @@
 .cf-dash-allo-sub {
   font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
   font-weight: 560;
-  font-variation-settings: "ROND" 60;
+  font-variation-settings: "ROND" var(--cf-tune-rond-body, 88);
   letter-spacing: -0.01em;
 }
 
@@ -26,14 +26,14 @@
 .cf-workspace-scaled .bn-container,
 .cf-workspace-scaled .bn-editor {
   font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
-  font-variation-settings: "ROND" var(--cf-tune-rond-body, 82);
+  font-variation-settings: "ROND" var(--cf-tune-rond-body, 88);
 }
 
 .cf-dash-allo-num,
 .cf-num-anim-root {
   font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
   font-weight: 760;
-  font-variation-settings: "ROND" 45;
+  font-variation-settings: "ROND" var(--cf-tune-rond-head, 90);
   font-variant-numeric: tabular-nums;
   line-height: 1.05;
   letter-spacing: -0.02em;

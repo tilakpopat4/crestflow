@@ -52,8 +52,8 @@ export const DEFAULT_LAYOUT_TUNER: LayoutTunerConfig = {
   bubbleRadius: 44,
   g2Shape: 2,
   shadowStrength: 1,
-  alloHeadingRond: 12,
-  alloBodyRond: 82,
+  alloHeadingRond: 90,
+  alloBodyRond: 88,
   chartHeight: 270,
   barWidth: 48,
   barCapRadius: 8,
@@ -62,7 +62,7 @@ export const DEFAULT_LAYOUT_TUNER: LayoutTunerConfig = {
   lowerPanelHeight: 230,
 };
 
-const STORAGE_KEY = 'crestflow_layout_tuner_v2';
+const STORAGE_KEY = 'crestflow_layout_tuner_v3';
 const TUNER_EVENT = 'crestflow:layout-tuner';
 
 export function loadLayoutTunerConfig(): LayoutTunerConfig {
