@@ -76,14 +76,29 @@ export function mergePricingConfig(raw?: Partial<PricingWallConfig> | null): Pri
       : [];
 
     const parsedPrice = Number(inc.price);
+    const parsedOriginalPrice = Number(inc.originalPrice);
     const parsedDays = Number(inc.durationDays);
     const parsedMonthlyEq = Number(inc.monthlyEquivalent);
+    const isStaleLegacyPrice =
+      (defPlan.id === 'quarterly' && parsedPrice === 199) ||
+      (defPlan.id === 'yearly' && parsedPrice === 699);
+
+    if (isStaleLegacyPrice) {
+      return { ...defPlan, features: [...defPlan.features] };
+    }
 
     return {
       ...defPlan,
       name: typeof inc.name === 'string' && inc.name.trim() ? inc.name.trim() : defPlan.name,
       tabLabel: typeof inc.tabLabel === 'string' && inc.tabLabel.trim() ? inc.tabLabel.trim() : defPlan.tabLabel,
       price: isTrial ? 0 : (Number.isFinite(parsedPrice) && parsedPrice > 1 ? parsedPrice : defPlan.price),
+      originalPrice: isTrial
+        ? undefined
+        : (Number.isFinite(parsedOriginalPrice) && parsedOriginalPrice > 1 ? parsedOriginalPrice : defPlan.originalPrice),
+      discountQualifier:
+        typeof inc.discountQualifier === 'string' && inc.discountQualifier.trim()
+          ? inc.discountQualifier.trim()
+          : defPlan.discountQualifier,
       interval: typeof inc.interval === 'string' && inc.interval.trim() ? inc.interval.trim() : defPlan.interval,
       durationDays: Number.isFinite(parsedDays) && parsedDays > 0 ? parsedDays : defPlan.durationDays,
       periodLabel: typeof inc.periodLabel === 'string' && inc.periodLabel.trim() ? inc.periodLabel.trim() : defPlan.periodLabel,

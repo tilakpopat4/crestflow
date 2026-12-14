@@ -149,14 +149,14 @@ describe('Server Entitlements, Worker Enforcement, Razorpay Verify & Public Invo
     // Webhook arrives before verify-payment for a fallback Order
     const uidOrd = 'u_ord_wh_first';
     const tokOrd = createMockIdToken(uidOrd, 'ord@gmail.com', rsaKey);
-    state.razorpayPayments!.set('pay_ord1', { id: 'pay_ord1', status: 'captured', amount: 19900, method: 'upi', notes: { uid: uidOrd, planKey: 'quarterly' } });
+    state.razorpayPayments!.set('pay_ord1', { id: 'pay_ord1', status: 'captured', amount: 29900, method: 'upi', notes: { uid: uidOrd, planKey: 'quarterly' } });
     const whBody = JSON.stringify({
       event: 'order.paid',
       event_id: 'evt_ord_first_1',
       created_at: Math.floor(Date.now() / 1000),
       payload: {
-        order: { entity: { id: 'order_q1', amount: 19900, notes: { uid: uidOrd, planKey: 'quarterly' } } },
-        payment: { entity: { id: 'pay_ord1', order_id: 'order_q1', amount: 19900, status: 'captured' } },
+        order: { entity: { id: 'order_q1', amount: 29900, notes: { uid: uidOrd, planKey: 'quarterly' } } },
+        payment: { entity: { id: 'pay_ord1', order_id: 'order_q1', amount: 29900, status: 'captured' } },
       },
     });
     await worker.fetch(
@@ -369,5 +369,56 @@ describe('Server Entitlements, Worker Enforcement, Razorpay Verify & Public Invo
     } finally {
       state.publicKeyJwk = prevJwk;
     }
+  });
+
+  it('6. /api/admin/grant-subscription grants Lifetime Pro for both plan="lifetime" and lifetime=true, clears duePayment, and revoke resets plan', async () => {
+    const adminToken = createMockIdToken('admin_uid_1', 'tilakpopat2007@gmail.com', rsaKey);
+    const targetUid = 'u_target_lifetime';
+    state.entitlements!.set(targetUid, {
+      userId: targetUid,
+      status: 'expired',
+      plan: 'pro_monthly',
+      duePayment: true,
+      validUntil: new Date(Date.now() - 86400_000).toISOString(),
+    });
+
+    const grantByPlanRes = await worker.fetch(
+      new Request('https://crestflow.space/api/admin/grant-subscription', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: targetUid, plan: 'lifetime' }),
+      }),
+      ENV
+    );
+    assert.equal(grantByPlanRes.status, 200);
+    const grantByPlanJson = (await grantByPlanRes.json()) as any;
+    assert.equal(grantByPlanJson.plan, 'lifetime');
+    assert.equal(state.entitlements!.get(targetUid).plan, 'lifetime');
+    assert.equal(state.entitlements!.get(targetUid).status, 'active');
+    assert.equal(state.entitlements!.get(targetUid).duePayment, false);
+
+    const revokeRes = await worker.fetch(
+      new Request('https://crestflow.space/api/admin/revoke-subscription', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: targetUid }),
+      }),
+      ENV
+    );
+    assert.equal(revokeRes.status, 200);
+    assert.equal(state.entitlements!.get(targetUid).status, 'expired');
+    assert.equal(state.entitlements!.get(targetUid).plan, 'none');
+
+    const grantByFlagRes = await worker.fetch(
+      new Request('https://crestflow.space/api/admin/grant-subscription', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: targetUid, lifetime: true }),
+      }),
+      ENV
+    );
+    assert.equal(grantByFlagRes.status, 200);
+    assert.equal(state.entitlements!.get(targetUid).plan, 'lifetime');
+    assert.equal(state.entitlements!.get(targetUid).status, 'active');
   });
 });

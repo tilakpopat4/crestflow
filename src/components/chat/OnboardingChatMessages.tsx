@@ -5,8 +5,10 @@
  */
 
 import React, { useEffect, useRef } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
 import type { GuideUiMessage } from '../../hooks/useOnboardingChat';
+import { StreamingGuideMessage } from './StreamingGuideMessage';
 
 export interface OnboardingChatMessagesProps {
   messages: GuideUiMessage[];
@@ -16,53 +18,6 @@ export interface OnboardingChatMessagesProps {
   hasFailedPayload: boolean;
   onSelectPrompt: (prompt: string) => void;
   onRetry: () => void;
-}
-
-/**
- * Renders plain text safely into paragraphs and bullet lists without raw HTML injection.
- */
-function renderFormattedText(text: string): React.ReactNode {
-  const lines = text.split(/\r?\n/).map((line) => line.replace(/\*\*/g, '').trimEnd());
-  const blocks: React.ReactNode[] = [];
-  let listItems: string[] = [];
-
-  const flushList = (keyPrefix: number) => {
-    if (listItems.length === 0) return;
-    blocks.push(
-      <ul key={`list-${keyPrefix}`} className="list-disc pl-4 space-y-1 my-1.5">
-        {listItems.map((item, idx) => (
-          <li key={idx} className="text-sm leading-relaxed">
-            {item}
-          </li>
-        ))}
-      </ul>
-    );
-    listItems = [];
-  };
-
-  lines.forEach((line, idx) => {
-    const trimmed = line.trim();
-    if (!trimmed) {
-      flushList(idx);
-      return;
-    }
-
-    const bulletMatch = trimmed.match(/^(?:[-*]|\d+[.)])\s+(.*)$/);
-    if (bulletMatch) {
-      listItems.push(bulletMatch[1]);
-      return;
-    }
-
-    flushList(idx);
-    blocks.push(
-      <p key={`p-${idx}`} className="text-sm leading-relaxed my-1">
-        {trimmed}
-      </p>
-    );
-  });
-
-  flushList(lines.length);
-  return blocks;
 }
 
 /**
@@ -77,10 +32,19 @@ export const OnboardingChatMessages: React.FC<OnboardingChatMessagesProps> = ({
   onSelectPrompt,
   onRetry,
 }) => {
+  const reduced = useReducedMotion();
   const endRef = useRef<HTMLDivElement>(null);
+  const initialIdsRef = useRef<Set<string> | null>(null);
+  if (initialIdsRef.current === null) {
+    initialIdsRef.current = new Set(messages.map((m) => m.id));
+  }
+
+  const scrollToBottom = () => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  };
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    scrollToBottom();
   }, [messages, isLoading]);
 
   return (
@@ -123,8 +87,8 @@ export const OnboardingChatMessages: React.FC<OnboardingChatMessagesProps> = ({
                   : msg.isError
                     ? 'bg-bg-surface text-accent-critical border border-input-border-error'
                     : isDeveloper
-                      ? 'bg-bg-surface text-text-primary border border-border-strong'
-                      : 'bg-bg-surface text-text-primary border border-border-default'
+                      ? 'bg-bg-surface text-text-primary border border-border-default'
+                      : 'bg-bg-surface text-text-primary border border-border-default/60'
               }`}
             >
               {msg.imagePreview && (
@@ -144,7 +108,11 @@ export const OnboardingChatMessages: React.FC<OnboardingChatMessagesProps> = ({
                   <p className="text-xs leading-relaxed text-accent-critical">{msg.content}</p>
                 </div>
               ) : (
-                <div>{renderFormattedText(msg.content)}</div>
+                <StreamingGuideMessage
+                  content={msg.content}
+                  animate={!initialIdsRef.current.has(msg.id)}
+                  onProgress={() => endRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' })}
+                />
               )}
 
               {msg.ticketCreated && (
@@ -189,12 +157,46 @@ export const OnboardingChatMessages: React.FC<OnboardingChatMessagesProps> = ({
       )}
 
       {isLoading && (
-        <div className="flex flex-col items-start">
+        <motion.div
+          initial={reduced ? undefined : { opacity: 0, y: 4 }}
+          animate={reduced ? undefined : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col items-start"
+        >
           <span className="text-[11px] font-medium text-text-secondary mb-1 px-1">CrestFlow Guide</span>
-          <div className="rounded-xl bg-bg-surface border border-border-default px-3.5 py-2.5 text-xs text-text-secondary">
-            Checking CrestFlow tools...
+          <div
+            role="status"
+            aria-label="CrestFlow Guide is typing"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-bg-surface border border-border-default/60 px-4 py-3"
+          >
+            {[0, 1, 2].map((dotIdx) => (
+              <motion.span
+                key={dotIdx}
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-text-secondary"
+                animate={
+                  reduced
+                    ? { opacity: 0.6 }
+                    : {
+                        y: [0, -4, 0],
+                        opacity: [0.35, 1, 0.35],
+                        scale: [0.9, 1.12, 0.9],
+                      }
+                }
+                transition={
+                  reduced
+                    ? undefined
+                    : {
+                        duration: 0.9,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                        delay: dotIdx * 0.14,
+                      }
+                }
+              />
+            ))}
           </div>
-        </div>
+        </motion.div>
       )}
 
       <div ref={endRef} />

@@ -5,6 +5,7 @@ import {
   injectPersonalizedOnboardingMeta,
 } from './onboardingMeta';
 import { injectPublicRouteHtml } from './publicSeoHtml';
+import { isAdminHostContext } from '../src/shared/adminHost';
 
 const CSP_REPORT_ONLY_DEFAULT = false;
 
@@ -44,8 +45,6 @@ export function isKnownAppRoute(pathname: string): boolean {
     '/plans',
     '/billing',
     '/subscription',
-    '/admin',
-    '/sitemap',
     '/privacy',
     '/privacy-policy',
     '/terms',
@@ -134,8 +133,37 @@ export async function handleStaticAsset(request: Request, env: Env): Promise<Res
     const useReportOnly = CSP_REPORT_ONLY_DEFAULT || env.CSP_REPORT_ONLY === 'true' || env.CSP_REPORT_ONLY === '1';
     headers.set(useReportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', csp);
 
+    const cleanRequestPath = url.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+
+    if (isAdminHostContext(url.hostname, url.search)) {
+      headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      const isExplicit404 = cleanRequestPath === '/404' || cleanRequestPath === '/not-found';
+      try {
+        const rawHtml = await response.text();
+        const noindexHtml = rawHtml
+          .replace(/<title>[\s\S]*?<\/title>/i, '<title>Admin Command Center | CrestFlow</title>')
+          .replace(
+            /<meta\s+name=["']robots["'][^>]*>/i,
+            '<meta name="robots" content="noindex, nofollow, noarchive" />',
+          );
+        headers.set('Content-Type', 'text/html; charset=utf-8');
+        return new Response(noindexHtml, {
+          status: isExplicit404 ? 404 : 200,
+          statusText: isExplicit404 ? 'Not Found' : 'OK',
+          headers,
+        });
+      } catch {
+        return new Response(response.body, {
+          status: isExplicit404 ? 404 : 200,
+          statusText: isExplicit404 ? 'Not Found' : 'OK',
+          headers,
+        });
+      }
+    }
+
     const isKnown = isKnownAppRoute(url.pathname);
     if (!isKnown) {
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
       return new Response(response.body, {
         status: 404,
         statusText: 'Not Found',

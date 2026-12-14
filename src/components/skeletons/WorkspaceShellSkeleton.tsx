@@ -3,56 +3,43 @@ import { Skeleton } from './Skeleton';
 import { DashboardSkeleton } from './DashboardSkeleton';
 
 /**
- * Full Workspace Shell Skeleton aligned with CrestFlow semantic tokens.
+ * Full Workspace Shell Skeleton aligned with the floating header, main content, and bottom dock UI.
  */
 export const WorkspaceShellSkeleton: React.FC = () => {
   return (
-    <div className="flex h-screen w-full bg-bg-app overflow-hidden select-none">
-      {/* Sidebar Rail Skeleton (desktop) */}
-      <aside className="hidden md:flex flex-col w-16 lg:w-60 border-r border-border-default bg-bg-surface p-3 justify-between shrink-0">
-        <div className="space-y-6">
-          <div className="flex items-center gap-3 px-2 pt-2">
-            <Skeleton className="h-7 w-7" rounded="md" />
-            <Skeleton className="hidden lg:block h-5 w-24" />
-          </div>
-
-          <div className="space-y-2 pt-4">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="flex items-center gap-3 p-2 rounded-md">
-                <Skeleton className="h-6 w-6" rounded="sm" />
-                <Skeleton className="hidden lg:block h-4 w-24" />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 p-2 border-t border-border-default">
-          <Skeleton className="h-8 w-8" rounded="full" />
-          <div className="hidden lg:block space-y-1">
-            <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-2.5 w-14" />
-          </div>
-        </div>
-      </aside>
-
-      {/* Main Container */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className="h-14 border-b border-border-default bg-bg-surface px-4 md:px-6 grid grid-cols-[1fr_auto_1fr] items-center shrink-0">
-          <div className="flex items-center justify-start">
-            <Skeleton className="h-7 w-28 hidden sm:block" rounded="md" />
-          </div>
-          <div className="flex items-center justify-center">
-            <Skeleton className="h-7 w-28" rounded="md" />
-          </div>
-          <div className="flex items-center justify-end gap-3">
-            <Skeleton className="h-8 w-8" rounded="md" />
+    <div className="flex flex-col h-[100dvh] max-h-[100dvh] w-full bg-bg-app overflow-hidden select-none relative">
+      <main className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto overflow-x-hidden relative bg-bg-app">
+        {/* Floating Header Skeleton */}
+        <header className="pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 sm:pb-5">
+          <div className="mx-auto w-full max-w-7xl px-4 md:px-8 flex items-center justify-between gap-3">
+            <Skeleton className="h-12 sm:h-[3.25rem] w-40 sm:w-44" rounded="full" />
+            <div className="flex items-center gap-2.5">
+              <Skeleton className="h-11 w-11" rounded="full" />
+              <Skeleton className="h-11 w-24 hidden sm:block" rounded="full" />
+              <Skeleton className="h-11 w-11" rounded="full" />
+              <Skeleton className="h-11 w-28 sm:w-32" rounded="full" />
+            </div>
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto bg-bg-app">
-          <DashboardSkeleton />
-        </main>
-      </div>
+        <DashboardSkeleton />
+      </main>
+
+      {/* Centered Floating Bottom Dock Skeleton */}
+      <nav
+        aria-label="Loading navigation"
+        className="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex max-w-[calc(100vw-1rem)] justify-center pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-full bg-bg-surface shadow-[0_14px_34px_-10px_rgba(17,17,17,0.14)]">
+          <Skeleton className="h-9 w-24" rounded="full" />
+          <Skeleton className="h-9 w-20 hidden sm:block" rounded="full" />
+          <Skeleton className="h-9 w-24 hidden sm:block" rounded="full" />
+          <Skeleton className="h-9 w-20 hidden md:block" rounded="full" />
+          <Skeleton className="h-9 w-20 hidden md:block" rounded="full" />
+          <Skeleton className="h-9 w-20 hidden lg:block" rounded="full" />
+          <Skeleton className="h-8 w-8" rounded="full" />
+        </div>
+      </nav>
     </div>
   );
 };

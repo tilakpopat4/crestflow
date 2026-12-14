@@ -87,7 +87,7 @@ export function RevenueScrubberColumns({
         }
         aria-hidden="true"
       >
-        <span className="relative h-full w-[min(30px,68%)] overflow-hidden rounded-full">
+        <span className="relative h-full w-[min(46px,80%)] overflow-hidden rounded-t-[8px] rounded-b-[2px]">
           <motion.span
             className="cf-cb-lens absolute inset-0"
             initial={reduce ? false : { y: "100%" }}
@@ -133,7 +133,7 @@ export function RevenueScrubberColumns({
             onKeyDown={onKeyNav(i)}
             className="group relative flex h-full justify-center rounded-[10px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#111111]"
           >
-            <span className="relative h-full w-[min(30px,68%)] overflow-hidden rounded-full">
+            <span className="relative h-full w-[min(46px,80%)] overflow-hidden rounded-t-[8px] rounded-b-[2px]">
               <motion.span
                 className="cf-cb-hatch absolute inset-0"
                 initial={reduce ? false : { y: "100%" }}

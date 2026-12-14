@@ -86,6 +86,11 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
           frame={false}
           showGradients
           fadeSize={32}
+          displayScrollbar={false}
+          style={{
+            '--al-ring': 'transparent',
+            '--al-ring-fill': 'rgba(17, 17, 17, 0.03)',
+          } as React.CSSProperties}
           onItemSelect={(inv) => toggleInvoiceStatus(inv.id)}
           renderItem={(inv) => {
             const formattedDate = new Date(inv.date).toLocaleDateString('en-IN', {
@@ -96,8 +101,17 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
             return (
               <div className="flex items-center justify-between gap-3 w-full min-w-0">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <span className="animated-list__lead shrink-0">
-                    <FileText size={15} strokeWidth={1.8} />
+                  <span
+                    className={`animated-list__lead shrink-0 ${
+                      isPaid ? 'text-text-primary' : 'text-text-secondary'
+                    }`}
+                    title={isPaid ? 'Paid' : undefined}
+                  >
+                    {isPaid ? (
+                      <Check size={15} strokeWidth={2.2} aria-label="Paid" />
+                    ) : (
+                      <FileText size={15} strokeWidth={1.8} />
+                    )}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="cf-dash-allo-heading text-[13.5px] text-text-primary truncate">
@@ -114,11 +128,13 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
                   <span className="cf-dash-allo-num text-[13.5px] text-text-primary">
                     ₹{inv.totalAmount.toLocaleString('en-IN')}
                   </span>
-                  <StatusBadge
-                    status={inv.status}
-                    onClick={() => toggleInvoiceStatus(inv.id)}
-                    title="Toggle payment status"
-                  />
+                  {!isPaid && (
+                    <StatusBadge
+                      status={inv.status}
+                      onClick={() => toggleInvoiceStatus(inv.id)}
+                      title="Toggle payment status"
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={(e) => {

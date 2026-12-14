@@ -16,9 +16,12 @@ import { resolvePaidPlanKey, SERVER_PLAN_CATALOG } from '../../src/shared/pricin
 const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/crestflow\.space$/i,
   /^https:\/\/www\.crestflow\.space$/i,
+  /^https:\/\/admin\.crestflow\.space$/i,
   /^https:\/\/crestflow\.app$/i,
   /^https:\/\/www\.crestflow\.app$/i,
+  /^https:\/\/admin\.crestflow\.app$/i,
   /^http:\/\/localhost(?::\d+)?$/i,
+  /^http:\/\/admin\.localhost(?::\d+)?$/i,
   /^http:\/\/127\.0\.0\.1(?::\d+)?$/i,
 ];
 

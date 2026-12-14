@@ -27,7 +27,8 @@ describe('CrestFlow Multi-Page Routing Architecture', () => {
     assert.strictEqual(resolveRoute('/reviews').route, 'reviews');
     assert.strictEqual(resolveRoute('/onboarding').route, 'onboarding');
     assert.strictEqual(resolveRoute('/profile').route, 'profile');
-    assert.strictEqual(resolveRoute('/admin').route, 'admin');
+    assert.strictEqual(resolveRoute('/admin', '', 'crestflow.space').route, 'not_found');
+    assert.strictEqual(resolveRoute('/sitemap', '', 'crestflow.space').route, 'not_found');
     assert.strictEqual(resolveRoute('/pricing').route, 'pricing');
     assert.strictEqual(resolveRoute('/billing').route, 'billing');
     assert.strictEqual(resolveRoute('/privacy').route, 'privacy');
@@ -143,5 +144,15 @@ describe('CrestFlow Multi-Page Routing Architecture', () => {
     assert.strictEqual(resolveRoute('/foobar').route, 'not_found');
     assert.strictEqual(resolveRoute('/404').route, 'not_found');
     assert.strictEqual(resolveRoute('/not-found').route, 'not_found');
+  });
+
+  it('isolates Admin Command Center to admin.crestflow.space or dev ?host=admin only', () => {
+    assert.strictEqual(resolveRoute('/', '', 'admin.crestflow.space').route, 'admin');
+    assert.strictEqual(resolveRoute('/users', '', 'admin.crestflow.space').route, 'admin');
+    assert.strictEqual(resolveRoute('/404', '', 'admin.crestflow.space').route, 'not_found');
+    assert.strictEqual(resolveRoute('/', '?host=admin', 'localhost').route, 'admin');
+    assert.strictEqual(resolveRoute('/admin', '', 'localhost').route, 'not_found');
+    assert.strictEqual(resolveRoute('/', '?host=admin', 'crestflow.space').route, 'dashboard');
+    assert.strictEqual(resolveRoute('/admin', '?host=admin', 'crestflow.space').route, 'not_found');
   });
 });

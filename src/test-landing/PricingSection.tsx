@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion, useReducedMotion, type Transition } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { ALL_DISPLAY_PLANS, type PlanPricing } from '../shared/pricing';
+import { PlanPriceLockup } from '../components/subscription/PlanPriceLockup';
 import {
   SquishyBgBlocks,
   SquishyBgCircles,
@@ -192,9 +193,14 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
                     transition={CARD_SPRING}
                     className="mt-6 origin-top-left"
                   >
-                    <div className="lt-font-number text-[2.875rem]">
-                      ₹{plan.price}/
-                    </div>
+                    <PlanPriceLockup
+                      price={plan.price}
+                      originalPrice={plan.originalPrice}
+                      discountQualifier={plan.discountQualifier}
+                      highlight={isDark}
+                      isDark={isDark}
+                      size="card"
+                    />
                     <div className="lt-font-other mt-1 text-[1.9375rem]">
                       {plan.interval}
                     </div>

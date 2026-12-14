@@ -11,9 +11,9 @@ CrestFlow has **no free tier** (previous 2-client / 3-invoice limits are retired
 | Tier | Plan Code | Billing Interval | Price (INR) | Effective Rate / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **Free Trial** | `pro_trial` | 7 Days | ₹0 today | 7-day free trial, no card needed, no automatic charge. One per person. |
-| **Pro Monthly** | `pro_monthly` | Monthly (30 days) | ₹79 / mo | ₹79 / mo · Billed ₹79 today |
-| **Pro Quarterly** | `pro_quarterly` | 3 Months (90 days) | ₹199 / quarter | ~₹66 / mo · Save 16% vs monthly |
-| **Pro Yearly** | `pro_yearly` | 1 Year (365 days) | ₹699 / yr | ~₹58 / mo · Best value · Save 26% vs monthly |
+| **Pro Monthly** | `pro_monthly` | Monthly (30 days) | ₹79 1st mo (₹109 regular) | Intro 28% OFF 1st month · ₹109 / mo regular |
+| **Pro Quarterly** | `pro_quarterly` | 3 Months (90 days) | ₹299 / quarter | ~₹100 / mo · Save ₹28 vs ₹327 regular |
+| **Pro Yearly** | `pro_yearly` | 1 Year (365 days) | ₹1,109 / yr | ~₹92 / mo · Best value · Save ₹199 vs ₹1,308 |
 | **Lifetime** | `lifetime` | Unlimited | Admin SDK only | Internal/admin provisioned (`validUntil = 2099-12-31T23:59:59.000Z`) |
 
 Configurable origin: `BASE_URL` (e.g. `https://crestflow.space`).

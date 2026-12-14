@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_CHAT_TURNS } from '../shared/crestflowGuideRag';
 import { resolveLiveChatWsUrl } from '../lib/onboardingChatApi';
 
-export const GUIDE_STORAGE_KEY = 'crestflow_guide_messages_v2';
+export const GUIDE_STORAGE_KEY = 'crestflow_guide_messages_v3';
 export const GUIDE_NUDGE_DISMISSED_KEY = 'crestflow_onboarding_guide_nudge_dismissed_v1';
 
 export interface GuideUiMessage {
@@ -22,7 +22,7 @@ export const GUIDE_WELCOME_MESSAGE: GuideUiMessage = {
   id: 'welcome-msg',
   role: 'assistant',
   content:
-    'Hi! I am CrestFlow Guide. Ask me anything in English, Hindi, or Hinglish—or attach a screenshot if you hit an error. Need human help? Ask for a live developer or support ticket.',
+    'Hi! I am CrestFlow Guide. Ask me anything. And For Human Help Visit [Contact Us Page](/contact).',
 };
 
 /**

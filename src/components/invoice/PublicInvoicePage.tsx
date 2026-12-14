@@ -3,6 +3,7 @@ import { CheckCircle2, Clock, AlertCircle, Loader2 } from 'lucide-react';
 import { generateUpiQrCodeDataUrl, isValidUpiId } from '../../lib/upiQr';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
 import { PublicInvoicePaymentBox } from './PublicInvoicePaymentBox';
+import { RetroTvNotFound } from '../admin/RetroTvNotFound';
 
 interface PublicInvoiceData {
   id: string;
@@ -113,14 +114,14 @@ export function PublicInvoicePage({ invoiceId, token }: PublicInvoicePageProps) 
 
   if (error || !invoice) {
     return (
-      <div className="min-h-screen bg-bg-app text-text-primary flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-xl bg-bg-surface border border-border-default p-6 text-center space-y-3">
-          <AlertCircle size={24} className="text-accent-critical-critical mx-auto" />
-          <h1 className="text-base font-semibold text-text-primary">Invoice link unavailable</h1>
-          <p className="text-xs text-text-secondary leading-relaxed">
-            {error || 'Ask your freelancer to share a new invoice payment link.'}
-          </p>
-        </div>
+      <div className="min-h-screen w-full bg-bg-app text-text-primary flex flex-col items-center justify-center p-4 overflow-x-hidden">
+        <RetroTvNotFound
+          screenText="UNAVAILABLE"
+          title="Invoice Link Unavailable"
+          description={error || 'Ask your freelancer to share a new invoice payment link.'}
+          actionLabel="Return to CrestFlow"
+          actionHref="/"
+        />
       </div>
     );
   }

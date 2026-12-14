@@ -383,6 +383,7 @@ export async function executeAdminEntitlementGrant(
       billingCycle: grantLifetime ? 'lifetime' : 'monthly',
       validUntil: Timestamp.fromMillis(validUntilMs),
       trialUsed: true,
+      duePayment: false,
       updatedAt: serverTimestamp(),
     });
     batch.set(doc(db, 'admin_audit_logs', auditId), {
@@ -428,6 +429,7 @@ export async function executeAdminEntitlementRevoke(
       billingCycle: 'none',
       validUntil: Timestamp.fromMillis(Date.now() - 1000),
       trialUsed: true,
+      duePayment: false,
       updatedAt: serverTimestamp(),
     });
     batch.set(doc(db, 'admin_audit_logs', auditId), {

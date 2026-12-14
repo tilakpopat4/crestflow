@@ -29,10 +29,10 @@ describe('Professional Skeleton Loaders & Latency Reduction Suite', () => {
       assert.ok(!html.includes('purple') && !html.includes('pink'), 'Skeleton must avoid saturated neon/pastel tones');
     });
 
-    test('renders DashboardSkeleton with structural metric cards, chart, and table rows', () => {
+    test('renders DashboardSkeleton with structural 2x2 KPI grid, chart, and recent rows', () => {
       const html = ReactDOMServer.renderToStaticMarkup(React.createElement(DashboardSkeleton));
       assert.ok(html.includes('Loading dashboard'));
-      assert.ok(html.includes('grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'), 'Has 3-column metric cards');
+      assert.ok(html.includes('grid-cols-1 lg:grid-cols-12'), 'Has 12-column dashboard layout');
       assert.ok(html.includes('h-64'), 'Has chart skeleton area');
     });
 
@@ -74,11 +74,11 @@ describe('Professional Skeleton Loaders & Latency Reduction Suite', () => {
       assert.ok(publicHtml.includes('Loading profile'));
     });
 
-    test('renders WorkspaceShellSkeleton with sidebar rail, global header, and content body', () => {
+    test('renders WorkspaceShellSkeleton with floating header, main content body, and bottom dock', () => {
       const shellHtml = ReactDOMServer.renderToStaticMarkup(React.createElement(WorkspaceShellSkeleton));
-      assert.ok(shellHtml.includes('<aside'), 'Includes sidebar rail skeleton');
-      assert.ok(shellHtml.includes('<header'), 'Includes global header skeleton');
+      assert.ok(shellHtml.includes('<header'), 'Includes floating header skeleton');
       assert.ok(shellHtml.includes('<main'), 'Includes main body skeleton');
+      assert.ok(shellHtml.includes('<nav'), 'Includes bottom dock navigation skeleton');
     });
   });
 

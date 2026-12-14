@@ -110,10 +110,23 @@ describe('CrestFlow Comprehensive SEO & Crawler Verification Suite', () => {
     assert.ok(contactHtml.includes('Contact CrestFlow Support'));
     assert.ok(contactHtml.includes('"@type":"ContactPage"'));
 
-    for (const privatePath of ['/dashboard', '/admin', '/billing', '/login']) {
+    for (const privatePath of ['/dashboard', '/billing', '/login']) {
       const privRes = await handleStaticAsset(new Request(`https://crestflow.space${privatePath}`), env);
+      assert.equal(privRes.status, 200);
       assert.equal(privRes.headers.get('X-Robots-Tag'), 'noindex, nofollow', `${privatePath} must send X-Robots-Tag noindex`);
     }
+
+    const mainAdminRes = await handleStaticAsset(new Request('https://crestflow.space/admin'), env);
+    assert.equal(mainAdminRes.status, 404, '/admin on main domain must return 404');
+    assert.equal(mainAdminRes.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+
+    const subdomainAdminRes = await handleStaticAsset(new Request('https://admin.crestflow.space/'), env);
+    assert.equal(subdomainAdminRes.status, 200);
+    assert.equal(subdomainAdminRes.headers.get('X-Robots-Tag'), 'noindex, nofollow, noarchive');
+
+    const adminRobotsRes = await handleSeoRoutes(new URL('https://admin.crestflow.space/robots.txt'), 'https://crestflow.space');
+    assert.ok(adminRobotsRes);
+    assert.equal((await adminRobotsRes.text()).trim(), 'User-agent: *\nDisallow: /');
   });
 
   it('4. Public portfolios inject og:type=profile and escaped ProfilePage + Person JSON-LD without XSS risk', () => {

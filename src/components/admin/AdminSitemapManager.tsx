@@ -8,6 +8,7 @@ import {
   FileCode,
 } from 'lucide-react';
 import { SITEMAP_PAGES, PageCategory } from './sitemapData';
+import { ADMIN_APP_URL, isDedicatedAdminHostname, MAIN_APP_URL } from '../../shared/adminHost';
 
 /**
  * AdminSitemapManager renders a complete live directory of all pages and routes
@@ -18,7 +19,19 @@ export const AdminSitemapManager: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<'all' | PageCategory>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const origin = typeof window !== 'undefined' && window.location.origin ? window.location.origin : '';
+  const isStandaloneAdmin =
+    typeof window !== 'undefined' && isDedicatedAdminHostname(window.location.hostname);
+  const mainOrigin = isStandaloneAdmin
+    ? MAIN_APP_URL
+    : typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : MAIN_APP_URL;
+
+  const resolvePageUrl = (samplePath: string, category: PageCategory): string => {
+    if (samplePath.startsWith('http://') || samplePath.startsWith('https://')) return samplePath;
+    if (category === 'admin') return ADMIN_APP_URL;
+    return `${mainOrigin}${samplePath}`;
+  };
 
   const filteredPages = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -34,8 +47,7 @@ export const AdminSitemapManager: React.FC = () => {
     });
   }, [search, selectedCategory]);
 
-  const copyUrl = async (samplePath: string, id: string) => {
-    const fullUrl = `${origin}${samplePath}`;
+  const copyUrl = async (fullUrl: string, id: string) => {
     try {
       await navigator.clipboard.writeText(fullUrl);
       setCopiedId(id);
@@ -83,7 +95,7 @@ export const AdminSitemapManager: React.FC = () => {
           </div>
 
           <a
-            href="/sitemap.xml"
+            href={`${mainOrigin}/sitemap.xml`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bg-surface hover:bg-bg-surface-raised text-xs font-semibold text-text-secondary transition-colors self-start sm:self-auto cursor-pointer"
@@ -167,7 +179,7 @@ export const AdminSitemapManager: React.FC = () => {
         <div className="divide-y divide-border-default">
           {filteredPages.map((page) => {
             const isCopied = copiedId === page.id;
-            const fullUrl = `${origin}${page.samplePath}`;
+            const fullUrl = resolvePageUrl(page.samplePath, page.category);
             return (
               <div
                 key={page.id}
@@ -214,7 +226,7 @@ export const AdminSitemapManager: React.FC = () => {
                 <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
                   <button
                     type="button"
-                    onClick={() => copyUrl(page.samplePath, page.id)}
+                    onClick={() => copyUrl(fullUrl, page.id)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bg-surface hover:bg-bg-surface-raised text-xs font-semibold text-text-secondary transition-colors cursor-pointer border-0"
                     title="Copy full URL"
                   >
@@ -223,7 +235,7 @@ export const AdminSitemapManager: React.FC = () => {
                   </button>
 
                   <a
-                    href={page.samplePath}
+                    href={fullUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary text-xs font-semibold transition-colors cursor-pointer"

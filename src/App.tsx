@@ -21,6 +21,7 @@ import { lazyWithRetry } from './lib/lazyWithRetry';
 import { WorkspaceShellSkeleton } from './components/skeletons';
 import { updatePageMeta } from './lib/seoMeta';
 import { scheduleScrollReset } from './lib/scrollReset';
+import { isBrowserAdminHost } from './shared/adminHost';
 
 const BlockedUserScreen: ComponentType<any> = lazyWithRetry(() => import('./components/auth/BlockedUserScreen'), m => ({ default: m.BlockedUserScreen }));
 const AccessPaywallGate: ComponentType<any> = lazyWithRetry(() => import('./components/access/AccessPaywallGate'), m => ({ default: m.AccessPaywallGate }));
@@ -126,7 +127,7 @@ function AppWorkspace({
   }
 
   const isPublicHomeVisit =
-    !user && !hasAuthSessionCookie() && currentRoute !== 'admin' && (rawPathname === '/' || rawPathname === '' || isSpecialMode === 'promo');
+    !user && !hasAuthSessionCookie() && !isBrowserAdminHost() && currentRoute !== 'admin' && (rawPathname === '/' || rawPathname === '' || isSpecialMode === 'promo');
 
   // Flicker-free initialization for signed-in users without blocking public homepage or legal pages
   if ((authLoading && !isPublicHomeVisit) || (user && (profilesLoading || access.isLoading))) {

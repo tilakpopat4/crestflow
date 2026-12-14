@@ -127,11 +127,16 @@ export function resolveAuthCardModeFromPath(
 
 /**
  * Determines whether an authenticated visitor on landing/auth/promo URLs should be redirected to `/dashboard`.
+ * Never redirects standalone Admin Host Mode (`route === 'admin'`) away from the Admin Command Center.
  */
 export function resolveAuthenticatedRedirect(
   pathname: string,
   isSpecialMode?: RouteMatch['isSpecialMode'],
+  route?: AppRoute,
 ): AppRoute | null {
+  if (route === 'admin') {
+    return null;
+  }
   if (isSpecialMode === 'auth' || isSpecialMode === 'promo') {
     return 'dashboard';
   }

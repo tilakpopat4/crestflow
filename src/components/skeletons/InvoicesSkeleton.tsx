@@ -3,7 +3,7 @@ import { Skeleton } from './Skeleton';
 
 export const InvoicesSkeleton: React.FC = () => {
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 w-full min-w-0" aria-label="Loading invoices">
+    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-7xl mx-auto space-y-6 w-full min-w-0" aria-label="Loading invoices">
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-2">
@@ -11,26 +11,26 @@ export const InvoicesSkeleton: React.FC = () => {
           <Skeleton className="h-4 w-60" />
         </div>
         <div className="flex items-center gap-3">
-          <Skeleton className="h-9 w-44 sm:w-56" />
-          <Skeleton className="h-9 w-32" />
+          <Skeleton className="h-10 w-44 sm:w-56" rounded="full" />
+          <Skeleton className="h-10 w-32" rounded="full" />
         </div>
       </div>
 
       {/* 4 Summary Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="p-4 rounded-lg border border-border-default bg-bg-surface-raised space-y-2">
+          <div key={i} className="p-5 rounded-[24px] bg-bg-surface space-y-2.5">
             <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-6 w-28" />
+            <Skeleton className="h-7 w-28" />
             <Skeleton className="h-2.5 w-16" />
           </div>
         ))}
       </div>
 
       {/* Invoices Table Container */}
-      <div className="rounded-lg border border-border-default bg-bg-surface-raised overflow-hidden">
+      <div className="rounded-[24px] bg-bg-surface overflow-hidden">
         {/* Table Header */}
-        <div className="grid grid-cols-12 gap-3 px-5 py-3.5 border-b border-border-default bg-bg-surface">
+        <div className="grid grid-cols-12 gap-3 px-5 py-4 border-b border-border-default/60">
           <div className="col-span-3">
             <Skeleton className="h-3 w-20" />
           </div>
@@ -49,7 +49,7 @@ export const InvoicesSkeleton: React.FC = () => {
         </div>
 
         {/* Table Rows */}
-        <div className="divide-y divide-border-default">
+        <div className="divide-y divide-border-default/50">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div key={i} className="grid grid-cols-12 gap-3 px-5 py-4 items-center">
               <div className="col-span-3 space-y-1.5">
@@ -65,12 +65,12 @@ export const InvoicesSkeleton: React.FC = () => {
                 <Skeleton className="h-2.5 w-14" />
               </div>
               <div className="col-span-1">
-                <Skeleton className="h-3.5 w-12" />
+                <Skeleton className="h-5 w-14" rounded="full" />
               </div>
               <div className="col-span-2 flex items-center justify-end gap-2">
-                <Skeleton className="h-7 w-12" rounded="md" />
-                <Skeleton className="h-7 w-12" rounded="md" />
-                <Skeleton className="h-7 w-12" rounded="md" />
+                <Skeleton className="h-8 w-8" rounded="full" />
+                <Skeleton className="h-8 w-8" rounded="full" />
+                <Skeleton className="h-8 w-8" rounded="full" />
               </div>
             </div>
           ))}

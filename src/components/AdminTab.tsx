@@ -21,6 +21,7 @@ import { useAdminAuth } from '../hooks/useAdminAuth';
 import { useAdminUsersAndHistory } from '../hooks/useAdminUsersAndHistory';
 import { logAdminAudit } from '../lib/adminExecutionService';
 import { handleFirestoreError, OperationType } from '../lib/firestoreError';
+import { isDedicatedAdminHostname, MAIN_APP_URL } from '../shared/adminHost';
 
 type AdminSection = 'execute' | 'subscriptions' | 'plans' | 'hero' | 'history' | 'whitelist' | 'admins' | 'email' | 'footer' | 'sitemap';
 
@@ -94,13 +95,28 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
     catch (err: any) { if (err?.code !== 'auth/popup-closed-by-user') setStatusMessage(`Sign in error: ${err?.message || 'Unable to sign in.'}`); }
   };
 
+  const isStandaloneAdminHost =
+    typeof window !== 'undefined' && isDedicatedAdminHostname(window.location.hostname);
+
+  const handleExitToApp = () => {
+    if (isStandaloneAdminHost) {
+      window.location.assign(MAIN_APP_URL);
+      return;
+    }
+    onNavigateBack?.();
+  };
+
   const handleSignOut = async () => {
-    try { await signOut(auth); onNavigateBack?.(); }
-    catch (err) { console.error('Error signing out:', err); }
+    try {
+      await signOut(auth);
+      if (!isStandaloneAdminHost) onNavigateBack?.();
+    } catch (err) {
+      console.error('Error signing out:', err);
+    }
   };
 
   if (!isAdmin) {
-    return <AdminAccessDeniedCard user={currentUser} onSwitchAccount={handleSwitchAccount} onBack={onNavigateBack} />;
+    return <AdminAccessDeniedCard user={currentUser} onSwitchAccount={handleSwitchAccount} onBack={handleExitToApp} />;
   }
 
   const navItems = [
@@ -129,8 +145,8 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
           </div>
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
-          {onNavigateBack && (
-            <button onClick={onNavigateBack} className="px-3.5 py-2 bg-bg-surface hover:bg-bg-surface-raised text-text-secondary rounded-lg text-sm font-medium transition-colors duration-120 cursor-pointer border-0 inline-flex items-center gap-1.5">
+          {(onNavigateBack || isStandaloneAdminHost) && (
+            <button onClick={handleExitToApp} className="px-3.5 py-2 bg-bg-surface hover:bg-bg-surface-raised text-text-secondary rounded-lg text-sm font-medium transition-colors duration-120 cursor-pointer border-0 inline-flex items-center gap-1.5">
               <ArrowLeft className="w-4 h-4" /><span>Exit to App</span>
             </button>
           )}

@@ -9,6 +9,7 @@ import {
   getPlanDisclosureText,
 } from '../../shared/pricing';
 import { launchPlanCheckout } from '../../lib/razorpay';
+import { PlanPriceLockup } from '../subscription/PlanPriceLockup';
 
 /**
  * Dismissible slide-over upgrade & trial activation sheet opened only on explicit gated action.
@@ -239,7 +240,16 @@ export function UpgradeSheet() {
                           {plan.savingsBadge && <span className="text-[11px] font-semibold text-text-primary">{plan.savingsBadge}</span>}
                         </div>
                         <div className="text-right">
-                          <div className="text-sm font-semibold text-text-primary tabular-figures">₹{plan.price}<span className="text-xs font-normal text-text-secondary">/{plan.interval}</span></div>
+                          <div className="flex items-baseline justify-end gap-1">
+                            <PlanPriceLockup
+                              price={plan.price}
+                              originalPrice={plan.originalPrice}
+                              discountQualifier={plan.discountQualifier}
+                              highlight={isBestValue}
+                              size="compact"
+                            />
+                            <span className="text-xs font-normal text-text-secondary">{plan.interval}</span>
+                          </div>
                           <div className="text-[11px] text-text-secondary tabular-figures">~₹{plan.monthlyEquivalent}/mo</div>
                         </div>
                       </div>
@@ -270,7 +280,7 @@ export function UpgradeSheet() {
         {!access.activatingPlan && (
           <div className="p-5 border-t border-border-default">
             <button type="button" disabled={submittingPayment || startingTrial} onClick={handleCheckout} className="w-full py-2.5 px-4 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg">
-              {submittingPayment ? 'Opening Razorpay checkout...' : `Pay ₹${activePlanObj.price} for ${activePlanObj.name}`}
+              {submittingPayment ? 'Opening Razorpay checkout...' : `Pay ₹${activePlanObj.price.toLocaleString('en-IN')} for ${activePlanObj.name}`}
             </button>
           </div>
         )}

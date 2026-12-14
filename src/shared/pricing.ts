@@ -20,6 +20,8 @@ export interface PlanPricing {
   tabLabel?: string;
   price: number;
   pricePaise: number;
+  originalPrice?: number;
+  discountQualifier?: string;
   currency: string;
   interval: string;
   durationDays: number;
@@ -69,13 +71,17 @@ export const PRO_PLANS: PlanPricing[] = [
     tabLabel: 'Monthly',
     price: 79,
     pricePaise: 7900,
+    originalPrice: 109,
+    discountQualifier: '1st month',
     currency: 'INR',
     interval: 'month',
     durationDays: 30,
     periodLabel: '/ month',
     monthlyEquivalent: 79,
     dailyEquivalent: '₹2.63/day',
-    description: 'Flexible month-to-month access.',
+    savingsBadge: 'Intro · 28% OFF',
+    savingsAmount: 30,
+    description: 'First month ₹79, then ₹109/mo.',
     ctaLabel: 'Choose Monthly — ₹79',
     features: [
       'Unlimited clients, retainers, and deliverables',
@@ -88,20 +94,21 @@ export const PRO_PLANS: PlanPricing[] = [
     planCode: 'pro_quarterly',
     name: 'Pro Quarterly',
     tabLabel: 'Quarterly',
-    price: 199,
-    pricePaise: 19900,
+    price: 299,
+    pricePaise: 29900,
+    originalPrice: 327,
     currency: 'INR',
     interval: '3 months',
     durationDays: 90,
     periodLabel: '/ quarter',
-    monthlyEquivalent: 66,
-    dailyEquivalent: '₹2.21/day',
-    savingsBadge: 'Save 16%',
-    savingsAmount: 38,
-    description: 'Billed every 3 months (~₹66/mo).',
-    ctaLabel: 'Choose Quarterly — ₹199',
+    monthlyEquivalent: 100,
+    dailyEquivalent: '₹3.32/day',
+    savingsBadge: 'Save ₹28',
+    savingsAmount: 28,
+    description: 'Billed every 3 months (~₹100/mo).',
+    ctaLabel: 'Choose Quarterly — ₹299',
     features: [
-      'Save ₹38 every quarter vs monthly billing',
+      'Save ₹28 every quarter vs ₹109/mo regular billing',
       'Client portals, Drive sync, and review links',
       'Full JSON & CSV workspace export anytime',
     ],
@@ -111,21 +118,22 @@ export const PRO_PLANS: PlanPricing[] = [
     planCode: 'pro_yearly',
     name: 'Pro Yearly',
     tabLabel: 'Yearly',
-    price: 699,
-    pricePaise: 69900,
+    price: 1109,
+    pricePaise: 110900,
+    originalPrice: 1308,
     currency: 'INR',
     interval: 'year',
     durationDays: 365,
     periodLabel: '/ year',
-    monthlyEquivalent: 58,
-    dailyEquivalent: '₹1.92/day',
-    savingsBadge: 'Best value · Save 26%',
-    savingsAmount: 249,
+    monthlyEquivalent: 92,
+    dailyEquivalent: '₹3.04/day',
+    savingsBadge: 'Best value · Save ₹199',
+    savingsAmount: 199,
     isBestValue: true,
-    description: 'Billed annually (~₹58/mo). Save ₹249/year.',
-    ctaLabel: 'Get Yearly — ₹699',
+    description: 'Billed annually (~₹92/mo). Save ₹199/year.',
+    ctaLabel: 'Get Yearly — ₹1,109',
     features: [
-      'Save ₹249/year — over 3 months free',
+      'Save ₹199/year — nearly 2 months free',
       'Unlimited invoices, deliverables & client portals',
       'Priority support and uninterrupted annual access',
     ],
@@ -145,8 +153,8 @@ export const SERVER_PLAN_CATALOG: Record<PaidPlanKey, {
   intervalLabel: string;
 }> = {
   monthly: { planCode: 'pro_monthly', amountPaise: 7900, priceInr: 79, durationDays: 30, intervalLabel: 'month' },
-  quarterly: { planCode: 'pro_quarterly', amountPaise: 19900, priceInr: 199, durationDays: 90, intervalLabel: '3 months' },
-  yearly: { planCode: 'pro_yearly', amountPaise: 69900, priceInr: 699, durationDays: 365, intervalLabel: 'year' },
+  quarterly: { planCode: 'pro_quarterly', amountPaise: 29900, priceInr: 299, durationDays: 90, intervalLabel: '3 months' },
+  yearly: { planCode: 'pro_yearly', amountPaise: 110900, priceInr: 1109, durationDays: 365, intervalLabel: 'year' },
 };
 
 /**

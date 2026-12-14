@@ -7,16 +7,20 @@ interface NotFoundScreenProps {
 
 /**
  * NotFoundScreen renders the vintage animated TV 404 screen
- * whenever someone accesses an unknown route outside our established sitemaps.
+ * whenever someone accesses an unknown route outside established sitemaps.
  */
 export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({ onBack }) => {
+  const handleReturn = onBack ?? (() => { window.location.href = '/'; });
+
   return (
-    <div
-      onClick={onBack ? onBack : () => (window.location.href = '/')}
-      className="min-h-screen w-full flex flex-col items-center justify-center bg-bg-app p-4 select-none overflow-x-hidden transition-colors duration-150 cursor-pointer"
-      title="Click to return to workspace"
-    >
-      <RetroTvNotFound />
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-bg-app text-text-primary p-4 overflow-x-hidden transition-colors duration-150">
+      <RetroTvNotFound
+        screenText="NOT FOUND"
+        title="Page Not Found"
+        description="The page you requested does not exist or has been moved."
+        actionLabel="Return to Workspace"
+        onAction={handleReturn}
+      />
     </div>
   );
 };

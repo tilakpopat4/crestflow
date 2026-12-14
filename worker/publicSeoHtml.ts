@@ -52,7 +52,7 @@ const HOMEPAGE_PREHYDRATION_HTML = `<div style="max-width:960px;margin:0 auto;pa
     </section>
     <section>
       <h2 style="font-size:20px;margin:0 0 10px;">Transparent Plans</h2>
-      <p style="color:#3F3F46;">Start with a 7-day free trial (no card required, no automatic charge), then choose Monthly (&#8377;79/month), Quarterly (&#8377;199/quarter), or Yearly (&#8377;699/year) plans with 0% commission on client UPI payouts.</p>
+      <p style="color:#3F3F46;">Start with a 7-day free trial (no card required, no automatic charge), then choose Monthly (&#8377;79 1st month, &#8377;109/month regular), Quarterly (&#8377;299/quarter), or Yearly (&#8377;1,109/year) plans with 0% commission on client UPI payouts.</p>
     </section>
   </main>
   <footer style="margin-top:36px;padding-top:20px;border-top:1px solid #E4E4E7;font-size:13px;color:#52525B;">
@@ -209,14 +209,14 @@ const PUBLIC_ROUTE_META: Record<string, PublicRouteMeta> = {
   '/pricing': {
     title: 'Pricing Plans | CrestFlow',
     description:
-      'Transparent, zero-commission freelancer CRM pricing. Start a 7-day free trial, then choose CrestFlow Pro from ₹58/month.',
+      'Transparent, zero-commission freelancer CRM pricing. Start a 7-day free trial, then choose CrestFlow Pro from ₹79/month or ₹1,109/year.',
     canonicalPath: '/pricing',
     bodyHtml: PRICING_PREHYDRATION_HTML,
   },
   '/plans': {
     title: 'Pricing Plans | CrestFlow',
     description:
-      'Transparent, zero-commission freelancer CRM pricing. Start a 7-day free trial, then choose CrestFlow Pro from ₹58/month.',
+      'Transparent, zero-commission freelancer CRM pricing. Start a 7-day free trial, then choose CrestFlow Pro from ₹79/month or ₹1,109/year.',
     canonicalPath: '/pricing',
     bodyHtml: PRICING_PREHYDRATION_HTML,
   },

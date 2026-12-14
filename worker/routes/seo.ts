@@ -7,6 +7,7 @@ import {
   resolveFirestoreDatabaseId,
 } from '../firestore';
 import { validatePortfolioUsername } from '../../src/shared/portfolioValidation';
+import { isDedicatedAdminHostname } from '../../src/shared/adminHost';
 
 const SITEMAP_LASTMOD = '2026-12-09';
 
@@ -92,6 +93,27 @@ async function fetchIndexablePortfolioEntries(baseUrl: string, env?: Env): Promi
 export async function handleSeoRoutes(url: URL, baseUrl: string, env?: Env): Promise<Response | null> {
   const origin = baseUrl.replace(/\/+$/, '');
 
+  if (isDedicatedAdminHostname(url.hostname)) {
+    if (url.pathname === '/robots.txt') {
+      return new Response('User-agent: *\nDisallow: /\n', {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'X-Robots-Tag': 'noindex, nofollow, noarchive',
+          'Cache-Control': 'public, max-age=86400',
+        },
+      });
+    }
+    if (url.pathname === '/sitemap.xml' || url.pathname === '/llms.txt') {
+      return new Response('Not Found', {
+        status: 404,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'X-Robots-Tag': 'noindex, nofollow, noarchive',
+        },
+      });
+    }
+  }
+
   if (url.pathname === '/robots.txt') {
     const robots = `# CrestFlow robots.txt
 # Controls search engine and AI search crawler indexing for ${origin}
@@ -147,7 +169,7 @@ Sitemap: ${origin}/sitemap.xml
 
 ## Pricing
 - 7-Day Free Trial: INR 0 (no card required, no automatic charge)
-- Monthly: INR 79/month | Quarterly: INR 199/quarter | Yearly: INR 699/year
+- Monthly: INR 79 1st month (INR 109/month regular) | Quarterly: INR 299/quarter | Yearly: INR 1,109/year
 
 ## Public Pages
 - Home: ${origin}/

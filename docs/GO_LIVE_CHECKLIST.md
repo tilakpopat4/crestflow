@@ -11,9 +11,9 @@ Only these plans are permitted across UI, Worker validation, metadata, and docs:
 | Tier | Duration | Price (INR) | Effective Rate | Worker Plan Env Var |
 | :--- | :--- | :--- | :--- | :--- |
 | **Trial** | 7 Days | **₹0** | 7-day free trial, no card needed, no automatic charge. | N/A (`/api/activate-trial`) |
-| **Pro Monthly** | 30 Days | **₹79 / mo** | ₹79 / mo | `RAZORPAY_PLAN_MONTHLY` |
-| **Pro Quarterly** | 90 Days | **₹199 / quarter** | ~₹66 / mo (Save 16%) | `RAZORPAY_PLAN_QUARTERLY` |
-| **Pro Yearly** | 365 Days | **₹699 / year** | ~₹58 / mo (Best value · Save 26%) | `RAZORPAY_PLAN_YEARLY` |
+| **Pro Monthly** | 30 Days | **₹79 1st mo (₹109 regular)** | Intro 28% OFF · ₹109 / mo regular | `RAZORPAY_PLAN_MONTHLY` |
+| **Pro Quarterly** | 90 Days | **₹299 / quarter** | ~₹100 / mo (Save ₹28 vs ₹327) | `RAZORPAY_PLAN_QUARTERLY` |
+| **Pro Yearly** | 365 Days | **₹1,109 / year** | ~₹92 / mo (Best value · Save ₹199 vs ₹1,308) | `RAZORPAY_PLAN_YEARLY` |
 
 Legacy one-rupee trial fees and discontinued billing intervals are permanently removed across the app.
 

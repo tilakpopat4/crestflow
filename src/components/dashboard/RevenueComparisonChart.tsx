@@ -82,7 +82,8 @@ export function RevenueComparisonChart({
 
   const max = computeAxisMax(values);
   const totalAmount = values.reduce((sum, v) => sum + v, 0);
-  const avg = totalAmount / Math.max(1, values.length);
+  const earningMonthsCount = values.filter((v) => v > 0).length;
+  const avg = earningMonthsCount > 0 ? totalAmount / earningMonthsCount : 0;
   const firstPoint = data[0];
   const sinceLabel = firstPoint ? `Since ${firstPoint.shortMonth} ${firstPoint.year}` : "";
 

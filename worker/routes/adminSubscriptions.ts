@@ -63,13 +63,14 @@ export async function handleAdminGrantSubscription(request: Request, env: Env): 
   try {
     const { creds } = await verifyAdminCaller(request, env);
     const body = (await request.json().catch(() => ({}))) as any;
-    const { userId, days = 30, lifetime = false } = body;
+    const { userId, days = 30, lifetime = false, plan } = body;
     if (!userId) return jsonResponse({ error: 'Missing userId parameter' }, 400, request, env);
 
     const now = Date.now();
     const existing = await getEntitlementFromFirestore(creds, userId).catch(() => null);
+    const isLifetimeRequest = lifetime === true || String(plan || '').trim().toLowerCase() === 'lifetime';
 
-    if (lifetime === true) {
+    if (isLifetimeRequest) {
       const rec = buildLifetimeEntitlement(userId, existing?.userEmail, existing?.userName);
       await writeEntitlement(creds, userId, rec);
       await updateProfileMirror(creds, userId, {
@@ -93,6 +94,7 @@ export async function handleAdminGrantSubscription(request: Request, env: Env): 
       validUntil,
       graceUntil: null,
       cancelAtPeriodEnd: false,
+      duePayment: false,
       trialUsed: Boolean(existing?.trialUsed),
       updatedAt: new Date(now).toISOString(),
     });
@@ -124,14 +126,17 @@ export async function handleAdminRevokeSubscription(request: Request, env: Env):
     await writeEntitlement(creds, userId, {
       userId,
       status: nextStatus,
+      plan: 'none',
       validUntil,
       graceUntil: null,
       cancelAtPeriodEnd: false,
+      duePayment: false,
       updatedAt: new Date(now).toISOString(),
     });
 
     await updateProfileMirror(creds, userId, {
       subscriptionStatus: nextStatus,
+      subscriptionPlan: 'none',
       currentPeriodEnd: now,
       updatedAt: now,
     });

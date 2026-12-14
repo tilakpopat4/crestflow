@@ -39,12 +39,12 @@ export function useWorkspaceRedirects({
       if (target) navigate(target, undefined, true);
       return;
     }
-    const authTarget = resolveAuthenticatedRedirect(rawPathname, isSpecialMode);
+    const authTarget = resolveAuthenticatedRedirect(rawPathname, isSpecialMode, currentRoute);
     if (authTarget) navigate(authTarget, undefined, true);
   }, [authLoading, user, rawPathname, currentRoute, isSpecialMode, navigate]);
 
   useEffect(() => {
-    if (authLoading || !user || isSpecialMode) return;
+    if (authLoading || !user || isSpecialMode || currentRoute === 'admin') return;
     const pricingRedirect = resolvePortfolioTrialRedirect(currentRoute, isPaidSubscriber, isAccessLoading);
     if (pricingRedirect) {
       trackAccessEvent('upgrade_sheet_opened', {

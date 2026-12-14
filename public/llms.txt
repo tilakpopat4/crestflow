@@ -11,9 +11,9 @@
 
 ## Pricing
 - **7-Day Free Trial**: ₹0, no card required, no automatic charge.
-- **CrestFlow Pro Monthly**: ₹79/month.
-- **CrestFlow Pro Quarterly**: ₹199/quarter (~₹66/month, save 16%).
-- **CrestFlow Pro Yearly**: ₹699/year (~₹58/month, save 26%).
+- **CrestFlow Pro Monthly**: ₹79 for the 1st month (regular ₹109/month, 28% OFF intro).
+- **CrestFlow Pro Quarterly**: ₹299/quarter (~₹100/month, save ₹28 vs ₹327).
+- **CrestFlow Pro Yearly**: ₹1,109/year (~₹92/month, best value — save ₹199 vs ₹1,308).
 
 ## Public Pages
 - [Home](https://crestflow.space/): Overview of CrestFlow freelancer CRM, deliverable tracking, and direct UPI invoicing.
