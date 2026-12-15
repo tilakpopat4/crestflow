@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Steam Train Onboarding Progress Demo</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      :root { color-scheme: light; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        background: #FFFFFF;
+        color: #1A1A1A;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .demo-shell {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 40px 24px 210px;
+      }
+      .demo-card, .demo-dashboard {
+        background: #FFFFFF;
+        border: 1px solid #BFBFBF;
+        padding: 28px;
+      }
+      .demo-kicker {
+        margin: 0 0 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #808080;
+      }
+      .demo-title {
+        margin: 0 0 8px;
+        font-size: 26px;
+        font-weight: 700;
+        color: #000000;
+      }
+      .demo-copy {
+        margin: 0 0 24px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #404040;
+      }
+      .demo-status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        background: #FFFFFF;
+        border: 1px solid #BFBFBF;
+        font-size: 13px;
+        color: #1A1A1A;
+      }
+      .demo-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .btn-primary, .btn-secondary {
+        appearance: none;
+        border-radius: 0;
+        padding: 11px 20px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+      .btn-primary {
+        background: #1A1A1A;
+        color: #FFFFFF;
+        border: 1px solid #000000;
+      }
+      .btn-primary:hover:not(:disabled) { background: #000000; }
+      .btn-primary:disabled {
+        background: #BFBFBF;
+        border-color: #BFBFBF;
+        color: #FFFFFF;
+        cursor: not-allowed;
+      }
+      .btn-secondary {
+        background: #FFFFFF;
+        color: #1A1A1A;
+        border: 1px solid #404040;
+      }
+      .btn-secondary:hover { background: #BFBFBF; }
+      .btn-primary:focus-visible, .btn-secondary:focus-visible, input:focus-visible {
+        outline: 2px solid #000000;
+        outline-offset: 2px;
+      }
+      .demo-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+        font-size: 13px;
+        color: #404040;
+        cursor: pointer;
+      }
+      .demo-toggle input {
+        accent-color: #1A1A1A;
+      }
+      .demo-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 20px;
+      }
+      .demo-stat {
+        border: 1px solid #BFBFBF;
+        padding: 16px;
+        background: #FFFFFF;
+      }
+      .demo-stat-label {
+        font-size: 12px;
+        color: #808080;
+        margin-bottom: 6px;
+      }
+      .demo-stat-val {
+        font-size: 22px;
+        font-weight: 700;
+        color: #000000;
+      }
+      .click-through-row {
+        position: fixed;
+        right: 24px;
+        bottom: 18px;
+        z-index: 1;
+      }
+      @media (max-width: 767px) {
+        .demo-shell { padding: 24px 16px 160px; }
+        .demo-grid { grid-template-columns: 1fr; }
+        .demo-toggle { margin-left: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="demo-shell">
+      <section id="onboarding-panel" class="demo-card" aria-label="Onboarding setup">
+        <p class="demo-kicker">Monochrome Onboarding Demo</p>
+        <h1 class="demo-title">Steam Train Progress Track</h1>
+        <p class="demo-copy">
+          Advance through each onboarding step below. Rapid clicks blend smoothly,
+          and finishing the final step sends the locomotive off-screen before revealing the workspace.
+        </p>
+
+        <div class="demo-status">
+          <span id="step-readout">Step 0 of 4 — Ready at departure station</span>
+          <span id="mode-readout">Three.js Orthographic</span>
+        </div>
+
+        <div class="demo-actions">
+          <button id="complete-btn" type="button" class="btn-primary">Complete step</button>
+          <button id="reset-btn" type="button" class="btn-secondary">Reset</button>
+          <label class="demo-toggle">
+            <input id="async-delay-toggle" type="checkbox" checked />
+            <span>Simulate async dashboard load (2.2s)</span>
+          </label>
+        </div>
+      </section>
+
+      <section id="demo-dashboard" class="demo-dashboard" hidden aria-label="Demo dashboard">
+        <p class="demo-kicker">Workspace Ready</p>
+        <h2 class="demo-title">Monochrome Dashboard</h2>
+        <p class="demo-copy">
+          Onboarding complete. All Three.js geometries, materials, and WebGL resources have been disposed.
+        </p>
+        <div class="demo-grid">
+          <div class="demo-stat">
+            <div class="demo-stat-label">Completed Steps</div>
+            <div id="dash-steps-val" class="demo-stat-val">4 / 4</div>
+          </div>
+          <div class="demo-stat">
+            <div class="demo-stat-label">Canvas State</div>
+            <div class="demo-stat-val">Disposed</div>
+          </div>
+          <div class="demo-stat">
+            <div class="demo-stat-label">Palette Mode</div>
+            <div class="demo-stat-val">Monochrome</div>
+          </div>
+        </div>
+        <div class="demo-actions" style="margin-top: 22px;">
+          <button id="dash-reset-btn" type="button" class="btn-secondary">Reset</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="click-through-row">
+      <button id="under-canvas-btn" type="button" class="btn-secondary">
+        Clicks underneath work (<span id="under-count">0</span>)
+      </button>
+    </div>
+
+    <script type="module" src="/src/lib/steam-train-progress/demo.js"></script>
+  </body>
+</html>

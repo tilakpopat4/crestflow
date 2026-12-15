@@ -31,6 +31,8 @@ const WorkspaceShell: ComponentType<any> = lazyWithRetry(() => import('./compone
 const UpgradeSheet: ComponentType<any> = lazyWithRetry(() => import('./components/access/UpgradeSheet'), m => ({ default: m.UpgradeSheet }));
 const PublicPageView = lazyWithRetry(() => import('./components/layout/PublicPageView'));
 const SpecialRouteView: ComponentType<any> = lazyWithRetry(() => import('./components/layout/SpecialRouteView'), m => ({ default: m.SpecialRouteView }));
+const DevOnboardingSandbox = lazyWithRetry(() => import('./components/onboarding/DevOnboardingSandbox'));
+const DevDashboardSandbox = lazyWithRetry(() => import('./components/dashboard/DevDashboardSandbox'));
 
 const ViewLoadingFallback = () => (
   <div className="flex-1 flex flex-col items-center justify-center p-12 min-h-[360px] bg-bg-app select-none">
@@ -75,27 +77,34 @@ function AppWorkspace({
   const [globalSearchQuery, setGlobalSearchQuery] = useState('');
   const [selectedClientIdFromSearch, setSelectedClientIdFromSearch] = useState<string | null>(null);
   const [isOnboardingCompleted, setIsOnboardingCompleted] = useState(false);
+  const [onboardingRunCount, setOnboardingRunCount] = useState(0);
+  const [isTestingOnboarding, setIsTestingOnboarding] = useState(false);
+
+  const startOnboardingTest = () => {
+    try { if (user?.uid) localStorage.removeItem(`crestflow_onboarded_${user.uid}`); } catch { /* ignore */ }
+    setIsOnboardingCompleted(false);
+    setOnboardingRunCount((c) => c + 1);
+    setIsTestingOnboarding(true);
+  };
 
   const rawPathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const cleanDevPath = rawPathname.replace(/\/+$/, '').toLowerCase();
+  const isLocalDevHost = import.meta.env.DEV && typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i.test(window.location.hostname);
 
-  useEffect(() => {
-    updatePageMeta(currentRoute);
-  }, [currentRoute]);
-
-  useLayoutEffect(() => {
-    scheduleScrollReset();
-  }, [currentRoute, currentPath, isSpecialMode, user?.uid]);
+  useEffect(() => { updatePageMeta(currentRoute); }, [currentRoute]);
+  useLayoutEffect(() => { scheduleScrollReset(); }, [currentRoute, currentPath, isSpecialMode, user?.uid]);
 
   const { redirectPortfolioToPricing } = useWorkspaceRedirects({
-    authLoading,
-    user,
-    rawPathname,
-    currentRoute,
-    isSpecialMode,
-    isPaidSubscriber: access.isPaidSubscriber,
-    isAccessLoading: access.isLoading,
-    navigate,
+    authLoading, user, rawPathname, currentRoute, isSpecialMode,
+    isPaidSubscriber: access.isPaidSubscriber, isAccessLoading: access.isLoading, navigate,
   });
+
+  if (isLocalDevHost && cleanDevPath === '/dev-onboarding') {
+    return <Suspense fallback={<ViewLoadingFallback />}><DevOnboardingSandbox onExit={() => navigate('/signup')} /></Suspense>;
+  }
+  if (isLocalDevHost && cleanDevPath === '/dev-dashboard') {
+    return <Suspense fallback={<ViewLoadingFallback />}><DevDashboardSandbox onOpenOnboarding={() => navigate('/dev-onboarding')} onExit={() => navigate('/signup')} /></Suspense>;
+  }
 
   const isSpecialRender =
     (isSpecialMode === 'public_invoice' && Boolean(params.invoiceId)) ||
@@ -170,48 +179,32 @@ function AppWorkspace({
   });
 
   if (authView === 'blocked') {
-    return (
-      <Suspense fallback={<ViewLoadingFallback />}>
-        <BlockedUserScreen user={user} onLogout={handleLogout} />
-      </Suspense>
-    );
+    return <Suspense fallback={<ViewLoadingFallback />}><BlockedUserScreen user={user} onLogout={handleLogout} /></Suspense>;
   }
 
   if (authView === 'admin') {
-    return (
-      <Suspense fallback={<ViewLoadingFallback />}>
-        <AdminGateView user={user} fallback={<ViewLoadingFallback />} onNavigate={(r) => navigate(r)} />
-      </Suspense>
-    );
+    return <Suspense fallback={<ViewLoadingFallback />}><AdminGateView user={user} fallback={<ViewLoadingFallback />} onNavigate={(r) => navigate(r)} /></Suspense>;
   }
 
   if (authView === 'paywall' || currentRoute === 'pricing') {
     return (
       <Suspense fallback={<ViewLoadingFallback />}>
-        <AccessPaywallGate
-          user={user}
-          profile={profile}
-          reason={params.reason}
-          onNavigate={(r) => navigate(r)}
-          onLogout={handleLogout}
-        />
+        <AccessPaywallGate user={user} profile={profile} reason={params.reason} onNavigate={(r) => navigate(r)} onLogout={handleLogout} />
       </Suspense>
     );
   }
 
-  if (authView === 'onboarding') {
+  if (isTestingOnboarding || authView === 'onboarding') {
     return (
       <Suspense fallback={<ViewLoadingFallback />}>
         <OnboardingGateView
-          user={user}
-          profile={profile}
-          fallback={<ViewLoadingFallback />}
-          onSaveProfile={handleSaveProfile}
-          onLogout={handleLogout}
-          onNavigate={(r) => navigate(r)}
+          key={`onboard-${onboardingRunCount}`} user={user} profile={profile} fallback={<ViewLoadingFallback />}
+          isTestPreview={isTestingOnboarding} onRestartPreview={startOnboardingTest} onExitPreview={() => setIsTestingOnboarding(false)}
+          onSaveProfile={handleSaveProfile} onLogout={handleLogout} onNavigate={(r) => navigate(r)}
           onComplete={(nextRoute) => {
             localStorage.setItem(`crestflow_onboarded_${user.uid}`, 'true');
             setIsOnboardingCompleted(true);
+            setIsTestingOnboarding(false);
             access.clearJustStartedTrial();
             if (nextRoute) navigate(nextRoute);
           }}
@@ -263,6 +256,7 @@ function AppWorkspace({
         openAnniversaryModal={openAnniversaryModal}
         closeAnniversaryModal={closeAnniversaryModal}
         journey={journey}
+        onStartOnboardingTest={startOnboardingTest}
       />
     </Suspense>
   );

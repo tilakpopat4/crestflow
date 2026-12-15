@@ -4,7 +4,7 @@
 
 import type { LayoutTunerConfig } from '../../lib/layoutTuner';
 
-export type TunerTab = 'page' | 'header' | 'grid' | 'bubbles' | 'graph';
+export type TunerTab = 'page' | 'header' | 'grid' | 'bubbles' | 'graph' | 'onboard';
 
 export type NumericTunerKey = {
   [K in keyof LayoutTunerConfig]: LayoutTunerConfig[K] extends number ? K : never;
@@ -25,6 +25,7 @@ export const TUNER_TABS: { id: TunerTab; label: string }[] = [
   { id: 'grid', label: 'Grid' },
   { id: 'bubbles', label: 'Bubbles' },
   { id: 'graph', label: 'Graph' },
+  { id: 'onboard', label: 'Onboard' },
 ];
 
 export const CONTROL_GROUPS: Record<TunerTab, SliderControl[]> = {
@@ -75,5 +76,21 @@ export const CONTROL_GROUPS: Record<TunerTab, SliderControl[]> = {
     { key: 'barWidth', label: 'Graph Bar Width', min: 14, max: 72, step: 2, unit: 'px' },
     { key: 'barCapRadius', label: 'Bar Top Corner Radius', min: 0, max: 18, step: 1, unit: 'px' },
     { key: 'lowerPanelHeight', label: 'Invoices & Notes Height', min: 160, max: 420, step: 10, unit: 'px' },
+  ],
+  onboard: [
+    { key: 'onboardScale', label: 'Onboarding Card Scale', min: 0.72, max: 1.35, step: 0.02, unit: 'x' },
+    { key: 'onboardCardWidth', label: 'Card Max Width', min: 480, max: 1080, step: 10, unit: 'px' },
+    { key: 'onboardCardPadding', label: 'Card Inner Padding', min: 14, max: 64, step: 2, unit: 'px' },
+    { key: 'onboardCardRadius', label: 'Card Corner Radius', min: 10, max: 64, step: 2, unit: 'px' },
+    { key: 'onboardCardOffsetY', label: 'Card Vertical Offset', min: -120, max: 80, step: 4, unit: 'px' },
+    { key: 'onboardBubbleRadius', label: 'Category Bubble Radius', min: 6, max: 44, step: 2, unit: 'px' },
+    { key: 'onboardBubblePadY', label: 'Bubble Padding Vertical', min: 6, max: 36, step: 2, unit: 'px' },
+    { key: 'onboardBubblePadX', label: 'Bubble Padding Horizontal', min: 4, max: 28, step: 1, unit: 'px' },
+    { key: 'onboardBubbleGap', label: 'Bubble Grid Gap', min: 4, max: 32, step: 2, unit: 'px' },
+    { key: 'onboardIconHeight', label: 'Persona Icon Height', min: 52, max: 148, step: 2, unit: 'px' },
+    { key: 'g2Shape', label: 'G2 Curve Exponent', min: 1.0, max: 2.2, step: 0.05, unit: '' },
+    { key: 'shadowStrength', label: 'Bubble Shadow Depth', min: 0, max: 1.6, step: 0.1, unit: 'x' },
+    { key: 'alloHeadingRond', label: 'Allo Heading Roundness', min: 0, max: 100, step: 2, unit: '' },
+    { key: 'alloBodyRond', label: 'Allo Body Roundness', min: 0, max: 100, step: 2, unit: '' },
   ],
 };

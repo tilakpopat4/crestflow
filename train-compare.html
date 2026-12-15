@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Side-by-Side Comparison — Three.js vs CrestFlow GSAP SVG</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      :root { color-scheme: light; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: #FFFFFF;
+        color: #1A1A1A;
+        font-family: "Allo", system-ui, -apple-system, sans-serif;
+        font-variation-settings: "ROND" 100;
+        -webkit-font-smoothing: antialiased;
+      }
+      .top-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 22px;
+        border-bottom: 1px solid rgba(26, 26, 26, 0.08);
+        background: #FFFFFF;
+      }
+      .top-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 720;
+        letter-spacing: -0.02em;
+        color: #000000;
+      }
+      .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .btn-p, .btn-s {
+        appearance: none;
+        border: 0;
+        border-radius: 9999px;
+        padding: 9px 18px;
+        font-family: inherit;
+        font-variation-settings: "ROND" 100;
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: transform 150ms ease, background-color 150ms ease;
+      }
+      .btn-p { background: #1A1A1A; color: #FFFFFF; }
+      .btn-p:hover { background: #000000; transform: translateY(-1px); }
+      .btn-s {
+        background: #FFFFFF;
+        color: #1A1A1A;
+        box-shadow: 0 2px 8px rgba(26, 26, 26, 0.08);
+      }
+      .btn-s:hover { transform: translateY(-1px); }
+      .btn-p:focus-visible, .btn-s:focus-visible, input:focus-visible {
+        outline: 2px solid #000000;
+        outline-offset: 2px;
+      }
+      .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #404040; cursor: pointer; }
+      .chk input { accent-color: #1A1A1A; }
+      .split {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .pane {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        border-right: 1px solid rgba(26, 26, 26, 0.08);
+      }
+      .pane:last-child { border-right: 0; }
+      .pane-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 18px;
+        border-bottom: 1px solid rgba(26, 26, 26, 0.08);
+        background: #FFFFFF;
+        font-size: 12.5px;
+        font-weight: 650;
+        color: #1A1A1A;
+      }
+      .pane-head a { color: #404040; font-weight: 500; text-decoration: underline; }
+      .pane iframe { flex: 1; width: 100%; height: 100%; border: 0; background: #FFFFFF; }
+      @media (max-width: 960px) {
+        .split { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+        .pane { border-right: 0; border-bottom: 1px solid rgba(26, 26, 26, 0.08); }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top-bar">
+      <h1 class="top-title">Steam Train Comparison — Three.js vs CrestFlow GSAP SVG</h1>
+      <div class="top-controls">
+        <button id="compare-complete-btn" type="button" class="btn-p">Complete step (Both)</button>
+        <button id="compare-reset-btn" type="button" class="btn-s">Reset (Both)</button>
+        <label class="chk">
+          <input id="compare-delay-toggle" type="checkbox" checked />
+          <span>Async dashboard delay (2.2s)</span>
+        </label>
+      </div>
+    </header>
+
+    <main class="split">
+      <section class="pane" aria-label="Three.js version">
+        <div class="pane-head">
+          <span>1. Three.js (WebGL Orthographic)</span>
+          <a href="/train-demo.html" target="_blank" rel="noopener">Open standalone</a>
+        </div>
+        <iframe id="frame-three" src="/train-demo.html" title="Three.js Steam Train Demo"></iframe>
+      </section>
+
+      <section class="pane" aria-label="CrestFlow GSAP SVG version">
+        <div class="pane-head">
+          <span>2. CrestFlow GSAP + Inline SVG (G2 Monoline)</span>
+          <a href="/gsap-train-demo.html" target="_blank" rel="noopener">Open standalone</a>
+        </div>
+        <iframe id="frame-gsap" src="/gsap-train-demo.html" title="CrestFlow GSAP SVG Steam Train Demo"></iframe>
+      </section>
+    </main>
+
+    <script type="module" src="/src/lib/gsap-train-progress/compare.js"></script>
+  </body>
+</html>

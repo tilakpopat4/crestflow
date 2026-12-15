@@ -7,7 +7,6 @@ import { MembershipBanner } from '../subscription/MembershipBanner';
 import { AppRouterView } from './AppRouterView';
 import { PwaInstallPrompt } from '../pwa/PwaInstallPrompt';
 import { OnboardingChatHost } from '../chat/OnboardingChatHost';
-import { DashboardLayoutTuner } from '../debug/DashboardLayoutTuner';
 import { lazyWithRetry } from '../../lib/lazyWithRetry';
 import { AppRoute } from '../../lib/router';
 import { useViewportScale } from '../../lib/viewportScale';
@@ -40,6 +39,7 @@ interface WorkspaceShellProps {
   openAnniversaryModal: () => void;
   closeAnniversaryModal: () => void;
   journey: any;
+  onStartOnboardingTest?: () => void;
 }
 
 /**
@@ -155,7 +155,6 @@ export function WorkspaceShell({
       )}
       <PwaInstallPrompt />
       <OnboardingChatHost user={user} />
-      <DashboardLayoutTuner />
     </div>
   );
 }

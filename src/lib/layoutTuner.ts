@@ -54,6 +54,16 @@ export interface LayoutTunerConfig {
   showGridLines: boolean;
   showAvgLine: boolean;
   lowerPanelHeight: number;
+  onboardScale: number;
+  onboardCardWidth: number;
+  onboardCardPadding: number;
+  onboardCardRadius: number;
+  onboardCardOffsetY: number;
+  onboardBubbleRadius: number;
+  onboardBubblePadX: number;
+  onboardBubblePadY: number;
+  onboardBubbleGap: number;
+  onboardIconHeight: number;
 }
 
 export const DEFAULT_LAYOUT_TUNER: LayoutTunerConfig = {
@@ -91,7 +101,7 @@ export const DEFAULT_LAYOUT_TUNER: LayoutTunerConfig = {
   kpiPadding: 26,
   kpiMinHeight: 160,
   bubbleRadius: 44,
-  g2Shape: 2,
+  g2Shape: 2.05,
   shadowStrength: 1,
   alloHeadingRond: 90,
   alloBodyRond: 88,
@@ -101,9 +111,19 @@ export const DEFAULT_LAYOUT_TUNER: LayoutTunerConfig = {
   showGridLines: false,
   showAvgLine: true,
   lowerPanelHeight: 230,
+  onboardScale: 1,
+  onboardCardWidth: 768,
+  onboardCardPadding: 36,
+  onboardCardRadius: 44,
+  onboardCardOffsetY: 0,
+  onboardBubbleRadius: 22,
+  onboardBubblePadX: 4,
+  onboardBubblePadY: 6,
+  onboardBubbleGap: 16,
+  onboardIconHeight: 90,
 };
 
-const STORAGE_KEY = 'crestflow_layout_tuner_v3';
+const STORAGE_KEY = 'crestflow_layout_tuner_v5';
 const TUNER_EVENT = 'crestflow:layout-tuner';
 
 export function loadLayoutTunerConfig(): LayoutTunerConfig {
@@ -217,6 +237,16 @@ export function applyLayoutTunerConfig(config: LayoutTunerConfig): void {
     '--cf-tune-bar-w': `${config.barWidth}px`,
     '--cf-tune-bar-cap': `${config.barCapRadius}px`,
     '--cf-tune-lower-h': `${config.lowerPanelHeight}px`,
+    '--cf-onboard-scale': String(config.onboardScale),
+    '--cf-onboard-card-w': `${config.onboardCardWidth}px`,
+    '--cf-onboard-card-p': `${config.onboardCardPadding}px`,
+    '--cf-onboard-card-r': `${config.onboardCardRadius}px`,
+    '--cf-onboard-y': `${config.onboardCardOffsetY}px`,
+    '--cf-onboard-bubble-r': `${config.onboardBubbleRadius}px`,
+    '--cf-onboard-bubble-px': `${config.onboardBubblePadX}px`,
+    '--cf-onboard-bubble-py': `${config.onboardBubblePadY}px`,
+    '--cf-onboard-bubble-gap': `${config.onboardBubbleGap}px`,
+    '--cf-onboard-icon-h': `${config.onboardIconHeight}px`,
   };
   for (const [k, v] of Object.entries(vars)) {
     root.style.setProperty(k, v);

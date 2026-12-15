@@ -4,7 +4,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Check, Copy, PanelLeft, RotateCcw, SlidersHorizontal, Undo2, X } from 'lucide-react';
+import { Check, Copy, PanelLeft, Play, RotateCcw, SlidersHorizontal, Undo2, X } from 'lucide-react';
 import {
   DEFAULT_LAYOUT_TUNER,
   resetLayoutTunerConfig,
@@ -19,13 +19,29 @@ import {
 } from './layoutTunerControls';
 import { HeaderTunerControls } from './HeaderTunerControls';
 
+interface DashboardLayoutTunerProps {
+  onStartOnboardingTest?: () => void;
+  defaultOpen?: boolean;
+  defaultTab?: TunerTab;
+  anchorTop?: boolean;
+}
+
 /**
  * Collapsible calibration drawer with per-tab reset, full default reset, and clipboard JSON export.
  */
-export const DashboardLayoutTuner: React.FC = () => {
+export const DashboardLayoutTuner: React.FC<DashboardLayoutTunerProps> = ({
+  onStartOnboardingTest,
+  defaultOpen = false,
+  defaultTab = 'page',
+  anchorTop = false,
+}) => {
   const [config, setConfig] = useLayoutTuner();
-  const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<TunerTab>('page');
+  const [isOpen, setIsOpen] = useState(Boolean(defaultOpen));
+
+  useEffect(() => {
+    if (defaultOpen) setIsOpen(true);
+  }, [defaultOpen]);
+  const [activeTab, setActiveTab] = useState<TunerTab>(defaultTab);
   const [dockSide, setDockSide] = useState<'left' | 'right'>('left');
   const [copied, setCopied] = useState(false);
   const [viewport, setViewport] = useState({ w: 0, h: 0 });
@@ -75,9 +91,10 @@ export const DashboardLayoutTuner: React.FC = () => {
   };
 
   const posClass = dockSide === 'left' ? 'left-4 items-start' : 'right-4 items-end';
+  const verticalClass = anchorTop ? 'top-16' : 'bottom-4';
 
   return (
-    <div className={`fixed bottom-4 z-50 hidden md:flex flex-col gap-2 cf-dash-allo-inside ${posClass}`}>
+    <div className={`fixed ${verticalClass} z-50 hidden sm:flex flex-col gap-2 cf-dash-allo-inside ${posClass}`}>
       {isOpen && (
         <aside
           aria-label="Manual layout calibration controller"
@@ -119,13 +136,13 @@ export const DashboardLayoutTuner: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-5 gap-1 p-1.5 bg-bg-surface border-b border-border-default">
+          <div className="grid grid-cols-6 gap-1 p-1.5 bg-bg-surface border-b border-border-default">
             {TUNER_TABS.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`py-1 rounded-lg text-[10.5px] font-medium transition-colors cursor-pointer ${
                   activeTab === t.id
                     ? 'bg-pill-active-bg text-pill-active-fg'
                     : 'text-text-secondary hover:bg-pill-hover-bg hover:text-text-primary'
@@ -238,15 +255,27 @@ export const DashboardLayoutTuner: React.FC = () => {
         </aside>
       )}
 
-      <button
-        type="button"
-        onClick={() => setIsOpen((v) => !v)}
-        aria-expanded={isOpen}
-        className="inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold whitespace-nowrap bg-btn-primary-bg text-btn-primary-fg hover:bg-btn-primary-hover shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
-      >
-        <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        <span>{isOpen ? 'Hide Tuner' : 'Layout Tuner'}</span>
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setIsOpen((v) => !v)}
+          aria-expanded={isOpen}
+          className="inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold whitespace-nowrap bg-btn-primary-bg text-btn-primary-fg hover:bg-btn-primary-hover shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{isOpen ? 'Hide Tuner' : 'Layout Tuner'}</span>
+        </button>
+        {onStartOnboardingTest && (
+          <button
+            type="button"
+            onClick={onStartOnboardingTest}
+            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold whitespace-nowrap bg-bg-surface text-text-primary border border-border-default hover:bg-pill-hover-bg shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
+          >
+            <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Test Onboarding</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 };

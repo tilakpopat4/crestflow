@@ -264,7 +264,7 @@ async function startServer(): Promise<void> {
       const body = await upstream.text();
       res.status(upstream.status).type(upstream.headers.get('content-type') || 'application/json').send(body);
     } catch {
-      res.status(502).json({ error: 'Failed to proxy public portfolio from upstream.' });
+      res.status(500).json({ error: 'Failed to proxy public portfolio from upstream.' });
     }
   });
   app.get('/dev-console', (_req, res) => { res.status(200).type('html').send(renderDevConsoleHtml()); });

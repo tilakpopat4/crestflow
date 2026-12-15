@@ -12,9 +12,8 @@ import ErrorBoundary from '../ErrorBoundary';
 import '../auth/auth-screen.css';
 
 const AdminTab = lazyWithRetry(() => import('../AdminTab'));
-const UserOnboardingModal: React.ComponentType<any> = lazyWithRetry(
-  () => import('../onboarding/UserOnboardingModal'),
-  (m) => ({ default: m.default || m.UserOnboardingModal }),
+const OnboardingTrainStage: React.ComponentType<any> = lazyWithRetry(
+  () => import('../onboarding/OnboardingTrainStage'),
 );
 
 interface AccessPaywallGateProps {
@@ -134,17 +133,49 @@ interface OnboardingGateViewProps {
   user: User; profile: UserProfile | null; fallback: React.ReactNode;
   onSaveProfile: (next: UserProfile) => Promise<void>; onLogout: () => Promise<void>;
   onComplete: (nextRoute?: AppRoute) => void; onNavigate: (route: AppRoute) => void;
+  isTestPreview?: boolean; onRestartPreview?: () => void; onExitPreview?: () => void;
 }
 
-export const OnboardingGateView: React.FC<OnboardingGateViewProps> = ({ user, profile, fallback, onSaveProfile, onLogout, onComplete }) => (
+export const OnboardingGateView: React.FC<OnboardingGateViewProps> = ({
+  user, profile, fallback, onSaveProfile, onLogout, onComplete, isTestPreview, onRestartPreview, onExitPreview,
+}) => (
   <div data-scroll-root="true" className="h-screen w-full bg-bg-app text-text-primary overflow-y-auto overflow-x-hidden relative">
     <div className="relative min-h-full flex flex-col bg-bg-app">
       <ErrorBoundary fallbackTitle="Workspace Setup">
         <Suspense fallback={fallback}>
-          <UserOnboardingModal user={user} profile={profile} isOpen={true} onSaveProfile={onSaveProfile} onLogout={onLogout} onComplete={onComplete} />
+          <OnboardingTrainStage
+            user={user}
+            profile={profile}
+            previewMode={Boolean(isTestPreview)}
+            onSaveProfile={onSaveProfile}
+            onLogout={onLogout}
+            onComplete={onComplete}
+          />
         </Suspense>
       </ErrorBoundary>
     </div>
+    {isTestPreview && (
+      <div className="fixed top-4 left-4 z-50 flex items-center gap-2 rounded-full bg-bg-surface border border-border-default px-2 py-1.5 shadow-lg">
+        {onRestartPreview && (
+          <button
+            type="button"
+            onClick={onRestartPreview}
+            className="rounded-full px-3 py-1 text-xs font-semibold bg-btn-primary-bg text-btn-primary-fg hover:bg-btn-primary-hover cursor-pointer"
+          >
+            Restart Step 1
+          </button>
+        )}
+        {onExitPreview && (
+          <button
+            type="button"
+            onClick={onExitPreview}
+            className="rounded-full px-3 py-1 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-pill-hover-bg cursor-pointer"
+          >
+            Back to Workspace
+          </button>
+        )}
+      </div>
+    )}
   </div>
 );
 

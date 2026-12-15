@@ -183,6 +183,17 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
           </main>
         </div>
       </div>
+      {import.meta.env.DEV &&
+        typeof window !== 'undefined' &&
+        /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i.test(window.location.hostname) && (
+          <button
+            type="button"
+            onClick={() => onSupportingNavigate('/dev-onboarding')}
+            className="fixed bottom-4 left-4 z-50 rounded-full bg-bg-surface border border-border-default px-3.5 py-2 text-xs font-semibold text-text-primary shadow-lg hover:bg-pill-hover-bg cursor-pointer"
+          >
+            Test Onboarding (No Login)
+          </button>
+        )}
     </div>
   );
 };

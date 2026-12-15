@@ -1,12 +1,19 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { User } from 'firebase/auth';
 import { UserProfile } from '../../types';
-import { db } from '../../firebase';
-import { doc, setDoc } from 'firebase/firestore';
-import { generateUUID } from '../../lib/utils';
 import { isValidUpiId } from '../../lib/upiQr';
 import { AppRoute } from '../../lib/router';
-import { TRIAL_PROMISE_COPY } from '../../shared/pricing';
+import { persistOnboardingSetup } from './onboardingPersist';
+import { useLayoutTuner } from '../../lib/layoutTuner';
+import { useViewportScale } from '../../lib/viewportScale';
+import '../dashboard/dashboard-hero-kpi.css';
+import './onboarding-g2.css';
+import {
+  ONBOARDING_CATEGORIES,
+  type OnboardingCategoryId,
+} from './OnboardingPersonaIcons';
+import { OnboardingStepFields } from './OnboardingStepFields';
 
 interface UserOnboardingModalProps {
   user: User;
@@ -15,25 +22,24 @@ interface UserOnboardingModalProps {
   onSaveProfile?: (updated: UserProfile) => Promise<void>;
   onComplete: (nextRoute?: AppRoute) => void;
   onLogout?: () => void;
+  previewMode?: boolean;
+  embedded?: boolean;
+  onStepAdvance?: (stepJustCompleted: number) => void;
+  onStepChange?: (activeStep: 1 | 2 | 3) => void;
 }
 
-const POPULAR_SPECIALTIES = [
-  'Video Editor',
-  'UI/UX Designer',
-  'Web Developer',
-  'Graphic Designer',
-  'Content Writer',
-  'Consultant',
-  'Photographer',
-  'Freelancer',
-];
-
-const INPUT_CLS =
-  'w-full px-3.5 py-2 text-xs rounded-lg border border-border-default bg-bg-surface-raised text-text-primary placeholder:text-text-secondary focus:border-border-strong outline-none transition-colors';
-const LBL_CLS = 'block text-xs font-semibold text-text-primary mb-1.5';
+function matchCategory(existingTitle: string): OnboardingCategoryId | null {
+  const lower = existingTitle.trim().toLowerCase();
+  if (!lower) return null;
+  const hit = ONBOARDING_CATEGORIES.find(
+    (c) => c.label.toLowerCase() === lower || c.defaultRole.toLowerCase() === lower,
+  );
+  return hit ? hit.id : 'unicorn';
+}
 
 /**
- * Trial-start onboarding wizard leading the user straight into creating their first invoice.
+ * Trial-start onboarding wizard using Allo Round typography, G2 floating bubbles,
+ * and 5 animated persona categories leading straight into first invoice creation.
  */
 export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
   user,
@@ -41,27 +47,97 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
   isOpen,
   onComplete,
   onLogout,
+  previewMode = false,
+  embedded = false,
+  onStepAdvance,
+  onStepChange,
 }) => {
+  useViewportScale(true);
+  useLayoutTuner();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [displayName, setDisplayName] = useState(profile?.name || user.displayName || '');
-  const [title, setTitle] = useState(profile?.professionalTitle || '');
-  const [phone, setPhone] = useState(profile?.phone || '');
-  const [upiId, setUpiId] = useState(profile?.upiId || '');
+  const [selectedCategory, setSelectedCategory] = useState<OnboardingCategoryId | null>(
+    () => matchCategory(profile?.professionalTitle || ''),
+  );
+  const [customCraft, setCustomCraft] = useState(() => {
+    const existing = profile?.professionalTitle || '';
+    return (
+      matchCategory(existing) === 'unicorn' &&
+      existing.toLowerCase() !== 'unicorn' &&
+      existing.toLowerCase() !== 'other'
+        ? existing
+        : ''
+    );
+  });
+  const [hoveredCategory, setHoveredCategory] = useState<OnboardingCategoryId | null>(null);
+
   const [clientName, setClientName] = useState('');
   const [clientEmail, setClientEmail] = useState('');
   const [clientRate, setClientRate] = useState('2500');
+  const [upiId, setUpiId] = useState(profile?.upiId || '');
+  const [stepDirection, setStepDirection] = useState<1 | -1>(1);
+
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const headingRef = useRef<HTMLDivElement | null>(null);
+  const errorRef = useRef<HTMLDivElement | null>(null);
+  const prevHeightRef = useRef<number | null>(null);
+  const prevStepRef = useRef<1 | 2 | 3>(1);
+
+  const transitionToStep = (next: 1 | 2 | 3, dir: 1 | -1) => {
+    prevHeightRef.current = cardRef.current?.getBoundingClientRect().height ?? null;
+    setStepDirection(dir);
+    setStep(next);
+    onStepChange?.(next);
+  };
+
+  useLayoutEffect(() => {
+    const card = cardRef.current;
+    const heading = headingRef.current;
+    const stepChanged = prevStepRef.current !== step;
+    prevStepRef.current = step;
+    if (!card || !stepChanged) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const prevH = prevHeightRef.current;
+    if (prevH) {
+      gsap.set(card, { height: 'auto' });
+      const nextH = card.getBoundingClientRect().height;
+      gsap.fromTo(card, { height: prevH }, { height: nextH, duration: 0.38, ease: 'power3.inOut', clearProps: 'height' });
+    }
+    if (heading) {
+      gsap.fromTo(heading, { y: stepDirection * 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32, ease: 'power3.out', clearProps: 'transform,opacity' });
+    }
+  }, [step, stepDirection]);
+
+  useLayoutEffect(() => {
+    const el = errorRef.current;
+    if (!el || !error) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.fromTo(el, { height: 0, opacity: 0, y: -6 }, { height: 'auto', opacity: 1, y: 0, duration: 0.28, ease: 'power3.out', clearProps: 'height,transform' });
+  }, [error]);
 
   if (!isOpen) return null;
 
-  const isProfileValid = Boolean(displayName.trim() && title.trim());
+  const resolvedCategory = ONBOARDING_CATEGORIES.find((c) => c.id === selectedCategory);
+  const resolvedTitle =
+    selectedCategory === 'unicorn'
+      ? customCraft.trim() || 'Other'
+      : resolvedCategory?.defaultRole || '';
+
+  const isStepOneValid = Boolean(displayName.trim() && selectedCategory);
+
+  const handleSelectCategory = (id: OnboardingCategoryId) => {
+    setSelectedCategory(id);
+    setError(null);
+  };
 
   const handleFinish = async (targetRoute: AppRoute) => {
-    if (!isProfileValid) {
-      setError('Name and specialty are required to set up your profile.');
-      setStep(1);
+    if (!isStepOneValid) {
+      setError('Please pick a category and enter your name.');
+      transitionToStep(1, -1);
       return;
     }
     const cleanUpi = upiId.trim();
@@ -73,38 +149,12 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
     setSaving(true);
     setError(null);
     try {
-      const resolvedTitle = title.trim();
-      await setDoc(
-        doc(db, 'profiles', user.uid),
-        {
-          userId: user.uid,
-          name: displayName.trim(),
-          professionalTitle: resolvedTitle,
-          servicesDescription: profile?.servicesDescription || `${resolvedTitle} Services`,
-          phone: phone.trim(),
-          upiId: cleanUpi,
-          email: user.email || '',
-          updatedAt: Date.now(),
-        },
-        { merge: true },
-      );
-
-      if (clientName.trim()) {
-        const clientId = generateUUID();
-        const parsedRate = Number(clientRate) || 0;
-        await setDoc(doc(db, 'clients', clientId), {
-          id: clientId,
-          userId: user.uid,
-          name: clientName.trim(),
-          phone: '',
-          email: clientEmail.trim().toLowerCase(),
-          currency: 'INR',
-          paymentBasis: 'per_reel',
-          defaultRate: parsedRate,
-          createdAt: Date.now(),
+      if (!previewMode) {
+        await persistOnboardingSetup({
+          user, profile, displayName, resolvedTitle, cleanUpi, clientName, clientEmail, clientRate,
         });
       }
-
+      onStepAdvance?.(3);
       onComplete(targetRoute);
     } catch (err: any) {
       setError(err?.message || 'Failed to save workspace setup. Please try again.');
@@ -113,174 +163,108 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
     }
   };
 
-  return (
-    <div className="min-h-screen w-full bg-bg-app text-text-primary flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-lg rounded-xl bg-bg-surface border border-border-default p-6 sm:p-7 space-y-6">
+  const cardContent = (
+    <div ref={cardRef} className="cf-onboard-card overflow-hidden space-y-6">
         <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-primary">
-              Step {step} of 3 · 7-Day Trial Active
-            </span>
-            <h1 className="text-xl font-bold text-text-primary">
+          <div ref={headingRef} className="space-y-1.5">
+            <h1 className="cf-onboard-heading text-3xl sm:text-[34px] text-text-primary leading-tight">
               {step === 1
-                ? 'Set up your creator identity'
+                ? 'Who are you?'
                 : step === 2
                 ? 'Add your first client'
                 : 'Add UPI ID for instant invoices'}
             </h1>
-            <p className="text-xs text-text-secondary">
-              {TRIAL_PROMISE_COPY}
-            </p>
+            {step === 1 && (
+              <p className="text-xs sm:text-[13.5px] text-text-secondary">
+                Step into CrestFlow and make your life simpler
+              </p>
+            )}
           </div>
           {onLogout && (
             <button
               type="button"
               onClick={onLogout}
-              className="text-xs text-text-secondary hover:text-text-primary bg-transparent border-0 cursor-pointer"
+              className="text-xs font-medium text-text-secondary hover:text-text-primary bg-transparent border-0 cursor-pointer shrink-0"
             >
               Sign out
             </button>
           )}
         </div>
 
-        {/* Step 1: Identity */}
-        {step === 1 && (
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="onboard-name" className={LBL_CLS}>Full name *</label>
-              <input id="onboard-name" type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="e.g. Aarav Mehta" className={INPUT_CLS} />
-            </div>
-            <div>
-              <label htmlFor="onboard-title" className={LBL_CLS}>Primary service / role *</label>
-              <input id="onboard-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Video Editor" className={INPUT_CLS} />
-              <div className="flex flex-wrap gap-1.5 mt-2">
-                {POPULAR_SPECIALTIES.map((spec) => (
-                  <button
-                    key={spec}
-                    type="button"
-                    onClick={() => setTitle(spec)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium border cursor-pointer ${
-                      title === spec ? 'bg-btn-primary-bg border-btn-primary-bg text-btn-primary-fg' : 'bg-bg-surface-raised border-border-default text-text-secondary hover:text-text-primary'
-                    }`}
-                  >
-                    {spec}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <label htmlFor="onboard-phone" className={LBL_CLS}>Phone number (optional)</label>
-              <input id="onboard-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="e.g. +91 98765 43210" className={INPUT_CLS} />
-            </div>
-          </div>
-        )}
-
-        {/* Step 2: First Client */}
-        {step === 2 && (
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="onboard-client" className={LBL_CLS}>Client or brand name</label>
-              <input
-                id="onboard-client"
-                type="text"
-                value={clientName}
-                onChange={(e) => setClientName(e.target.value)}
-                placeholder="e.g. Studio Craft Media"
-                className={INPUT_CLS}
-              />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="onboard-cemail" className={LBL_CLS}>Client email</label>
-                <input
-                  id="onboard-cemail"
-                  type="email"
-                  value={clientEmail}
-                  onChange={(e) => setClientEmail(e.target.value)}
-                  placeholder="billing@client.com"
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label htmlFor="onboard-rate" className={LBL_CLS}>Default rate (INR)</label>
-                <input
-                  id="onboard-rate"
-                  type="number"
-                  min="0"
-                  value={clientRate}
-                  onChange={(e) => setClientRate(e.target.value)}
-                  placeholder="2500"
-                  className={INPUT_CLS}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Step 3: UPI ID & Create First Invoice */}
-        {step === 3 && (
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="onboard-upi" className={LBL_CLS}>
-                UPI ID / VPA <span className="text-text-primary">(required to generate invoices)</span>
-              </label>
-              <input
-                id="onboard-upi"
-                type="text"
-                value={upiId}
-                onChange={(e) => setUpiId(e.target.value)}
-                placeholder="e.g. yourname@okicici"
-                className={INPUT_CLS}
-              />
-              <p className="mt-1.5 text-[11px] text-text-secondary">
-                Clients scan this embedded UPI QR code directly on every invoice with 0% platform commission.
-              </p>
-            </div>
-          </div>
-        )}
+        <OnboardingStepFields
+          step={step}
+          stepDirection={stepDirection}
+          selectedCategory={selectedCategory}
+          hoveredCategory={hoveredCategory}
+          setHoveredCategory={setHoveredCategory}
+          onSelectCategory={handleSelectCategory}
+          customCraft={customCraft}
+          setCustomCraft={setCustomCraft}
+          displayName={displayName}
+          setDisplayName={setDisplayName}
+          clientName={clientName}
+          setClientName={setClientName}
+          clientEmail={clientEmail}
+          setClientEmail={setClientEmail}
+          clientRate={clientRate}
+          setClientRate={setClientRate}
+          upiId={upiId}
+          setUpiId={setUpiId}
+        />
 
         {error && (
-          <div className="p-3 rounded-lg bg-bg-surface-raised border border-input-border-error text-xs text-accent-critical-critical">
+          <div ref={errorRef} className="cf-onboard-input overflow-hidden px-4 py-3 text-xs font-medium text-[#F0607A]">
             {error}
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-3 pt-2 border-t border-border-default">
+        <div className="flex items-center justify-between gap-3 pt-2">
           {step > 1 ? (
             <button
               type="button"
               disabled={saving}
               onClick={() => {
                 setError(null);
-                setStep((s) => (s === 3 ? 2 : 1));
+                transitionToStep(step === 3 ? 2 : 1, -1);
               }}
-              className="px-3.5 py-2 rounded-lg bg-bg-surface-raised hover:bg-bg-surface-raised border border-border-default text-xs font-semibold text-text-primary cursor-pointer"
+              className="cf-dash-action-pill px-4 py-2.5 text-xs font-semibold cursor-pointer"
             >
               Back
             </button>
           ) : (
-            <span className="text-[11px] text-text-secondary">Takes under 30 seconds</span>
+            <span className="text-xs text-text-secondary">Takes under 30 seconds</span>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             {step < 3 ? (
               <button
                 type="button"
                 onClick={() => {
                   setError(null);
-                  if (step === 1 && !isProfileValid) return setError('Name and role are required.');
-                  setStep((s) => (s === 1 ? 2 : 3));
+                  if (step === 1 && !isStepOneValid) return setError('Please pick a category and enter your name.');
+                  onStepAdvance?.(step);
+                  transitionToStep(step === 1 ? 2 : 3, 1);
                 }}
-                className="px-4 py-2 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer"
+                className="cf-dash-action-pill-primary px-5 py-2.5 text-xs font-semibold cursor-pointer"
               >
                 Continue
               </button>
             ) : (
               <>
-                <button type="button" disabled={saving} onClick={() => void handleFinish('dashboard')} className="px-[15px] py-[9px] rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void handleFinish('dashboard')}
+                  className="cf-dash-action-pill px-4 py-2.5 text-xs font-semibold cursor-pointer"
+                >
                   Open Dashboard
                 </button>
-                <button type="button" disabled={saving} onClick={() => void handleFinish('invoices')} className="px-4 py-2 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void handleFinish('invoices')}
+                  className="cf-dash-action-pill-primary px-5 py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-40"
+                >
                   {saving ? 'Saving...' : 'Create First Invoice'}
                 </button>
               </>
@@ -288,6 +272,13 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
           </div>
         </div>
       </div>
+  );
+
+  if (embedded) return cardContent;
+
+  return (
+    <div className="cf-onboard-allo min-h-screen w-full bg-bg-app text-text-primary flex items-center justify-center p-4 sm:p-8">
+      {cardContent}
     </div>
   );
 };
