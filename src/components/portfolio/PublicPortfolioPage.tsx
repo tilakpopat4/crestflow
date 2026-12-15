@@ -17,8 +17,11 @@ interface PublicPortfolioPageProps {
 export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, isPreview = false }) => {
   const { profile, works, testimonials, acceptingRequests } = data;
   const reduced = useReducedMotion();
-  const tokens = THEME_PRESET_TOKENS.studio_dark;
-  const { accent, onAccent } = resolveAccessibleAccent(profile.accentColor || '#E1002D', 'studio_dark');
+  const tokens = THEME_PRESET_TOKENS.editorial_light;
+  const rawAccent = profile.accentColor && !/^#(?:e1002d|e0002b|ff2d4a)$/i.test(profile.accentColor.trim())
+    ? profile.accentColor
+    : '#111111';
+  const { accent, onAccent } = resolveAccessibleAccent(rawAccent, 'editorial_light');
 
   const serviceTabs = useMemo(
     () => buildPortfolioServiceTabs(profile.services || [], works),
@@ -145,7 +148,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, 
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 hover:underline"
-          style={{ color: tokens.muted, ['--logo-color' as string]: '#f5f5f5' }}
+          style={{ color: tokens.muted, ['--logo-color' as string]: tokens.text }}
         >
           <span>Made with</span>
           <Logo className="w-4 h-4" />
@@ -162,7 +165,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, 
           <button
             type="button"
             onClick={() => scrollToSection('hire')}
-            className="px-4 py-2 rounded-lg text-xs font-semibold shrink-0 cursor-pointer border-0"
+            className="px-4 py-2 rounded-full text-xs font-semibold shrink-0 cursor-pointer border-0"
             style={{ backgroundColor: accent, color: onAccent }}
           >
             {profile.ctaLabel || 'Work with me'}

@@ -76,80 +76,89 @@ export const PortfolioSharePanel: React.FC<PortfolioSharePanelProps> = ({
   const waShare = `https://wa.me/?text=${encodeURIComponent(`Hi! Here is my CrestFlow portfolio & project inquiry link (${freelancerName}): ${portfolioUrl}`)}`;
 
   return (
-    <div className="p-4 rounded-xl bg-bg-app border border-border-default space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-          <QrCode size={16} /> Share &amp; Portfolio Visits
+    <div className="p-5 sm:p-6 rounded-[24px] bg-bg-surface space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-sm font-semibold text-text-primary">
+          <span className="w-8 h-8 rounded-full bg-bg-app flex items-center justify-center text-text-primary shrink-0">
+            <QrCode size={15} />
+          </span>
+          <span>Share &amp; Portfolio Visits</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => void fetchStats(true)}
             disabled={refreshingStats}
             aria-label="Refresh portfolio visits"
             title="Refresh visits"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-bg-surface-raised border border-border-default text-text-primary cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium bg-bg-app hover:bg-pill-hover-bg text-text-primary transition-colors cursor-pointer disabled:opacity-60"
           >
-            <RefreshCw size={13} className={refreshingStats ? 'animate-spin' : ''} />
+            <RefreshCw size={12} className={refreshingStats ? 'animate-spin' : ''} />
             Refresh
           </button>
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-bg-surface-raised border border-border-default text-text-primary cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium bg-bg-app hover:bg-pill-hover-bg text-text-primary transition-colors cursor-pointer"
           >
-            {copied ? <Check size={13} className="text-text-primary" /> : <Copy size={13} />}
+            {copied ? <Check size={12} className="text-text-primary" /> : <Copy size={12} />}
             {copied ? 'Copied' : 'Copy link'}
           </button>
           <a
             href={waShare}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-bg-surface-raised border border-border-default text-text-primary"
+            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium bg-bg-app hover:bg-pill-hover-bg text-text-primary transition-colors"
           >
-            <MessageCircle size={13} /> WhatsApp
+            <MessageCircle size={12} /> WhatsApp
           </a>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4">
-        {qrDataUrl && <img src={qrDataUrl} alt="Portfolio QR code" className="w-24 h-24 rounded-lg shrink-0" />}
+      <div className="flex flex-wrap items-center gap-5">
+        {qrDataUrl && (
+          <div className="p-2.5 rounded-[18px] bg-white shadow-[0_6px_18px_-6px_rgba(17,17,17,0.1)] shrink-0">
+            <img src={qrDataUrl} alt="Portfolio QR code" className="w-24 h-24 rounded-lg block" />
+          </div>
+        )}
         <div className="flex-1 min-w-[220px] space-y-3">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 text-text-primary font-medium">
               <BarChart3 size={14} /> Cookie-free portfolio activity
             </span>
-            <span className="text-[11px] font-mono text-text-secondary tabular-nums">
+            <span className="px-2.5 py-0.5 rounded-full bg-bg-app text-[11px] font-mono text-text-secondary tabular-nums">
               {stats.currentWeekKey}
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
-            <div className="px-3 py-2 rounded-lg bg-bg-surface border border-border-default">
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="px-3.5 py-2.5 rounded-[16px] bg-bg-app">
               <div className="flex items-center gap-1 text-[11px] text-text-secondary">
                 <Eye size={12} /> Total visits
               </div>
-              <div className="mt-0.5 text-lg font-semibold font-mono tabular-nums text-text-primary">
+              <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-text-primary">
                 {loadingStats ? '—' : stats.totalViews.toLocaleString()}
               </div>
             </div>
 
-            <div className="px-3 py-2 rounded-lg bg-bg-surface border border-border-default">
+            <div className="px-3.5 py-2.5 rounded-[16px] bg-bg-app">
               <div className="text-[11px] text-text-secondary">This week</div>
-              <div className="mt-0.5 text-lg font-semibold font-mono tabular-nums text-text-primary">
+              <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-text-primary">
                 {loadingStats ? '—' : stats.thisWeekViews.toLocaleString()}
               </div>
             </div>
 
-            <div className="px-3 py-2 rounded-lg bg-bg-surface border border-border-default">
+            <div className="px-3.5 py-2.5 rounded-[16px] bg-bg-app">
               <div className="text-[11px] text-text-secondary">Requests</div>
-              <div className="mt-0.5 text-lg font-semibold font-mono tabular-nums text-text-primary">
+              <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-text-primary">
                 {loadingStats ? '—' : stats.totalSubmissions.toLocaleString()}
               </div>
             </div>
           </div>
 
-          <p className="text-[11px] truncate max-w-full font-mono text-text-secondary">{portfolioUrl}</p>
+          <div className="inline-flex items-center px-3 py-1 rounded-full bg-bg-app max-w-full">
+            <p className="text-[11px] truncate font-mono text-text-secondary">{portfolioUrl}</p>
+          </div>
         </div>
       </div>
     </div>

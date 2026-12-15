@@ -258,6 +258,15 @@ async function startServer(): Promise<void> {
   app.use(express.json({ limit: '64kb' }));
   registerAuthOtpRoutes(app);
   app.post('/api/onboarding-chat', handleOnboardingChat);
+  app.get('/api/public/portfolio/:username', async (req, res) => {
+    try {
+      const upstream = await fetch(`https://crestflow.space/api/public/portfolio/${encodeURIComponent(req.params.username)}`);
+      const body = await upstream.text();
+      res.status(upstream.status).type(upstream.headers.get('content-type') || 'application/json').send(body);
+    } catch {
+      res.status(502).json({ error: 'Failed to proxy public portfolio from upstream.' });
+    }
+  });
   app.get('/dev-console', (_req, res) => { res.status(200).type('html').send(renderDevConsoleHtml()); });
   app.use('/api', (_req, res) => { res.status(404).json({ error: 'API endpoint not found on local preview server.' }); });
 

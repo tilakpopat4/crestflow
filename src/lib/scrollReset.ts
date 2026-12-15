@@ -88,3 +88,33 @@ export function initStrictScrollTopPolicy(): void {
     scheduleScrollReset();
   });
 }
+
+/**
+ * Smoothly scrolls the active workspace scroll container (and window fallback) to the top
+ * editing space after state updates paint, and optionally focuses the editor element.
+ */
+export function scrollToEditTop(focusElementId?: string): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const run = () => {
+    const scrollRoots = document.querySelectorAll<HTMLElement>('[data-scroll-root="true"]');
+    scrollRoots.forEach((el) => {
+      try {
+        el.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+      } catch {
+        el.scrollTop = 0;
+      }
+    });
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+    } catch {
+      window.scrollTo(0, 0);
+    }
+    if (focusElementId) {
+      document.getElementById(focusElementId)?.focus({ preventScroll: true });
+    }
+  };
+
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(run);
+  });
+}

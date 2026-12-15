@@ -57,41 +57,57 @@ export const ClientCard: React.FC<ClientCardProps> = ({
       )}
     >
       <div className="space-y-3.5 min-w-0 w-full flex-1 flex flex-col">
-        {/* Top row: Avatar, full Client Name & subtle lifecycle icons (Archive / Delete) */}
-        <div className="flex items-start justify-between gap-2 min-w-0 w-full">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            {client.logoUrl ? (
-              <img
-                src={getDriveDirectImageUrl(client.logoUrl)}
-                alt={client.name}
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="w-11 h-11 rounded-[16px] object-cover bg-bg-app shrink-0"
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(client.name)}&background=282828&color=f1f1f1&size=128&rounded=true&bold=true`;
-                }}
+        {/* Top row: Full-bleed Studio Client Identity Header */}
+        <div
+          className="py-4 flex items-center justify-between gap-3 min-w-0 bg-bg-app border-b border-border-default/70"
+          style={{
+            marginTop: 'calc(var(--cf-tune-bubble-p, 26px) * var(--cf-geo-scale, 1) * -1)',
+            marginInline: 'calc(var(--cf-tune-bubble-p, 26px) * var(--cf-geo-scale, 1) * -1)',
+            paddingInline: 'calc(var(--cf-tune-bubble-p, 26px) * var(--cf-geo-scale, 1))',
+          }}
+        >
+          <div className="flex items-center gap-3.5 min-w-0 flex-1">
+            <div className="relative shrink-0">
+              {client.logoUrl ? (
+                <img
+                  src={getDriveDirectImageUrl(client.logoUrl)}
+                  alt={client.name}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-11 h-11 rounded-full object-cover bg-bg-surface border border-border-default/80"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(client.name)}&background=282828&color=f1f1f1&size=128&rounded=true&bold=true`;
+                  }}
+                />
+              ) : (
+                <div className="cf-dash-allo-heading w-11 h-11 rounded-full bg-bg-surface border border-border-default/80 text-text-primary flex items-center justify-center font-bold text-base tracking-tight">
+                  {client.name.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <span
+                aria-hidden="true"
+                title={client.isClosed ? 'Closed client' : 'Active client'}
+                className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-bg-app ${
+                  client.isClosed ? 'bg-[#A1A1AA]' : 'bg-[#2DD4A0]'
+                }`}
               />
-            ) : (
-              <div className="cf-dash-allo-heading w-11 h-11 rounded-[16px] bg-bg-app text-text-primary flex items-center justify-center font-bold text-base shrink-0">
-                {client.name.charAt(0).toUpperCase()}
-              </div>
-            )}
-            <div className="min-w-0 flex-1">
+            </div>
+            <div className="min-w-0 flex-1 flex flex-col justify-center">
               <h3
-                className="cf-dash-allo-heading text-sm sm:text-base text-text-primary leading-snug truncate"
+                className="cf-dash-allo-heading text-base sm:text-[17px] font-semibold tracking-[-0.015em] text-text-primary leading-tight truncate"
                 title={client.name}
               >
                 {client.name}
               </h3>
               {adminClientCode && (
-                <p
-                  className="cf-dash-allo-sub text-[11px] text-text-secondary tabular-figures truncate"
+                <span
+                  className="mt-1 text-[11.5px] tracking-[0.02em] text-text-secondary font-mono tabular-nums truncate max-w-full"
                   title={`Client ID: ${adminClientCode}`}
                 >
                   {adminClientCode}
-                </p>
+                </span>
               )}
             </div>
           </div>

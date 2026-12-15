@@ -78,16 +78,16 @@ export default function MediaEmbedModal({
     <div
       id="media-embed-modal-overlay"
       onClick={onClose}
-      className="fixed inset-0 bg-bg-app sm:bg-bg-app sm: z-50 flex items-center justify-center p-0 sm:p-6 cursor-pointer animate-in fade-in duration-200 select-none"
+      className="fixed inset-0 bg-[#111111]/65 backdrop-blur-md z-50 flex items-center justify-center p-0 sm:p-6 cursor-pointer animate-in fade-in duration-200 select-none"
     >
       <div
         id="media-embed-card"
         onClick={(e) => e.stopPropagation()}
-        className={`bg-bg-app sm:bg-bg-app border-0 text-text-primary rounded-none sm:rounded-xl w-full h-[100dvh] sm:h-auto sm:max-h-[92vh] overflow-hidden cursor-default flex flex-col animate-in zoom-in-95 duration-200 ${
+        className={`bg-bg-app border-0 text-text-primary rounded-none sm:rounded-[24px] shadow-[0_28px_70px_-16px_rgba(17,17,17,0.45)] w-full h-[100dvh] sm:h-auto sm:max-h-[92vh] overflow-hidden cursor-default flex flex-col animate-in zoom-in-95 duration-200 ${
           detectedPortrait ? 'sm:max-w-md' : 'sm:max-w-4xl'
         }`}
       >
-        <div className="px-4 py-3 border-b border-[#121212] flex items-center justify-between gap-3 bg-bg-app sm:bg-bg-surface shrink-0">
+        <div className="px-5 py-3.5 border-b border-border-default/60 flex items-center justify-between gap-3 bg-bg-surface shrink-0">
           <div className="min-w-0">
             <h3 className="font-semibold text-sm text-text-primary truncate">
               {title || 'Preview'}
@@ -97,13 +97,13 @@ export default function MediaEmbedModal({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {downloadUrl && (
               <a
                 href={downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary rounded-lg text-xs font-medium transition-colors border-0"
+                className="inline-flex items-center gap-1.5 h-8 px-3.5 bg-bg-app hover:bg-pill-hover-bg text-text-primary rounded-full text-xs font-medium transition-colors border-0"
                 title="Download"
               >
                 <Download size={13} />
@@ -115,7 +115,7 @@ export default function MediaEmbedModal({
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-bg-surface-raised hover:bg-bg-surface-raised text-text-primary rounded-lg text-xs font-medium transition-colors border-0"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 bg-bg-app hover:bg-pill-hover-bg text-text-primary rounded-full text-xs font-medium transition-colors border-0"
               title="Open in Drive"
             >
               <ExternalLink size={13} />
@@ -125,16 +125,16 @@ export default function MediaEmbedModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised transition-colors cursor-pointer border-0 bg-transparent"
+              className="h-8 w-8 inline-flex items-center justify-center rounded-full text-text-secondary hover:text-text-primary hover:bg-bg-app transition-colors cursor-pointer border-0 bg-transparent"
               title="Close"
             >
-              <X size={17} />
+              <X size={16} />
             </button>
           </div>
         </div>
 
         <div
-          className={`relative bg-bg-app flex-1 sm:flex-initial flex items-center justify-center overflow-hidden mx-auto w-full min-h-0 ${
+          className={`relative bg-[#0B0B0E] flex-1 sm:flex-initial flex items-center justify-center overflow-hidden mx-auto w-full min-h-0 ${
             detectedPortrait
               ? 'sm:aspect-[9/16] sm:max-h-[78vh]'
               : 'sm:aspect-video sm:max-h-[78vh]'

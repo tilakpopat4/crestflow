@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowDown, MapPin, Clock, ExternalLink, Mail } from 'lucide-react';
+import { ArrowDown, ArrowRight, MapPin, Clock, ExternalLink, Mail, Sparkles } from 'lucide-react';
 import { PublicPortfolioProfile } from '../../types/portfolio';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
 import { formatYearsActive } from '../../shared/portfolioValidation';
@@ -18,9 +18,9 @@ interface PortfolioHeroProps {
 }
 
 const AVAILABILITY_LABELS: Record<PublicPortfolioProfile['availability'], { label: string; dot: string }> = {
-  open: { label: 'Open for new projects', dot: '#F1F1F1' },
-  limited: { label: 'Limited availability', dot: '#F1F1F1' },
-  closed: { label: 'Not taking new clients', dot: '#E1002D' },
+  open: { label: 'Open for new projects', dot: '#2DD4A0' },
+  limited: { label: 'Limited availability', dot: '#FFB020' },
+  closed: { label: 'Not taking new clients', dot: '#71717A' },
 };
 
 export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
@@ -42,24 +42,25 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
   return (
     <section
       aria-label="Freelancer profile"
-      className="relative min-h-[100svh] flex flex-col justify-between px-4 sm:px-8 py-8 sm:py-12 overflow-hidden"
+      className="relative min-h-[88svh] flex flex-col justify-between px-4 sm:px-8 py-10 sm:py-14 overflow-hidden"
       style={{ backgroundColor: tokens.bg, color: tokens.text }}
     >
-      <div className="relative z-10 max-w-5xl w-full mx-auto flex-1 flex flex-col justify-center py-6 space-y-6">
+      <div className="relative z-10 max-w-5xl w-full mx-auto flex-1 flex flex-col justify-center py-6 space-y-7">
         <motion.div
           initial={reduced ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
-          className="space-y-3 min-w-0"
+          className="space-y-3.5 min-w-0"
         >
           <span
-            className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
-            style={{ backgroundColor: tokens.raised, color: tokens.text }}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border"
+            style={{ backgroundColor: tokens.surface, borderColor: tokens.border, color: tokens.text }}
           >
+            <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: avail.dot }} aria-hidden="true" />
             {avail.label}
           </span>
           <h1
-            className="text-5xl sm:text-7xl font-normal tracking-tight leading-[1.05]"
+            className="text-5xl sm:text-7xl font-normal tracking-tight leading-[1.04]"
             style={{ fontFamily: '"DM Serif Display", Georgia, serif' }}
           >
             {profile.name}
@@ -76,7 +77,7 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
             initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, delay: reduced ? 0 : 0.05 }}
-            className="text-xl sm:text-2xl font-semibold max-w-3xl leading-snug"
+            className="text-xl sm:text-2xl font-semibold max-w-3xl leading-snug tracking-[-0.01em]"
           >
             {profile.headline}
           </motion.p>
@@ -88,7 +89,7 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm" style={{ color: tokens.muted }}>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm" style={{ color: tokens.muted }}>
           {profile.location && (
             <span className="inline-flex items-center gap-1.5">
               <MapPin size={14} aria-hidden="true" /> {profile.location}
@@ -99,98 +100,115 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
               <Clock size={14} aria-hidden="true" /> {yearsText}
             </span>
           )}
+          {profile.highlights.map((hl) => (
+            <span
+              key={hl}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border"
+              style={{ backgroundColor: tokens.surface, borderColor: tokens.border, color: tokens.text }}
+            >
+              <Sparkles size={12} aria-hidden="true" />
+              {hl}
+            </span>
+          ))}
         </div>
 
         {profile.services.length > 0 && (
-          <div className="flex flex-wrap gap-2" aria-label="Services">
-            {profile.services.map((svc, idx) => {
-              const hasSamples = Boolean(
-                onSelectService && clickableServiceKeys?.has(normalizeServiceKey(svc.name)),
-              );
-              const labelText = `${svc.name}${
-                typeof svc.startingPriceInr === 'number' && svc.startingPriceInr > 0
-                  ? ` · Starting from ₹${svc.startingPriceInr.toLocaleString('en-IN')}`
-                  : ''
-              }`;
+          <div className="space-y-2">
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: tokens.muted }}>
+              Services
+            </span>
+            <div className="flex flex-wrap gap-2" aria-label="Services">
+              {profile.services.map((svc, idx) => {
+                const hasSamples = Boolean(
+                  onSelectService && clickableServiceKeys?.has(normalizeServiceKey(svc.name)),
+                );
+                const priceText =
+                  typeof svc.startingPriceInr === 'number' && svc.startingPriceInr > 0
+                    ? `From ₹${svc.startingPriceInr.toLocaleString('en-IN')}`
+                    : null;
 
-              if (hasSamples && onSelectService) {
+                if (hasSamples && onSelectService) {
+                  return (
+                    <motion.button
+                      key={svc.id || idx}
+                      type="button"
+                      onClick={() => onSelectService(svc.name)}
+                      initial={reduced ? false : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.03, 0.2) }}
+                      className="group inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold border transition-all duration-150 hover:-translate-y-0.5 shadow-[0_2px_10px_-3px_rgba(17,17,17,0.07)] hover:shadow-[0_8px_18px_-6px_rgba(17,17,17,0.14)] cursor-pointer whitespace-nowrap"
+                      style={{ backgroundColor: tokens.bg, borderColor: tokens.border, color: tokens.text }}
+                    >
+                      <span>{svc.name}</span>
+                      {priceText && (
+                        <span className="text-[11px] font-mono tabular-nums font-normal" style={{ color: tokens.muted }}>
+                          {priceText}
+                        </span>
+                      )}
+                      <ArrowDown size={11} className="opacity-45 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                    </motion.button>
+                  );
+                }
+
                 return (
-                  <motion.button
+                  <motion.span
                     key={svc.id || idx}
-                    type="button"
-                    onClick={() => onSelectService(svc.name)}
                     initial={reduced ? false : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.03, 0.2) }}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap"
-                    style={{ backgroundColor: tokens.raised, borderColor: tokens.border, color: tokens.text }}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold border whitespace-nowrap shadow-[0_2px_10px_-3px_rgba(17,17,17,0.05)]"
+                    style={{ backgroundColor: tokens.bg, borderColor: tokens.border, color: tokens.text }}
                   >
-                    {labelText}
-                  </motion.button>
+                    <span>{svc.name}</span>
+                    {priceText && (
+                      <span className="text-[11px] font-mono tabular-nums font-normal" style={{ color: tokens.muted }}>
+                        {priceText}
+                      </span>
+                    )}
+                  </motion.span>
                 );
-              }
-
-              return (
-                <motion.span
-                  key={svc.id || idx}
-                  initial={reduced ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.03, 0.2) }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap"
-                  style={{ backgroundColor: tokens.raised, color: tokens.text }}
-                >
-                  {labelText}
-                </motion.span>
-              );
-            })}
+              })}
+            </div>
           </div>
         )}
 
-        {(profile.skills.length > 0 || profile.highlights.length > 0) && (
-          <div className="flex flex-wrap gap-2">
+        {profile.skills.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
             {profile.skills.map((skill) => (
               <span
                 key={skill}
-                className="px-2.5 py-1 rounded text-xs font-mono"
-                style={{ backgroundColor: tokens.raised, color: tokens.muted }}
+                className="px-3 py-1 rounded-full text-[11px] font-mono border"
+                style={{ backgroundColor: tokens.surface, borderColor: tokens.border, color: tokens.muted }}
               >
                 {skill}
               </span>
             ))}
-            {profile.highlights.map((hl) => (
-              <span
-                key={hl}
-                className="px-2.5 py-1 rounded text-xs font-medium"
-                style={{ backgroundColor: tokens.raised, color: tokens.text }}
-              >
-                {hl}
-              </span>
-            ))}
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
           <button
             type="button"
             onClick={() => onScrollTo('hire')}
-            className="px-5 py-3 rounded-lg text-sm font-semibold transition-transform active:scale-[0.99] cursor-pointer border-0"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold transition-all hover:opacity-90 active:scale-[0.99] cursor-pointer border-0 shadow-[0_8px_22px_-6px_rgba(17,17,17,0.3)]"
             style={{ backgroundColor: accent, color: onAccent }}
           >
-            {profile.ctaLabel || 'Work with me'}
+            <span>{profile.ctaLabel || 'Work with me'}</span>
+            <ArrowRight size={15} aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => onScrollTo('work')}
-            className="px-5 py-3 rounded-lg text-sm font-semibold border-0 cursor-pointer"
-            style={{ backgroundColor: tokens.raised, color: tokens.text }}
+            className="px-5 py-3 rounded-full text-sm font-semibold border cursor-pointer transition-colors hover:bg-bg-surface-raised"
+            style={{ backgroundColor: tokens.surface, borderColor: tokens.border, color: tokens.text }}
           >
             See my work
           </button>
           {profile.showContactButton && profile.publicContactEmail && (
             <a
               href={`mailto:${profile.publicContactEmail}`}
-              className="inline-flex items-center gap-1.5 px-4 py-3 rounded-lg text-sm font-medium"
-              style={{ backgroundColor: tokens.raised, color: tokens.text }}
+              className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full text-sm font-medium border no-underline transition-colors"
+              style={{ backgroundColor: tokens.surface, borderColor: tokens.border, color: tokens.text }}
             >
               <Mail size={14} /> Contact
             </a>
@@ -201,8 +219,8 @@ export const PortfolioHero: React.FC<PortfolioHeroProps> = ({
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded"
-              style={{ backgroundColor: tokens.raised, color: tokens.muted }}
+              className="inline-flex items-center gap-1 text-xs font-medium px-3.5 py-2.5 rounded-full border no-underline transition-colors"
+              style={{ backgroundColor: tokens.surface, borderColor: tokens.border, color: tokens.muted }}
             >
               <span className="capitalize">{key}</span>
               <ExternalLink size={12} aria-hidden="true" />

@@ -30,12 +30,12 @@ export const THEME_PRESET_TOKENS: Record<PortfolioThemePreset, PresetSurfaceToke
     displayFont: '"Inter", system-ui, sans-serif',
   },
   editorial_light: {
-    bg: '#E3E3E3',
-    surface: '#F1F1F1',
-    raised: '#F1F1F1',
-    border: '#616161',
-    text: '#0F0F0F',
-    muted: '#616161',
+    bg: '#FFFFFF',
+    surface: '#F7F7F8',
+    raised: '#EFEFF1',
+    border: '#E4E4E7',
+    text: '#111111',
+    muted: '#52525B',
     displayFont: '"Inter", system-ui, sans-serif',
   },
   bold_color: {

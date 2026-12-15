@@ -6,6 +6,7 @@ import { SAMPLE_CLIENTS, SAMPLE_INVOICES, SAMPLE_WORK_ITEMS } from '../data/samp
 import { Client, WorkItem, Invoice } from '../types';
 import { generateUUID } from '../lib/utils';
 import { formatLocalDateToYMD, parseYMDToTimestamp } from '../lib/dateUtils';
+import { scrollToEditTop } from '../lib/scrollReset';
 import { syncWorkItemToInvoice, removeWorkItemFromInvoice } from '../lib/workLogInvoiceSync';
 
 export interface WorkLogFormData {
@@ -80,7 +81,7 @@ export function useWorkLog(user: User, initialSearchQuery: string = '') {
       date: formatLocalDateToYMD(work.date),
     });
     setIsFormOpen(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToEditTop();
   };
 
   const handleCancel = () => {

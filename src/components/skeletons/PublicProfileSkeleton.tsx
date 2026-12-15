@@ -25,14 +25,14 @@ export const PublicProfileSkeleton: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Skeleton className="h-8 w-36" rounded="lg" />
-            <Skeleton className="h-8 w-44" rounded="lg" />
-            <Skeleton className="h-8 w-32" rounded="lg" />
+            <Skeleton className="h-8 w-36" rounded="full" />
+            <Skeleton className="h-8 w-44" rounded="full" />
+            <Skeleton className="h-8 w-32" rounded="full" />
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Skeleton className="h-11 w-36" rounded="lg" />
-            <Skeleton className="h-11 w-32" rounded="lg" />
+          <div className="flex flex-wrap gap-2.5 pt-2">
+            <Skeleton className="h-10 w-36" rounded="full" />
+            <Skeleton className="h-10 w-32" rounded="full" />
           </div>
         </div>
       </section>

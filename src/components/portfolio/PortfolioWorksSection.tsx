@@ -94,19 +94,19 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
         )}
         {!isVideo && <div className="absolute inset-0 z-10" aria-hidden="true" />}
         {isVideo && (
-          <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-            <span className="w-12 h-12 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110" style={{ backgroundColor: accent, color: onAccent }}>
-              <Play size={18} className="ml-0.5" />
+          <span className="absolute inset-0 flex items-center justify-center z-10" aria-hidden="true">
+            <span className="w-12 h-12 rounded-full flex items-center justify-center bg-white/90 text-[#111111] backdrop-blur-md shadow-[0_8px_24px_-4px_rgba(17,17,17,0.35)] transition-transform duration-300 group-hover:scale-110">
+              <Play size={18} className="ml-0.5 fill-current" />
             </span>
           </span>
         )}
         {item.featured && (
-          <span className="absolute top-3 left-3 z-20 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style={{ backgroundColor: accent, color: onAccent }}>
+          <span className="absolute top-3 left-3 z-20 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-[#111111] backdrop-blur-md shadow-sm">
             Featured
           </span>
         )}
-        <div className="absolute inset-x-0 bottom-0 z-20 p-4">
-          <h3 className="text-sm sm:text-base font-semibold text-text-primary line-clamp-2">{item.title}</h3>
+        <div className="absolute inset-x-0 bottom-0 z-20 p-4 pt-12 bg-gradient-to-t from-[#111111]/85 via-[#111111]/40 to-transparent pointer-events-none">
+          <h3 className="text-sm sm:text-base font-semibold text-white line-clamp-2 drop-shadow-sm">{item.title}</h3>
         </div>
       </>
     );
@@ -118,8 +118,8 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.04, 0.2) }}
-        className={`group relative w-full rounded-xl overflow-hidden border ${isVideo ? extraCls : ''}`}
-        style={{ backgroundColor: tokens.raised, borderColor: tokens.border }}
+        className={`group relative w-full rounded-[20px] overflow-hidden shadow-[0_8px_24px_-8px_rgba(17,17,17,0.14)] ${isVideo ? extraCls : ''}`}
+        style={{ backgroundColor: tokens.raised }}
       >
         {isPlaying && item.embedUrl ? (
           <iframe
@@ -175,7 +175,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
             </div>
             {serviceTabs.length > 0 && (
               <div
-                className="inline-flex items-center gap-1 p-1 rounded-lg border overflow-x-auto max-w-full"
+                className="inline-flex items-center gap-1 p-1.5 rounded-full border overflow-x-auto max-w-full shadow-[0_4px_16px_-4px_rgba(17,17,17,0.08)]"
                 style={{ backgroundColor: tokens.surface, borderColor: tokens.border }}
                 role="tablist" aria-label="Filter work samples by service"
               >
@@ -184,10 +184,17 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                   return (
                     <button
                       key={tab.key} type="button" role="tab" aria-selected={active} onClick={() => onSelectServiceTab(tab.key)}
-                      className="px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                      style={{ backgroundColor: active ? accent : 'transparent', color: active ? onAccent : tokens.muted }}
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-all duration-150 border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                      style={{
+                        backgroundColor: active ? accent : 'transparent',
+                        color: active ? onAccent : tokens.muted,
+                        boxShadow: active ? '0 4px 12px -4px rgba(17, 17, 17, 0.28)' : undefined,
+                      }}
                     >
-                      {tab.label} <span className="font-mono tabular-nums text-[11px] opacity-80">({tab.works.length})</span>
+                      <span>{tab.label}</span>
+                      <span className={`font-mono tabular-nums text-[11px] ${active ? 'opacity-85' : 'opacity-65'}`}>
+                        ({tab.works.length})
+                      </span>
                     </button>
                   );
                 })}
@@ -231,8 +238,9 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                   );
                 }
 
+                const prowCols = block.items.length === 2 ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl' : 'grid-cols-1 sm:grid-cols-3';
                 return (
-                  <div key={`prow-${bIdx}`} className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-start">
+                  <div key={`prow-${bIdx}`} className={`grid gap-5 items-start ${prowCols}`}>
                     {block.items.map((item, i) => renderWorkCard(item, bIdx * 3 + i, 'aspect-[9/16]'))}
                   </div>
                 );
