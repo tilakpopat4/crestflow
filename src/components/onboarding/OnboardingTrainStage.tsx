@@ -84,7 +84,7 @@ export default function OnboardingTrainStage({
     <div className="cf-onboard-allo relative min-h-screen w-full bg-bg-app text-text-primary">
       <div className="min-h-screen w-full flex items-center justify-center p-4 pb-48 sm:p-8 sm:pb-52">
         {!dashboardRevealed && (
-          <div className={exiting ? 'opacity-45 pointer-events-none transition-opacity duration-300' : ''}>
+          <div className={`w-full flex justify-center ${exiting ? 'opacity-45 pointer-events-none transition-opacity duration-300' : ''}`}>
             <UserOnboardingModal
               key={`onboard-stage-${runKey}`}
               user={user}

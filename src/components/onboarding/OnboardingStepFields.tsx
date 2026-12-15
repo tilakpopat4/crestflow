@@ -97,9 +97,13 @@ export const OnboardingStepFields: React.FC<OnboardingStepFieldsProps> = ({
 
   // Smooth GSAP expand / collapse for the optional "Other" craft input without card jump.
   useLayoutEffect(() => {
+    if (step !== 1) {
+      hasMountedOtherRef.current = false;
+      return;
+    }
     const wrap = customWrapRef.current;
     const inner = customInnerRef.current;
-    if (!wrap || !inner || step !== 1) return;
+    if (!wrap || !inner) return;
 
     if (!hasMountedOtherRef.current || prefersReduced()) {
       hasMountedOtherRef.current = true;
@@ -138,7 +142,7 @@ export const OnboardingStepFields: React.FC<OnboardingStepFieldsProps> = ({
 
   if (step === 1) {
     return (
-      <div ref={stageRef}>
+      <div key="step-1" ref={stageRef}>
         <div className="cf-onboard-anim-item">
           <span className={LBL_CLS}>Are you a</span>
           <div className="cf-onboard-cat-grid grid grid-cols-2 sm:grid-cols-5">
@@ -217,7 +221,7 @@ export const OnboardingStepFields: React.FC<OnboardingStepFieldsProps> = ({
 
   if (step === 2) {
     return (
-      <div ref={stageRef} className="space-y-4">
+      <div key="step-2" ref={stageRef} className="space-y-4">
         <div className="cf-onboard-anim-item">
           <label htmlFor="onboard-client" className={LBL_CLS}>Client or brand name</label>
           <input
@@ -259,7 +263,7 @@ export const OnboardingStepFields: React.FC<OnboardingStepFieldsProps> = ({
   }
 
   return (
-    <div ref={stageRef} className="space-y-4">
+    <div key="step-3" ref={stageRef} className="space-y-4">
       <div className="cf-onboard-anim-item">
         <label htmlFor="onboard-upi" className={LBL_CLS}>
           UPI ID / VPA <span className="font-normal text-text-secondary">(for instant invoice QR)</span>
