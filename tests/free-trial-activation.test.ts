@@ -212,4 +212,55 @@ describe('POST /api/activate-trial Master Verification Suite', () => {
     assert.ok(!headerSrc.includes('AccessStatusBadgeButton'));
     assert.match(badgeSrc, /Trial: \$\{access\.daysLeft\}/);
   });
+
+  it('8. Enforces per-device limit = 1 across different accounts sharing deviceFingerprint or deviceToken', async () => {
+    const tokenA = getToken('usr_dev_a', 'devuserA@example.com');
+    const tokenB = getToken('usr_dev_b', 'devuserB@example.com');
+    const tokenC = getToken('usr_dev_c', 'devuserC@example.com');
+
+    const resA = await handleActivateTrial(
+      new Request('https://crestflow.space/api/activate-trial', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+        body: JSON.stringify({
+          deviceFingerprint: 'fp_9876543210abcdef_device1',
+          deviceToken: 'tok_1234567890abcdef_browser1',
+        }),
+      }),
+      TEST_ENV
+    );
+    assert.equal(resA.status, 200);
+
+    // Different email + UID on same deviceFingerprint (e.g. Incognito) must be blocked
+    const resB = await handleActivateTrial(
+      new Request('https://crestflow.space/api/activate-trial', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenB}` },
+        body: JSON.stringify({
+          deviceFingerprint: 'fp_9876543210abcdef_device1',
+          deviceToken: 'tok_new_incognito_token_9999',
+        }),
+      }),
+      TEST_ENV
+    );
+    assert.equal(resB.status, 403);
+    const bodyB = await resB.json();
+    assert.equal(bodyB.code, 'TRIAL_ALREADY_CLAIMED');
+
+    // Different email + UID + spoofed fingerprint but same persistent deviceToken must be blocked
+    const resC = await handleActivateTrial(
+      new Request('https://crestflow.space/api/activate-trial', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenC}` },
+        body: JSON.stringify({
+          deviceFingerprint: 'fp_spoofed_other_0000000000',
+          deviceToken: 'tok_1234567890abcdef_browser1',
+        }),
+      }),
+      TEST_ENV
+    );
+    assert.equal(resC.status, 403);
+    const bodyC = await resC.json();
+    assert.equal(bodyC.code, 'TRIAL_ALREADY_CLAIMED');
+  });
 });

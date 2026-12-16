@@ -47,6 +47,16 @@ export default function CookiePolicyPage({
       type: 'UI Cache',
       purpose: 'Caches public footer links locally for instant first-paint navigation.',
     },
+    {
+      name: 'crestflow_chosen_plan',
+      type: 'Session Storage',
+      purpose: 'Preserves your selected plan across signup/login redirects during the active tab session.',
+    },
+    {
+      name: 'CrestFlow Guide Session Keys',
+      type: 'Session Storage',
+      purpose: 'Stores active CrestFlow Guide chat history, session ID, and nudge state for the current tab session.',
+    },
   ] as const;
 
   return (

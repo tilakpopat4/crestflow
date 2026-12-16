@@ -59,6 +59,51 @@ export async function handleActivateTrial(request: Request, env: Env): Promise<R
     );
   }
 
+  let deviceFpRaw = '';
+  let deviceTokenRaw = '';
+  try {
+    const body = (await request.json()) as Record<string, unknown> | null;
+    if (body && typeof body === 'object') {
+      if (typeof body.deviceFingerprint === 'string') {
+        const s = body.deviceFingerprint.trim();
+        if (s.length >= 16 && s.length <= 128) deviceFpRaw = s;
+      }
+      if (typeof body.deviceToken === 'string') {
+        const s = body.deviceToken.trim();
+        if (s.length >= 16 && s.length <= 128) deviceTokenRaw = s;
+      }
+    }
+  } catch {
+    // Optional JSON body; omit when empty
+  }
+
+  const [deviceFpHash, deviceTokenHash] = await Promise.all([
+    deviceFpRaw ? hashIdentifier(deviceFpRaw, env.TRIAL_LEDGER_PEPPER) : Promise.resolve(undefined),
+    deviceTokenRaw ? hashIdentifier(deviceTokenRaw, env.TRIAL_LEDGER_PEPPER) : Promise.resolve(undefined),
+  ]);
+
+  if (deviceFpHash || deviceTokenHash) {
+    const [claimByFp, claimByToken] = await Promise.all([
+      deviceFpHash ? getFirestoreDoc(creds, `trialClaims/device_${deviceFpHash}`).catch(() => null) : Promise.resolve(null),
+      deviceTokenHash ? getFirestoreDoc(creds, `trialClaims/dtoken_${deviceTokenHash}`).catch(() => null) : Promise.resolve(null),
+    ]);
+
+    if (
+      (claimByFp && claimByFp.claimedByUid !== verifiedUser.uid) ||
+      (claimByToken && claimByToken.claimedByUid !== verifiedUser.uid)
+    ) {
+      return jsonResponse(
+        {
+          error: 'A 7-day free trial has already been claimed on this device. Please choose a paid plan.',
+          code: 'TRIAL_ALREADY_CLAIMED',
+        },
+        403,
+        request,
+        env
+      );
+    }
+  }
+
   let emailHash: string | undefined;
   if (verifiedUser.email) {
     const normalizedEmail = normalizeGoogleEmail(verifiedUser.email);
@@ -99,6 +144,8 @@ export async function handleActivateTrial(request: Request, env: Env): Promise<R
     creds,
     uid: verifiedUser.uid,
     emailHash,
+    deviceFpHash,
+    deviceTokenHash,
     userEmail: verifiedUser.email,
     userName: verifiedUser.name,
     nowMs: now,

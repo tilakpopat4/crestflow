@@ -63,6 +63,7 @@ export default function TermsOfServicePage({
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Use the Gmail API or messaging integration to transmit unsolicited commercial messages, bulk spam, or fraudulent claims.</li>
           <li>Attempt to reverse-engineer, decompile, or disrupt the integrity or security of the Service or its underlying database.</li>
+          <li>Abuse CrestFlow Guide via automated scraping, prompt-injection attempts, or intentional exhaustion of server-side AI API rate limits.</li>
           <li>Impersonate any person or business entity, or misrepresent your affiliation with another entity.</li>
           <li>Store or distribute illegal, infringing, or defamatory materials through work logs or invoice attachments.</li>
         </ul>
@@ -92,7 +93,17 @@ export default function TermsOfServicePage({
         </ul>
       </LegalSection>
 
-      <LegalSection index="06" title="Limitation of Liability" dark={dark}>
+      <LegalSection index="06" title="CrestFlow Guide (AI Support Assistant) & Disclaimers" dark={dark}>
+        <p>
+          CrestFlow Guide uses third-party AI inference providers (NVIDIA NIM and Google Gemini API) via server-side API
+          keys to answer product questions and optionally escalate support tickets or live developer chats. AI-generated
+          replies are provided for informational product guidance only and do not constitute legal, tax, GST, or
+          financial advice; you remain solely responsible for verifying your invoices, tax filings, and client agreements.
+          Do not submit passwords, API keys, or sensitive third-party secrets into support chat prompts or screenshots.
+        </p>
+      </LegalSection>
+
+      <LegalSection index="07" title="Limitation of Liability" dark={dark}>
         <p>
           To the maximum extent permitted by applicable law, in no event shall CrestFlow, its operators, or affiliates be
           liable for any indirect, incidental, special, consequential, or punitive damages, including loss of profits,
@@ -100,7 +111,7 @@ export default function TermsOfServicePage({
         </p>
       </LegalSection>
 
-      <LegalSection index="07" title="Governing Law and Jurisdiction (India)" dark={dark}>
+      <LegalSection index="08" title="Governing Law and Jurisdiction (India)" dark={dark}>
         <p>
           These Terms shall be governed by and construed in accordance with the laws of India. Any legal dispute, claim,
           or proceeding arising out of or related to these Terms shall be instituted exclusively in the competent courts
@@ -108,7 +119,7 @@ export default function TermsOfServicePage({
         </p>
       </LegalSection>
 
-      <LegalSection index="08" title="Contact & Grievance Redressal" dark={dark}>
+      <LegalSection index="09" title="Contact & Grievance Redressal" dark={dark}>
         <p>If you have any questions about these Terms of Service or require support, please reach out below:</p>
         <LegalGrievanceCard dark={dark} onNavigate={onNavigate} />
       </LegalSection>

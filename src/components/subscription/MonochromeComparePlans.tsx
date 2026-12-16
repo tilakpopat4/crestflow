@@ -10,7 +10,8 @@ import { usePricingConfig } from '../../lib/pricingConfig';
 import { useAccess } from '../../hooks/useAccess';
 import { useToast } from '../../context/ToastContext';
 import { launchPlanCheckout } from '../../lib/razorpay';
-import { clearChosenPlan, readChosenPlan, saveChosenPlan } from '../../lib/chosenPlan';
+import { clearChosenPlan, readChosenPlan, saveChosenPlan, type ChosenPlanKey } from '../../lib/chosenPlan';
+import { hasLocalDeviceTrialClaimed } from '../../lib/deviceId';
 import { FernlyMagneticButton } from '../ui/fernly-matte';
 import { getLegalTheme } from '../legal/MonochromeLegalPrimitives';
 import { PricingPlanCard } from './PricingPlanCard';
@@ -53,8 +54,15 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
   const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
   const [activatingTimedOut, setActivatingTimedOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [chosenPlan, setChosenPlan] = useState<PaidPlanKey | null>(() => readChosenPlan());
+  const [chosenPlan, setChosenPlan] = useState<ChosenPlanKey | null>(() => readChosenPlan());
+  const [deviceTrialClaimed, setDeviceTrialClaimed] = useState(false);
+  const [autoProceeding, setAutoProceeding] = useState<boolean>(() => Boolean(user && readChosenPlan()));
+  const autoTriggeredRef = useRef(false);
   const timeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    void hasLocalDeviceTrialClaimed().then(setDeviceTrialClaimed);
+  }, []);
 
   useEffect(() => () => {
     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
@@ -63,15 +71,31 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
   const orderedPlans: PlanPricing[] = [trialPlan, ...proPlans].filter(Boolean);
   const isReturningExpired = Boolean(user && (access.isExpired || access.trialUsed));
 
+  useEffect(() => {
+    if (!user || access.isLoading || access.canWrite || !chosenPlan || autoTriggeredRef.current) return;
+    if (chosenPlan === 'trial' && (isReturningExpired || access.state === 'active')) {
+      clearChosenPlan();
+      setChosenPlan(null);
+      setAutoProceeding(false);
+      setError('Your 7-day free trial has already been used. Choose a Pro plan below.');
+      return;
+    }
+    const targetPlan = orderedPlans.find((p) => (p.isTrial ? 'trial' : p.id) === chosenPlan);
+    if (!targetPlan) return;
+    autoTriggeredRef.current = true;
+    setAutoProceeding(true);
+    void handleSelectPlan(targetPlan);
+  }, [user, access.isLoading, access.canWrite, access.state, chosenPlan, isReturningExpired, orderedPlans.length]);
+
   const handleSelectPlan = async (plan: PlanPricing) => {
     setError(null);
 
     if (!user) {
-      saveChosenPlan(plan.isTrial ? null : plan.id);
+      saveChosenPlan(plan.isTrial ? 'trial' : plan.id);
       if (onRequireAuth) {
-        onRequireAuth(plan.isTrial ? undefined : plan.id);
+        onRequireAuth(plan.isTrial ? 'trial' : plan.id);
       } else {
-        const dest = plan.isTrial ? '/signup' : `/signup?plan=${encodeURIComponent(plan.id)}`;
+        const dest = `/signup?plan=${encodeURIComponent(plan.isTrial ? 'trial' : plan.id)}`;
         window.history.pushState({}, '', dest);
         window.dispatchEvent(new PopStateEvent('popstate'));
       }
@@ -82,6 +106,7 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
       setLoadingPlanId('trial');
       const res = await access.activateTrial();
       setLoadingPlanId(null);
+      setAutoProceeding(false);
       if (!res.success) {
         setError(res.error || 'Could not start free trial.');
         return;
@@ -115,12 +140,14 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
         },
         onDismiss: () => {
           setLoadingPlanId(null);
+          setAutoProceeding(false);
           access.setActivatingPlan(false);
           window.setTimeout(() => void access.refreshAccess(), 300);
         },
         onFailure: (msg) => {
           if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
           setLoadingPlanId(null);
+          setAutoProceeding(false);
           access.setActivatingPlan(false);
           setActivatingTimedOut(false);
           setError(msg);
@@ -141,6 +168,7 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
       });
     } catch (err) {
       setLoadingPlanId(null);
+      setAutoProceeding(false);
       access.setActivatingPlan(false);
       setError(err instanceof Error ? err.message : 'Unable to start Razorpay checkout.');
     }
@@ -215,14 +243,20 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
         <div
           className={`max-w-xl mx-auto rounded-[0.75rem] px-4 py-3 flex items-center justify-between gap-3 text-xs font-medium ${t.softCard}`}
         >
-          <span className={t.body}>
-            Selected plan: <strong className={t.strong}>{chosenPlan.toUpperCase()}</strong> — choose it below to continue to Razorpay checkout.
+          <span className={`inline-flex items-center gap-2 ${t.body}`}>
+            {autoProceeding && <Loader2 className="size-3.5 animate-spin shrink-0" aria-hidden="true" />}
+            <span>
+              {autoProceeding
+                ? `Continuing with your selected ${chosenPlan.toUpperCase()} plan...`
+                : `Selected plan: ${chosenPlan.toUpperCase()} — click below to retry or choose another plan.`}
+            </span>
           </span>
           <button
             type="button"
             onClick={() => {
               clearChosenPlan();
               setChosenPlan(null);
+              setAutoProceeding(false);
             }}
             className={`text-[0.6875rem] underline ${t.body}`}
           >
@@ -241,6 +275,7 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
         </div>
       )}
 
+      {!autoProceeding && (
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
         {orderedPlans.map((plan) => {
           const isTrial = Boolean(plan.isTrial || plan.id === 'trial');
@@ -249,7 +284,7 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
               ((isTrial && access.state === 'trialing') ||
                 (!isTrial && access.state === 'active' && access.billingCycle === plan.id)),
           );
-          const trialDisabled = isTrial && (isReturningExpired || access.state === 'active');
+          const trialDisabled = isTrial && (isReturningExpired || access.state === 'active' || deviceTrialClaimed);
 
           return (
             <PricingPlanCard
@@ -265,6 +300,7 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
           );
         })}
       </div>
+      )}
     </motion.div>
   );
 };

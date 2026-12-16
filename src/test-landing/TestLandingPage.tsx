@@ -8,6 +8,7 @@ import { MarkerHighlight } from '../components/ui/marker-highlight';
 import { BentoBubbles } from './BentoBubbles';
 import { FallingLetter } from './FallingLetter';
 import { IntroLoader, shouldShowIntro } from './IntroLoader';
+import { PortfolioShowcaseSection } from './PortfolioShowcaseSection';
 import { PricingSection, type PricingZoomPayload } from './PricingSection';
 import { PricingZoomModal } from './PricingZoomModal';
 import { StickyFooter, type FooterPublicRoute } from './StickyFooter';
@@ -67,12 +68,16 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
 
   const handleScrollTop = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    if (smootherRef.current) {
-      smootherRef.current.scrollTo(0, true);
-      return;
-    }
+    if (smootherRef.current) { smootherRef.current.scrollTo(0, true); return; }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  }, []);
+
+  const handleScrollToPricing = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (smootherRef.current) { smootherRef.current.scrollTo('#pricing', true, 'bottom bottom'); return; }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('pricing')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'end' });
   }, []);
 
   useLayoutEffect(() => {
@@ -162,14 +167,8 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
   return (
     <div className="lt-landing-root">
       <IntroLoader onPartStart={handleIntroPartStart} onComplete={handleIntroComplete} />
-
       <StickyFooter ref={footerRef} onScrollTop={handleScrollTop} onNavigate={onNavigate} />
-
-      <PricingZoomModal
-        payload={zoomPayload}
-        onClose={() => setZoomPayload(null)}
-        onStartTrial={onStartTrial}
-      />
+      <PricingZoomModal payload={zoomPayload} onClose={() => setZoomPayload(null)} onStartTrial={onStartTrial} />
 
       <div id="smooth-wrapper" ref={wrapperRef} className="pointer-events-none relative z-10 w-full overflow-x-clip">
         <div
@@ -240,6 +239,8 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
         </main>
       </div>
 
+      <PortfolioShowcaseSection onScrollToPricing={handleScrollToPricing} />
+
       {/* Section 2: Compact TrueFocus "For Creators By Creators" band tucked right under the floor line */}
       <section
         aria-label="For Creators By Creators"
@@ -247,7 +248,7 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
       >
         <div className="flex flex-col items-center justify-center pt-24 pb-16 text-center sm:pt-28 sm:pb-20 lg:pt-36 lg:pb-24">
           <p className="lt-sec2-reveal mb-5 text-[0.75rem] sm:text-[0.8125rem] font-medium uppercase tracking-[0.22em] text-[#717173] lt-font-sub">
-            Built with love
+            Built With Passion
           </p>
 
           <div className="lt-sec2-reveal">

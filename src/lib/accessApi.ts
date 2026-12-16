@@ -5,6 +5,7 @@ import { TRIAL_DURATION_DAYS } from '../shared/pricing';
 import { EntitlementSnapshot, normalizeEntitlementPayload, writeCachedEntitlement } from './accessState';
 import { handleFirestoreError, OperationType } from './firestoreError';
 import { safeReadJson } from './safeJson';
+import { getDeviceTrialSignals, hasLocalDeviceTrialClaimed, markLocalDeviceTrialClaimed } from './deviceId';
 
 export interface ServerAccessSyncResult {
   snapshot: EntitlementSnapshot;
@@ -54,6 +55,9 @@ async function activateTrialDirectInFirestore(
   const claimRef = doc(db, 'trialClaims', uid);
 
   try {
+    if (await hasLocalDeviceTrialClaimed()) {
+      return { ok: false, error: 'A 7-day free trial has already been claimed on this device. Please choose a paid plan.' };
+    }
     const existingSnap = await getDoc(entRef);
     if (existingSnap.exists()) {
       const existingData = existingSnap.data() as Record<string, unknown>;
@@ -104,6 +108,7 @@ async function activateTrialDirectInFirestore(
       uid,
     );
     writeCachedEntitlement(uid, snapshot);
+    markLocalDeviceTrialClaimed();
     return { ok: true, snapshot };
   } catch (err) {
     try {
@@ -124,6 +129,14 @@ async function activateTrialDirectInFirestore(
 export async function postActivateTrial(
   user: User,
 ): Promise<{ ok: true; snapshot: EntitlementSnapshot } | { ok: false; error: string }> {
+  const signals = await getDeviceTrialSignals();
+  if (await hasLocalDeviceTrialClaimed()) {
+    return {
+      ok: false,
+      error: 'A 7-day free trial has already been claimed on this device. Please choose a paid plan.',
+    };
+  }
+
   try {
     const token = await user.getIdToken();
     const res = await fetch('/api/activate-trial', {
@@ -132,13 +145,17 @@ export async function postActivateTrial(
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({}),
+      body: JSON.stringify(signals),
     });
     const data = await safeReadJson<Record<string, unknown>>(res);
     if (res.ok && data) {
       const snapshot = normalizeEntitlementPayload(data, user.uid);
       writeCachedEntitlement(user.uid, snapshot);
+      markLocalDeviceTrialClaimed();
       return { ok: true, snapshot };
+    }
+    if (data?.code === 'TRIAL_ALREADY_CLAIMED' && typeof data.error === 'string' && data.error.toLowerCase().includes('device')) {
+      markLocalDeviceTrialClaimed();
     }
     if (data?.error) {
       return { ok: false, error: String(data.error) };

@@ -71,6 +71,11 @@ export default function PrivacyPolicyPage({
             <strong className={t.strong}>Workflow Entities:</strong> Client contact details, deliverable work logs,
             invoice line items, and payment statuses that you create inside your workspace.
           </li>
+          <li>
+            <strong className={t.strong}>CrestFlow Guide (AI Support Chat):</strong> Support prompts you type, your
+            active workspace screen label, optional screenshots you attach, and your email address/session identifier
+            when you request a support ticket or live developer handoff.
+          </li>
         </ul>
       </LegalSection>
 
@@ -143,13 +148,22 @@ export default function PrivacyPolicyPage({
         </ul>
       </LegalSection>
 
-      <LegalSection index="05" title="Data Storage, Security & Razorpay Payments" dark={dark}>
+      <LegalSection index="05" title="Data Storage, Security, AI Processing & Razorpay Payments" dark={dark}>
         <p>
           Workspace records are stored in Google Cloud / Firebase Firestore with strict per-user access control rules,
           encrypted in transit via HTTPS/TLS and at rest. Short-lived Google OAuth access tokens used for user-initiated
           Drive uploads or Gmail sends are never shared with third parties. Subscription payments for CrestFlow Pro are
           processed exclusively through Razorpay under PCI-DSS security standards; we never receive or store your credit
           card numbers, CVVs, or banking passwords.
+        </p>
+        <p>
+          <strong className={t.strong}>CrestFlow Guide Third-Party AI Inference:</strong> When you send a message or
+          screenshot to CrestFlow Guide, our server routes only your submitted chat turns, active tab label, and
+          attached image using server-side API keys (never exposed in the browser) to{' '}
+          <strong className={t.strong}>NVIDIA NIM</strong> (primary) or{' '}
+          <strong className={t.strong}>Google Gemini API</strong> (fallback) strictly to generate your support reply.
+          Please avoid entering sensitive passwords, payment secrets, or government ID numbers into support chat or
+          screenshots.
         </p>
       </LegalSection>
 

@@ -133,6 +133,8 @@ export async function claimTrialEntitlementAtomic(params: {
   creds: ServiceAccountCredentials;
   uid: string;
   emailHash?: string;
+  deviceFpHash?: string;
+  deviceTokenHash?: string;
   userEmail?: string;
   userName?: string;
   nowMs?: number;
@@ -141,7 +143,7 @@ export async function claimTrialEntitlementAtomic(params: {
   | { ok: true; record: EntitlementRecord; code?: 'TRIAL_ALREADY_CLAIMED'; message?: string }
   | { ok: false; code: 'TRIAL_ALREADY_CLAIMED'; message: string; record?: EntitlementRecord }
 > {
-  const { creds, uid, emailHash, userEmail, userName, nowMs = Date.now(), trialUsedExisting } = params;
+  const { creds, uid, emailHash, deviceFpHash, deviceTokenHash, userEmail, userName, nowMs = Date.now(), trialUsedExisting } = params;
   if (trialUsedExisting) {
     return { ok: false, code: 'TRIAL_ALREADY_CLAIMED', message: 'Free trial already claimed for this account.' };
   }
@@ -190,6 +192,36 @@ export async function claimTrialEntitlementAtomic(params: {
         fields: toFields({
           claimKey: `email_${emailHash}`,
           type: 'email',
+          claimedByUid: uid,
+          claimedAt: startIso,
+        }),
+      },
+      currentDocument: { exists: false },
+    });
+  }
+
+  if (deviceFpHash) {
+    writes.push({
+      update: {
+        name: `${dbBase}/trialClaims/device_${deviceFpHash}`,
+        fields: toFields({
+          claimKey: `device_${deviceFpHash}`,
+          type: 'device_fp',
+          claimedByUid: uid,
+          claimedAt: startIso,
+        }),
+      },
+      currentDocument: { exists: false },
+    });
+  }
+
+  if (deviceTokenHash) {
+    writes.push({
+      update: {
+        name: `${dbBase}/trialClaims/dtoken_${deviceTokenHash}`,
+        fields: toFields({
+          claimKey: `dtoken_${deviceTokenHash}`,
+          type: 'device_token',
           claimedByUid: uid,
           claimedAt: startIso,
         }),

@@ -1,11 +1,13 @@
 import type { PaidPlanKey } from '../shared/pricing';
 
+export type ChosenPlanKey = PaidPlanKey | 'trial';
+
 const CHOSEN_PLAN_STORAGE_KEY = 'crestflow_chosen_plan';
 
-function normalizeChosenPlan(value: string | null | undefined): PaidPlanKey | null {
+function normalizeChosenPlan(value: string | null | undefined): ChosenPlanKey | null {
   if (!value) return null;
   const v = value.trim().toLowerCase();
-  if (v === 'monthly' || v === 'quarterly' || v === 'yearly') return v;
+  if (v === 'trial' || v === 'monthly' || v === 'quarterly' || v === 'yearly') return v;
   if (v === 'annual') return 'yearly';
   return null;
 }
@@ -30,7 +32,7 @@ export function saveChosenPlan(planId: string | null | undefined): void {
 /**
  * Reads the user's chosen paid plan from URL `?plan=` or sessionStorage.
  */
-export function readChosenPlan(): PaidPlanKey | null {
+export function readChosenPlan(): ChosenPlanKey | null {
   if (typeof window === 'undefined') return null;
   try {
     const fromQuery = normalizeChosenPlan(new URLSearchParams(window.location.search).get('plan'));
