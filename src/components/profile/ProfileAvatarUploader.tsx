@@ -38,7 +38,7 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
     setUploadError(null);
 
     try {
-      const result = await processProfileImage(file, 400, 0.85);
+      const result = await processProfileImage(file, 320, 1.0);
       await onPhotoUploaded(result.dataUrl);
     } catch (err: any) {
       setUploadError(err.message || 'Failed to process image');

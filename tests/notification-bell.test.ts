@@ -3,6 +3,11 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getPaymentStatusInfo, calculateClientFinancials } from '../src/lib/paymentUtils';
+import {
+  buildDailyPaymentKey,
+  buildDailyTrialKey,
+  pruneStaleDailyKeys,
+} from '../src/lib/notificationStore';
 import { Client, Invoice, WorkItem } from '../src/types';
 
 describe('Notification Bell & Payment Cycle Deduplication Suite', () => {
@@ -147,6 +152,24 @@ describe('Notification Bell & Payment Cycle Deduplication Suite', () => {
 
     const afterDismissList = computeActiveNotifications(dismissedSet);
     assert.strictEqual(afterDismissList.length, 0, 'After dismissing for this cycle, notification must never appear again');
+  });
+
+  it('suppresses cleared/read notifications for the rest of the same day even if cycleKey changes and prunes old days', () => {
+    const today = '2026-12-16';
+    const yesterday = '2026-12-15';
+    const paymentDailyKey = buildDailyPaymentKey('client_1', today);
+    const trialDailyKey = buildDailyTrialKey('uid_1', today);
+    const oldDailyKey = buildDailyPaymentKey('client_1', yesterday);
+
+    const pruned = pruneStaleDailyKeys(
+      new Set([paymentDailyKey, trialDailyKey, oldDailyKey, 'due_client_1_1700000000000']),
+      today
+    );
+
+    assert.ok(pruned.has(paymentDailyKey), 'Today payment suppression key must be retained');
+    assert.ok(pruned.has(trialDailyKey), 'Today trial suppression key must be retained');
+    assert.ok(pruned.has('due_client_1_1700000000000'), 'Cycle key must be retained');
+    assert.ok(!pruned.has(oldDailyKey), 'Stale previous-day key must be pruned');
   });
 });
 

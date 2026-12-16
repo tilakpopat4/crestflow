@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import {
   CategoryPersonaIcon,
   ONBOARDING_CATEGORIES,
@@ -29,7 +30,19 @@ interface OnboardingStepFieldsProps {
   setClientRate: (val: string) => void;
   upiId: string;
   setUpiId: (val: string) => void;
+  paymentApps: string[];
+  onTogglePaymentApp: (appId: string) => void;
+  paypalHandle: string;
+  setPaypalHandle: (val: string) => void;
 }
+
+const PAYMENT_APP_OPTIONS = [
+  { id: 'upi', label: 'UPI (GPay / PhonePe / Paytm)' },
+  { id: 'paypal', label: 'PayPal' },
+  { id: 'razorpay', label: 'Razorpay / Cards' },
+  { id: 'bank', label: 'Bank Transfer' },
+  { id: 'wise', label: 'Wise / Stripe' },
+] as const;
 
 const prefersReduced = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -57,6 +70,10 @@ export const OnboardingStepFields: React.FC<OnboardingStepFieldsProps> = ({
   setClientRate,
   upiId,
   setUpiId,
+  paymentApps,
+  onTogglePaymentApp,
+  paypalHandle,
+  setPaypalHandle,
 }) => {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const customWrapRef = useRef<HTMLDivElement | null>(null);
@@ -160,21 +177,33 @@ export const OnboardingStepFields: React.FC<OnboardingStepFieldsProps> = ({
                   onFocus={() => setHoveredCategory(cat.id)}
                   onBlur={() => setHoveredCategory((prev) => (prev === cat.id ? null : prev))}
                   onClick={() => handleCategoryPick(cat.id)}
-                  className={`cf-onboard-cat-bubble flex flex-col items-center justify-center text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring ${
+                  className={`group cf-onboard-cat-bubble flex flex-col items-center justify-between text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring ${
                     isSelected ? 'cf-onboard-cat-bubble-active' : ''
                   }`}
                 >
-                  <div className="cf-onboard-icon-wrap mb-2 flex w-full items-center justify-center">
+                  {isSelected && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-2.5 right-2.5 flex h-4 w-4 items-center justify-center rounded-full bg-text-primary text-bg-app"
+                    >
+                      <Check size={10} strokeWidth={2.75} />
+                    </span>
+                  )}
+                  <div className="cf-onboard-icon-wrap mb-2.5 flex w-full items-center justify-center transition-transform duration-200 group-hover:scale-[1.04]">
                     <CategoryPersonaIcon
                       categoryId={cat.id}
                       isHovered={isHovered}
                       isSelected={isSelected}
                     />
                   </div>
-                  <span className="text-xs font-semibold leading-tight">{cat.label}</span>
-                  <span className="mt-0.5 text-[10px] leading-tight text-text-secondary">
-                    {cat.subtitle}
-                  </span>
+                  <div className="w-full px-0.5">
+                    <span className="block text-[12.5px] font-semibold leading-tight text-text-primary">
+                      {cat.label}
+                    </span>
+                    <span className="mt-1 block text-[10.5px] leading-tight text-text-secondary">
+                      {cat.subtitle}
+                    </span>
+                  </div>
                 </button>
               );
             })}
@@ -184,10 +213,10 @@ export const OnboardingStepFields: React.FC<OnboardingStepFieldsProps> = ({
         <div
           ref={customWrapRef}
           aria-hidden={!isOther}
-          className="overflow-hidden"
+          className="overflow-hidden px-[3px] -mx-[3px]"
           style={{ height: 0, opacity: 0, marginTop: 0 }}
         >
-          <div ref={customInnerRef}>
+          <div ref={customInnerRef} className="py-[3px]">
             <label htmlFor="onboard-unicorn-craft" className={LBL_CLS}>Custom craft label (optional)</label>
             <input
               id="onboard-unicorn-craft"
@@ -247,15 +276,36 @@ export const OnboardingStepFields: React.FC<OnboardingStepFieldsProps> = ({
           </div>
           <div>
             <label htmlFor="onboard-rate" className={LBL_CLS}>Default rate (INR)</label>
-            <input
-              id="onboard-rate"
-              type="number"
-              min="0"
-              value={clientRate}
-              onChange={(e) => setClientRate(e.target.value)}
-              placeholder="2500"
-              className={INPUT_CLS}
-            />
+            <div className="relative flex items-center">
+              <input
+                id="onboard-rate"
+                type="number"
+                min="0"
+                step="100"
+                value={clientRate}
+                onChange={(e) => setClientRate(e.target.value)}
+                placeholder="2500"
+                className={`${INPUT_CLS} pr-10 tabular-nums`}
+              />
+              <div className="absolute right-1.5 inset-y-1.5 flex flex-col justify-center gap-0.5">
+                <button
+                  type="button"
+                  aria-label="Increase rate"
+                  onClick={() => setClientRate(String((Number(clientRate) || 0) + 100))}
+                  className="flex h-4 w-6 items-center justify-center rounded-md text-text-secondary hover:bg-bg-surface hover:text-text-primary transition-colors cursor-pointer"
+                >
+                  <ChevronUp size={12} strokeWidth={2.2} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Decrease rate"
+                  onClick={() => setClientRate(String(Math.max(0, (Number(clientRate) || 0) - 100)))}
+                  className="flex h-4 w-6 items-center justify-center rounded-md text-text-secondary hover:bg-bg-surface hover:text-text-primary transition-colors cursor-pointer"
+                >
+                  <ChevronDown size={12} strokeWidth={2.2} />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -264,6 +314,31 @@ export const OnboardingStepFields: React.FC<OnboardingStepFieldsProps> = ({
 
   return (
     <div key="step-3" ref={stageRef} className="space-y-4">
+      <div className="cf-onboard-anim-item">
+        <span className={LBL_CLS}>Payment apps you accept</span>
+        <div className="flex flex-wrap gap-2">
+          {PAYMENT_APP_OPTIONS.map((app) => {
+            const active = paymentApps.includes(app.id);
+            return (
+              <button
+                key={app.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onTogglePaymentApp(app.id)}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all cursor-pointer border ${
+                  active
+                    ? 'border-text-primary bg-text-primary text-bg-app shadow-xs'
+                    : 'border-border-default bg-bg-app text-text-secondary hover:border-border-strong hover:text-text-primary'
+                }`}
+              >
+                {active && <Check size={11} strokeWidth={2.5} aria-hidden="true" />}
+                <span>{app.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="cf-onboard-anim-item">
         <label htmlFor="onboard-upi" className={LBL_CLS}>
           UPI ID / VPA <span className="font-normal text-text-secondary">(for instant invoice QR)</span>
@@ -280,6 +355,22 @@ export const OnboardingStepFields: React.FC<OnboardingStepFieldsProps> = ({
           Clients scan this embedded UPI QR code directly on every invoice with 0% platform commission.
         </p>
       </div>
+
+      {paymentApps.includes('paypal') && (
+        <div className="cf-onboard-anim-item">
+          <label htmlFor="onboard-paypal" className={LBL_CLS}>
+            PayPal.me link or PayPal email <span className="font-normal text-text-secondary">(optional)</span>
+          </label>
+          <input
+            id="onboard-paypal"
+            type="text"
+            value={paypalHandle}
+            onChange={(e) => setPaypalHandle(e.target.value)}
+            placeholder="e.g. paypal.me/yourname or you@domain.com"
+            className={INPUT_CLS}
+          />
+        </div>
+      )}
     </div>
   );
 };

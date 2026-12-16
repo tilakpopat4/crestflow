@@ -15,6 +15,7 @@ import { isValidUpiId } from '../lib/upiQr';
 import { ProfileSkeleton } from './skeletons';
 import { useAiSummarizerConfig } from '../lib/aiConfig';
 import { syncPortfolioAvatar } from '../lib/portfolioApi';
+import { loadLocalAvatar, saveLocalAvatar } from '../lib/localAvatarStore';
 import AccessStatusBadgeButton from './header/AccessStatusBadgeButton';
 import { useToast } from '../context/ToastContext';
 import {
@@ -105,7 +106,20 @@ export default function ProfilePage({
         document.getElementById('invoicing-upi')?.focus();
       }, 150);
     }
+    void document.fonts?.ready;
   }, []);
+
+  useEffect(() => {
+    if (!user?.uid) return;
+    let active = true;
+    void loadLocalAvatar(user.uid).then((localPhoto) => {
+      if (active && localPhoto) {
+        setForm((prev) => ({ ...prev, photoURL: localPhoto }));
+        setSavedSnapshot((prev) => ({ ...prev, photoURL: localPhoto }));
+      }
+    });
+    return () => { active = false; };
+  }, [user?.uid]);
 
   const handleDiscardProfile = () => {
     setForm((p) => ({ ...p, name: savedSnapshot.name, username: savedSnapshot.username, professionalTitle: savedSnapshot.professionalTitle, freelanceStartDate: savedSnapshot.freelanceStartDate, workExperienceBio: savedSnapshot.workExperienceBio, photoURL: savedSnapshot.photoURL }));
@@ -180,10 +194,12 @@ export default function ProfilePage({
   };
 
   const handleAutoSavePhoto = async (nextPhotoInput: string) => {
-    const resolvedPhoto = nextPhotoInput.trim() || user.photoURL || '';
+    const cleanInput = nextPhotoInput.trim();
+    const resolvedPhoto = cleanInput || user.photoURL || '';
     const previousPhoto = form.photoURL;
     setField('photoURL', resolvedPhoto); setIsPhotoSaving(true); setError('');
     try {
+      await saveLocalAvatar(user.uid, cleanInput);
       const cleanHandle = cleanUsername(form.username) || getUserHandle(profile, user);
       const { payload } = buildProfileSectionPayload('profile', form, savedSnapshot, user.uid, user.displayName, user.photoURL, cleanHandle, { photoURL: resolvedPhoto });
       await onSave(payload);

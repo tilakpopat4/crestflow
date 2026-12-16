@@ -46,11 +46,16 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
   const [formError, setFormError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [savedOk, setSavedOk] = useState(false);
+  const [showGstForm, setShowGstForm] = useState(false);
 
   useEffect(() => {
     if (!privateSettings) return;
-    setRegType(privateSettings.gstRegistrationType || 'unregistered');
+    const nextType = privateSettings.gstRegistrationType || 'unregistered';
+    setRegType(nextType);
     setGstin(privateSettings.gstin || '');
+    if (nextType !== 'unregistered' || Boolean(privateSettings.gstin)) {
+      setShowGstForm(true);
+    }
     setLegalName(privateSettings.legalName || '');
     setTradeName(privateSettings.tradeName || '');
     setAddress(privateSettings.registeredAddress || EMPTY_ADDR);
@@ -176,6 +181,23 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
   };
 
   const inputCls = 'block h-10 w-full rounded-lg bg-bg-surface-raised px-3 text-sm text-text-primary border border-border-default focus:border-border-strong outline-none';
+
+  if (!isRegistered && !gstin && !showGstForm) {
+    return (
+      <section id="gst-settings-link" className="pt-6 border-t border-border-default flex items-center justify-between gap-4">
+        <p className="text-xs text-text-secondary">
+          Registered under Indian GST? Enable GSTIN invoicing fields.
+        </p>
+        <button
+          type="button"
+          onClick={() => setShowGstForm(true)}
+          className="px-3 py-1.5 rounded-lg border border-border-default bg-bg-surface hover:bg-bg-surface-raised text-xs font-medium text-text-primary cursor-pointer shrink-0 transition-colors"
+        >
+          Enable GST registration
+        </button>
+      </section>
+    );
+  }
 
   return (
     <section id="gst-settings-link" className="grid grid-cols-1 gap-x-8 gap-y-4 pt-8 border-t border-border-default lg:grid-cols-[13rem_minmax(0,1fr)]">

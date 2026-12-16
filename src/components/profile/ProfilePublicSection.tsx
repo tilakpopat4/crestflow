@@ -161,7 +161,11 @@ export const ProfilePublicSection: React.FC<ProfilePublicSectionProps> = ({
                 <span className="text-[11px] text-text-secondary">Activate plan to change handle</span>
               )}
             </div>
-            <div className="flex h-10 w-full overflow-hidden rounded-lg bg-bg-surface-raised border border-border-default focus-within:border-border-strong transition-colors">
+            <div
+              className={`flex h-10 w-full overflow-hidden rounded-lg border border-border-default focus-within:border-border-strong transition-colors ${
+                !canEditUsername ? 'bg-btn-disabled-bg text-btn-disabled-fg' : 'bg-bg-surface-raised'
+              }`}
+            >
               <span className="flex shrink-0 items-center pl-3 text-xs text-text-secondary select-none font-mono">
                 @
               </span>
@@ -172,7 +176,7 @@ export const ProfilePublicSection: React.FC<ProfilePublicSectionProps> = ({
                 value={username}
                 onChange={(e) => setUsername(cleanUsername(e.target.value))}
                 placeholder="username"
-                className="min-w-0 flex-1 bg-transparent px-1.5 text-xs text-text-primary font-mono outline-none disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
+                className="min-w-0 flex-1 bg-transparent pl-0.5 pr-3 text-xs text-text-primary font-mono outline-none disabled:text-btn-disabled-fg"
               />
             </div>
             <p className="mt-1 text-[11px] text-text-secondary">

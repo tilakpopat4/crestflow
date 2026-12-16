@@ -166,12 +166,12 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
                 <div className="relative z-10">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`lt-font-other inline-flex items-center rounded-full px-3 py-1 text-[0.6875rem] ${
+                      className={`lt-font-sub inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.65rem] font-semibold tracking-[0.04em] uppercase ${
                         isDark
-                          ? 'border border-[#FFFFFF]/20 bg-[#FFFFFF]/15 text-[#FFFFFF]'
+                          ? 'border border-[#FFFFFF]/20 bg-[#FFFFFF]/15 text-[#FFFFFF] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                           : isTrial
-                            ? 'border border-[#DFD5B5] bg-[#FFFFFF]/85 text-[#27272A]'
-                            : 'border border-[#000000]/10 bg-[#FFFFFF]/80 text-[#27272A]'
+                            ? 'border border-[#D8CBA0] bg-[#FFFFFF]/95 text-[#18181B] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_3px_rgba(17,17,17,0.06)]'
+                            : 'border border-[#000000]/10 bg-[#FFFFFF]/85 text-[#27272A] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(17,17,17,0.04)]'
                       }`}
                     >
                       {isTrial ? 'Free Trial · No Card' : badgeLabel}

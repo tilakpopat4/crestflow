@@ -12,9 +12,9 @@ export const PublicProfileNotFound: React.FC<PublicProfileNotFoundProps> = ({ er
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center bg-bg-app text-text-primary p-4 overflow-x-hidden transition-colors duration-150">
       <RetroTvNotFound
-        screenText="NOT FOUND"
-        title="Portfolio Not Found"
-        description={error || 'This creator portfolio is unavailable or has not been published yet.'}
+        screenText="404 ERROR"
+        title="404 Error — Portfolio Not Found"
+        description={error || 'This creator portfolio is unavailable, unpublished, or the owner plan has expired.'}
         actionLabel="Return to CrestFlow"
         actionHref="/"
       />

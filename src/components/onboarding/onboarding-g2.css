@@ -47,40 +47,44 @@
 }
 
 .cf-onboard-cat-bubble {
-  border: 0;
+  position: relative;
+  border: 1px solid rgba(17, 17, 17, 0.07);
   border-radius: var(--cf-onboard-bubble-r, 22px);
   corner-shape: superellipse(var(--cf-tune-g2, 2.05));
-  padding: var(--cf-onboard-bubble-py, 6px) var(--cf-onboard-bubble-px, 4px);
+  padding: var(--cf-onboard-bubble-py, 14px) var(--cf-onboard-bubble-px, 10px);
   background-color: var(--bg-app);
   color: var(--text-primary);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
     0 2px 6px -1px rgba(17, 17, 17, calc(0.045 * var(--cf-tune-shadow, 1))),
     0 10px 20px -10px rgba(17, 17, 17, calc(0.08 * var(--cf-tune-shadow, 1)));
   transition:
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
     background-color 180ms ease,
     color 180ms ease,
     box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cf-onboard-cat-bubble:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  border-color: rgba(17, 17, 17, 0.16);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
-    0 6px 14px -3px rgba(17, 17, 17, 0.08),
-    0 16px 28px -10px rgba(17, 17, 17, 0.12);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.98),
+    0 8px 18px -4px rgba(17, 17, 17, 0.09),
+    0 18px 30px -10px rgba(17, 17, 17, 0.13);
 }
 
 .cf-onboard-cat-bubble-active {
   background-color: var(--bg-app);
+  border-color: #111111;
   color: var(--text-primary);
   transform: translateY(-2px);
   box-shadow:
-    0 0 0 2.5px #111111,
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.94),
-    0 8px 18px -4px rgba(17, 17, 17, 0.1),
-    0 20px 36px -10px rgba(17, 17, 17, 0.14);
+    0 0 0 1.5px #111111,
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+    0 10px 22px -6px rgba(17, 17, 17, 0.14),
+    0 20px 36px -10px rgba(17, 17, 17, 0.16);
 }
 
 .cf-onboard-cat-bubble-active:hover {
@@ -110,6 +114,17 @@
     0 6px 16px -6px rgba(17, 17, 17, 0.12);
 }
 
+.cf-onboard-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.cf-onboard-input[type="number"]::-webkit-outer-spin-button,
+.cf-onboard-input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 :root[data-theme="dark"] .cf-onboard-card,
 .dark .cf-onboard-card {
   background-color: #131318;
@@ -118,16 +133,18 @@
 
 :root[data-theme="dark"] .cf-onboard-cat-bubble,
 .dark .cf-onboard-cat-bubble {
+  border-color: rgba(255, 255, 255, 0.08);
   background-color: #1b1b22;
   box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 10px 22px -10px rgba(0, 0, 0, 0.55);
 }
 
 :root[data-theme="dark"] .cf-onboard-cat-bubble-active,
 .dark .cf-onboard-cat-bubble-active {
+  border-color: #f7f7f8;
   background-color: #1b1b22;
   color: #f7f7f8;
   box-shadow:
-    0 0 0 2.5px #f7f7f8,
+    0 0 0 1.5px #f7f7f8,
     inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
     0 14px 28px -10px rgba(0, 0, 0, 0.65);
 }

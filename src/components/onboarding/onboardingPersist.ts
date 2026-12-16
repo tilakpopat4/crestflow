@@ -10,6 +10,8 @@ interface PersistOnboardingParams {
   displayName: string;
   resolvedTitle: string;
   cleanUpi: string;
+  paymentApps?: string[];
+  paypalHandle?: string;
   clientName: string;
   clientEmail: string;
   clientRate: string;
@@ -24,6 +26,8 @@ export async function persistOnboardingSetup({
   displayName,
   resolvedTitle,
   cleanUpi,
+  paymentApps,
+  paypalHandle,
   clientName,
   clientEmail,
   clientRate,
@@ -37,6 +41,8 @@ export async function persistOnboardingSetup({
       servicesDescription: profile?.servicesDescription || `${resolvedTitle} Services`,
       phone: profile?.phone || '',
       upiId: cleanUpi,
+      ...(paymentApps && paymentApps.length > 0 ? { paymentApps } : {}),
+      ...(paypalHandle?.trim() ? { paypalHandle: paypalHandle.trim() } : {}),
       email: user.email || '',
       updatedAt: Date.now(),
     },

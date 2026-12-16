@@ -1,15 +1,11 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Bell, Check } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { Client, Invoice, WorkItem } from '../../types';
-import { getPaymentStatusInfo, calculateClientFinancials } from '../../lib/paymentUtils';
 import { useAccess } from '../../hooks/useAccess';
-import {
-  buildTrialEndingCycleKey,
-  formatTrialExpiryLabel,
-  isTrialEndingWithinOneDay,
-} from '../../lib/trialReminder';
+import { useNotificationBell } from '../../hooks/useNotificationBell';
+import { formatTrialExpiryLabel } from '../../lib/trialReminder';
 import TrialEndingNotificationItem from './TrialEndingNotificationItem';
 import PaymentNotificationItem from './PaymentNotificationItem';
 
@@ -23,30 +19,6 @@ export interface NotificationBellPopoverProps {
   align?: 'left' | 'right';
 }
 
-interface ActivePaymentNotification {
-  client: Client;
-  cycleKey: string;
-  statusInfo: ReturnType<typeof getPaymentStatusInfo>;
-  financials: ReturnType<typeof calculateClientFinancials>;
-}
-
-function readStoredSet(key: string): Set<string> {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? new Set(JSON.parse(raw)) : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
-function writeStoredSet(key: string, value: Set<string>): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(Array.from(value)));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
 /**
  * Minimal Linear/Stripe-inspired notification inbox popover anchored to the
  * top-right bell control with smooth micro-scale open/close and row dismiss motion.
@@ -56,21 +28,29 @@ export default function NotificationBellPopover({
 }: NotificationBellPopoverProps) {
   const access = useAccess();
   const reducedMotion = Boolean(useReducedMotion());
-  const uid = user?.uid || 'guest';
-  const dismissedStorageKey = `crestflow_dismissed_notifs_${uid}`;
-  const seenStorageKey = `crestflow_seen_notifs_${uid}`;
-
-  const [isOpen, setIsOpen] = useState(false);
-  const [dismissedKeys, setDismissedKeys] = useState<Set<string>>(() => readStoredSet(dismissedStorageKey));
-  const [seenKeys, setSeenKeys] = useState<Set<string>>(() => readStoredSet(seenStorageKey));
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [mobileTop, setMobileTop] = useState<number>(64);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    setDismissedKeys(readStoredSet(dismissedStorageKey));
-    setSeenKeys(readStoredSet(seenStorageKey));
-  }, [dismissedStorageKey, seenStorageKey]);
+  const {
+    isOpen,
+    setIsOpen,
+    activeNotifications,
+    trialEndingCycleKey,
+    totalNotificationCount,
+    hasUnread,
+    copiedKey,
+    handleToggle,
+    handleDismiss,
+    handleClearAll,
+    handleCopyEmail,
+  } = useNotificationBell({
+    user,
+    clients,
+    invoices,
+    workItems,
+    accessState: access.state,
+    validUntil: access.validUntil,
+  });
 
   useEffect(() => {
     if (isOpen && containerRef.current) {
@@ -94,79 +74,7 @@ export default function NotificationBellPopover({
       document.removeEventListener('touchstart', handlePointerDown);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
-
-  const activeNotifications: ActivePaymentNotification[] = useMemo(() => {
-    const list: ActivePaymentNotification[] = [];
-    clients.forEach((client) => {
-      if (client.isClosed) return;
-      const statusInfo = getPaymentStatusInfo(client, invoices, workItems);
-      const isDueOrOverdue =
-        statusInfo.code === 'DUE_TODAY' ||
-        statusInfo.code === 'OVERDUE' ||
-        statusInfo.code === 'OVERDUE_2_DAYS' ||
-        statusInfo.daysRemaining <= 0 ||
-        statusInfo.isNotificationRequired;
-      if (!isDueOrOverdue) return;
-
-      const cycleKey = `due_${client.id}_${statusInfo.nextDueDate}`;
-      if (dismissedKeys.has(cycleKey)) return;
-
-      list.push({
-        client,
-        cycleKey,
-        statusInfo,
-        financials: calculateClientFinancials(client.id, invoices, workItems),
-      });
-    });
-    return list;
-  }, [clients, invoices, workItems, dismissedKeys]);
-
-  const trialEndingCycleKey = useMemo(() => {
-    if (!isTrialEndingWithinOneDay(access.state, access.validUntil)) return null;
-    const key = buildTrialEndingCycleKey(user?.uid, access.validUntil);
-    return dismissedKeys.has(key) ? null : key;
-  }, [access.state, access.validUntil, user?.uid, dismissedKeys]);
-
-  const totalNotificationCount = activeNotifications.length + (trialEndingCycleKey ? 1 : 0);
-
-  const hasUnread = useMemo(() => {
-    const trialUnread = Boolean(trialEndingCycleKey && !seenKeys.has(trialEndingCycleKey));
-    return trialUnread || activeNotifications.some((n) => !seenKeys.has(n.cycleKey));
-  }, [activeNotifications, seenKeys, trialEndingCycleKey]);
-
-  const handleToggle = () => {
-    const nextState = !isOpen;
-    setIsOpen(nextState);
-    if (nextState && totalNotificationCount > 0) {
-      const updatedSeen = new Set(seenKeys);
-      if (trialEndingCycleKey) updatedSeen.add(trialEndingCycleKey);
-      activeNotifications.forEach((n) => updatedSeen.add(n.cycleKey));
-      setSeenKeys(updatedSeen);
-      writeStoredSet(seenStorageKey, updatedSeen);
-    }
-  };
-
-  const handleDismiss = (cycleKey: string) => {
-    const updated = new Set(dismissedKeys);
-    updated.add(cycleKey);
-    setDismissedKeys(updated);
-    writeStoredSet(dismissedStorageKey, updated);
-  };
-
-  const handleClearAll = () => {
-    const updated = new Set(dismissedKeys);
-    if (trialEndingCycleKey) updated.add(trialEndingCycleKey);
-    activeNotifications.forEach((n) => updated.add(n.cycleKey));
-    setDismissedKeys(updated);
-    writeStoredSet(dismissedStorageKey, updated);
-  };
-
-  const handleCopyEmail = (cycleKey: string, subject: string, body: string) => {
-    navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`);
-    setCopiedKey(cycleKey);
-    setTimeout(() => setCopiedKey(null), 2000);
-  };
+  }, [setIsOpen]);
 
   return (
     <div className="relative shrink-0" ref={containerRef}>

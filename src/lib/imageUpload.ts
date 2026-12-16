@@ -10,12 +10,12 @@ export interface ProcessedImageResult {
 
 /**
  * Reads an image File from device, crops it to a center square,
- * and compresses it to a lightweight JPEG data URL.
+ * and encodes it in lossless WebP (falling back to PNG) for minimum size with maximum detail.
  */
 export async function processProfileImage(
   file: File,
-  targetSize: number = 160,
-  quality: number = 0.82
+  targetSize: number = 320,
+  quality: number = 1.0
 ): Promise<ProcessedImageResult> {
   if (!file.type.startsWith('image/')) {
     throw new Error('Please select a valid image file (PNG, JPG, or WEBP).');
@@ -50,9 +50,16 @@ export async function processProfileImage(
           const sx = (w - minDim) / 2;
           const sy = (h - minDim) / 2;
 
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, targetSize, targetSize);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          const webpUrl = canvas.toDataURL('image/webp', quality);
+          const pngUrl = canvas.toDataURL('image/png');
+          const dataUrl =
+            webpUrl.startsWith('data:image/webp') && webpUrl.length <= pngUrl.length
+              ? webpUrl
+              : pngUrl;
           resolve({
             dataUrl,
             sizeBytes: Math.round((dataUrl.length * 3) / 4),

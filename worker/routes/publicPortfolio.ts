@@ -151,14 +151,15 @@ export async function handleGetPublicPortfolio(
   let acceptingRequests = true;
   let expiryGraceActive = false;
   const effective = resolveEffectiveStatus(ent);
-  if (effective === 'trialing' || effective === 'none' || ent?.plan === 'pro_trial' || ent?.billingCycle === 'trial') {
-    return jsonResponse({ error: 'Portfolio not found' }, 404, request, env);
-  }
-  if (effective === 'suspended') acceptingRequests = false;
-  else if (effective === 'expired' && ent?.validUntil) {
-    const expiredMs = Date.now() - new Date(ent.validUntil).getTime();
-    if (expiredMs > INACTIVE_REQUEST_PAUSE_DAYS * 86400 * 1000) acceptingRequests = false;
-    else expiryGraceActive = true;
+  if (
+    effective === 'trialing' ||
+    effective === 'none' ||
+    effective === 'expired' ||
+    effective === 'suspended' ||
+    ent?.plan === 'pro_trial' ||
+    ent?.billingCycle === 'trial'
+  ) {
+    return jsonResponse({ error: '404 Error — Portfolio unavailable or plan expired' }, 404, request, env);
   }
 
   await schedulePortfolioStatIncrement(ctx, creds, token, profile.userId, 'views', databaseId);

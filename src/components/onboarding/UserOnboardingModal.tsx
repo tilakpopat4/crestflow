@@ -78,6 +78,10 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
   const [clientEmail, setClientEmail] = useState('');
   const [clientRate, setClientRate] = useState('2500');
   const [upiId, setUpiId] = useState(profile?.upiId || '');
+  const [paymentApps, setPaymentApps] = useState<string[]>(() =>
+    profile?.paymentApps?.length ? profile.paymentApps : ['upi'],
+  );
+  const [paypalHandle, setPaypalHandle] = useState(profile?.paypalHandle || '');
   const [stepDirection, setStepDirection] = useState<1 | -1>(1);
 
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -134,6 +138,12 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
     setError(null);
   };
 
+  const handleTogglePaymentApp = (appId: string) => {
+    setPaymentApps((prev) =>
+      prev.includes(appId) ? (prev.length > 1 ? prev.filter((id) => id !== appId) : prev) : [...prev, appId],
+    );
+  };
+
   const handleFinish = async (targetRoute: AppRoute) => {
     if (!isStepOneValid) {
       setError('Please pick a category and enter your name.');
@@ -151,7 +161,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
     try {
       if (!previewMode) {
         await persistOnboardingSetup({
-          user, profile, displayName, resolvedTitle, cleanUpi, clientName, clientEmail, clientRate,
+          user, profile, displayName, resolvedTitle, cleanUpi, paymentApps, paypalHandle, clientName, clientEmail, clientRate,
         });
       }
       onStepAdvance?.(3);
@@ -210,6 +220,10 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
           setClientRate={setClientRate}
           upiId={upiId}
           setUpiId={setUpiId}
+          paymentApps={paymentApps}
+          onTogglePaymentApp={handleTogglePaymentApp}
+          paypalHandle={paypalHandle}
+          setPaypalHandle={setPaypalHandle}
         />
 
         {error && (

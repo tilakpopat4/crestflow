@@ -195,6 +195,8 @@ export interface UserProfile {
   email?: string;
   phone: string;
   upiId: string;
+  paymentApps?: string[];
+  paypalHandle?: string;
   professionalTitle: string;
   servicesDescription: string;
   defaultRate?: number;

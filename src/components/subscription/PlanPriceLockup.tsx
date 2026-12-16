@@ -60,8 +60,8 @@ export const PlanPriceLockup: React.FC<PlanPriceLockupProps> = ({
 
   const priceSizeClass =
     size === 'modal'
-      ? 'lt-font-other text-[3.25rem] leading-none tracking-tight'
-      : 'lt-font-other text-[2.75rem] leading-none tracking-tight';
+      ? 'lt-font-other font-bold text-[3.25rem] leading-none tracking-tight'
+      : 'lt-font-other font-bold text-[2.75rem] leading-none tracking-tight';
 
   return (
     <div className="flex flex-wrap items-baseline gap-2.5 tabular-figures">

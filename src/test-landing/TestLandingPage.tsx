@@ -8,7 +8,6 @@ import { MarkerHighlight } from '../components/ui/marker-highlight';
 import { BentoBubbles } from './BentoBubbles';
 import { FallingLetter } from './FallingLetter';
 import { IntroLoader, shouldShowIntro } from './IntroLoader';
-import { PortfolioShowcaseSection } from './PortfolioShowcaseSection';
 import { PricingSection, type PricingZoomPayload } from './PricingSection';
 import { PricingZoomModal } from './PricingZoomModal';
 import { StickyFooter, type FooterPublicRoute } from './StickyFooter';
@@ -71,13 +70,6 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
     if (smootherRef.current) { smootherRef.current.scrollTo(0, true); return; }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-  }, []);
-
-  const handleScrollToPricing = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    if (smootherRef.current) { smootherRef.current.scrollTo('#pricing', true, 'bottom bottom'); return; }
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('pricing')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'end' });
   }, []);
 
   useLayoutEffect(() => {
@@ -238,8 +230,6 @@ export const TestLandingPage: React.FC<TestLandingPageProps> = ({
           </div>
         </main>
       </div>
-
-      <PortfolioShowcaseSection onScrollToPricing={handleScrollToPricing} />
 
       {/* Section 2: Compact TrueFocus "For Creators By Creators" band tucked right under the floor line */}
       <section
