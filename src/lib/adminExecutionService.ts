@@ -362,15 +362,20 @@ export async function executeAdminEntitlementGrant(
   userId: string,
   targetLabel: string,
   grantLifetime: boolean,
+  grantMode?: 'monthly' | 'lifetime' | 'trial',
 ): Promise<void> {
   const actor = requireSignedInAdmin();
   const cleanUid = userId.trim();
   if (!cleanUid || !VALID_ID_REGEX.test(cleanUid) || cleanUid.length > 128) {
     throw new Error('Invalid user UID format.');
   }
-  const validUntilMs = grantLifetime
-    ? Date.parse('2099-12-31T23:59:59.000Z')
-    : Date.now() + 30 * 24 * 60 * 60 * 1000;
+  const mode = grantMode || (grantLifetime ? 'lifetime' : 'monthly');
+  const validUntilMs =
+    mode === 'lifetime'
+      ? Date.parse('2099-12-31T23:59:59.000Z')
+      : mode === 'trial'
+        ? Date.now() + 7 * 24 * 60 * 60 * 1000
+        : Date.now() + 30 * 24 * 60 * 60 * 1000;
   const auditId = createSafeDocId('audit');
   const path = `entitlements/${cleanUid}`;
 
@@ -378,10 +383,11 @@ export async function executeAdminEntitlementGrant(
     const batch = writeBatch(db);
     batch.set(doc(db, 'entitlements', cleanUid), {
       userId: cleanUid,
-      status: 'active',
-      plan: grantLifetime ? 'lifetime' : 'pro_monthly',
-      billingCycle: grantLifetime ? 'lifetime' : 'monthly',
+      status: mode === 'trial' ? 'trialing' : 'active',
+      plan: mode === 'lifetime' ? 'lifetime' : mode === 'trial' ? 'pro_trial' : 'pro_monthly',
+      billingCycle: mode === 'lifetime' ? 'lifetime' : mode === 'trial' ? 'trial' : 'monthly',
       validUntil: Timestamp.fromMillis(validUntilMs),
+      ...(mode === 'trial' ? { trialStartedAt: serverTimestamp() } : {}),
       trialUsed: true,
       duePayment: false,
       updatedAt: serverTimestamp(),
@@ -390,9 +396,12 @@ export async function executeAdminEntitlementGrant(
       id: auditId,
       action: 'subscription_grant',
       target: clampString(targetLabel || cleanUid, ADMIN_FIELD_LIMITS.targetMax),
-      details: grantLifetime
-        ? `Granted Lifetime Pro entitlement to ${cleanUid}`
-        : `Granted 30-day Pro entitlement to ${cleanUid}`,
+      details:
+        mode === 'lifetime'
+          ? `Granted Lifetime Pro entitlement to ${cleanUid}`
+          : mode === 'trial'
+            ? `Granted 7-day trial entitlement to ${cleanUid}`
+            : `Granted 30-day Pro entitlement to ${cleanUid}`,
       actorUid: actor.uid,
       actorEmail: actor.email,
       status: 'success',

@@ -129,8 +129,10 @@ async function activateTrialDirectInFirestore(
 export async function postActivateTrial(
   user: User,
 ): Promise<{ ok: true; snapshot: EntitlementSnapshot } | { ok: false; error: string }> {
+  const isFreshTestUser =
+    typeof window !== 'undefined' && window.sessionStorage.getItem('cf_always_fresh_user') === '1';
   const signals = await getDeviceTrialSignals();
-  if (await hasLocalDeviceTrialClaimed()) {
+  if (!isFreshTestUser && (await hasLocalDeviceTrialClaimed())) {
     return {
       ok: false,
       error: 'A 7-day free trial has already been claimed on this device. Please choose a paid plan.',

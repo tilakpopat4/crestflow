@@ -12,6 +12,7 @@ export interface ProfileRowData {
   subscription_plan?: string;
   current_period_end?: string;
   created_at: string;
+  always_fresh_user?: boolean;
   invoicesCount?: number;
   totalBilled?: number;
   clientsCount?: number;
@@ -23,8 +24,9 @@ interface UserSubscriptionRowProps {
   profile: ProfileRowData;
   isBlocked: boolean;
   isProcessing: boolean;
-  onGrantDays: (userId: string, name: string, grantLifetime?: boolean) => void;
+  onGrantDays: (userId: string, name: string, grantLifetime?: boolean, grantTrial?: boolean) => void;
   onRevoke: (userId: string, name: string) => void;
+  onToggleFreshUser: (userId: string, name: string, enabled: boolean) => void;
   onToggleBlock: (userId: string, currentlyBlocked: boolean) => void;
   onViewHistory: (profile: ProfileRowData) => void;
 }
@@ -39,6 +41,7 @@ export default function UserSubscriptionRow({
   isProcessing,
   onGrantDays,
   onRevoke,
+  onToggleFreshUser,
   onToggleBlock,
   onViewHistory,
 }: UserSubscriptionRowProps) {
@@ -118,6 +121,29 @@ export default function UserSubscriptionRow({
           >
             <FileText className="w-3.5 h-3.5 text-text-secondary" />
             <span>History</span>
+          </button>
+
+          <button
+            onClick={() => onToggleFreshUser(profile.id, profile.name, !profile.always_fresh_user)}
+            disabled={isProcessing}
+            className={`font-semibold text-xs px-2.5 py-1.5 rounded-lg transition-colors duration-120 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg inline-flex items-center gap-1 border cursor-pointer ${
+              profile.always_fresh_user
+                ? 'bg-[#FFC145]/15 border-[#FFC145] text-[#FFC145]'
+                : 'bg-bg-surface-raised hover:bg-border-default text-text-secondary hover:text-text-primary border-border-default'
+            }`}
+            title="Always treat this user as a fresh user for repeatable onboarding testing"
+          >
+            <span>{profile.always_fresh_user ? 'Fresh: ON' : 'Make Fresh'}</span>
+          </button>
+
+          <button
+            onClick={() => onGrantDays(profile.id, profile.name, false, true)}
+            disabled={isProcessing}
+            className="bg-bg-surface-raised hover:bg-border-default text-text-primary border border-border-default font-semibold text-xs px-2.5 py-1.5 rounded-lg transition-colors duration-120 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg inline-flex items-center gap-1 cursor-pointer"
+            title="Temporarily grant a 7-day trial (repeatable)"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>+7d Trial</span>
           </button>
 
           <button

@@ -34,14 +34,52 @@ export async function handleActivateTrial(request: Request, env: Env): Promise<R
   }
 
   const existing = await getEntitlementFromFirestore(creds, verifiedUser.uid);
+  const profileDoc = await getFirestoreDoc(creds, `profiles/${verifiedUser.uid}`).catch(() => null);
+  const isAlwaysFreshUser = profileDoc?.alwaysFreshUser === true;
 
-  if (existing && isEntitledRecord(existing)) {
+  if (existing && isEntitledRecord(existing) && !isAlwaysFreshUser) {
     return jsonResponse(
       {
         error: 'You already have an active trial or plan.',
         status: existing.status,
       },
       409,
+      request,
+      env
+    );
+  }
+
+  if (isAlwaysFreshUser) {
+    const now = Date.now();
+    const startIso = new Date(now).toISOString();
+    const validUntil = new Date(now + 7 * 24 * 60 * 60 * 1000).toISOString();
+    await writeEntitlement(creds, verifiedUser.uid, {
+      userId: verifiedUser.uid,
+      userEmail: verifiedUser.email,
+      userName: verifiedUser.name,
+      status: 'trialing',
+      plan: 'pro_trial',
+      billingCycle: 'trial',
+      validUntil,
+      trialStartedAt: startIso,
+      graceUntil: null,
+      cancelAtPeriodEnd: false,
+      duePayment: false,
+      trialUsed: true,
+      updatedAt: startIso,
+    });
+    return jsonResponse(
+      {
+        success: true,
+        status: 'trialing',
+        plan: 'pro_trial',
+        trialUsed: true,
+        trialStartedAt: startIso,
+        validUntil,
+        serverNow: startIso,
+        daysLeft: 7,
+      },
+      200,
       request,
       env
     );

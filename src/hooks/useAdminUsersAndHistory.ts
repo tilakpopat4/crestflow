@@ -16,6 +16,7 @@ export interface AdminUserUnified {
   created_at: string;
   updated_at?: string;
   photo_url?: string;
+  always_fresh_user?: boolean;
   last_payment_id?: string;
   last_payment_amount?: number;
   last_payment_method?: string;
@@ -115,6 +116,7 @@ export function useAdminUsersAndHistory(isAdmin: boolean) {
         u.upi_id = data.upiId || u.upi_id;
         u.professional_title = data.professionalTitle || u.professional_title;
         u.photo_url = data.photoURL || u.photo_url;
+        if (data.alwaysFreshUser !== undefined) u.always_fresh_user = Boolean(data.alwaysFreshUser);
         u.subscription_status = data.subscriptionStatus || u.subscription_status || 'inactive';
         u.subscription_plan = data.subscriptionPlan || u.subscription_plan || 'free';
         if (data.currentPeriodEnd) {
@@ -230,7 +232,7 @@ export function useAdminUsersAndHistory(isAdmin: boolean) {
         email: u.email || '', phone: u.phone || '', upi_id: u.upi_id || '', professional_title: u.professional_title || '',
         subscription_status: u.subscription_status || 'inactive', subscription_plan: u.subscription_plan || 'free',
         current_period_end: u.current_period_end, created_at: u.created_at || new Date().toISOString(),
-        updated_at: u.updated_at, photo_url: u.photo_url, last_payment_id: u.last_payment_id,
+        updated_at: u.updated_at, photo_url: u.photo_url, always_fresh_user: Boolean(u.always_fresh_user), last_payment_id: u.last_payment_id,
         last_payment_amount: u.last_payment_amount, last_payment_method: u.last_payment_method,
         last_payment_vpa: u.last_payment_vpa, last_payment_at: u.last_payment_at, billing_cycle: u.billing_cycle,
         razorpay_subscription_id: u.razorpay_subscription_id, trial_ends_at: u.trial_ends_at, has_had_trial: u.has_had_trial,

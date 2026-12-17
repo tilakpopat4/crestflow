@@ -83,30 +83,37 @@ export async function handleAdminGrantSubscription(request: Request, env: Env): 
 
     const currentEnd = existing?.validUntil ? new Date(existing.validUntil).getTime() : 0;
     const base = currentEnd > now ? currentEnd : now;
-    const newEndMs = base + Number(days) * 86400 * 1000;
+    const isTrialRequest = String(plan || '').trim().toLowerCase() === 'trial';
+    const grantDays = isTrialRequest ? Number(days) || 7 : Number(days);
+    const newEndMs = base + grantDays * 86400 * 1000;
     const validUntil = new Date(newEndMs).toISOString();
+
+    const nextStatus = isTrialRequest ? 'trialing' : 'active';
+    const nextPlan = isTrialRequest ? 'pro_trial' : 'pro_monthly';
+    const nextCycle = isTrialRequest ? 'trial' : 'monthly';
 
     await writeEntitlement(creds, userId, {
       userId,
-      status: 'active',
-      plan: 'pro_monthly',
-      billingCycle: 'monthly',
+      status: nextStatus,
+      plan: nextPlan,
+      billingCycle: nextCycle,
       validUntil,
+      ...(isTrialRequest ? { trialStartedAt: new Date(now).toISOString() } : {}),
       graceUntil: null,
       cancelAtPeriodEnd: false,
       duePayment: false,
-      trialUsed: Boolean(existing?.trialUsed),
+      trialUsed: isTrialRequest ? true : Boolean(existing?.trialUsed),
       updatedAt: new Date(now).toISOString(),
     });
 
     await updateProfileMirror(creds, userId, {
-      subscriptionStatus: 'active',
-      subscriptionPlan: 'pro_monthly',
+      subscriptionStatus: nextStatus,
+      subscriptionPlan: nextPlan,
       currentPeriodEnd: newEndMs,
       updatedAt: now,
     });
 
-    return jsonResponse({ success: true, userId, status: 'active', validUntil }, 200, request, env);
+    return jsonResponse({ success: true, userId, status: nextStatus, plan: nextPlan, validUntil }, 200, request, env);
   } catch (err: any) {
     return jsonResponse({ error: err.message || 'Failed to grant entitlement' }, 403, request, env);
   }
@@ -144,5 +151,43 @@ export async function handleAdminRevokeSubscription(request: Request, env: Env):
     return jsonResponse({ success: true, userId, status: nextStatus }, 200, request, env);
   } catch (err: any) {
     return jsonResponse({ error: err.message || 'Failed to revoke entitlement' }, 403, request, env);
+  }
+}
+
+export async function handleAdminSetFreshUser(request: Request, env: Env): Promise<Response> {
+  try {
+    const { creds } = await verifyAdminCaller(request, env);
+    const body = (await request.json().catch(() => ({}))) as any;
+    const { userId, enabled = true } = body;
+    if (!userId) return jsonResponse({ error: 'Missing userId parameter' }, 400, request, env);
+
+    const now = Date.now();
+    const isEnabled = Boolean(enabled);
+
+    if (isEnabled) {
+      await writeEntitlement(creds, userId, {
+        userId,
+        status: 'none',
+        plan: 'none',
+        billingCycle: null,
+        validUntil: null,
+        trialStartedAt: null,
+        graceUntil: null,
+        cancelAtPeriodEnd: false,
+        duePayment: false,
+        trialUsed: false,
+        updatedAt: new Date(now).toISOString(),
+      });
+    }
+
+    await updateProfileMirror(creds, userId, {
+      alwaysFreshUser: isEnabled,
+      ...(isEnabled ? { subscriptionStatus: 'none', subscriptionPlan: 'none' } : {}),
+      updatedAt: now,
+    });
+
+    return jsonResponse({ success: true, userId, alwaysFreshUser: isEnabled }, 200, request, env);
+  } catch (err: any) {
+    return jsonResponse({ error: err.message || 'Failed to update fresh user mode' }, 403, request, env);
   }
 }

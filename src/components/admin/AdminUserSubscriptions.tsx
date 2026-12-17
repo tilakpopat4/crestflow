@@ -58,7 +58,12 @@ export default function AdminUserSubscriptions({
 
   const isUserBlocked = (userId: string) => blockedList.some((u) => u.id === userId);
 
-  const handleGrantDays = async (userId: string, userName: string, grantLifetime: boolean = false) => {
+  const handleGrantDays = async (
+    userId: string,
+    userName: string,
+    grantLifetime: boolean = false,
+    grantTrial: boolean = false,
+  ) => {
     setActionLoading(userId);
     setActionNotice(null);
     try {
@@ -70,7 +75,11 @@ export default function AdminUserSubscriptions({
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify(
-            grantLifetime ? { userId, lifetime: true, plan: 'lifetime' } : { userId, days: 30 },
+            grantLifetime
+              ? { userId, lifetime: true, plan: 'lifetime' }
+              : grantTrial
+                ? { userId, days: 7, plan: 'trial' }
+                : { userId, days: 30 },
           ),
         });
         const data = await safeReadJson<{ error?: string; plan?: string }>(res);
@@ -79,13 +88,20 @@ export default function AdminUserSubscriptions({
         // Fallback to direct Firestore entitlement write
       }
       if (!apiSucceeded) {
-        await executeAdminEntitlementGrant(userId, userName || userId, grantLifetime);
+        await executeAdminEntitlementGrant(
+          userId,
+          userName || userId,
+          grantLifetime,
+          grantLifetime ? 'lifetime' : grantTrial ? 'trial' : 'monthly',
+        );
       }
       setActionNotice({
         tone: 'success',
         text: grantLifetime
           ? `Granted Lifetime Pro access to ${userName || userId}.`
-          : `Granted 30 days of Pro access to ${userName || userId}.`,
+          : grantTrial
+            ? `Granted 7-day trial to ${userName || userId}.`
+            : `Granted 30 days of Pro access to ${userName || userId}.`,
       });
       onRefresh();
     } catch (err: any) {
@@ -120,6 +136,33 @@ export default function AdminUserSubscriptions({
       onRefresh();
     } catch (err: any) {
       setActionNotice({ tone: 'error', text: `Error revoking access: ${err?.message || err}` });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleToggleFreshUser = async (userId: string, userName: string, enabled: boolean) => {
+    setActionLoading(userId);
+    setActionNotice(null);
+    try {
+      if (!auth.currentUser) throw new Error('You must be signed in as admin');
+      const token = await auth.currentUser.getIdToken();
+      const res = await fetch('/api/admin/set-fresh-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ userId, enabled }),
+      });
+      const data = await safeReadJson<{ error?: string }>(res);
+      if (!res.ok) throw new Error(data?.error || 'Failed to update Always-Fresh test mode');
+      setActionNotice({
+        tone: 'success',
+        text: enabled
+          ? `Enabled Always-Fresh test mode for ${userName || userId}. Every reload/login will restart onboarding.`
+          : `Disabled Always-Fresh test mode for ${userName || userId}.`,
+      });
+      onRefresh();
+    } catch (err: any) {
+      setActionNotice({ tone: 'error', text: `Error updating fresh user mode: ${err?.message || err}` });
     } finally {
       setActionLoading(null);
     }
@@ -249,6 +292,7 @@ export default function AdminUserSubscriptions({
                     isProcessing={actionLoading === p.id}
                     onGrantDays={handleGrantDays}
                     onRevoke={handleRevoke}
+                    onToggleFreshUser={handleToggleFreshUser}
                     onToggleBlock={handleToggleBlock}
                     onViewHistory={(row) => {
                       const full = users.find((u) => u.id === row.id) || null;

@@ -91,8 +91,19 @@ function AppWorkspace({
   const cleanDevPath = rawPathname.replace(/\/+$/, '').toLowerCase();
   const isLocalDevHost = import.meta.env.DEV && typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i.test(window.location.hostname);
 
+  const isAlwaysFreshUser = Boolean(profile?.alwaysFreshUser);
+
   useEffect(() => { updatePageMeta(currentRoute); }, [currentRoute]);
   useLayoutEffect(() => { scheduleScrollReset(); }, [currentRoute, currentPath, isSpecialMode, user?.uid]);
+  useEffect(() => {
+    if (!user?.uid || typeof window === 'undefined') return;
+    if (isAlwaysFreshUser) {
+      window.localStorage.removeItem(`crestflow_onboarded_${user.uid}`);
+      window.sessionStorage.setItem('cf_always_fresh_user', '1');
+    } else {
+      window.sessionStorage.removeItem('cf_always_fresh_user');
+    }
+  }, [user?.uid, isAlwaysFreshUser]);
 
   const { redirectPortfolioToPricing } = useWorkspaceRedirects({
     authLoading, user, rawPathname, currentRoute, isSpecialMode,
@@ -165,9 +176,12 @@ function AppWorkspace({
   }
 
   const isSupportingRoute = isPublicSupportingRoute(currentRoute);
-  const hasCompletedProfile = Boolean(
-    isOnboardingCompleted || localStorage.getItem(`crestflow_onboarded_${user.uid}`) || (profile?.upiId && profile?.name),
-  );
+
+  const hasCompletedProfile = isAlwaysFreshUser
+    ? isOnboardingCompleted
+    : Boolean(
+        isOnboardingCompleted || localStorage.getItem(`crestflow_onboarded_${user.uid}`) || (profile?.upiId && profile?.name),
+      );
 
   const authView = resolveAuthenticatedView({
     isBlocked,
@@ -202,7 +216,9 @@ function AppWorkspace({
           isTestPreview={isTestingOnboarding} onRestartPreview={startOnboardingTest} onExitPreview={() => setIsTestingOnboarding(false)}
           onSaveProfile={handleSaveProfile} onLogout={handleLogout} onNavigate={(r) => navigate(r)}
           onComplete={(nextRoute) => {
-            localStorage.setItem(`crestflow_onboarded_${user.uid}`, 'true');
+            if (!isAlwaysFreshUser) {
+              localStorage.setItem(`crestflow_onboarded_${user.uid}`, 'true');
+            }
             setIsOnboardingCompleted(true);
             setIsTestingOnboarding(false);
             access.clearJustStartedTrial();
