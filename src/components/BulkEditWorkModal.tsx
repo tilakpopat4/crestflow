@@ -42,7 +42,11 @@ export default function BulkEditWorkModal({
   const [descriptionText, setDescriptionText] = useState('');
 
   const [updateClient, setUpdateClient] = useState(false);
-  const [selectedClientId, setSelectedClientId] = useState('');
+  const [selectedClientId, setSelectedClientId] = useState(() =>
+    selectedItems.length > 0 && selectedItems.every((i) => i.clientId === selectedItems[0].clientId)
+      ? selectedItems[0].clientId
+      : ''
+  );
   const [selectedSubClientId, setSelectedSubClientId] = useState('');
 
   const [updateVideoUrl, setUpdateVideoUrl] = useState(false);
@@ -500,22 +504,31 @@ export default function BulkEditWorkModal({
                     />
                   </div>
 
-                  {selectedClientObj?.subClients && selectedClientObj.subClients.length > 0 && (
+                  {selectedClientObj && (
                     <div>
                       <label className="block text-xs font-medium text-text-secondary mb-1 flex items-center gap-1">
                         <Users size={11} /> Assign Sub-Client (Optional)
                       </label>
-                      <SelectDropdown
-                        value={selectedSubClientId}
-                        placeholder={`Direct Parent (${selectedClientObj.name})`}
-                        ariaLabel="Assign Sub-Client"
-                        className="py-2"
-                        onChange={setSelectedSubClientId}
-                        options={selectedClientObj.subClients.map((sc) => ({
-                          value: sc.id,
-                          label: `${sc.name}${sc.code ? ` (${sc.code})` : ''}`,
-                        }))}
-                      />
+                      {selectedClientObj.subClients && selectedClientObj.subClients.length > 0 ? (
+                        <SelectDropdown
+                          value={selectedSubClientId}
+                          showPlaceholderOption={false}
+                          ariaLabel="Assign Sub-Client"
+                          className="py-2"
+                          onChange={setSelectedSubClientId}
+                          options={[
+                            { value: '', label: `Direct Parent (${selectedClientObj.name})` },
+                            ...selectedClientObj.subClients.map((sc) => ({
+                              value: sc.id,
+                              label: `${sc.name}${sc.code ? ` (${sc.code})` : ''}`,
+                            })),
+                          ]}
+                        />
+                      ) : (
+                        <div className="px-3 py-2 rounded-lg border border-border-default bg-bg-surface text-xs text-text-secondary">
+                          No sub-clients added for {selectedClientObj.name}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

@@ -73,7 +73,7 @@ export const SelectDropdown: React.FC<SelectDropdownProps> = ({
           align="start"
           sideOffset={6}
           style={{ width: 'var(--radix-popover-trigger-width)' }}
-          className="z-50 outline-none"
+          className="z-[70] outline-none"
         >
           <motion.div
             initial={reduced ? false : { opacity: 0, y: -4, scale: 0.98 }}
