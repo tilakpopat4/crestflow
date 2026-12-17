@@ -180,7 +180,9 @@ describe('Security Hardening Verification Suite', () => {
 
   it('3. CSP Report-Only env switch toggles header name without altering policy', async () => {
     const resEnforced = await worker.fetch(new Request('https://crestflow.space/'), testEnv);
-    assert.ok(resEnforced.headers.get('Content-Security-Policy'));
+    const cspHeader = resEnforced.headers.get('Content-Security-Policy') || '';
+    assert.ok(cspHeader);
+    assert.ok(cspHeader.includes('https://accounts.google.com/gsi/client'));
     assert.equal(resEnforced.headers.get('Content-Security-Policy-Report-Only'), null);
     assert.equal(resEnforced.headers.get('X-Frame-Options'), 'DENY');
 

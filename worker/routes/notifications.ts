@@ -157,7 +157,8 @@ export async function handleNotifyContact(request: Request, env: Env): Promise<R
   const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
   const targetRecipient = 'support.crestflow@gmail.com';
   const now = Date.now();
-  const idempotencyKey = `contact_${senderEmail.trim().toLowerCase()}_${now}`;
+  const reqNonce = crypto.randomUUID().slice(0, 8);
+  const idempotencyKey = `contact_${senderEmail.trim().toLowerCase()}_${now}_${reqNonce}`;
 
   // 1. Forward inquiry to support team
   const { jobId, duplicate } = await enqueueEmailJob(creds, {
@@ -201,7 +202,7 @@ export async function handleNotifyContact(request: Request, env: Env): Promise<R
   const allowIpReply = (await checkRateLimit(`contact_reply_ip_${clientIp}`, 5, 3600000, env)) === 'allowed';
 
   if (allowEmailReply && allowIpReply) {
-    const autoReplyKey = `contact_reply_${normalizedEmail}_${now}`;
+    const autoReplyKey = `contact_reply_${normalizedEmail}_${now}_${reqNonce}`;
     const autoReplyTemplateData = {
       senderName: senderName.trim(),
       subject: subject.trim(),

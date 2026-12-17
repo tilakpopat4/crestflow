@@ -137,6 +137,6 @@ export async function handleNotifyTestEmail(request: Request, env: Env): Promise
     id: res.id,
     error: res.error,
     recipient: targetEmail,
-    provider: 'EmailJS',
+    provider: 'Direct Gmail',
   });
 }

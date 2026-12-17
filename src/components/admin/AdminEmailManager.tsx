@@ -7,6 +7,7 @@ import AdminCampaignPlannerModal from './AdminCampaignPlannerModal';
 import AdminAutomatedTriggersTable from './AdminAutomatedTriggersTable';
 import { AdminUserUnified } from '../../hooks/useAdminUsersAndHistory';
 import { safeReadJson } from '../../lib/safeJson';
+import { requestGisAuthCode } from '../../lib/driveGis';
 
 interface AdminEmailManagerProps {
   users?: AdminUserUnified[];
@@ -25,21 +26,35 @@ export default function AdminEmailManager({ users = [] }: AdminEmailManagerProps
 
   // Direct Gmail Connection State
   const [isGmailConnected, setIsGmailConnected] = useState(false);
+  const [hasClientSecret, setHasClientSecret] = useState(false);
+  const [hasRefreshToken, setHasRefreshToken] = useState(false);
+  const [senderEmail, setSenderEmail] = useState('support.crestflow@gmail.com');
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const [clientId, setClientId] = useState('');
   const [clientSecret, setClientSecret] = useState('');
   const [refreshToken, setRefreshToken] = useState('');
   const [configSaving, setConfigSaving] = useState(false);
+  const [isAuthorizingOAuth, setIsAuthorizingOAuth] = useState(false);
   const [configFeedback, setConfigFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     auth.currentUser?.getIdToken().then((token) => {
       if (!token) return;
       fetch('/api/admin/gmail/config', { headers: { Authorization: `Bearer ${token}` } })
-        .then((r) => (r.ok ? safeReadJson<{ isConnected?: boolean; clientId?: string }>(r) : null))
+        .then((r) => (r.ok ? safeReadJson<{
+          isConnected?: boolean;
+          clientId?: string;
+          hasClientSecret?: boolean;
+          hasRefreshToken?: boolean;
+          senderEmail?: string;
+        }>(r) : null))
         .then((d) => {
-          if (d?.isConnected) setIsGmailConnected(true);
-          if (d?.clientId) setClientId(d.clientId);
+          if (!d) return;
+          setIsGmailConnected(Boolean(d.isConnected));
+          setHasClientSecret(Boolean(d.hasClientSecret));
+          setHasRefreshToken(Boolean(d.hasRefreshToken));
+          if (d.clientId) setClientId(d.clientId);
+          if (d.senderEmail) setSenderEmail(d.senderEmail);
         })
         .catch(() => {});
     });
@@ -86,17 +101,82 @@ export default function AdminEmailManager({ users = [] }: AdminEmailManagerProps
       const res = await fetch('/api/admin/gmail/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ clientId, clientSecret, refreshToken }),
+        body: JSON.stringify({ clientId: clientId.trim(), clientSecret: clientSecret.trim(), refreshToken: refreshToken.trim(), senderEmail }),
       });
-      const data = await safeReadJson<{ success?: boolean; isConnected?: boolean; error?: string }>(res);
+      const data = await safeReadJson<{
+        success?: boolean;
+        isConnected?: boolean;
+        hasClientSecret?: boolean;
+        hasRefreshToken?: boolean;
+        error?: string;
+      }>(res);
       if (!res.ok || !data?.success) throw new Error(data?.error || 'Mailer API is unavailable in this preview environment.');
       setIsGmailConnected(Boolean(data.isConnected));
-      setConfigFeedback('Gmail API credentials saved successfully.');
-      setIsConfigOpen(false);
+      setHasClientSecret(Boolean(data.hasClientSecret));
+      setHasRefreshToken(Boolean(data.hasRefreshToken));
+      setClientSecret('');
+      setRefreshToken('');
+      setConfigFeedback(data.isConnected ? 'Gmail API credentials saved and active.' : 'Saved partial credentials. All 3 OAuth fields are required to send mail.');
+      if (data.isConnected) setIsConfigOpen(false);
     } catch (err: any) {
       setConfigFeedback(err.message);
     } finally {
       setConfigSaving(false);
+    }
+  };
+
+  const handleConnectGoogleOAuth = async () => {
+    setConfigFeedback(null);
+    const trimmedClientId = clientId.trim();
+    const trimmedSecret = clientSecret.trim();
+    if (!trimmedClientId) {
+      setConfigFeedback('Enter your Google OAuth Client ID first.');
+      return;
+    }
+    if (!trimmedSecret && !hasClientSecret) {
+      setConfigFeedback('Enter your Google OAuth Client Secret first.');
+      return;
+    }
+
+    setIsAuthorizingOAuth(true);
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Admin authorization required');
+
+      const code = await requestGisAuthCode({
+        clientId: trimmedClientId,
+        scope: 'https://www.googleapis.com/auth/gmail.send',
+        hintEmail: senderEmail,
+        selectAccount: true,
+        deniedMessage: 'Gmail send permission was denied. Authorize support.crestflow@gmail.com to enable mail dispatch.',
+      });
+
+      const res = await fetch('/api/admin/gmail/exchange', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          clientId: trimmedClientId,
+          clientSecret: trimmedSecret,
+          senderEmail,
+          code,
+        }),
+      });
+      const data = await safeReadJson<{ success?: boolean; isConnected?: boolean; message?: string; error?: string }>(res);
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Failed to exchange Google authorization code.');
+      }
+
+      setIsGmailConnected(true);
+      setHasClientSecret(true);
+      setHasRefreshToken(true);
+      setClientSecret('');
+      setRefreshToken('');
+      setConfigFeedback(data.message || 'Direct Gmail OAuth connected.');
+      setIsConfigOpen(false);
+    } catch (err: any) {
+      setConfigFeedback(err.message || 'Google OAuth authorization failed.');
+    } finally {
+      setIsAuthorizingOAuth(false);
     }
   };
 
@@ -147,20 +227,38 @@ export default function AdminEmailManager({ users = [] }: AdminEmailManagerProps
           </div>
           <form onSubmit={handleSaveConfig} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-medium text-text-secondary mb-1">Google Client ID</label>
+              <label className="block text-[11px] font-medium text-text-secondary mb-1">
+                Google Client ID <span className="font-normal">({clientId.trim() ? 'Set' : 'Missing'})</span>
+              </label>
               <input type="text" value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="...apps.googleusercontent.com" className="w-full text-xs p-2 bg-bg-surface border border-border-default rounded text-text-primary outline-none" />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-text-secondary mb-1">Google Client Secret</label>
-              <input type="password" value={clientSecret} onChange={(e) => setClientSecret(e.target.value)} placeholder="GOCSPX-..." className="w-full text-xs p-2 bg-bg-surface border border-border-default rounded text-text-primary outline-none" />
+              <label className="block text-[11px] font-medium text-text-secondary mb-1">
+                Google Client Secret <span className="font-normal">({hasClientSecret ? 'Stored' : 'Missing'})</span>
+              </label>
+              <input type="password" value={clientSecret} onChange={(e) => setClientSecret(e.target.value)} placeholder={hasClientSecret ? 'Stored (leave blank to keep)' : 'GOCSPX-...'} className="w-full text-xs p-2 bg-bg-surface border border-border-default rounded text-text-primary outline-none" />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-text-secondary mb-1">Refresh Token (Offline Scope)</label>
-              <input type="password" value={refreshToken} onChange={(e) => setRefreshToken(e.target.value)} placeholder="1//04..." className="w-full text-xs p-2 bg-bg-surface border border-border-default rounded text-text-primary outline-none" />
+              <label className="block text-[11px] font-medium text-text-secondary mb-1">
+                Refresh Token (Offline Scope) <span className="font-normal">({hasRefreshToken ? 'Stored' : 'Missing'})</span>
+              </label>
+              <input type="password" value={refreshToken} onChange={(e) => setRefreshToken(e.target.value)} placeholder={hasRefreshToken ? 'Stored (leave blank to keep)' : '1//04... (or click Authorize below)'} className="w-full text-xs p-2 bg-bg-surface border border-border-default rounded text-text-primary outline-none" />
             </div>
-            <div className="sm:col-span-3 flex items-center justify-between pt-2">
-              <span className="text-xs text-text-secondary">{configFeedback}</span>
-              <button type="submit" disabled={configSaving} className="px-4 py-2 bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary rounded text-xs font-semibold border-none cursor-pointer">{configSaving ? 'Saving...' : 'Save Gmail Connection'}</button>
+            <div className="sm:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-2">
+              <span className={`text-xs ${configFeedback?.toLowerCase().includes('fail') || configFeedback?.toLowerCase().includes('missing') || configFeedback?.toLowerCase().includes('error') || configFeedback?.toLowerCase().includes('enter') ? 'text-accent-critical' : 'text-text-secondary'}`}>
+                {configFeedback || 'Paste credentials manually or authorize directly with Google OAuth2 (gmail.send scope).'}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleConnectGoogleOAuth}
+                  disabled={isAuthorizingOAuth || configSaving}
+                  className="px-3.5 py-2 bg-bg-surface-raised hover:bg-border-default text-text-primary border border-border-default rounded text-xs font-semibold cursor-pointer"
+                >
+                  {isAuthorizingOAuth ? 'Authorizing...' : 'Authorize via Google'}
+                </button>
+                <button type="submit" disabled={configSaving || isAuthorizingOAuth} className="px-4 py-2 bg-btn-critical-bg hover:bg-btn-critical-bg text-text-on-accent rounded text-xs font-semibold border-none cursor-pointer">{configSaving ? 'Saving...' : 'Save Gmail Connection'}</button>
+              </div>
             </div>
           </form>
         </div>
@@ -170,10 +268,10 @@ export default function AdminEmailManager({ users = [] }: AdminEmailManagerProps
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5">
           <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Primary Sender</div>
-          <div className="text-sm sm:text-base font-bold text-text-primary font-mono truncate">support.crestflow@gmail.com</div>
-          <div className="text-xs text-accent-critical-critical font-medium flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>{isGmailConnected ? 'Google API Active' : 'Gmail Direct Ready'}</span>
+          <div className="text-sm sm:text-base font-bold text-text-primary font-mono truncate">{senderEmail}</div>
+          <div className={`text-xs font-medium flex items-center gap-1 ${isGmailConnected ? 'text-text-primary' : 'text-accent-critical'}`}>
+            {isGmailConnected ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
+            <span>{isGmailConnected ? 'Google API Active' : 'Not Connected (OAuth Required)'}</span>
           </div>
         </div>
 
@@ -191,7 +289,7 @@ export default function AdminEmailManager({ users = [] }: AdminEmailManagerProps
 
         <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5">
           <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Automated Triggers</div>
-          <div className="text-xl sm:text-2xl font-bold text-accent-critical-critical">{AUTOMATED_TRIGGERS.length} Active</div>
+          <div className="text-xl sm:text-2xl font-bold text-accent-critical">{AUTOMATED_TRIGGERS.length} Active</div>
           <div className="text-xs text-text-secondary">Zero Emojis &bull; Native Google Dispatch</div>
         </div>
       </div>

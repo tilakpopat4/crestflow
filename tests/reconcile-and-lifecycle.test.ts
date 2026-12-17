@@ -53,6 +53,10 @@ describe('Entitlement Lifecycle, Cancellation & Cron Reconciliation Suite', () =
       TRIAL_LEDGER_PEPPER: 'test_pepper_9999',
       RESEND_API_KEY: 're_test_key_abc123',
       RESEND_FROM_EMAIL: 'CrestFlow <billing@crestflow.space>',
+      GMAIL_CLIENT_ID: 'test-client-id.apps.googleusercontent.com',
+      GMAIL_CLIENT_SECRET: 'test-client-secret',
+      GMAIL_REFRESH_TOKEN: '1//04_test_refresh_token',
+      GMAIL_USER_EMAIL: 'support.crestflow@gmail.com',
     };
   });
 

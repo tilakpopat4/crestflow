@@ -27,7 +27,7 @@ export async function dispatchEmailJob(
     // 1. Render template with schema validation
     const rendered = renderEmailTemplate(job.eventType, job.templateData);
 
-    // 2. Dispatch via Resend with stable Idempotency-Key
+    // 2. Dispatch via Direct Gmail REST API
     const res = await sendResendEmail(env, {
       to: job.recipient,
       subject: rendered.subject,
@@ -44,10 +44,10 @@ export async function dispatchEmailJob(
 
     // 3. Classify error for retryability
     // 429 = Rate limit, 5xx / 599 = Server / Network error -> Retryable
-    // 400, 422, 401 = Malformed, Unverified domain, Auth error -> Non-retryable
+    // 400, 401, 403, 412, 422 = Config or OAuth error -> Non-retryable
     const status = res.statusCode || 500;
     const isRetryable = status === 429 || status >= 500;
-    const errorCode = `RESEND_${status}: ${res.error || 'Unknown error'}`;
+    const errorCode = `GMAIL_${status}: ${res.error || 'Unknown error'}`;
 
     await failEmailJob(creds, job, errorCode, isRetryable, rendered.subject);
     return { success: false, error: errorCode };

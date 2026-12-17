@@ -72,22 +72,49 @@ export function createMockFetch(state: MockWebhookState, originalFetch: typeof g
     }
 
     if (urlStr.includes('oauth2.googleapis.com/token')) {
+      const bodyStr = (init?.body as any)?.toString?.() || '';
+      if (bodyStr.includes('grant_type=authorization_code')) {
+        return new Response(
+          JSON.stringify({
+            access_token: 'mock_token',
+            refresh_token: 'mock_exchanged_refresh_token',
+            expires_in: 3600,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
       return new Response(JSON.stringify({ access_token: 'mock_token', expires_in: 3600 }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
-    if (urlStr.includes('api.emailjs.com/api/v1.0/email/send')) {
+    if (urlStr.includes('gmail.googleapis.com/gmail/v1/users/me/messages/send')) {
       const body = JSON.parse((init?.body as string) || '{}');
-      const params = body.template_params || {};
+      const rawB64 = String(body.raw || '').replace(/-/g, '+').replace(/_/g, '/');
+      const mime = Buffer.from(rawB64, 'base64').toString('utf8');
+      const toMatch = mime.match(/^To:\s*(.+)$/m);
+      const subjMatch = mime.match(/^Subject:\s*=\?utf-8\?B\?([^?]+)\?=$/m);
+      const subject = subjMatch
+        ? Buffer.from(subjMatch[1], 'base64').toString('utf8')
+        : (mime.match(/^Subject:\s*(.+)$/m)?.[1] || '').trim();
+      const plainMatch = mime.match(/Content-Type:\s*text\/plain;[^\r\n]*\r\nContent-Transfer-Encoding:[^\r\n]*\r\n\r\n([\s\S]*?)\r\n--/);
+      const htmlMatch = mime.match(/Content-Type:\s*text\/html;[^\r\n]*\r\nContent-Transfer-Encoding:[^\r\n]*\r\n\r\n([\s\S]*?)\r\n--/);
+
       state.sentEmails.push({
-        to: params.to_email ? [params.to_email] : [],
-        subject: params.subject || '',
-        html: params.message_html || '',
-        text: params.message_text || '',
+        to: toMatch ? [toMatch[1].trim()] : [],
+        subject,
+        html: htmlMatch ? htmlMatch[1].trim() : '',
+        text: plainMatch ? plainMatch[1].trim() : '',
       });
-      return new Response('OK', { status: 200 });
+      return new Response(JSON.stringify({ id: `gmail_mock_${Date.now()}` }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (urlStr.includes('api.emailjs.com')) {
+      throw new Error('EmailJS must not be called: Direct Gmail API only');
     }
 
     if (urlStr.includes('api.resend.com/emails')) {

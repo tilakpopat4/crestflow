@@ -32,12 +32,15 @@ function loadGisScript(): Promise<void> {
 }
 
 /**
- * Requests an offline authorization code via Google Identity Services popup.
+ * Requests an offline authorization code via Google Identity Services popup for any scope.
  */
-export async function requestGisDriveAuthCode(
-  clientId: string,
-  hintEmail?: string | null
-): Promise<string> {
+export async function requestGisAuthCode(options: {
+  clientId: string;
+  scope: string;
+  hintEmail?: string | null;
+  deniedMessage?: string;
+  selectAccount?: boolean;
+}): Promise<string> {
   await loadGisScript();
   const oauth2 = (window as any).google?.accounts?.oauth2;
   if (!oauth2?.initCodeClient) {
@@ -46,14 +49,15 @@ export async function requestGisDriveAuthCode(
 
   return new Promise<string>((resolve, reject) => {
     const client = oauth2.initCodeClient({
-      client_id: clientId,
-      scope: DRIVE_FILE_SCOPE,
+      client_id: options.clientId,
+      scope: options.scope,
       ux_mode: 'popup',
-      hint: hintEmail || undefined,
+      hint: options.hintEmail || undefined,
+      select_account: options.selectAccount,
       callback: (resp: { code?: string; error?: string; error_description?: string }) => {
         if (resp?.code) resolve(resp.code);
         else if (resp?.error === 'access_denied') {
-          reject(new Error('Google Drive permission was denied. Please grant access to upload files.'));
+          reject(new Error(options.deniedMessage || 'Google permission was denied. Please grant access to continue.'));
         } else {
           reject(
             Object.assign(new Error(resp?.error_description || resp?.error || 'Authorization failed'), {
@@ -73,5 +77,20 @@ export async function requestGisDriveAuthCode(
       },
     });
     client.requestCode();
+  });
+}
+
+/**
+ * Requests an offline authorization code via Google Identity Services popup for Drive file uploads.
+ */
+export async function requestGisDriveAuthCode(
+  clientId: string,
+  hintEmail?: string | null
+): Promise<string> {
+  return requestGisAuthCode({
+    clientId,
+    scope: DRIVE_FILE_SCOPE,
+    hintEmail,
+    deniedMessage: 'Google Drive permission was denied. Please grant access to upload files.',
   });
 }

@@ -51,6 +51,7 @@ describe('Production-Ready Automated Email System Suite', () => {
         status: 'active',
         plan: 'pro_monthly',
         validUntil: futureIso,
+        ...(uid === 'user_sub_receipt_test' ? { welcomeEmailSent: true } : {}),
       });
     }
 
@@ -70,6 +71,10 @@ describe('Production-Ready Automated Email System Suite', () => {
       CRON_SECRET: 'super_secret_cron_123',
       RESEND_API_KEY: 're_test_key_abc123',
       RESEND_FROM_EMAIL: 'CrestFlow <billing@crestflow.com>',
+      GMAIL_CLIENT_ID: 'test-client-id.apps.googleusercontent.com',
+      GMAIL_CLIENT_SECRET: 'test-client-secret',
+      GMAIL_REFRESH_TOKEN: '1//04_test_refresh_token',
+      GMAIL_USER_EMAIL: 'support.crestflow@gmail.com',
     };
   });
 
@@ -800,6 +805,87 @@ describe('Production-Ready Automated Email System Suite', () => {
       assert.equal(data.dispatchedCount, 0);
       assert.equal(data.enqueuedCount, 1);
       assert.equal(data.scheduledAt, futureTime);
+    });
+
+    it('fails explicitly without calling EmailJS when Direct Gmail OAuth credentials are missing', async () => {
+      const unconfiguredEnv: Env = {
+        ...testEnv,
+        GMAIL_CLIENT_ID: undefined,
+        GMAIL_CLIENT_SECRET: undefined,
+        GMAIL_REFRESH_TOKEN: undefined,
+      };
+      mockState.systemSettings?.delete('gmail_config');
+
+      const adminToken = createMockIdToken('admin_uid_1', 'tilakpopat2007@gmail.com', keyPair.privateKey);
+      const res = await worker.fetch(
+        new Request('https://crestflow.app/api/notify/test-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${adminToken}`,
+          },
+          body: JSON.stringify({ targetEmail: 'check@example.com' }),
+        }),
+        unconfiguredEnv
+      );
+
+      const data = await res.json();
+      assert.equal(res.status, 200);
+      assert.equal(data.success, false);
+      assert.equal(data.provider, 'Direct Gmail');
+      assert.match(data.error, /GMAIL_400: Direct Gmail is not configured/i);
+    });
+
+    it('connects Direct Gmail via /api/admin/gmail/exchange and reports isConnected=true', async () => {
+      const unconfiguredEnv: Env = {
+        ...testEnv,
+        GMAIL_CLIENT_ID: undefined,
+        GMAIL_CLIENT_SECRET: undefined,
+        GMAIL_REFRESH_TOKEN: undefined,
+      };
+      mockState.systemSettings?.delete('gmail_config');
+      const adminToken = createMockIdToken('admin_uid_1', 'tilakpopat2007@gmail.com', keyPair.privateKey);
+
+      const beforeRes = await worker.fetch(
+        new Request('https://crestflow.app/api/admin/gmail/config', {
+          headers: { Authorization: `Bearer ${adminToken}` },
+        }),
+        unconfiguredEnv
+      );
+      const beforeData = await beforeRes.json();
+      assert.equal(beforeRes.status, 200);
+      assert.equal(beforeData.isConnected, false);
+
+      const exchangeRes = await worker.fetch(
+        new Request('https://crestflow.app/api/admin/gmail/exchange', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${adminToken}`,
+          },
+          body: JSON.stringify({
+            clientId: 'client-123.apps.googleusercontent.com',
+            clientSecret: 'secret-456',
+            code: 'auth-code-789',
+          }),
+        }),
+        unconfiguredEnv
+      );
+      const exchangeData = await exchangeRes.json();
+      assert.equal(exchangeRes.status, 200);
+      assert.equal(exchangeData.success, true);
+      assert.equal(exchangeData.isConnected, true);
+
+      const afterRes = await worker.fetch(
+        new Request('https://crestflow.app/api/admin/gmail/config', {
+          headers: { Authorization: `Bearer ${adminToken}` },
+        }),
+        unconfiguredEnv
+      );
+      const afterData = await afterRes.json();
+      assert.equal(afterData.isConnected, true);
+      assert.equal(afterData.hasClientSecret, true);
+      assert.equal(afterData.hasRefreshToken, true);
     });
   });
 });

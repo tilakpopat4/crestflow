@@ -90,10 +90,6 @@ export interface Env {
 
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
-  EMAILJS_SERVICE_ID?: string;
-  EMAILJS_TEMPLATE_ID?: string;
-  EMAILJS_PUBLIC_KEY?: string;
-  EMAILJS_PRIVATE_KEY?: string;
 
   GMAIL_CLIENT_ID?: string;
   GMAIL_CLIENT_SECRET?: string;

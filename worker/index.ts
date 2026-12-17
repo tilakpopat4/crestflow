@@ -23,7 +23,7 @@ import {
 import { handleAdminGrantSubscription, handleAdminRevokeSubscription, handleAdminSetFreshUser } from './routes/adminSubscriptions';
 import { handleGetAdminEmailHistory, handleRetryAdminEmail } from './routes/adminEmailHistory';
 import { handleAdminSendCampaign } from './routes/adminCampaignRoutes';
-import { handleGetGmailConfig, handleSaveGmailConfig, handleClearAdminEmailHistory } from './routes/adminGmailRoutes';
+import { handleAdminGmailRoutes, handleClearAdminEmailHistory } from './routes/adminGmailRoutes';
 import { handleSeoRoutes } from './routes/seo';
 import { processDueEmailJobs } from './emailDispatcher';
 import { handleStaticAsset, applySecurityHeaders } from './staticHandler';
@@ -217,11 +217,9 @@ async function handleRequest(request: Request, env: Env, ctx?: { waitUntil?: (pr
       if (url.pathname === '/api/admin/send-campaign' && request.method === 'POST') {
         return await handleAdminSendCampaign(request, env);
       }
-      if (url.pathname === '/api/admin/gmail/config' && request.method === 'GET') {
-        return await handleGetGmailConfig(request, env);
-      }
-      if (url.pathname === '/api/admin/gmail/config' && request.method === 'POST') {
-        return await handleSaveGmailConfig(request, env);
+      if (url.pathname.startsWith('/api/admin/gmail/')) {
+        const gmailRes = await handleAdminGmailRoutes(request, url, env);
+        if (gmailRes) return gmailRes;
       }
       if (url.pathname === '/api/admin/clear-email-history' && request.method === 'POST') {
         return await handleClearAdminEmailHistory(request, env);

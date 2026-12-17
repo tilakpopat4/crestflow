@@ -13,115 +13,61 @@ export interface EmailParams {
 }
 
 /**
- * Sends a transactional email using Direct Gmail API (support.crestflow@gmail.com),
- * falling back gracefully to secondary dispatchers if direct Gmail is not yet configured.
+ * Sends a transactional email exclusively via Direct Gmail API (support.crestflow@gmail.com).
+ * No external EmailJS/third-party fallback is used.
  */
 export async function sendResendEmail(
   env: Env,
   params: EmailParams
 ): Promise<{ success: boolean; id?: string; error?: string; statusCode?: number }> {
-  let primaryError: string | undefined;
-
-  // 1. Primary Dispatcher: Direct Google Gmail API
   try {
     let gmailConfig: any = {
-      clientId: env.GMAIL_CLIENT_ID,
-      clientSecret: env.GMAIL_CLIENT_SECRET,
-      refreshToken: env.GMAIL_REFRESH_TOKEN,
-      senderEmail: env.GMAIL_USER_EMAIL || 'support.crestflow@gmail.com',
+      clientId: env.GMAIL_CLIENT_ID?.trim(),
+      clientSecret: env.GMAIL_CLIENT_SECRET?.trim(),
+      refreshToken: env.GMAIL_REFRESH_TOKEN?.trim(),
+      senderEmail: env.GMAIL_USER_EMAIL?.trim() || 'support.crestflow@gmail.com',
     };
 
     if (env.FIREBASE_SERVICE_ACCOUNT) {
       try {
         const creds = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT);
         gmailConfig = await getAuthoritativeGmailConfig(creds, env);
-      } catch {}
-    }
-
-    if (gmailConfig.clientId && gmailConfig.clientSecret && gmailConfig.refreshToken) {
-      const gmailResult = await sendGmailDirect(gmailConfig, {
-        to: params.to,
-        subject: params.subject,
-        html: params.html,
-        text: params.text,
-        replyTo: params.replyTo || 'support.crestflow@gmail.com',
-        senderName: 'CrestFlow',
-      });
-
-      if (gmailResult.success) {
-        return gmailResult;
+      } catch (cfgErr: any) {
+        console.warn('[Direct Gmail API] Authoritative config lookup failed:', cfgErr?.message || cfgErr);
       }
-      primaryError = gmailResult.error;
-      console.warn('[Direct Gmail API] Dispatched with fallback due to:', gmailResult.error);
     }
-  } catch (gmailErr: any) {
-    primaryError = gmailErr.message;
-    console.warn('[Direct Gmail API] Exception:', gmailErr.message);
-  }
 
-  // 2. Secondary Dispatcher: EmailJS API (Direct Google OAuth via support.crestflow@gmail.com)
-  const emailJsServiceId = env.EMAILJS_SERVICE_ID || 'service_u6nm96l';
-  const emailJsTemplateId = env.EMAILJS_TEMPLATE_ID || 'template_g3ojhpa';
-  const emailJsPublicKey = env.EMAILJS_PUBLIC_KEY || 'MY75lMNsMx8rYRLa4';
-  const emailJsPrivateKey = env.EMAILJS_PRIVATE_KEY || 'Ts55PbuNCO6ND4LDZNEfI';
+    if (!gmailConfig.clientId || !gmailConfig.clientSecret || !gmailConfig.refreshToken) {
+      const missing: string[] = [];
+      if (!gmailConfig.clientId) missing.push('Client ID');
+      if (!gmailConfig.clientSecret) missing.push('Client Secret');
+      if (!gmailConfig.refreshToken) missing.push('Refresh Token');
+      return {
+        success: false,
+        error: `Direct Gmail is not configured. Missing ${missing.join(', ')}. Configure it in Admin -> Gmail API Settings or Worker secrets.`,
+        statusCode: 400,
+      };
+    }
 
-  if (!emailJsServiceId || !emailJsTemplateId || !emailJsPublicKey) {
-    return { success: false, error: 'Email service credentials not configured', statusCode: 500 };
-  }
-
-  try {
-    const payload = {
-      service_id: emailJsServiceId,
-      template_id: emailJsTemplateId,
-      user_id: emailJsPublicKey,
-      accessToken: emailJsPrivateKey,
-      template_params: {
-        to_email: params.to,
-        email: params.to,
-        to: params.to,
-        recipient: params.to,
-        user_email: params.to,
-        recipient_email: params.to,
-        client_email: params.to,
-        to_name: params.to.split('@')[0],
-        name: 'CrestFlow',
-        from_name: 'CrestFlow Support',
-        subject: params.subject,
-        title: params.subject,
-        time: new Date().toLocaleString('en-IN'),
-        message: params.text || params.html.replace(/<[^>]+>/g, ''),
-        message_html: params.html,
-        message_text: params.text,
-        reply_to: params.replyTo || 'support.crestflow@gmail.com',
-      },
-    };
-
-    const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'origin': env.BASE_URL || 'https://crestflow.app',
-      },
-      body: JSON.stringify(payload),
+    const gmailResult = await sendGmailDirect(gmailConfig, {
+      to: params.to,
+      subject: params.subject,
+      html: params.html,
+      text: params.text,
+      replyTo: params.replyTo || gmailConfig.senderEmail || 'support.crestflow@gmail.com',
+      senderName: 'CrestFlow',
     });
 
-    if (res.ok) {
-      return { success: true, id: `emailjs_${Date.now()}`, statusCode: 200 };
+    if (!gmailResult.success) {
+      console.warn('[Direct Gmail API] Dispatch failed:', gmailResult.error);
     }
-
-    const errorText = await res.text();
-    console.warn(`[EmailJS Error] ${res.status}: ${errorText}`);
+    return gmailResult;
+  } catch (gmailErr: any) {
+    console.warn('[Direct Gmail API] Exception:', gmailErr?.message || gmailErr);
     return {
       success: false,
-      error: primaryError ? `Gmail: ${primaryError}; Fallback: ${errorText}` : `EmailJS_${res.status}: ${errorText}`,
-      statusCode: res.status,
-    };
-  } catch (err: any) {
-    console.warn('[EmailJS Network Error]', err);
-    return {
-      success: false,
-      error: primaryError ? `Gmail: ${primaryError}; Fallback: ${err.message}` : err.message,
-      statusCode: 599,
+      error: gmailErr?.message || 'Direct Gmail dispatch error',
+      statusCode: 500,
     };
   }
 }

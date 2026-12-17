@@ -17,7 +17,15 @@ export interface DirectEmailParams {
   senderName?: string;
 }
 
-let cachedGmailToken: { token: string; expiresAt: number } | null = null;
+class GmailOAuthError extends Error {
+  statusCode: number;
+  constructor(message: string, statusCode: number) {
+    super(message);
+    this.statusCode = statusCode;
+  }
+}
+
+let cachedGmailToken: { key: string; token: string; expiresAt: number } | null = null;
 
 /**
  * Encodes a string as RFC 4648 Base64URL without padding using standard TextEncoder.
@@ -56,7 +64,8 @@ export async function getGmailAccessToken(
   refreshToken: string
 ): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
-  if (cachedGmailToken && cachedGmailToken.expiresAt > now + 60) {
+  const cacheKey = `${clientId}:${refreshToken.slice(-8)}`;
+  if (cachedGmailToken && cachedGmailToken.key === cacheKey && cachedGmailToken.expiresAt > now + 60) {
     return cachedGmailToken.token;
   }
 
@@ -72,12 +81,14 @@ export async function getGmailAccessToken(
   });
 
   if (!res.ok) {
+    cachedGmailToken = null;
     const errText = await res.text();
-    throw new Error(`Failed to refresh Google OAuth token (${res.status}): ${errText}`);
+    throw new GmailOAuthError(`Failed to refresh Google OAuth token (${res.status}): ${errText}`, res.status);
   }
 
   const data = (await res.json()) as { access_token: string; expires_in: number };
   cachedGmailToken = {
+    key: cacheKey,
     token: data.access_token,
     expiresAt: now + (data.expires_in || 3600),
   };
@@ -158,6 +169,9 @@ export async function sendGmailDirect(
     });
 
     if (!gmailRes.ok) {
+      if (gmailRes.status === 401) {
+        cachedGmailToken = null;
+      }
       const errText = await gmailRes.text();
       return {
         success: false,
@@ -176,7 +190,7 @@ export async function sendGmailDirect(
     return {
       success: false,
       error: err.message || 'Direct Gmail dispatch error',
-      statusCode: 500,
+      statusCode: err instanceof GmailOAuthError ? err.statusCode : 500,
     };
   }
 }
