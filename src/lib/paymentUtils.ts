@@ -271,6 +271,15 @@ export function generateInvoiceEmailDetails(
   body += `• Payment Method: UPI Transfer\n`;
   body += `• UPI ID: ${upiId}\n`;
   body += `• Account Holder: ${senderName}\n`;
+  if (profile?.cardPaymentLink) {
+    body += `• Card / Razorpay Link: ${profile.cardPaymentLink}\n`;
+  }
+  if (profile?.paypalHandle) {
+    body += `• PayPal: ${profile.paypalHandle}\n`;
+  }
+  if (profile?.wiseHandle) {
+    body += `• Wise / Stripe: ${profile.wiseHandle}\n`;
+  }
   if (profile?.accountNumber) {
     body += `• Bank Account No: ${profile.accountNumber}\n`;
     body += `• IFSC Code: ${profile.ifscCode || 'N/A'}\n`;

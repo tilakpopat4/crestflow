@@ -197,6 +197,8 @@ export interface UserProfile {
   upiId: string;
   paymentApps?: string[];
   paypalHandle?: string;
+  cardPaymentLink?: string;
+  wiseHandle?: string;
   alwaysFreshUser?: boolean;
   professionalTitle: string;
   servicesDescription: string;

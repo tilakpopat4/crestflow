@@ -113,11 +113,13 @@ export default function PrivacyPolicyPage({
           </li>
           <li>
             <strong className={t.strong}>
-              Gmail (https://www.googleapis.com/auth/gmail.send &amp; https://www.googleapis.com/auth/gmail.compose):
+              Gmail (https://www.googleapis.com/auth/gmail.send):
             </strong>{' '}
-            Used exclusively when you explicitly choose to compose or send a generated PDF invoice or payment reminder
-            to your client from your own Gmail address. CrestFlow never reads your Gmail inbox, never accesses incoming
-            messages, and never sends unsolicited or automated marketing emails.
+            Used exclusively when you explicitly click to send a generated PDF invoice or payment reminder to your client
+            from your own Gmail address. CrestFlow never reads your Gmail inbox, never accesses incoming messages, and
+            never sends unsolicited or automated marketing emails through your Gmail account (platform account notices
+            are sent separately from CrestFlow&apos;s own <span className="font-mono">support.crestflow@gmail.com</span>{' '}
+            address).
           </li>
         </ul>
       </LegalSection>
@@ -130,10 +132,12 @@ export default function PrivacyPolicyPage({
           <li>Executing user-initiated Google Drive deliverable uploads and Gmail invoice sends strictly at your direction.</li>
           <li>Processing CrestFlow Pro subscription orders and verified webhooks via Razorpay.</li>
           <li>
-            <strong className={t.strong}>No Sale, No Advertising, No AI Training, No AI NCII:</strong> We never sell
-            personal or Google user data, never share it with advertisers or data brokers, and never use Google
-            Workspace data to develop, improve, or train generalized AI or machine learning models. CrestFlow strictly
-            complies with the{' '}
+            <strong className={t.strong}>No Sale, No Advertising, No AI Training, No Human Access, No AI NCII:</strong> We
+            never sell personal or Google user data, never share it with advertisers or data brokers, and never use Google
+            Workspace data to develop, improve, or train generalized AI or machine learning models. CrestFlow personnel do
+            not read Google user data except with your explicit affirmative consent for support troubleshooting, when
+            required for security investigations or legal compliance, or when aggregated and anonymized. CrestFlow
+            strictly complies with the{' '}
             <a
               href="https://developers.google.com/terms"
               target="_blank"
@@ -151,17 +155,19 @@ export default function PrivacyPolicyPage({
       <LegalSection index="05" title="Data Storage, Security, AI Processing & Razorpay Payments" dark={dark}>
         <p>
           Workspace records are stored in Google Cloud / Firebase Firestore with strict per-user access control rules,
-          encrypted in transit via HTTPS/TLS and at rest. Short-lived Google OAuth access tokens used for user-initiated
-          Drive uploads or Gmail sends are never shared with third parties. Subscription payments for CrestFlow Pro are
-          processed exclusively through Razorpay under PCI-DSS security standards; we never receive or store your credit
-          card numbers, CVVs, or banking passwords.
+          encrypted in transit via HTTPS/TLS and at rest. Short-lived Google OAuth access tokens for Gmail sends and
+          encrypted server-side Drive OAuth tokens (used strictly to complete user-initiated <span className="font-mono">drive.file</span>{' '}
+          uploads until disconnected or revoked) are never shared with third parties. Subscription payments for CrestFlow
+          Pro are processed exclusively through Razorpay under PCI-DSS security standards; we never receive or store
+          your credit card numbers, CVVs, or banking passwords.
         </p>
         <p>
           <strong className={t.strong}>CrestFlow Guide Third-Party AI Inference:</strong> When you send a message or
           screenshot to CrestFlow Guide, our server routes only your submitted chat turns, active tab label, and
-          attached image using server-side API keys (never exposed in the browser) to{' '}
-          <strong className={t.strong}>NVIDIA NIM</strong> (primary) or{' '}
-          <strong className={t.strong}>Google Gemini API</strong> (fallback) strictly to generate your support reply.
+          attached image using server-side credentials (never exposed in the browser) to{' '}
+          <strong className={t.strong}>NVIDIA NIM</strong> (primary),{' '}
+          <strong className={t.strong}>Cloudflare Workers AI</strong>, or{' '}
+          <strong className={t.strong}>Google Gemini API</strong> (fallbacks) strictly to generate your support reply.
           Please avoid entering sensitive passwords, payment secrets, or government ID numbers into support chat or
           screenshots.
         </p>

@@ -36,14 +36,14 @@ const HOMEPAGE_PREHYDRATION_HTML = `<div style="max-width:960px;margin:0 auto;pa
       <ul>
         <li><strong>Clients Management:</strong> Organize client briefs, retainers, payment cycles, sub-clients, and project approval history in one workspace.</li>
         <li><strong>Deliverable Tracking &amp; Google Drive Integration:</strong> Log video edits and project deliverables, optionally uploading your own deliverable previews to your Google Drive using the narrow <code>drive.file</code> permission only for files created through CrestFlow.</li>
-        <li><strong>Invoice Management &amp; Optional Gmail Delivery:</strong> Generate print-ready PDF invoices with embedded UPI QR codes for direct zero-fee payment, and optionally compose or send invoices from your own Gmail account using <code>gmail.send</code> and <code>gmail.compose</code> only when you click Send.</li>
+        <li><strong>Invoice Management &amp; Optional Gmail Delivery:</strong> Generate print-ready PDF invoices with embedded UPI QR codes for direct zero-fee payment, and optionally send invoices from your own Gmail account using <code>gmail.send</code> only when you click Send.</li>
         <li><strong>Personalized Portfolio &amp; Client Reviews:</strong> Share a curated portfolio link and collect verified client testimonials.</li>
       </ul>
     </section>
     <section style="margin-bottom:24px;">
       <h2 style="font-size:20px;margin:0 0 10px;">Google APIs Terms of Service &amp; User Data Compliance</h2>
       <p style="color:#3F3F46;">
-        CrestFlow uses Google Sign-In, Google Drive (<code>https://www.googleapis.com/auth/drive.file</code>), and Gmail (<code>https://www.googleapis.com/auth/gmail.send</code>, <code>https://www.googleapis.com/auth/gmail.compose</code>) strictly to power user-initiated freelancer CRM, deliverable sharing, and invoice delivery workflows.
+        CrestFlow uses Google Sign-In, Google Drive (<code>https://www.googleapis.com/auth/drive.file</code>), and Gmail (<code>https://www.googleapis.com/auth/gmail.send</code>) strictly to power user-initiated freelancer CRM, deliverable sharing, and invoice delivery workflows.
         CrestFlow&apos;s use and transfer to any other app of information received from Google APIs strictly adheres to the
         <a href="https://developers.google.com/terms/api-services-user-data-policy" style="color:#111111;">Google API Services User Data Policy</a>, including the Limited Use requirements, and the
         <a href="https://developers.google.com/terms" style="color:#111111;">Google APIs Terms of Service</a>.
@@ -87,6 +87,7 @@ const PRIVACY_PREHYDRATION_HTML = `<div style="max-width:920px;margin:0 auto;pad
         <li><strong>Freelancer Profile &amp; Portfolio:</strong> Optional professional title, business bio, portfolio showcase links, and freelance start date entered by you.</li>
         <li><strong>Invoicing &amp; Payout Details:</strong> Your personal or business UPI ID (VPA), optional GSTIN/billing address, and optional bank account details that you enter solely to display on your own client invoices.</li>
         <li><strong>Client &amp; Workspace Records:</strong> Client names, contact details, deliverable work logs, invoice line items, and payment statuses that you create and manage inside your workspace.</li>
+        <li><strong>CrestFlow Guide (AI Support Chat):</strong> Support messages, active screen labels, and optional screenshots you attach when requesting help.</li>
       </ul>
     </section>
 
@@ -97,7 +98,7 @@ const PRIVACY_PREHYDRATION_HTML = `<div style="max-width:920px;margin:0 auto;pad
       <ul>
         <li><strong>Google Sign-In (<code>openid</code>, <code>email</code>, <code>profile</code>):</strong> Used solely to authenticate your CrestFlow account, identify your workspace, and pre-fill your account name, email, and avatar.</li>
         <li><strong>Google Drive (<code>https://www.googleapis.com/auth/drive.file</code>):</strong> Used only when you explicitly choose to upload a client deliverable video or preview asset from CrestFlow into your own Google Drive and generate a shareable link. Because <code>drive.file</code> is restricted to files created or opened by CrestFlow, we never read, browse, index, or modify any other files in your Google Drive.</li>
-        <li><strong>Gmail (<code>https://www.googleapis.com/auth/gmail.send</code> and <code>https://www.googleapis.com/auth/gmail.compose</code>):</strong> Used exclusively when you explicitly click to compose or send a generated PDF invoice or payment reminder to your client from your own Gmail address. CrestFlow never reads your Gmail inbox, never accesses incoming emails, and never sends unsolicited or automated marketing emails on your behalf.</li>
+        <li><strong>Gmail (<code>https://www.googleapis.com/auth/gmail.send</code>):</strong> Used exclusively when you explicitly click to send a generated PDF invoice or payment reminder to your client from your own Gmail address. CrestFlow never reads your Gmail inbox, never accesses incoming emails, and never sends unsolicited or automated marketing emails through your Gmail account (platform notices are sent separately from <code>support.crestflow@gmail.com</code>).</li>
       </ul>
     </section>
 
@@ -108,13 +109,13 @@ const PRIVACY_PREHYDRATION_HTML = `<div style="max-width:920px;margin:0 auto;pad
         <li>To host token-scoped client invoice links and optional published portfolio pages configured by you.</li>
         <li>To execute user-initiated Google Drive deliverable uploads and Gmail invoice sends strictly at your request.</li>
         <li>To process CrestFlow Pro subscription orders and verified webhooks via Razorpay.</li>
-        <li><strong>No Sale, No Ads, No AI Training, No AI NCII:</strong> We never sell your data or Google user data, never share it with third-party advertisers or data brokers, and never use Google Workspace API data to develop, improve, or train generalized AI or machine learning models. CrestFlow complies strictly with the <a href="https://developers.google.com/terms">Google APIs Terms of Service</a> and does not generate images or use Google APIs for AI-generated non-consensual intimate imagery (AI NCII) or any prohibited activity.</li>
+        <li><strong>No Sale, No Ads, No AI Training, No Human Access, No AI NCII:</strong> We never sell your data or Google user data, never share it with third-party advertisers or data brokers, and never use Google Workspace API data to develop, improve, or train generalized AI or machine learning models. CrestFlow staff do not read Google user data except with explicit affirmative consent for support troubleshooting, for security/legal compliance, or when aggregated and anonymized. CrestFlow complies strictly with the <a href="https://developers.google.com/terms">Google APIs Terms of Service</a> and does not generate images or use Google APIs for AI-generated non-consensual intimate imagery (AI NCII).</li>
       </ul>
     </section>
 
     <section style="margin-bottom:24px;">
       <h2>05. Data Storage, Security &amp; Third-Party Processors</h2>
-      <p>Workspace records are stored securely in Google Cloud / Firebase Firestore with strict per-user access control rules, encrypted in transit via HTTPS/TLS and at rest. Short-lived Google OAuth access tokens used for user-initiated Drive uploads or Gmail sends are never shared with third parties. Subscription payments are processed exclusively by Razorpay under PCI-DSS security standards; CrestFlow never sees or stores credit card numbers, CVVs, or banking passwords.</p>
+      <p>Workspace records are stored securely in Google Cloud / Firebase Firestore with strict per-user access control rules, encrypted in transit via HTTPS/TLS and at rest. Short-lived Google OAuth access tokens for Gmail sends and encrypted server-side Drive OAuth tokens (used strictly for user-initiated <code>drive.file</code> uploads until disconnected or revoked) are never shared with third parties. Optional CrestFlow Guide AI replies are processed server-side via NVIDIA NIM, Cloudflare Workers AI, or Google Gemini API strictly to answer your support query. Subscription payments are processed exclusively by Razorpay under PCI-DSS security standards; CrestFlow never sees or stores credit card numbers, CVVs, or banking passwords.</p>
     </section>
 
     <section style="margin-bottom:24px;">

@@ -22,10 +22,9 @@ export async function acquireGmailAccessToken(forcePrompt = false): Promise<stri
   }
 
   try {
-    // Create dedicated provider for Gmail action only
+    // Create dedicated provider for Gmail send action only (no restricted gmail.compose scope)
     const gmailProvider = new GoogleAuthProvider();
     gmailProvider.addScope('https://www.googleapis.com/auth/gmail.send');
-    gmailProvider.addScope('https://www.googleapis.com/auth/gmail.compose');
 
     const result = await signInWithPopup(auth, gmailProvider);
     const credential = GoogleAuthProvider.credentialFromResult(result);

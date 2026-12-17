@@ -4,6 +4,15 @@ import { db } from '../../firebase';
 import { generateUUID } from '../../lib/utils';
 import type { UserProfile } from '../../types';
 
+export interface OnboardingPayoutDetails {
+  paypalHandle: string;
+  cardPaymentLink: string;
+  wiseHandle: string;
+  bankName: string;
+  accountNumber: string;
+  ifscCode: string;
+}
+
 interface PersistOnboardingParams {
   user: User;
   profile?: UserProfile | null;
@@ -11,14 +20,14 @@ interface PersistOnboardingParams {
   resolvedTitle: string;
   cleanUpi: string;
   paymentApps?: string[];
-  paypalHandle?: string;
+  payoutDetails?: Partial<OnboardingPayoutDetails>;
   clientName: string;
   clientEmail: string;
   clientRate: string;
 }
 
 /**
- * Persists user profile and optional first client document during live workspace onboarding.
+ * Persists user profile, payout links, optional private bank settings, and first client during onboarding.
  */
 export async function persistOnboardingSetup({
   user,
@@ -27,11 +36,15 @@ export async function persistOnboardingSetup({
   resolvedTitle,
   cleanUpi,
   paymentApps,
-  paypalHandle,
+  payoutDetails,
   clientName,
   clientEmail,
   clientRate,
 }: PersistOnboardingParams): Promise<void> {
+  const cleanPaypal = payoutDetails?.paypalHandle?.trim() || '';
+  const cleanCardLink = payoutDetails?.cardPaymentLink?.trim() || '';
+  const cleanWise = payoutDetails?.wiseHandle?.trim() || '';
+
   await setDoc(
     doc(db, 'profiles', user.uid),
     {
@@ -42,12 +55,30 @@ export async function persistOnboardingSetup({
       phone: profile?.phone || '',
       upiId: cleanUpi,
       ...(paymentApps && paymentApps.length > 0 ? { paymentApps } : {}),
-      ...(paypalHandle?.trim() ? { paypalHandle: paypalHandle.trim() } : {}),
+      ...(cleanPaypal ? { paypalHandle: cleanPaypal } : {}),
+      ...(cleanCardLink ? { cardPaymentLink: cleanCardLink } : {}),
+      ...(cleanWise ? { wiseHandle: cleanWise } : {}),
       email: user.email || '',
       updatedAt: Date.now(),
     },
     { merge: true },
   );
+
+  const cleanBank = payoutDetails?.bankName?.trim() || '';
+  const cleanAcc = payoutDetails?.accountNumber?.trim() || '';
+  const cleanIfsc = payoutDetails?.ifscCode?.trim().toUpperCase() || '';
+  if (cleanBank || cleanAcc || cleanIfsc) {
+    await setDoc(
+      doc(db, 'profiles', user.uid, 'private', 'settings'),
+      {
+        ...(cleanBank ? { bankName: cleanBank } : {}),
+        ...(cleanAcc ? { accountNumber: cleanAcc } : {}),
+        ...(cleanIfsc ? { ifscCode: cleanIfsc } : {}),
+        updatedAt: Date.now(),
+      },
+      { merge: true },
+    );
+  }
 
   if (clientName.trim()) {
     const clientId = generateUUID();

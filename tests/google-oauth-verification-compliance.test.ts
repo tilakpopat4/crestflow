@@ -33,7 +33,7 @@ describe('Google OAuth Verification Compliance Suite', () => {
     assert.ok(html.includes('<link rel="canonical" href="https://crestflow.space/" />'));
     assert.ok(html.includes('CrestFlow'), 'Must include exact app name CrestFlow');
     assert.ok(html.includes('drive.file'), 'Must explain Google Drive drive.file scope purpose');
-    assert.ok(html.includes('gmail.send') && html.includes('gmail.compose'), 'Must explain Gmail scope purpose');
+    assert.ok(html.includes('gmail.send') && !html.includes('gmail.compose'), 'Must explain gmail.send purpose without unused gmail.compose');
     assert.ok(html.includes('Google APIs Terms of Service'), 'Must state Google APIs Terms of Service compliance');
     assert.ok(html.includes('AI NCII'), 'Must explicitly affirm no AI NCII usage');
     assert.ok(html.includes('href="/privacy"'), 'Must link directly to Privacy Policy');
@@ -54,7 +54,8 @@ describe('Google OAuth Verification Compliance Suite', () => {
     );
     assert.ok(html.includes('https://www.googleapis.com/auth/drive.file'), 'Must disclose Drive scope');
     assert.ok(html.includes('https://www.googleapis.com/auth/gmail.send'), 'Must disclose Gmail send scope');
-    assert.ok(html.includes('https://www.googleapis.com/auth/gmail.compose'), 'Must disclose Gmail compose scope');
+    assert.ok(!html.includes('gmail.compose'), 'Must not request unused restricted gmail.compose scope');
+    assert.ok(html.includes('affirmative consent') || html.includes('do not read Google user data'), 'Must disclose Google Limited Use human-access prohibition');
     assert.ok(html.includes('https://myaccount.google.com/permissions'), 'Must include Google revocation link');
     assert.ok(html.includes('AI NCII'), 'Must affirm no AI NCII usage');
     assert.ok(!html.includes('Pending Legal Verification'), 'Must not display draft verification notice');
@@ -70,7 +71,8 @@ describe('Google OAuth Verification Compliance Suite', () => {
     assert.ok(privacySrc.includes('Google API Services User Data Policy'), 'PrivacyPolicyPage must state Limited Use');
     assert.ok(privacySrc.includes('https://www.googleapis.com/auth/drive.file'));
     assert.ok(privacySrc.includes('https://www.googleapis.com/auth/gmail.send'));
-    assert.ok(privacySrc.includes('https://www.googleapis.com/auth/gmail.compose'));
+    assert.ok(!privacySrc.includes('gmail.compose'), 'PrivacyPolicyPage must not list unused gmail.compose');
+    assert.match(privacySrc, /do\s+not\s+read\s+Google\s+user\s+data/, 'PrivacyPolicyPage must include Human Access prohibition');
     assert.ok(privacySrc.includes('AI NCII'));
 
     assert.ok(landingSrc.includes('Meet CrestFlow'), 'Hero must use exact CrestFlow casing');

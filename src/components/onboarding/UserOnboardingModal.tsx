@@ -4,7 +4,7 @@ import { User } from 'firebase/auth';
 import { UserProfile } from '../../types';
 import { isValidUpiId } from '../../lib/upiQr';
 import { AppRoute } from '../../lib/router';
-import { persistOnboardingSetup } from './onboardingPersist';
+import { persistOnboardingSetup, type OnboardingPayoutDetails } from './onboardingPersist';
 import { useLayoutTuner } from '../../lib/layoutTuner';
 import { useViewportScale } from '../../lib/viewportScale';
 import '../dashboard/dashboard-hero-kpi.css';
@@ -81,7 +81,14 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
   const [paymentApps, setPaymentApps] = useState<string[]>(() =>
     profile?.paymentApps?.length ? profile.paymentApps : ['upi'],
   );
-  const [paypalHandle, setPaypalHandle] = useState(profile?.paypalHandle || '');
+  const [payoutDetails, setPayoutDetails] = useState<OnboardingPayoutDetails>(() => ({
+    paypalHandle: profile?.paypalHandle || '',
+    cardPaymentLink: profile?.cardPaymentLink || '',
+    wiseHandle: profile?.wiseHandle || '',
+    bankName: profile?.bankName || '',
+    accountNumber: profile?.accountNumber || '',
+    ifscCode: profile?.ifscCode || '',
+  }));
   const [stepDirection, setStepDirection] = useState<1 | -1>(1);
 
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -150,7 +157,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
       transitionToStep(1, -1);
       return;
     }
-    const cleanUpi = upiId.trim();
+    const cleanUpi = paymentApps.includes('upi') ? upiId.trim() : '';
     if (cleanUpi && !isValidUpiId(cleanUpi)) {
       setError('Please enter a valid UPI ID (e.g. yourname@okicici) or clear it for now.');
       return;
@@ -161,7 +168,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
     try {
       if (!previewMode) {
         await persistOnboardingSetup({
-          user, profile, displayName, resolvedTitle, cleanUpi, paymentApps, paypalHandle, clientName, clientEmail, clientRate,
+          user, profile, displayName, resolvedTitle, cleanUpi, paymentApps, payoutDetails, clientName, clientEmail, clientRate,
         });
       }
       onStepAdvance?.(3);
@@ -173,16 +180,21 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
     }
   };
 
+  const stepTitle =
+    step === 1
+      ? 'Who are you?'
+      : step === 2
+      ? 'Add your first client'
+      : paymentApps.includes('upi') && paymentApps.length === 1
+      ? 'Add UPI ID for instant invoices'
+      : 'Set up payment details for invoices';
+
   const cardContent = (
     <div ref={cardRef} className="cf-onboard-card overflow-hidden space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div ref={headingRef} className="space-y-1.5">
             <h1 className="cf-onboard-heading text-3xl sm:text-[34px] text-text-primary leading-tight">
-              {step === 1
-                ? 'Who are you?'
-                : step === 2
-                ? 'Add your first client'
-                : 'Add UPI ID for instant invoices'}
+              {stepTitle}
             </h1>
             {step === 1 && (
               <p className="text-xs sm:text-[13.5px] text-text-secondary">
@@ -191,39 +203,19 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
             )}
           </div>
           {onLogout && (
-            <button
-              type="button"
-              onClick={onLogout}
-              className="text-xs font-medium text-text-secondary hover:text-text-primary bg-transparent border-0 cursor-pointer shrink-0"
-            >
+            <button type="button" onClick={onLogout} className="text-xs font-medium text-text-secondary hover:text-text-primary bg-transparent border-0 cursor-pointer shrink-0">
               Sign out
             </button>
           )}
         </div>
 
         <OnboardingStepFields
-          step={step}
-          stepDirection={stepDirection}
-          selectedCategory={selectedCategory}
-          hoveredCategory={hoveredCategory}
-          setHoveredCategory={setHoveredCategory}
-          onSelectCategory={handleSelectCategory}
-          customCraft={customCraft}
-          setCustomCraft={setCustomCraft}
-          displayName={displayName}
-          setDisplayName={setDisplayName}
-          clientName={clientName}
-          setClientName={setClientName}
-          clientEmail={clientEmail}
-          setClientEmail={setClientEmail}
-          clientRate={clientRate}
-          setClientRate={setClientRate}
-          upiId={upiId}
-          setUpiId={setUpiId}
-          paymentApps={paymentApps}
-          onTogglePaymentApp={handleTogglePaymentApp}
-          paypalHandle={paypalHandle}
-          setPaypalHandle={setPaypalHandle}
+          step={step} stepDirection={stepDirection}
+          selectedCategory={selectedCategory} hoveredCategory={hoveredCategory} setHoveredCategory={setHoveredCategory} onSelectCategory={handleSelectCategory}
+          customCraft={customCraft} setCustomCraft={setCustomCraft} displayName={displayName} setDisplayName={setDisplayName}
+          clientName={clientName} setClientName={setClientName} clientEmail={clientEmail} setClientEmail={setClientEmail} clientRate={clientRate} setClientRate={setClientRate}
+          upiId={upiId} setUpiId={setUpiId} paymentApps={paymentApps} onTogglePaymentApp={handleTogglePaymentApp}
+          payoutDetails={payoutDetails} onChangePayoutDetail={(key, val) => setPayoutDetails((prev) => ({ ...prev, [key]: val }))}
         />
 
         {error && (
