@@ -1,6 +1,5 @@
 import React from 'react';
-import { User, QrCode, KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
-import { useAiSummarizerConfig } from '../../lib/aiConfig';
+import { User, QrCode, ShieldCheck, Trash2 } from 'lucide-react';
 
 export type SettingsSectionId = 'profile' | 'invoicing' | 'ai' | 'billing' | 'danger';
 
@@ -20,8 +19,6 @@ export const ProfileNavSidebar: React.FC<ProfileNavSidebarProps> = ({
   onSelectSection,
   hasSubscription,
 }) => {
-  const { isEnabled: isAiEnabled } = useAiSummarizerConfig();
-
   const accountLinks = [
     { id: 'profile' as const, label: 'Public Profile', icon: User },
     { id: 'invoicing' as const, label: 'Invoicing & Payouts', icon: QrCode },
@@ -29,7 +26,6 @@ export const ProfileNavSidebar: React.FC<ProfileNavSidebarProps> = ({
   ];
 
   const systemLinks = [
-    ...(isAiEnabled ? [{ id: 'ai' as const, label: 'AI & Automations', icon: KeyRound }] : []),
     ...(hasSubscription ? [{ id: 'billing' as const, label: 'Plan & Billing', icon: ShieldCheck }] : []),
   ];
 

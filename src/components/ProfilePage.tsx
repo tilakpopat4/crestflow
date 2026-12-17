@@ -7,13 +7,11 @@ import ProfileNavSidebar, { SettingsSectionId } from './profile/ProfileNavSideba
 import ProfilePublicSection from './profile/ProfilePublicSection';
 import ProfileInvoicingSection from './profile/ProfileInvoicingSection';
 import { ProfileGstSection } from './profile/ProfileGstSection';
-import ProfilePreferencesCard from './profile/ProfilePreferencesCard';
 import ProfileSubscriptionSection from './profile/ProfileSubscriptionSection';
 import ProfileDangerSection from './profile/ProfileDangerSection';
 import { getUserHandle, cleanUsername, isValidUsername } from '../lib/userHandle';
 import { isValidUpiId } from '../lib/upiQr';
 import { ProfileSkeleton } from './skeletons';
-import { useAiSummarizerConfig } from '../lib/aiConfig';
 import { syncPortfolioAvatar } from '../lib/portfolioApi';
 import { loadLocalAvatar, saveLocalAvatar } from '../lib/localAvatarStore';
 import AccessStatusBadgeButton from './header/AccessStatusBadgeButton';
@@ -47,7 +45,6 @@ const EMPTY_SNAPSHOT: ProfileFormSnapshot = {
 export default function ProfilePage({
   user, profile, onSave, subscriptionState, onOpenSubscriptionModal, onNavigateToPricing, onNavigateToPortfolio,
 }: ProfilePageProps) {
-  const { isEnabled: isAiEnabled } = useAiSummarizerConfig();
   const access = useAccess();
   const { showToast } = useToast();
 
@@ -272,13 +269,6 @@ export default function ProfilePage({
             onSave={() => handleSaveSection('invoicing')} onDiscard={handleDiscardInvoicing}
           />
           <ProfileGstSection user={user} privateSettings={profile} />
-          {isAiEnabled && (
-            <ProfilePreferencesCard
-              geminiApiKey={form.geminiApiKey} setGeminiApiKey={(v) => setField('geminiApiKey', v)}
-              isSaving={isSaving} isSaved={savedSection === 'ai'} isDirty={isAiDirty}
-              onSave={() => handleSaveSection('ai')} onDiscard={handleDiscardAi}
-            />
-          )}
           {subscriptionState && (
             <ProfileSubscriptionSection
               userId={user.uid}

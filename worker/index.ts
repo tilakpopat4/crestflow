@@ -171,15 +171,9 @@ async function handleRequest(request: Request, env: Env, ctx?: { waitUntil?: (pr
       }
 
       // Admin Endpoints
-      if (url.pathname === '/api/admin/grant-subscription' && request.method === 'POST') {
-        return await handleAdminGrantSubscription(request, env);
-      }
-      if (url.pathname === '/api/admin/revoke-subscription' && request.method === 'POST') {
-        return await handleAdminRevokeSubscription(request, env);
-      }
-      if (url.pathname === '/api/admin/set-fresh-user' && request.method === 'POST') {
-        return await handleAdminSetFreshUser(request, env);
-      }
+      if (url.pathname === '/api/admin/grant-subscription' && request.method === 'POST') return await handleAdminGrantSubscription(request, env);
+      if (url.pathname === '/api/admin/revoke-subscription' && request.method === 'POST') return await handleAdminRevokeSubscription(request, env);
+      if (url.pathname === '/api/admin/set-fresh-user' && request.method === 'POST') return await handleAdminSetFreshUser(request, env);
       if (
         (url.pathname === '/api/reconcile-cron' || url.pathname === '/api/admin/reconcile') &&
         request.method === 'POST'

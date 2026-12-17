@@ -6,7 +6,6 @@ import { useFirestore } from '../hooks/useFirestore';
 import { useAccess } from '../hooks/useAccess';
 import { SAMPLE_CLIENTS, SAMPLE_INVOICES, SAMPLE_WORK_ITEMS } from '../data/sampleWorkspaceData';
 import PaymentDateModal from './PaymentDateModal';
-import AISummarizer from './AISummarizer';
 import RevenueComparisonChart from './dashboard/RevenueComparisonChart';
 import DashboardRecentInvoices from './dashboard/DashboardRecentInvoices';
 import DashboardNotesPanel from './dashboard/DashboardNotesPanel';
@@ -14,7 +13,6 @@ import DashboardReviewsCupCard from './dashboard/DashboardReviewsCupCard';
 import { formatInvoiceNumber } from '../lib/invoiceUtils';
 import { usePaymentDueNotifier } from '../hooks/usePaymentDueNotifier';
 import { DashboardSkeleton } from './skeletons';
-import { useAiSummarizerConfig } from '../lib/aiConfig';
 import { DashboardOverviewHero } from './dashboard/DashboardOverviewHero';
 import { DashboardKpiGrid } from './dashboard/DashboardKpiGrid';
 import { useDashboardBackup } from '../hooks/useDashboardBackup';
@@ -56,8 +54,7 @@ export default function DashboardTab({
   const workItems = isExploring ? SAMPLE_WORK_ITEMS : fsWorkItems;
   const loading = isExploring ? false : fsLoading;
 
-  const [activeWorkspaceTool, setActiveWorkspaceTool] = useState<'none' | 'notes' | 'ai'>('notes');
-  const { isEnabled: isAiEnabled } = useAiSummarizerConfig();
+  const [activeWorkspaceTool, setActiveWorkspaceTool] = useState<'none' | 'notes'>('notes');
   const handleOpenUtils = () => {
     if (onNavigateToUtils) {
       onNavigateToUtils();
@@ -238,21 +235,9 @@ export default function DashboardTab({
               >
                 <Wrench size={13} strokeWidth={1.6} /> Utils
               </button>
-              {isAiEnabled && (
-                <button
-                  type="button"
-                  onClick={() => setActiveWorkspaceTool('ai')}
-                  className={`cf-dash-allo-inside px-3 py-1 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'ai' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg hover:bg-pill-hover-bg'}`}
-                >
-                  <FileText size={13} strokeWidth={1.6} /> AI Summarizer
-                </button>
-              )}
             </div>
           </div>
           {(activeWorkspaceTool === 'notes' || activeWorkspaceTool === 'none') && <DashboardNotesPanel user={user} />}
-          {isAiEnabled && activeWorkspaceTool === 'ai' && (
-            <AISummarizer clients={clients} workItems={workItems} profile={profile} />
-          )}
         </div>
       </div>
 
