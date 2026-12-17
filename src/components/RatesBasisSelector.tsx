@@ -1,10 +1,12 @@
 import React from 'react';
 import { motion } from 'motion/react';
+import { FreelancerCraftConfig, getFreelancerCraftConfig } from '../lib/freelancerCraft';
 
 interface RatesBasisSelectorProps {
   paymentBasis: 'per_reel' | 'monthly_retainer';
   onChange: (basis: 'per_reel' | 'monthly_retainer') => void;
   shouldReduceMotion: boolean | null;
+  craftConfig?: FreelancerCraftConfig;
 }
 
 /**
@@ -14,7 +16,9 @@ export const RatesBasisSelector: React.FC<RatesBasisSelectorProps> = ({
   paymentBasis,
   onChange,
   shouldReduceMotion,
+  craftConfig: providedCraftConfig,
 }) => {
+  const craftConfig = providedCraftConfig || getFreelancerCraftConfig(null);
   return (
     <div className="space-y-1.5">
       <label className="block text-xs font-semibold text-text-secondary">
@@ -43,8 +47,8 @@ export const RatesBasisSelector: React.FC<RatesBasisSelectorProps> = ({
             />
           )}
           <div className="relative z-10">
-            <div className="text-xs font-bold">Per Reel / Deliverable</div>
-            <div className="text-[11px] mt-0.5">Calculated per video item</div>
+            <div className="text-xs font-bold">{craftConfig.perUnitTitle}</div>
+            <div className="text-[11px] mt-0.5">{craftConfig.perUnitSubtitle}</div>
           </div>
         </motion.button>
 

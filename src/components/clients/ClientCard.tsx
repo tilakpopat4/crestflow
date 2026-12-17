@@ -6,6 +6,7 @@ import { exportClientCSV } from '../../lib/csvExport';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
 import StatusBadge from '../StatusBadge';
 import { Button } from '../ui/button';
+import { FreelancerCraftConfig, getFreelancerCraftConfig } from '../../lib/freelancerCraft';
 import '../dashboard/dashboard-hero-kpi.css';
 
 interface ClientCardProps {
@@ -20,6 +21,7 @@ interface ClientCardProps {
   onReopenClient: (client: Client) => void;
   onDeleteClient: (clientId: string, clientName: string) => void;
   adminClientCode?: string;
+  craftConfig?: FreelancerCraftConfig;
 }
 
 export const ClientCard: React.FC<ClientCardProps> = ({
@@ -34,7 +36,9 @@ export const ClientCard: React.FC<ClientCardProps> = ({
   onReopenClient,
   onDeleteClient,
   adminClientCode,
+  craftConfig: providedCraftConfig,
 }) => {
+  const craftConfig = providedCraftConfig || getFreelancerCraftConfig(null);
   const formattedPrevDate =
     client.lastPaymentDate && !isNaN(new Date(client.lastPaymentDate).getTime())
       ? new Date(client.lastPaymentDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
@@ -105,7 +109,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                     <span aria-hidden="true" className="opacity-45">·</span>
                   </>
                 )}
-                <span>{isRetainer ? 'Monthly Retainer' : 'Per-Reel Rate'}</span>
+                <span>{isRetainer ? 'Monthly Retainer' : craftConfig.perUnitBadge}</span>
               </div>
             </div>
           </div>
@@ -183,7 +187,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                 isRetainer ? client.monthlyRetainerAmount || client.defaultRate : client.defaultRate,
                 client.currency
               )}
-              {isRetainer ? ' / mo' : ' / reel'}
+              {isRetainer ? ' / mo' : craftConfig.perUnitRateSuffix}
             </span>
           </div>
 

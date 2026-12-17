@@ -41,6 +41,7 @@ export default function ClientsTab({
     workItems,
     serviceRequests,
     clientsLoading,
+    craftConfig,
     setSelectedClientId,
     isEditing,
     isFormOpen,
@@ -87,6 +88,7 @@ export default function ClientsTab({
             setFormData={setFormData}
             onSubmit={handleSubmit}
             onClose={cancelEdit}
+            craftConfig={craftConfig}
           />
         )}
       </>
@@ -210,6 +212,7 @@ export default function ClientsTab({
                   onReopenClient={handleReopenClient}
                   onDeleteClient={handleDeleteClient}
                   adminClientCode={isAdmin ? adminClientCodes.get(client.id) : undefined}
+                  craftConfig={craftConfig}
                 />
               </motion.div>
             ))}
@@ -236,6 +239,7 @@ export default function ClientsTab({
           setFormData={setFormData}
           onSubmit={handleSubmit}
           onClose={cancelEdit}
+          craftConfig={craftConfig}
         />
       )}
     </div>

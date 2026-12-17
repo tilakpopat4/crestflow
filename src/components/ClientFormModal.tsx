@@ -6,6 +6,7 @@ import { RatesCurrencySelector } from './RatesCurrencySelector';
 import { RatesBasisSelector } from './RatesBasisSelector';
 import { ClientGstFields } from './clients/ClientGstFields';
 import { GstAddress } from '../types';
+import { FreelancerCraftConfig, getFreelancerCraftConfig } from '../lib/freelancerCraft';
 
 export interface ClientFormData {
   name: string;
@@ -37,6 +38,7 @@ interface ClientFormModalProps {
   setFormData: React.Dispatch<React.SetStateAction<ClientFormData>>;
   onSubmit: (e: React.FormEvent) => void;
   onClose: () => void;
+  craftConfig?: FreelancerCraftConfig;
 }
 
 const inputCls =
@@ -49,8 +51,10 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
   setFormData,
   onSubmit,
   onClose,
+  craftConfig: providedCraftConfig,
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const craftConfig = providedCraftConfig || getFreelancerCraftConfig(null);
 
   if (!isOpen) return null;
 
@@ -135,6 +139,7 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
               paymentBasis={formData.paymentBasis}
               onChange={(basis) => update('paymentBasis', basis)}
               shouldReduceMotion={shouldReduceMotion}
+              craftConfig={craftConfig}
             />
           </div>
 
@@ -170,7 +175,7 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
           ) : (
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-text-secondary">
-                Default Rate per Reel ({currencySymbol}) *
+                {craftConfig.defaultRateLabel} ({currencySymbol}) *
               </label>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary">
@@ -189,28 +194,30 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-text-secondary">
-              On Site Shoot Rate ({currencySymbol})
-            </label>
-            <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary">
-                {currencySymbol}
-              </span>
-              <input
-                type="number"
-                min="0"
-                value={formData.onSiteShootRate}
-                onChange={(e) => update('onSiteShootRate', e.target.value)}
-                className={`${inputCls} pl-8`}
-                placeholder="5000"
-              />
+          {craftConfig.showShootRate && (
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-text-secondary">
+                On Site Shoot Rate ({currencySymbol})
+              </label>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary">
+                  {currencySymbol}
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  value={formData.onSiteShootRate}
+                  onChange={(e) => update('onSiteShootRate', e.target.value)}
+                  className={`${inputCls} pl-8`}
+                  placeholder="5000"
+                />
+              </div>
             </div>
-          </div>
+          )}
 
-          <div className="space-y-1.5 md:col-span-2">
+          <div className={`space-y-1.5 ${craftConfig.showShootRate ? 'md:col-span-2' : ''}`}>
             <label className="block text-xs font-semibold text-text-secondary">
-              Website Making Rate ({currencySymbol})
+              {craftConfig.websiteRateLabel} ({currencySymbol})
             </label>
             <div className="relative">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary">

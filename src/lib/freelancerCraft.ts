@@ -15,6 +15,10 @@ export interface FreelancerCraftConfig {
   showProjects: boolean;
   defaultClientTab: 'work' | 'projects';
   defaultProjectCategory: ProjectCategory;
+  perUnitTitle: string;
+  perUnitSubtitle: string;
+  perUnitBadge: string;
+  perUnitRateSuffix: string;
   defaultRateLabel: string;
   defaultRateSubtext: string;
   showShootRate: boolean;
@@ -35,6 +39,10 @@ const CRAFT_CONFIGS: Record<FreelancerCraftId, FreelancerCraftConfig> = {
     showProjects: true,
     defaultClientTab: 'projects',
     defaultProjectCategory: 'web_dev',
+    perUnitTitle: 'Per Milestone / Project',
+    perUnitSubtitle: 'Billed per milestone or feature',
+    perUnitBadge: 'Per Milestone',
+    perUnitRateSuffix: ' / milestone',
     defaultRateLabel: 'Sprint / Unit Rate',
     defaultRateSubtext: 'Per feature / milestone',
     showShootRate: false,
@@ -61,6 +69,10 @@ const CRAFT_CONFIGS: Record<FreelancerCraftId, FreelancerCraftConfig> = {
     showProjects: true,
     defaultClientTab: 'work',
     defaultProjectCategory: 'video',
+    perUnitTitle: 'Per Reel / Deliverable',
+    perUnitSubtitle: 'Calculated per video item',
+    perUnitBadge: 'Per-Reel Rate',
+    perUnitRateSuffix: ' / reel',
     defaultRateLabel: 'Default Reel Rate',
     defaultRateSubtext: 'Per video edit',
     showShootRate: true,
@@ -87,6 +99,10 @@ const CRAFT_CONFIGS: Record<FreelancerCraftId, FreelancerCraftConfig> = {
     showProjects: true,
     defaultClientTab: 'projects',
     defaultProjectCategory: 'design',
+    perUnitTitle: 'Per Screen / Deliverable',
+    perUnitSubtitle: 'Calculated per design asset or milestone',
+    perUnitBadge: 'Per Deliverable',
+    perUnitRateSuffix: ' / asset',
     defaultRateLabel: 'Per Asset / Screen Rate',
     defaultRateSubtext: 'Per deliverable',
     showShootRate: false,
@@ -113,6 +129,10 @@ const CRAFT_CONFIGS: Record<FreelancerCraftId, FreelancerCraftConfig> = {
     showProjects: true,
     defaultClientTab: 'projects',
     defaultProjectCategory: 'consulting',
+    perUnitTitle: 'Per Session / Deliverable',
+    perUnitSubtitle: 'Calculated per call, audit, or deliverable',
+    perUnitBadge: 'Per Session',
+    perUnitRateSuffix: ' / session',
     defaultRateLabel: 'Session / Audit Rate',
     defaultRateSubtext: 'Per call or deliverable',
     showShootRate: false,
@@ -139,6 +159,10 @@ const CRAFT_CONFIGS: Record<FreelancerCraftId, FreelancerCraftConfig> = {
     showProjects: true,
     defaultClientTab: 'work',
     defaultProjectCategory: 'custom',
+    perUnitTitle: 'Per Deliverable / Unit',
+    perUnitSubtitle: 'Calculated per deliverable or project unit',
+    perUnitBadge: 'Per Deliverable',
+    perUnitRateSuffix: ' / item',
     defaultRateLabel: 'Default Unit Rate',
     defaultRateSubtext: 'Per deliverable',
     showShootRate: true,

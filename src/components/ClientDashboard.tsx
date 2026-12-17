@@ -297,7 +297,7 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
         isOpen={!!embedModalData?.isOpen} onClose={() => setEmbedModalData(null)}
         url={embedModalData?.url || ''} title={embedModalData?.title || 'Video Deliverable'} clientName={embedModalData?.clientName}
       />
-      <ClientRatesModal isOpen={isRatesModalOpen} onClose={() => setIsRatesModalOpen(false)} client={client} onSaveRates={handleSaveRates} />
+      <ClientRatesModal isOpen={isRatesModalOpen} onClose={() => setIsRatesModalOpen(false)} client={client} craftConfig={craftConfig} onSaveRates={handleSaveRates} />
     </div>
   );
 }

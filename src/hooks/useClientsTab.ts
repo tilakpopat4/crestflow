@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { User } from 'firebase/auth';
-import { Client, Invoice, WorkItem, ServiceRequest } from '../types';
+import { Client, Invoice, WorkItem, ServiceRequest, UserProfile } from '../types';
 import { useFirestore } from './useFirestore';
 import { useAccess } from './useAccess';
+import { getFreelancerCraftConfig } from '../lib/freelancerCraft';
 import {
   SAMPLE_CLIENTS,
   SAMPLE_INVOICES,
@@ -59,6 +60,8 @@ export function useClientsTab(
   } = useFirestore<Client>('clients', liveUid);
   const { data: fsInvoices } = useFirestore<Invoice>('invoices', liveUid);
   const { data: fsWorkItems } = useFirestore<WorkItem>('workItems', liveUid);
+  const { data: fsProfiles } = useFirestore<UserProfile>('profiles', liveUid);
+  const craftConfig = getFreelancerCraftConfig(fsProfiles[0] || null);
   const { data: fsRequests, addOrUpdateItem: updateServiceRequest } = useFirestore<ServiceRequest>(
     'serviceRequests',
     liveUid,
@@ -238,7 +241,7 @@ export function useClientsTab(
   });
 
   return {
-    access, isExploring, clients, invoices, workItems, serviceRequests, clientsLoading,
+    access, isExploring, clients, invoices, workItems, serviceRequests, clientsLoading, craftConfig,
     selectedClientId, setSelectedClientId, isEditing, isFormOpen, isImportModalOpen, setIsImportModalOpen,
     searchQuery, setSearchQuery, filterType, setFilterType, formData, setFormData,
     filteredClients, selectedClient: clients.find((c) => c.id === selectedClientId),

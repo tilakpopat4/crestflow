@@ -5,11 +5,13 @@ import { Client } from '../types';
 import { getCurrencySymbol } from '../lib/currencyUtils';
 import { RatesCurrencySelector } from './RatesCurrencySelector';
 import { RatesBasisSelector } from './RatesBasisSelector';
+import { FreelancerCraftConfig, getFreelancerCraftConfig } from '../lib/freelancerCraft';
 
 interface ClientRatesModalProps {
   isOpen: boolean;
   onClose: () => void;
   client: Client;
+  craftConfig?: FreelancerCraftConfig;
   onSaveRates: (rates: {
     currency?: string;
     paymentBasis: 'per_reel' | 'monthly_retainer';
@@ -30,8 +32,10 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
   isOpen,
   onClose,
   client,
+  craftConfig: providedCraftConfig,
   onSaveRates,
 }) => {
+  const craftConfig = providedCraftConfig || getFreelancerCraftConfig(null);
   const isMonthly =
     client.paymentBasis === 'monthly_retainer' ||
     Boolean(client.monthlyRetainerAmount && client.monthlyRetainerAmount > 0);
@@ -158,6 +162,7 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
             paymentBasis={paymentBasis}
             onChange={setPaymentBasis}
             shouldReduceMotion={shouldReduceMotion}
+            craftConfig={craftConfig}
           />
 
           {/* Rate Input Section with Smooth Transition */}
@@ -206,7 +211,7 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
                 className="space-y-1.5"
               >
                 <label className="block text-xs font-semibold text-text-secondary">
-                  Default Rate per Reel / Deliverable ({currencySymbol}) *
+                  {craftConfig.defaultRateLabel} ({currencySymbol}) *
                 </label>
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-secondary">
@@ -227,31 +232,32 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
             )}
           </AnimatePresence>
 
-          {/* On Site Shoot Rate */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-text-secondary">
-              On Site Shoot Rate ({currencySymbol}) (Optional)
-            </label>
-            <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-secondary">
-                {currencySymbol}
-              </span>
-              <input
-                type="number"
-                min="0"
-                step="1"
-                value={onSiteShootRate}
-                onChange={(e) => setOnSiteShootRate(e.target.value)}
-                className="w-full bg-bg-surface border border-border-default rounded-lg pl-8 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none transition-colors focus:border-border-default"
-                placeholder="e.g. 5000"
-              />
+          {craftConfig.showShootRate && (
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-text-secondary">
+                On Site Shoot Rate ({currencySymbol}) (Optional)
+              </label>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-secondary">
+                  {currencySymbol}
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={onSiteShootRate}
+                  onChange={(e) => setOnSiteShootRate(e.target.value)}
+                  className="w-full bg-bg-surface border border-border-default rounded-lg pl-8 pr-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary outline-none transition-colors focus:border-border-default"
+                  placeholder="e.g. 5000"
+                />
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Website Making Rate */}
+          {/* Fixed Project / Website Rate */}
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-text-secondary">
-              Website Making Rate ({currencySymbol}) (Optional)
+              {craftConfig.websiteRateLabel} ({currencySymbol}) (Optional)
             </label>
             <div className="relative">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-secondary">

@@ -65,7 +65,7 @@ export function ClientRatesInfoTab({
             <Edit3 size={12} className="text-text-secondary group-hover:text-text-primary transition-opacity" />
           </div>
           <div className="text-base font-semibold text-text-primary">
-            {client.paymentBasis === 'monthly_retainer' ? 'Monthly Retainer' : 'Per Reel'}
+            {client.paymentBasis === 'monthly_retainer' ? 'Monthly Retainer' : craftConfig.perUnitBadge}
           </div>
           <span className="text-xs text-text-secondary block font-mono tabular-nums">
             {client.paymentBasis === 'monthly_retainer'
