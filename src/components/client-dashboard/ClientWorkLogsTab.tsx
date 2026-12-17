@@ -1,5 +1,5 @@
 import React from 'react';
-import { UploadCloud, Plus, Filter, Play, ExternalLink, Edit2, Trash2 } from 'lucide-react';
+import { UploadCloud, Plus, Play, ExternalLink, Edit2, Trash2 } from 'lucide-react';
 import { Client, WorkItem } from '../../types';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -9,8 +9,6 @@ import { formatCurrencyAmount } from '../../lib/currencyUtils';
 interface ClientWorkLogsTabProps {
   client: Client;
   clientWorkItems: WorkItem[];
-  subClientFilter: string;
-  setSubClientFilter: (filter: string) => void;
   onOpenDrive: () => void;
   onOpenLogWork: () => void;
   onStartEditWork: (item: WorkItem) => void;
@@ -20,25 +18,17 @@ interface ClientWorkLogsTabProps {
 
 /**
  * Work Logs tab view for a client.
- * Displays deliverable entries, sub-client filter pills, and inline item actions.
+ * Displays deliverable entries and inline item actions.
  */
 export function ClientWorkLogsTab({
   client,
   clientWorkItems,
-  subClientFilter,
-  setSubClientFilter,
   onOpenDrive,
   onOpenLogWork,
   onStartEditWork,
   onDeleteWork,
   onWatchPreview,
 }: ClientWorkLogsTabProps) {
-  const filteredWorkItems = clientWorkItems.filter((item) => {
-    if (subClientFilter === 'all') return true;
-    if (subClientFilter === 'direct') return !item.subClientId;
-    return item.subClientId === subClientFilter;
-  });
-
   return (
     <div className="p-4 sm:p-6 space-y-5 w-full min-w-0">
       <div className="flex justify-between items-center gap-2">
@@ -68,61 +58,13 @@ export function ClientWorkLogsTab({
         </div>
       </div>
 
-      {/* Sub-Client Filter Pills */}
-      {client.subClients && client.subClients.length > 0 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-          <span className="text-xs font-semibold text-text-secondary flex items-center gap-1 shrink-0 mr-1">
-            <Filter size={12} /> Filter:
-          </span>
-          <button
-            type="button"
-            onClick={() => setSubClientFilter('all')}
-            className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors shrink-0 cursor-pointer border-0 ${
-              subClientFilter === 'all'
-                ? 'bg-border-default text-text-primary'
-                : 'bg-bg-surface text-text-secondary hover:bg-bg-surface-raised hover:text-text-primary'
-            }`}
-          >
-            All ({clientWorkItems.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubClientFilter('direct')}
-            className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors shrink-0 cursor-pointer border-0 ${
-              subClientFilter === 'direct'
-                ? 'bg-border-default text-text-primary'
-                : 'bg-bg-surface text-text-secondary hover:bg-bg-surface-raised hover:text-text-primary'
-            }`}
-          >
-            Direct ({clientWorkItems.filter((i) => !i.subClientId).length})
-          </button>
-          {client.subClients.map((sc) => {
-            const count = clientWorkItems.filter((i) => i.subClientId === sc.id).length;
-            return (
-              <button
-                key={sc.id}
-                type="button"
-                onClick={() => setSubClientFilter(subClientFilter === sc.id ? 'all' : sc.id)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors shrink-0 cursor-pointer border-0 ${
-                  subClientFilter === sc.id
-                    ? 'bg-border-default text-text-primary'
-                    : 'bg-bg-surface text-text-secondary hover:bg-bg-surface-raised hover:text-text-primary'
-                }`}
-              >
-                {sc.name} ({count})
-              </button>
-            );
-          })}
-        </div>
-      )}
-
       {/* Work Items Table */}
       <div className="overflow-x-auto w-full max-w-full rounded-lg border border-border-default bg-bg-surface">
         <table className="w-full min-w-[560px] sm:min-w-[640px] text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-border-default bg-bg-surface-raised text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
               <th className="p-3">Date</th>
-              <th className="p-3">Description / Sub-Client / Link</th>
+              <th className="p-3">Description / Link</th>
               <th className="p-3 text-right">
                 {client.paymentBasis === 'monthly_retainer' ? 'Quantity' : 'Qty & Rate'}
               </th>
@@ -134,16 +76,14 @@ export function ClientWorkLogsTab({
             </tr>
           </thead>
           <tbody className="divide-y divide-border-default">
-            {filteredWorkItems.length === 0 ? (
+            {clientWorkItems.length === 0 ? (
               <tr>
                 <td colSpan={6} className="p-8 text-center text-text-secondary">
-                  {subClientFilter !== 'all'
-                    ? 'No work items logged under this selected filter.'
-                    : 'No work items logged for this client yet.'}
+                  No work items logged for this client yet.
                 </td>
               </tr>
             ) : (
-              filteredWorkItems.map((item) => {
+              clientWorkItems.map((item) => {
                 const videoUrl = extractVideoUrl(item);
                 return (
                   <tr key={item.id} className="hover:bg-bg-surface-raised transition-colors">
@@ -158,11 +98,6 @@ export function ClientWorkLogsTab({
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-medium text-text-primary">{item.description}</span>
-                          {item.subClientName && (
-                            <span className="text-[11px] text-text-secondary font-normal">
-                              ({item.subClientName})
-                            </span>
-                          )}
                         </div>
                         {videoUrl && (
                           <div className="flex items-center gap-3 mt-0.5">

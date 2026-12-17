@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { ArrowLeft, Calendar, Edit3, CheckCircle2, Clock, DollarSign, MessageSquare, Users, Archive, ClipboardList, FileText } from 'lucide-react';
+import { ArrowLeft, Calendar, Edit3, CheckCircle2, Clock, DollarSign, MessageSquare, Users, Archive, ClipboardList, FileText, FolderKanban } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { Client } from '../types';
 import { formatCurrencyAmount } from '../lib/currencyUtils';
@@ -12,10 +12,10 @@ import GoogleDriveUploadModal from './GoogleDriveUploadModal';
 import MediaEmbedModal from './MediaEmbedModal';
 import ClientRatesModal from './ClientRatesModal';
 import ClientRecordPaymentModal from './client-dashboard/ClientRecordPaymentModal';
-import SubClientsModal from './client-dashboard/SubClientsModal';
 import ClientWorkFormModal from './client-dashboard/ClientWorkFormModal';
 import ClientHeaderCard from './client-dashboard/ClientHeaderCard';
 import ClientWorkLogsTab from './client-dashboard/ClientWorkLogsTab';
+import { ClientProjectsTab } from './client-dashboard/ClientProjectsTab';
 import ClientInvoicesTab from './client-dashboard/ClientInvoicesTab';
 import ClientRatesInfoTab from './client-dashboard/ClientRatesInfoTab';
 
@@ -37,6 +37,8 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
     invoices,
     clientInvoices,
     clientWorkItems,
+    clientProjects,
+    craftConfig,
     financials,
     statusInfo,
     currencySymbol,
@@ -48,8 +50,6 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
     setIsRatesModalOpen,
     isPaymentModalOpen,
     setIsPaymentModalOpen,
-    isSubClientsModalOpen,
-    setIsSubClientsModalOpen,
     isWorkFormOpen,
     setIsWorkFormOpen,
     editingWorkId,
@@ -58,8 +58,6 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
     setWorkFormData,
     embedModalData,
     setEmbedModalData,
-    subClientFilter,
-    setSubClientFilter,
     activeTab,
     setActiveTab,
     handleSavePaymentDate,
@@ -68,6 +66,9 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
     handleStartEditWork,
     handleSaveWorkLog,
     handleDeleteWork,
+    handleSaveProject,
+    handleDeleteProject,
+    handleInvoiceProjectMilestones,
     formattedLastPaymentDate,
     formattedNextDueDate,
     updateInvoice,
@@ -87,19 +88,6 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
         <div className="flex items-center gap-2 flex-wrap">
           <Button variant="secondary" size="sm" onClick={handleCopyReviewLink} className="gap-1.5" title="Copy feedback request link for this client">
             {copiedReviewLink ? <><CheckCircle2 size={13} /> Link Copied!</> : <><MessageSquare size={13} /> Request Review</>}
-          </Button>
-
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              if (!access.requireAccess('edit_client', 'Add or manage client sub-brands.')) return;
-              setIsSubClientsModalOpen(true);
-            }}
-            className="gap-1.5"
-            title="Add or edit sub-clients for this client"
-          >
-            <Users size={13} /> Sub-Clients {client.subClients?.length ? `(${client.subClients.length})` : ''}
           </Button>
 
           <Button variant="secondary" size="sm" onClick={() => onEditClient(client)} className="gap-1.5">
@@ -183,18 +171,35 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
       {/* Tabs Navigation */}
       <div className="bg-bg-surface-raised border border-border-default rounded-xl overflow-hidden">
         <div className="px-4 md:px-6 pt-3 flex gap-4 md:gap-6 overflow-x-auto scrollbar-none">
-          <motion.button
-            onClick={() => setActiveTab('work')}
-            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-            className={`relative pb-3 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer border-0 bg-transparent ${
-              activeTab === 'work' ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            <ClipboardList size={15} /> Work Logs ({clientWorkItems.length})
-            {activeTab === 'work' && (
-              <motion.div layoutId="clientDashboardTabIndicator" className="absolute bottom-0 left-0 right-0 h-0.5 bg-text-primary rounded-full" transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 35 }} />
-            )}
-          </motion.button>
+          {craftConfig.showWorkLogs && (
+            <motion.button
+              onClick={() => setActiveTab('work')}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+              className={`relative pb-3 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer border-0 bg-transparent ${
+                activeTab === 'work' ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              <ClipboardList size={15} /> Work Logs ({clientWorkItems.length})
+              {activeTab === 'work' && (
+                <motion.div layoutId="clientDashboardTabIndicator" className="absolute bottom-0 left-0 right-0 h-0.5 bg-text-primary rounded-full" transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 35 }} />
+              )}
+            </motion.button>
+          )}
+
+          {craftConfig.showProjects && (
+            <motion.button
+              onClick={() => setActiveTab('projects')}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+              className={`relative pb-3 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer border-0 bg-transparent ${
+                activeTab === 'projects' ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              <FolderKanban size={15} /> Projects ({clientProjects.length})
+              {activeTab === 'projects' && (
+                <motion.div layoutId="clientDashboardTabIndicator" className="absolute bottom-0 left-0 right-0 h-0.5 bg-text-primary rounded-full" transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 35 }} />
+              )}
+            </motion.button>
+          )}
 
           <motion.button
             onClick={() => setActiveTab('invoices')}
@@ -232,12 +237,10 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
             transition={{ duration: shouldReduceMotion ? 0.01 : 0.15 }}
             className="w-full"
           >
-            {activeTab === 'work' && (
+            {craftConfig.showWorkLogs && activeTab === 'work' && (
               <ClientWorkLogsTab
                 client={client}
                 clientWorkItems={clientWorkItems}
-                subClientFilter={subClientFilter}
-                setSubClientFilter={setSubClientFilter}
                 onOpenDrive={() => setIsDriveModalOpen(true)}
                 onOpenLogWork={handleOpenAddWork}
                 onStartEditWork={handleStartEditWork}
@@ -245,11 +248,23 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
                 onWatchPreview={(url, title) => setEmbedModalData({ isOpen: true, url, title, clientName: client.name })}
               />
             )}
+            {craftConfig.showProjects && activeTab === 'projects' && (
+              <ClientProjectsTab
+                client={client}
+                currencySymbol={currencySymbol}
+                projects={clientProjects}
+                craftConfig={craftConfig}
+                onSaveProject={handleSaveProject}
+                onDeleteProject={handleDeleteProject}
+                onInvoiceMilestones={handleInvoiceProjectMilestones}
+                onSwitchToInvoices={() => setActiveTab('invoices')}
+              />
+            )}
             {activeTab === 'invoices' && (
               <ClientInvoicesTab client={client} clientInvoices={clientInvoices} invoices={invoices} onUpdateInvoice={updateInvoice} onUpdateClient={updateClient} />
             )}
             {activeTab === 'settings' && (
-              <ClientRatesInfoTab client={client} onOpenRatesModal={() => setIsRatesModalOpen(true)} onEditClient={onEditClient} />
+              <ClientRatesInfoTab client={client} craftConfig={craftConfig} onOpenRatesModal={() => setIsRatesModalOpen(true)} onEditClient={onEditClient} />
             )}
           </motion.div>
         </AnimatePresence>
@@ -259,15 +274,11 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
         isOpen={isPaymentModalOpen} onClose={() => setIsPaymentModalOpen(false)} client={client}
         pendingInvoicesCount={financials.pendingInvoices.length} pendingInvoiceTotal={financials.pendingInvoiceTotal} onSave={handleSavePaymentDate}
       />
-      <SubClientsModal
-        isOpen={isSubClientsModalOpen} onClose={() => setIsSubClientsModalOpen(false)} client={client}
-        clientWorkItems={clientWorkItems} onUpdateClient={updateClient}
-      />
       <ClientWorkFormModal
         isOpen={isWorkFormOpen} onClose={() => { setEditingWorkId(null); setIsWorkFormOpen(false); }}
         editingWorkId={editingWorkId} workFormData={workFormData} setWorkFormData={setWorkFormData}
         client={client} currencySymbol={currencySymbol} onSave={handleSaveWorkLog}
-        onOpenDrive={() => setIsDriveModalOpen(true)} onOpenSubClients={() => setIsSubClientsModalOpen(true)}
+        onOpenDrive={() => setIsDriveModalOpen(true)}
       />
       <GoogleDriveUploadModal
         isOpen={isDriveModalOpen} onClose={() => setIsDriveModalOpen(false)} clients={[client]} defaultClientId={client.id}

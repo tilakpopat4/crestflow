@@ -60,7 +60,6 @@ export function WorkLogFormCard({
                 setFormData({
                   ...formData,
                   clientId,
-                  subClientId: '',
                   rate: isClientMonthly ? '0' : client ? String(client.defaultRate) : '',
                 });
               }}
@@ -72,25 +71,6 @@ export function WorkLogFormCard({
                   meta: c.paymentBasis === 'monthly_retainer' ? 'Retainer' : undefined,
                 }))}
             />
-
-            {selectedClient?.subClients && selectedClient.subClients.length > 0 && (
-              <div className="mt-2.5 bg-bg-surface p-2.5 rounded-lg border-0">
-                <label className="block text-[11px] font-semibold text-text-secondary mb-1 flex items-center gap-1">
-                  <Users size={12} className="text-text-secondary" /> Sub-Client
-                </label>
-                <SelectDropdown
-                  value={formData.subClientId}
-                  placeholder={`Direct (${selectedClient.name})`}
-                  ariaLabel="Sub-Client"
-                  className="bg-bg-app py-2"
-                  onChange={(subClientId) => setFormData({ ...formData, subClientId })}
-                  options={selectedClient.subClients.map((sc) => ({
-                    value: sc.id,
-                    label: `${sc.name}${sc.code ? ` (${sc.code})` : ''}`,
-                  }))}
-                />
-              </div>
-            )}
           </div>
 
           <div>

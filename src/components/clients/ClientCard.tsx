@@ -1,6 +1,6 @@
 import React from 'react';
 import { Client, Invoice, WorkItem } from '../../types';
-import { Edit2, Trash2, Download, Archive, ArchiveRestore, Users, ChevronRight } from 'lucide-react';
+import { Edit2, Trash2, Download, Archive, ArchiveRestore, ChevronRight } from 'lucide-react';
 import { cn, getDriveDirectImageUrl } from '../../lib/utils';
 import { exportClientCSV } from '../../lib/csvExport';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
@@ -106,14 +106,6 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                   </>
                 )}
                 <span>{isRetainer ? 'Monthly Retainer' : 'Per-Reel Rate'}</span>
-                {client.subClients && client.subClients.length > 0 && (
-                  <>
-                    <span aria-hidden="true" className="opacity-45">·</span>
-                    <span className="inline-flex items-center gap-1">
-                      <Users size={11} className="shrink-0" /> {client.subClients.length}
-                    </span>
-                  </>
-                )}
               </div>
             </div>
           </div>

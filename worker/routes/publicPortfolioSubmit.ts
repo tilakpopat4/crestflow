@@ -102,6 +102,42 @@ export async function handlePublicPortfolioSubmit(
   const referenceRaw = sanitizePlainText(body.referenceLinks, 1000);
   const referenceLinks = referenceRaw ? sanitizeExternalHttpsUrl(referenceRaw) || '' : '';
 
+  const rawBrief = body.projectBrief && typeof body.projectBrief === 'object' ? body.projectBrief : null;
+  const ALLOWED_CATS = new Set(['web_dev', 'design', 'video', 'consulting', 'custom']);
+  const briefTitle = rawBrief ? sanitizePlainText(rawBrief.title, 120) : '';
+  const briefCategory =
+    rawBrief && typeof rawBrief.category === 'string' && ALLOWED_CATS.has(rawBrief.category)
+      ? rawBrief.category
+      : undefined;
+  const briefBudgetRaw = rawBrief ? Number(rawBrief.budget) : NaN;
+  const briefBudget = Number.isFinite(briefBudgetRaw) && briefBudgetRaw > 0 ? Math.min(Math.round(briefBudgetRaw), 100000000) : undefined;
+  const briefDeadlineRaw = rawBrief ? sanitizePlainText(rawBrief.deadline, 20) : '';
+  const briefDeadline = /^\d{4}-\d{2}-\d{2}$/.test(briefDeadlineRaw) ? briefDeadlineRaw : undefined;
+  const briefTechStack = Array.isArray(rawBrief?.techStack)
+    ? rawBrief.techStack.map((item: any) => sanitizePlainText(item, 40)).filter(Boolean).slice(0, 12)
+    : undefined;
+  const briefDeliverables = Array.isArray(rawBrief?.deliverables)
+    ? rawBrief.deliverables.map((item: any) => sanitizePlainText(item, 140)).filter(Boolean).slice(0, 20)
+    : undefined;
+  const briefDesignUrl = rawBrief?.designUrl ? sanitizeExternalHttpsUrl(sanitizePlainText(rawBrief.designUrl, 500)) || undefined : undefined;
+  const briefRepoUrl = rawBrief?.repoUrl ? sanitizeExternalHttpsUrl(sanitizePlainText(rawBrief.repoUrl, 500)) || undefined : undefined;
+  const briefLiveUrl = rawBrief?.liveUrl ? sanitizeExternalHttpsUrl(sanitizePlainText(rawBrief.liveUrl, 500)) || undefined : undefined;
+
+  const projectBrief =
+    briefTitle || briefCategory || briefBudget || briefDeadline || (briefTechStack && briefTechStack.length > 0) || (briefDeliverables && briefDeliverables.length > 0) || briefDesignUrl || briefRepoUrl || briefLiveUrl
+      ? {
+          ...(briefTitle ? { title: briefTitle } : {}),
+          ...(briefCategory ? { category: briefCategory } : {}),
+          ...(briefBudget ? { budget: briefBudget } : {}),
+          ...(briefDeadline ? { deadline: briefDeadline } : {}),
+          ...(briefTechStack && briefTechStack.length > 0 ? { techStack: briefTechStack } : {}),
+          ...(briefDeliverables && briefDeliverables.length > 0 ? { deliverables: briefDeliverables } : {}),
+          ...(briefDesignUrl ? { designUrl: briefDesignUrl } : {}),
+          ...(briefRepoUrl ? { repoUrl: briefRepoUrl } : {}),
+          ...(briefLiveUrl ? { liveUrl: briefLiveUrl } : {}),
+        }
+      : undefined;
+
   if (!contactName) return jsonResponse({ error: 'Your name is required.' }, 400, request, env);
   if (!EMAIL_REGEX.test(contactEmail)) return jsonResponse({ error: 'Valid email is required.' }, 400, request, env);
   if (!projectDetails) return jsonResponse({ error: 'Project description is required.' }, 400, request, env);
@@ -155,6 +191,7 @@ export async function handlePublicPortfolioSubmit(
     timeline,
     projectDetails,
     referenceLinks,
+    ...(projectBrief ? { projectBrief } : {}),
     consentGiven: true,
     status: requestStatus,
     createdAt: Date.now(),

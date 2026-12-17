@@ -4,6 +4,7 @@ import { useFirestore } from './useFirestore';
 import { useAccess } from './useAccess';
 import { useToast } from '../context/ToastContext';
 import { generateUUID } from '../lib/utils';
+import { buildProjectFromServiceRequest } from '../lib/projectTemplates';
 
 interface UsePortfolioRequestsOptions {
   userId: string;
@@ -39,6 +40,7 @@ export function usePortfolioRequests({
   const handleAcceptRequest = async (request: ServiceRequest) => {
     if (!access.requirePaidPlan('portfolio_premium')) return;
     try {
+      const initialProject = buildProjectFromServiceRequest(request);
       const newClient: Client = {
         id: generateUUID(),
         name: request.clientName || request.contactName || 'New Client',
@@ -48,6 +50,7 @@ export function usePortfolioRequests({
         instagram: request.instagram || '',
         paymentBasis: 'per_reel',
         notes: `Client onboarding request submitted on ${new Date(request.createdAt).toLocaleDateString()}:\n${request.projectDetails}`,
+        ...(initialProject ? { projects: [initialProject] } : {}),
         createdAt: Date.now(),
       };
 

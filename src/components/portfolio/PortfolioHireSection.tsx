@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, Lock } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Lock, ChevronDown, ChevronUp, FolderKanban } from 'lucide-react';
 import { PublicPortfolioProfile } from '../../types/portfolio';
+import { ProjectCategory } from '../../types';
 import { safeReadJson } from '../../lib/safeJson';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
 import { TurnstileWidget } from '../ui/TurnstileWidget';
@@ -35,6 +36,16 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
   const [timeline, setTimeline] = useState('');
   const [projectDetails, setProjectDetails] = useState('');
   const [referenceLinks, setReferenceLinks] = useState('');
+  const [showOptionalProject, setShowOptionalProject] = useState(false);
+  const [projectTitle, setProjectTitle] = useState('');
+  const [projectCategory, setProjectCategory] = useState<ProjectCategory | ''>('');
+  const [projectBudget, setProjectBudget] = useState('');
+  const [projectDeadline, setProjectDeadline] = useState('');
+  const [projectTechStack, setProjectTechStack] = useState('');
+  const [projectDeliverables, setProjectDeliverables] = useState('');
+  const [projectDesignUrl, setProjectDesignUrl] = useState('');
+  const [projectRepoUrl, setProjectRepoUrl] = useState('');
+  const [projectLiveUrl, setProjectLiveUrl] = useState('');
   const [consentGiven, setConsentGiven] = useState(false);
   const [websiteTrap, setWebsiteTrap] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
@@ -56,6 +67,21 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
     }
     setSubmitting(true);
     try {
+      const techStackList = projectTechStack.split(',').map((s) => s.trim()).filter(Boolean);
+      const deliverablesList = projectDeliverables.split(/\r?\n|,/).map((s) => s.trim()).filter(Boolean);
+      const numericBudget = Number(projectBudget);
+      const hasOptionalProject = Boolean(
+        projectTitle.trim() ||
+          projectCategory ||
+          (Number.isFinite(numericBudget) && numericBudget > 0) ||
+          projectDeadline ||
+          techStackList.length > 0 ||
+          deliverablesList.length > 0 ||
+          projectDesignUrl.trim() ||
+          projectRepoUrl.trim() ||
+          projectLiveUrl.trim(),
+      );
+
       const targetUsername = profile.username;
       const res = await fetch(`/api/public/portfolio/${encodeURIComponent(targetUsername)}/submit`, {
         method: 'POST',
@@ -69,6 +95,21 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
           timeline,
           projectDetails,
           referenceLinks,
+          ...(hasOptionalProject
+            ? {
+                projectBrief: {
+                  ...(projectTitle.trim() ? { title: projectTitle.trim() } : {}),
+                  ...(projectCategory ? { category: projectCategory } : {}),
+                  ...(Number.isFinite(numericBudget) && numericBudget > 0 ? { budget: numericBudget } : {}),
+                  ...(projectDeadline ? { deadline: projectDeadline } : {}),
+                  ...(techStackList.length > 0 ? { techStack: techStackList } : {}),
+                  ...(deliverablesList.length > 0 ? { deliverables: deliverablesList } : {}),
+                  ...(projectDesignUrl.trim() ? { designUrl: projectDesignUrl.trim() } : {}),
+                  ...(projectRepoUrl.trim() ? { repoUrl: projectRepoUrl.trim() } : {}),
+                  ...(projectLiveUrl.trim() ? { liveUrl: projectLiveUrl.trim() } : {}),
+                },
+              }
+            : {}),
           consentGiven,
           websiteTrap,
           turnstileToken,
@@ -202,6 +243,69 @@ export const PortfolioHireSection: React.FC<PortfolioHireSectionProps> = ({
             <div>
               <label htmlFor="hire-ref" className="block text-xs font-semibold mb-1.5">Reference links (optional, https://)</label>
               <input id="hire-ref" type="url" value={referenceLinks} onChange={(e) => setReferenceLinks(e.target.value)} placeholder="https://..." className={inputClassName} style={inputStyle} />
+            </div>
+
+            <div className="rounded-xl border p-3.5 space-y-3" style={{ borderColor: tokens.border, backgroundColor: tokens.raised }}>
+              <button
+                type="button"
+                onClick={() => setShowOptionalProject((v) => !v)}
+                className="w-full flex items-center justify-between gap-2 text-left bg-transparent border-0 p-0 cursor-pointer"
+                style={{ color: tokens.text }}
+              >
+                <span className="inline-flex items-center gap-2 text-xs font-semibold">
+                  <FolderKanban size={14} style={{ color: accent }} aria-hidden="true" />
+                  <span>Add structured project details (optional)</span>
+                </span>
+                {showOptionalProject ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+
+              {showOptionalProject && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t" style={{ borderColor: tokens.border }}>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="hire-proj-title" className="block text-xs font-semibold mb-1">Project title</label>
+                    <input id="hire-proj-title" type="text" value={projectTitle} onChange={(e) => setProjectTitle(e.target.value)} placeholder="e.g. Company Website Redesign" className={inputClassName} style={{ ...inputStyle, backgroundColor: tokens.surface }} />
+                  </div>
+                  <div>
+                    <label htmlFor="hire-proj-cat" className="block text-xs font-semibold mb-1">Project category</label>
+                    <select id="hire-proj-cat" value={projectCategory} onChange={(e) => setProjectCategory(e.target.value as ProjectCategory | '')} className={inputClassName} style={{ ...inputStyle, backgroundColor: tokens.surface }}>
+                      <option value="">Select category (optional)</option>
+                      <option value="web_dev">Web / App Build</option>
+                      <option value="design">Brand &amp; UI Design</option>
+                      <option value="video">Campaign / Video</option>
+                      <option value="consulting">Audit / Consulting</option>
+                      <option value="custom">Custom One-Off</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="hire-proj-budget" className="block text-xs font-semibold mb-1">Fixed budget (optional)</label>
+                    <input id="hire-proj-budget" type="number" min={0} value={projectBudget} onChange={(e) => setProjectBudget(e.target.value)} placeholder="e.g. 25000" className={inputClassName} style={{ ...inputStyle, backgroundColor: tokens.surface }} />
+                  </div>
+                  <div>
+                    <label htmlFor="hire-proj-deadline" className="block text-xs font-semibold mb-1">Target deadline</label>
+                    <input id="hire-proj-deadline" type="date" value={projectDeadline} onChange={(e) => setProjectDeadline(e.target.value)} className={inputClassName} style={{ ...inputStyle, backgroundColor: tokens.surface }} />
+                  </div>
+                  <div>
+                    <label htmlFor="hire-proj-stack" className="block text-xs font-semibold mb-1">Tech stack / tools</label>
+                    <input id="hire-proj-stack" type="text" value={projectTechStack} onChange={(e) => setProjectTechStack(e.target.value)} placeholder="React, Figma, Shopify..." className={inputClassName} style={{ ...inputStyle, backgroundColor: tokens.surface }} />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="hire-proj-deliverables" className="block text-xs font-semibold mb-1">Key deliverables (comma or line separated)</label>
+                    <textarea id="hire-proj-deliverables" rows={2} value={projectDeliverables} onChange={(e) => setProjectDeliverables(e.target.value)} placeholder="Landing page, Checkout integration, SEO setup" className={inputClassName} style={{ ...inputStyle, backgroundColor: tokens.surface }} />
+                  </div>
+                  <div>
+                    <label htmlFor="hire-proj-design" className="block text-xs font-semibold mb-1">Figma / Design URL</label>
+                    <input id="hire-proj-design" type="url" value={projectDesignUrl} onChange={(e) => setProjectDesignUrl(e.target.value)} placeholder="https://figma.com/..." className={inputClassName} style={{ ...inputStyle, backgroundColor: tokens.surface }} />
+                  </div>
+                  <div>
+                    <label htmlFor="hire-proj-repo" className="block text-xs font-semibold mb-1">GitHub / Repo URL</label>
+                    <input id="hire-proj-repo" type="url" value={projectRepoUrl} onChange={(e) => setProjectRepoUrl(e.target.value)} placeholder="https://github.com/..." className={inputClassName} style={{ ...inputStyle, backgroundColor: tokens.surface }} />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="hire-proj-live" className="block text-xs font-semibold mb-1">Existing website / Live URL</label>
+                    <input id="hire-proj-live" type="url" value={projectLiveUrl} onChange={(e) => setProjectLiveUrl(e.target.value)} placeholder="https://..." className={inputClassName} style={{ ...inputStyle, backgroundColor: tokens.surface }} />
+                  </div>
+                </div>
+              )}
             </div>
             <label className="flex items-start gap-2.5 text-xs cursor-pointer" style={{ color: tokens.muted }}>
               <input type="checkbox" checked={consentGiven} onChange={(e) => setConsentGiven(e.target.checked)} className="mt-0.5" />

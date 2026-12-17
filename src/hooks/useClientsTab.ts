@@ -10,6 +10,7 @@ import {
   SAMPLE_WORK_ITEMS,
 } from '../data/sampleWorkspaceData';
 import { generateUUID } from '../lib/utils';
+import { buildProjectFromServiceRequest } from '../lib/projectTemplates';
 import { getPaymentStatusInfo, calculateClientFinancials } from '../lib/paymentUtils';
 import { ClientFormData } from '../components/ClientFormModal';
 import { getGstStateByCode } from '../config/gstConfig';
@@ -206,10 +207,12 @@ export function useClientsTab(
   const handleAcceptRequest = async (request: ServiceRequest) => {
     if (!access.requireAccess('manage_onboarding', 'Convert incoming client requests directly into active projects.')) return;
     try {
+      const initialProject = buildProjectFromServiceRequest(request);
       await saveClient({
         id: generateUUID(), name: request.clientName, phone: request.contactPhone, email: request.contactEmail,
         defaultRate: request.proposedRate || 1500, createdAt: Date.now(), instagram: request.instagram,
         notes: `Client onboarding request submitted on ${new Date(request.createdAt).toLocaleDateString()}:\n${request.projectDetails}`,
+        ...(initialProject ? { projects: [initialProject] } : {}),
       });
       await updateServiceRequest({ ...request, status: 'accepted' });
       alert(`Accepted request from ${request.contactName}! Client profile created.`);

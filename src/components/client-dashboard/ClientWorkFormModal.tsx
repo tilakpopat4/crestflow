@@ -11,7 +11,6 @@ interface ClientWorkFormModalProps {
   onClose: () => void;
   editingWorkId: string | null;
   workFormData: {
-    subClientId: string;
     description: string;
     videoUrl: string;
     quantity: string;
@@ -19,7 +18,6 @@ interface ClientWorkFormModalProps {
     date: string;
   };
   setWorkFormData: React.Dispatch<React.SetStateAction<{
-    subClientId: string;
     description: string;
     videoUrl: string;
     quantity: string;
@@ -30,7 +28,6 @@ interface ClientWorkFormModalProps {
   currencySymbol: string;
   onSave: (e: React.FormEvent) => Promise<void>;
   onOpenDrive: () => void;
-  onOpenSubClients: () => void;
 }
 
 /**
@@ -46,7 +43,6 @@ export function ClientWorkFormModal({
   currencySymbol,
   onSave,
   onOpenDrive,
-  onOpenSubClients,
 }: ClientWorkFormModalProps) {
   return (
     <Modal
@@ -57,34 +53,6 @@ export function ClientWorkFormModal({
       maxWidth="lg"
     >
       <form onSubmit={onSave} className="space-y-4">
-        {client.subClients && client.subClients.length > 0 && (
-          <div className="bg-bg-surface p-3 rounded-lg border border-border-default">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <label className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                <Users size={13} className="text-text-secondary" /> Issued Sub-Client (Optional)
-              </label>
-              <button
-                type="button"
-                onClick={onOpenSubClients}
-                className="text-xs font-medium text-text-primary hover:underline flex items-center gap-1 w-fit cursor-pointer bg-transparent border-0"
-              >
-                + Manage Sub-Clients
-              </button>
-            </div>
-            <SelectDropdown
-              value={workFormData.subClientId}
-              placeholder={`Direct Parent Client (${client.name})`}
-              ariaLabel="Issued Sub-Client"
-              className="mt-2 bg-bg-app py-2"
-              onChange={(subClientId) => setWorkFormData({ ...workFormData, subClientId })}
-              options={client.subClients.map((sc) => ({
-                value: sc.id,
-                label: `${sc.name}${sc.code ? ` (${sc.code})` : ''}`,
-              }))}
-            />
-          </div>
-        )}
-
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-text-secondary">Work Description *</label>
           <input

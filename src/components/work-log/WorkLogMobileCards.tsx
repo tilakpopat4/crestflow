@@ -99,11 +99,6 @@ export function WorkLogMobileCards({
                     <h4 className="font-semibold text-text-primary text-sm truncate">
                       {client?.name || 'Unknown'}
                     </h4>
-                    {work.subClientName && (
-                      <p className="text-xs text-text-secondary truncate mt-0.5">
-                        {work.subClientName}
-                      </p>
-                    )}
                   </div>
                 </div>
 

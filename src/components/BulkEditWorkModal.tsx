@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   X, Check, AlertCircle, Calendar, Hash, FileText, 
-  Building2, Link as LinkIcon, Info, Users, IndianRupee, Layers
+  Building2, Link as LinkIcon, Info, IndianRupee, Layers
 } from 'lucide-react';
 import { Client, Invoice, Reel, WorkItem } from '../types';
 import { DateInput } from './DateInput';
@@ -47,7 +47,6 @@ export default function BulkEditWorkModal({
       ? selectedItems[0].clientId
       : ''
   );
-  const [selectedSubClientId, setSelectedSubClientId] = useState('');
 
   const [updateVideoUrl, setUpdateVideoUrl] = useState(false);
   const [videoUrlMode, setVideoUrlMode] = useState<'set' | 'clear'>('set');
@@ -116,9 +115,8 @@ export default function BulkEditWorkModal({
         if (updateClient && selectedClientId) {
           currentClientId = selectedClientId;
           clientObj = clients.find(c => c.id === selectedClientId);
-          const chosenSub = clientObj?.subClients?.find(sc => sc.id === selectedSubClientId);
-          currentSubClientId = chosenSub ? chosenSub.id : (selectedSubClientId || undefined);
-          currentSubClientName = chosenSub ? chosenSub.name : undefined;
+          currentSubClientId = undefined;
+          currentSubClientName = undefined;
         }
 
         const isMonthlyClient = clientObj?.paymentBasis === 'monthly_retainer' || Boolean(clientObj?.monthlyRetainerAmount && clientObj.monthlyRetainerAmount > 0);
@@ -292,7 +290,7 @@ export default function BulkEditWorkModal({
           <div className="mx-6 mt-5 p-3.5 bg-bg-surface border border-border-default rounded-xl flex items-start gap-3">
             <Info size={18} className="text-text-secondary shrink-0 mt-0.5" />
             <div className="text-xs text-text-secondary">
-              <span className="font-bold">Automatic Invoice Sync Active:</span> {invoicedItems.length} of the {selectedItems.length} selected logs belong to {affectedInvoices.length} existing listed invoice(s). Any edits to Rate, Quantity, Description, or Sub-Client will automatically be synchronized into the line items and grand totals of their respective invoices.
+              <span className="font-bold">Automatic Invoice Sync Active:</span> {invoicedItems.length} of the {selectedItems.length} selected logs belong to {affectedInvoices.length} existing listed invoice(s). Any edits to Rate, Quantity, or Description will automatically be synchronized into the line items and grand totals of their respective invoices.
             </div>
           </div>
         )}
@@ -483,54 +481,21 @@ export default function BulkEditWorkModal({
                 aria-label="Update Client"
               />
               <Building2 size={15} className="text-accent-critical-critical" />
-              <span>Change Client / Sub-Client</span>
+              <span>Change Client</span>
             </label>
 
             {updateClient && (
               <div className="mt-3 pl-6 space-y-3 animate-fadeIn">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-text-secondary mb-1">Target Client</label>
-                    <SelectDropdown
-                      value={selectedClientId}
-                      placeholder="Choose Client"
-                      ariaLabel="Target Client"
-                      className="py-2"
-                      onChange={(val) => {
-                        setSelectedClientId(val);
-                        setSelectedSubClientId('');
-                      }}
-                      options={clients.map((c) => ({ value: c.id, label: c.name }))}
-                    />
-                  </div>
-
-                  {selectedClientObj && (
-                    <div>
-                      <label className="block text-xs font-medium text-text-secondary mb-1 flex items-center gap-1">
-                        <Users size={11} /> Assign Sub-Client (Optional)
-                      </label>
-                      {selectedClientObj.subClients && selectedClientObj.subClients.length > 0 ? (
-                        <SelectDropdown
-                          value={selectedSubClientId}
-                          showPlaceholderOption={false}
-                          ariaLabel="Assign Sub-Client"
-                          className="py-2"
-                          onChange={setSelectedSubClientId}
-                          options={[
-                            { value: '', label: `Direct Parent (${selectedClientObj.name})` },
-                            ...selectedClientObj.subClients.map((sc) => ({
-                              value: sc.id,
-                              label: `${sc.name}${sc.code ? ` (${sc.code})` : ''}`,
-                            })),
-                          ]}
-                        />
-                      ) : (
-                        <div className="px-3 py-2 rounded-lg border border-border-default bg-bg-surface text-xs text-text-secondary">
-                          No sub-clients added for {selectedClientObj.name}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                <div>
+                  <label className="block text-xs font-medium text-text-secondary mb-1">Target Client</label>
+                  <SelectDropdown
+                    value={selectedClientId}
+                    placeholder="Choose Client"
+                    ariaLabel="Target Client"
+                    className="py-2"
+                    onChange={setSelectedClientId}
+                    options={clients.map((c) => ({ value: c.id, label: c.name }))}
+                  />
                 </div>
               </div>
             )}

@@ -112,11 +112,6 @@ export function WorkLogTable({
                   </td>
                   <td className="py-3 px-3 font-medium text-text-primary">
                     <div className="font-semibold">{client?.name || 'Unknown'}</div>
-                    {work.subClientName && (
-                      <div className="text-[11px] text-text-secondary font-normal mt-0.5">
-                        {work.subClientName}
-                      </div>
-                    )}
                   </td>
                   <td className="py-3 px-3 text-text-secondary">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">

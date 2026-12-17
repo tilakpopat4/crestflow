@@ -11,7 +11,6 @@ import { syncWorkItemToInvoice, removeWorkItemFromInvoice } from '../lib/workLog
 
 export interface WorkLogFormData {
   clientId: string;
-  subClientId: string;
   description: string;
   videoUrl: string;
   quantity: string;
@@ -21,7 +20,6 @@ export interface WorkLogFormData {
 
 const initialFormData: WorkLogFormData = {
   clientId: '',
-  subClientId: '',
   description: '',
   videoUrl: '',
   quantity: '1',
@@ -73,7 +71,6 @@ export function useWorkLog(user: User, initialSearchQuery: string = '') {
     setEditingWorkId(work.id);
     setFormData({
       clientId: work.clientId,
-      subClientId: work.subClientId || '',
       description: work.description,
       videoUrl: work.videoUrl || '',
       quantity: String(work.quantity),
@@ -96,7 +93,6 @@ export function useWorkLog(user: User, initialSearchQuery: string = '') {
     if (!formData.clientId) return alert('Please select a client');
 
     const client = clients.find((c) => c.id === formData.clientId);
-    const selectedSub = client?.subClients?.find((sc) => sc.id === formData.subClientId);
     const isMonthlyClient = client?.paymentBasis === 'monthly_retainer';
     const selectedRate = isMonthlyClient ? 0 : Number(formData.rate) || (client ? client.defaultRate : 0);
     const selectedDate = parseYMDToTimestamp(formData.date);
@@ -112,8 +108,6 @@ export function useWorkLog(user: User, initialSearchQuery: string = '') {
             ...existing,
             clientId: formData.clientId,
             clientEmail: clientObj?.email ? clientObj.email.toLowerCase().trim() : existing.clientEmail,
-            subClientId: selectedSub ? selectedSub.id : formData.subClientId ? formData.subClientId : undefined,
-            subClientName: selectedSub ? selectedSub.name : undefined,
             description: formData.description,
             videoUrl: trimmedVideoUrl,
             quantity: selectedQty,
@@ -129,8 +123,6 @@ export function useWorkLog(user: User, initialSearchQuery: string = '') {
                 quantity: selectedQty,
                 rate: selectedRate,
                 videoUrl: trimmedVideoUrl,
-                subClientId: selectedSub?.id,
-                subClientName: selectedSub?.name,
               });
               await addOrUpdateInvoice(updatedInv);
             }
@@ -143,8 +135,6 @@ export function useWorkLog(user: User, initialSearchQuery: string = '') {
           id: generateUUID(),
           clientId: formData.clientId,
           clientEmail: clientObj?.email ? clientObj.email.toLowerCase().trim() : undefined,
-          subClientId: selectedSub ? selectedSub.id : formData.subClientId ? formData.subClientId : undefined,
-          subClientName: selectedSub ? selectedSub.name : undefined,
           description: formData.description,
           videoUrl: trimmedVideoUrl,
           quantity: selectedQty,

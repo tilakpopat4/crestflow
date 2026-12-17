@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { User } from 'firebase/auth';
-import { Client, Invoice, WorkItem, UserProfile } from '../types';
+import { Client, ClientProject, Invoice, WorkItem, UserProfile } from '../types';
 import { useFirestore } from './useFirestore';
 import { useAccess } from './useAccess';
 import { SAMPLE_INVOICES, SAMPLE_WORK_ITEMS } from '../data/sampleWorkspaceData';
 import { calculateClientFinancials, getPaymentStatusInfo } from '../lib/paymentUtils';
 import { getCurrencySymbol } from '../lib/currencyUtils';
 import { formatLocalDateToYMD, parseYMDToTimestamp } from '../lib/dateUtils';
+import { getNextInvoiceNumber } from '../lib/invoiceUtils';
+import { getFreelancerCraftConfig } from '../lib/freelancerCraft';
 import { generateUUID } from '../lib/utils';
 
 /**
@@ -26,20 +28,28 @@ export function useClientDashboard(client: Client, user: User | null) {
   const workItems = isExploring ? SAMPLE_WORK_ITEMS : fsWorkItems;
 
   const profile = profiles[0] || null;
+  const craftConfig = getFreelancerCraftConfig(profile);
   const currencySymbol = getCurrencySymbol(client.currency);
   const [copiedReviewLink, setCopiedReviewLink] = useState(false);
   const [isDriveModalOpen, setIsDriveModalOpen] = useState(false);
   const [isRatesModalOpen, setIsRatesModalOpen] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
-  const [isSubClientsModalOpen, setIsSubClientsModalOpen] = useState(false);
   const [isWorkFormOpen, setIsWorkFormOpen] = useState(false);
   const [editingWorkId, setEditingWorkId] = useState<string | null>(null);
   const [embedModalData, setEmbedModalData] = useState<{ isOpen: boolean; url: string; title: string; clientName?: string } | null>(null);
-  const [subClientFilter, setSubClientFilter] = useState<'all' | 'direct' | string>('all');
-  const [activeTab, setActiveTab] = useState<'work' | 'invoices' | 'settings'>('work');
+  const [activeTab, setActiveTab] = useState<'work' | 'projects' | 'invoices' | 'settings'>(
+    craftConfig.defaultClientTab,
+  );
+
+  useEffect(() => {
+    if (!craftConfig.showWorkLogs && activeTab === 'work') {
+      setActiveTab('projects');
+    } else if (!craftConfig.showProjects && activeTab === 'projects') {
+      setActiveTab('work');
+    }
+  }, [craftConfig.showWorkLogs, craftConfig.showProjects, activeTab]);
 
   const [workFormData, setWorkFormData] = useState({
-    subClientId: '',
     description: '',
     videoUrl: '',
     quantity: '1',
@@ -111,7 +121,6 @@ export function useClientDashboard(client: Client, user: User | null) {
     if (!access.requireAccess('log_work', 'Log deliverables and billable client tasks.')) return;
     setEditingWorkId(null);
     setWorkFormData({
-      subClientId: '',
       description: '',
       videoUrl: '',
       quantity: '1',
@@ -125,7 +134,6 @@ export function useClientDashboard(client: Client, user: User | null) {
     if (!access.requireAccess('log_work', 'Edit logged deliverables and preview links.')) return;
     setEditingWorkId(item.id);
     setWorkFormData({
-      subClientId: item.subClientId || '',
       description: item.description,
       videoUrl: item.videoUrl || '',
       quantity: String(item.quantity),
@@ -144,15 +152,12 @@ export function useClientDashboard(client: Client, user: User | null) {
       const selectedQty = Number(workFormData.quantity);
       const selectedDate = parseYMDToTimestamp(workFormData.date);
       const trimmedVideoUrl = workFormData.videoUrl.trim() || undefined;
-      const selectedSub = (client.subClients || []).find((sc) => sc.id === workFormData.subClientId);
 
       if (editingWorkId) {
         const existing = workItems.find((w) => w.id === editingWorkId);
         if (existing) {
           const updatedWork: WorkItem = {
             ...existing,
-            subClientId: selectedSub?.id,
-            subClientName: selectedSub?.name,
             description: workFormData.description,
             videoUrl: trimmedVideoUrl,
             quantity: selectedQty,
@@ -165,7 +170,7 @@ export function useClientDashboard(client: Client, user: User | null) {
               if (invoice.invoiceType === 'monthly_retainer' && invoice.deliverables) {
                 const updatedDeliverables = invoice.deliverables.map((deliv: any) =>
                   deliv.id === existing.id || deliv.workItemId === existing.id
-                    ? { ...deliv, title: workFormData.description, quantity: selectedQty, subClientId: selectedSub?.id, subClientName: selectedSub?.name, videoUrl: trimmedVideoUrl }
+                    ? { ...deliv, title: workFormData.description, quantity: selectedQty, videoUrl: trimmedVideoUrl }
                     : deliv
                 );
                 await updateInvoice({ ...invoice, deliverables: updatedDeliverables });
@@ -174,7 +179,7 @@ export function useClientDashboard(client: Client, user: User | null) {
                 const updatedReels = invoice.reels.map((reel: any) => {
                   if (!replaced && reel.title === existing.description && reel.quantity === existing.quantity && reel.rate === existing.rate) {
                     replaced = true;
-                    return { ...reel, title: workFormData.description, quantity: selectedQty, rate: selectedRate, subClientId: selectedSub?.id, subClientName: selectedSub?.name, videoUrl: trimmedVideoUrl };
+                    return { ...reel, title: workFormData.description, quantity: selectedQty, rate: selectedRate, videoUrl: trimmedVideoUrl };
                   }
                   return reel;
                 });
@@ -189,8 +194,6 @@ export function useClientDashboard(client: Client, user: User | null) {
         const newWork: WorkItem = {
           id: generateUUID(),
           clientId: client.id,
-          subClientId: selectedSub?.id,
-          subClientName: selectedSub?.name,
           description: workFormData.description,
           videoUrl: trimmedVideoUrl,
           quantity: selectedQty,
@@ -216,6 +219,71 @@ export function useClientDashboard(client: Client, user: User | null) {
     }
   };
 
+  const clientProjects: ClientProject[] = Array.isArray(client.projects) ? client.projects : [];
+
+  const handleSaveProject = async (project: ClientProject) => {
+    if (!access.requireAccess('edit_client', 'Create and update client projects.')) return;
+    const now = Date.now();
+    const nextProject: ClientProject = { ...project, updatedAt: now };
+    const exists = clientProjects.some((p) => p.id === project.id);
+    const nextProjects = exists
+      ? clientProjects.map((p) => (p.id === project.id ? nextProject : p))
+      : [nextProject, ...clientProjects];
+    await updateClient({ ...client, projects: nextProjects, updatedAt: now });
+  };
+
+  const handleDeleteProject = async (projectId: string) => {
+    if (!access.requireAccess('edit_client', 'Delete client projects.')) return;
+    const nextProjects = clientProjects.filter((p) => p.id !== projectId);
+    await updateClient({ ...client, projects: nextProjects, updatedAt: Date.now() });
+  };
+
+  const handleInvoiceProjectMilestones = async (projectId: string, milestoneIds: string[]) => {
+    if (!access.requireAccess('generate_invoice', 'Generate an invoice from project milestones.')) return null;
+    const project = clientProjects.find((p) => p.id === projectId);
+    if (!project) return null;
+
+    const targetMilestones = project.milestones.filter(
+      (m) => milestoneIds.includes(m.id) && m.status !== 'invoiced' && m.amount > 0,
+    );
+    if (targetMilestones.length === 0) return null;
+
+    const totalAmount = targetMilestones.reduce((sum, m) => sum + Number(m.amount || 0), 0);
+    const invoiceId = generateUUID();
+    const newInvoice: Invoice = {
+      id: invoiceId,
+      invoiceNumber: getNextInvoiceNumber(invoices),
+      date: Date.now(),
+      clientId: client.id,
+      ...(client.email ? { clientEmail: client.email.toLowerCase().trim() } : {}),
+      clientName: client.name,
+      ...(profile?.name ? { payeeName: profile.name } : {}),
+      ...(profile?.upiId ? { payeeUpiId: profile.upiId } : {}),
+      reels: targetMilestones.map((m) => ({
+        id: m.id,
+        title: `${project.title} — ${m.title}`,
+        quantity: 1,
+        rate: Number(m.amount || 0),
+      })),
+      totalAmount,
+      status: 'Pending',
+      invoiceType: 'per_item',
+    };
+
+    await updateInvoice(newInvoice);
+    const updatedProject: ClientProject = {
+      ...project,
+      updatedAt: Date.now(),
+      milestones: project.milestones.map((m) =>
+        milestoneIds.includes(m.id) && m.status !== 'invoiced'
+          ? { ...m, status: 'invoiced', invoiceId }
+          : m,
+      ),
+    };
+    await handleSaveProject(updatedProject);
+    return newInvoice;
+  };
+
   const formattedLastPaymentDate = client.lastPaymentDate && !isNaN(new Date(client.lastPaymentDate).getTime())
     ? new Date(client.lastPaymentDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
     : 'Not Recorded';
@@ -229,6 +297,8 @@ export function useClientDashboard(client: Client, user: User | null) {
     invoices,
     clientInvoices,
     clientWorkItems,
+    clientProjects,
+    craftConfig,
     financials,
     statusInfo,
     currencySymbol,
@@ -240,8 +310,6 @@ export function useClientDashboard(client: Client, user: User | null) {
     setIsRatesModalOpen,
     isPaymentModalOpen,
     setIsPaymentModalOpen,
-    isSubClientsModalOpen,
-    setIsSubClientsModalOpen,
     isWorkFormOpen,
     setIsWorkFormOpen,
     editingWorkId,
@@ -250,8 +318,6 @@ export function useClientDashboard(client: Client, user: User | null) {
     setWorkFormData,
     embedModalData,
     setEmbedModalData,
-    subClientFilter,
-    setSubClientFilter,
     activeTab,
     setActiveTab,
     handleSavePaymentDate,
@@ -260,6 +326,9 @@ export function useClientDashboard(client: Client, user: User | null) {
     handleStartEditWork,
     handleSaveWorkLog,
     handleDeleteWork,
+    handleSaveProject,
+    handleDeleteProject,
+    handleInvoiceProjectMilestones,
     formattedLastPaymentDate,
     formattedNextDueDate,
     updateInvoice,

@@ -181,7 +181,6 @@ export function InvoiceTable({
                     month: 'short',
                     year: 'numeric',
                   });
-                  const subClient = inv.reels.find((r) => Boolean(r.subClientName))?.subClientName;
                   const { countLabel, itemLabels } = resolveInvoiceItemSummary(inv, workItems);
 
                   return (
@@ -204,11 +203,6 @@ export function InvoiceTable({
 
                     <td className="py-3 px-4 font-semibold text-text-primary">
                       <div>{inv.clientName}</div>
-                      {subClient && (
-                        <div className="text-xs text-text-secondary font-normal mt-0.5">
-                          {subClient}
-                        </div>
-                      )}
                     </td>
 
                     <td className="py-3 px-4 text-text-secondary whitespace-nowrap">

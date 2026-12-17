@@ -47,6 +47,7 @@ export interface Client {
   createdAt: number;
   updatedAt?: number;
   subClients?: SubClient[]; // List of sub-clients belonging to this client
+  projects?: ClientProject[]; // One-off / milestone projects for web devs & freelancers
   gstin?: string;
   legalName?: string;
   billingAddress?: GstAddress;
@@ -277,6 +278,18 @@ export interface ClientReview {
   createdAt: number;
   updatedAt?: number;
 }
+export interface ServiceRequestProjectBrief {
+  title?: string;
+  category?: ProjectCategory;
+  budget?: number;
+  deadline?: string; // YYYY-MM-DD
+  techStack?: string[];
+  deliverables?: string[];
+  designUrl?: string;
+  repoUrl?: string;
+  liveUrl?: string;
+}
+
 export interface ServiceRequest {
   id: string;
   userId: string;
@@ -285,13 +298,73 @@ export interface ServiceRequest {
   contactPhone: string;
   contactEmail: string;
   projectDetails: string;
+  serviceType?: string;
+  budgetRange?: string;
+  timeline?: string;
+  referenceLinks?: string;
+  projectBrief?: ServiceRequestProjectBrief;
   instagram?: string;
   proposedRate?: number;
-  status: 'pending' | 'accepted' | 'declined';
+  status: 'pending' | 'accepted' | 'declined' | 'waiting';
   createdAt: number;
   submittedByUid?: string;
   submittedByEmail?: string;
   updatedAt?: number;
 }
+export type ProjectCategory = 'web_dev' | 'design' | 'video' | 'consulting' | 'custom';
+export type ProjectStatus = 'discovery' | 'in_progress' | 'client_review' | 'completed' | 'on_hold';
+export type ProjectMilestoneStatus = 'pending' | 'in_progress' | 'completed' | 'invoiced';
+
+export interface ProjectMilestone {
+  id: string;
+  title: string;
+  amount: number;
+  dueDate?: number;
+  status: ProjectMilestoneStatus;
+  invoiceId?: string;
+}
+
+export interface ProjectScopeItem {
+  id: string;
+  label: string;
+  done: boolean;
+}
+
+export interface ProjectCredentialEntry {
+  id: string;
+  label: string;
+  username?: string;
+  secret: string;
+}
+
+export interface ProjectLinks {
+  stagingUrl?: string;
+  liveUrl?: string;
+  repoUrl?: string;
+  designUrl?: string;
+  driveUrl?: string;
+}
+
+export interface ClientProject {
+  id: string;
+  title: string;
+  category: ProjectCategory;
+  status: ProjectStatus;
+  summary?: string;
+  totalBudget: number;
+  startDate?: number;
+  deadline?: number;
+  techStack?: string[];
+  revisionsIncluded: number;
+  revisionsUsed: number;
+  milestones: ProjectMilestone[];
+  scopeItems: ProjectScopeItem[];
+  links: ProjectLinks;
+  credentials: ProjectCredentialEntry[];
+  handoverNotes?: string;
+  createdAt: number;
+  updatedAt?: number;
+}
+
 export type { SubscriptionState } from './hooks/useSubscription';
 

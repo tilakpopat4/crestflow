@@ -45,11 +45,6 @@ export const InvoiceRetainerDeliverablesList: React.FC<InvoiceRetainerDeliverabl
                   <span className="text-text-primary truncate font-medium">
                     {item.title}
                   </span>
-                  {item.subClientName && (
-                    <span className="text-text-secondary text-[10px] shrink-0">
-                      ({item.subClientName})
-                    </span>
-                  )}
                 </div>
                 <div className="flex items-center gap-3 shrink-0 text-text-secondary text-[11px]">
                   {dateStr && <span>{dateStr}</span>}
