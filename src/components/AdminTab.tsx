@@ -8,11 +8,11 @@ import AdminQuickExecute from './admin/AdminQuickExecute';
 import AdminWhitelistManager from './admin/AdminWhitelistManager';
 import AdminUserSubscriptions from './admin/AdminUserSubscriptions';
 import AdminUsersManager from './admin/AdminUsersManager';
-import AdminAccessDeniedCard from './admin/AdminAccessDeniedCard';
 import AdminEmailManager from './admin/AdminEmailManager';
 import AdminPlatformHistory from './admin/AdminPlatformHistory';
 import AdminSitemapManager from './admin/AdminSitemapManager';
 import AdminDiscountsManager from './admin/AdminDiscountsManager';
+import NotFoundScreen from './NotFoundScreen';
 import { useSubscriptionConfig } from '../lib/subscriptionConfig';
 import { useAdminAuth } from '../hooks/useAdminAuth';
 import { useAdminUsersAndHistory } from '../hooks/useAdminUsersAndHistory';
@@ -97,7 +97,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
   };
 
   if (!isAdmin) {
-    return <AdminAccessDeniedCard user={currentUser} onSwitchAccount={handleSwitchAccount} onBack={handleExitToApp} />;
+    return <NotFoundScreen onBack={handleExitToApp} />;
   }
 
   const navItems = [
