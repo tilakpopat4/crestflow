@@ -47,13 +47,13 @@ export default function AdminUserHistoryModal({ user, isOpen, onClose }: AdminUs
 
   const paymentAmount = subData.lastPaymentAmount ?? user.last_payment_amount ?? (
     status === 'trialing' || cycle === 'trial'
-      ? 1
+      ? 0
       : cycle === 'yearly'
-      ? 899
+      ? 1109
       : cycle === 'half'
       ? 449
       : cycle === 'quarterly'
-      ? 199
+      ? 299
       : status === 'active'
       ? 79
       : 0

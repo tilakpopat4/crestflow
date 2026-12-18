@@ -7,6 +7,7 @@ import {
   escapeHtml,
   wrapEmailHtml,
 } from './emailWrapper';
+import { SERVER_PLAN_CATALOG } from '../src/shared/pricing';
 
 export {
   escapeHtml,
@@ -381,15 +382,18 @@ export function renderTrialEndingSoonTemplate(data: {
     ? ` (ends <strong>${escapeHtml(data.validUntilFormatted)}</strong>)`
     : '';
 
+  const mPrice = SERVER_PLAN_CATALOG.monthly.priceInr;
+  const qPrice = SERVER_PLAN_CATALOG.quarterly.priceInr;
+  const yPrice = SERVER_PLAN_CATALOG.yearly.priceInr.toLocaleString('en-IN');
   const subject = '1 day left on your CrestFlow trial';
-  const text = `${greetingText}\n\nYou have 1 day remaining on your 7-day free trial${endDateSentence}.\n\nReminder: 7-day free trial, no card needed, no automatic charge. Your clients, deliverables, and invoices stay safe when the trial ends.\n\nTo keep creating invoices and managing client portals without interruption, pick Monthly (₹79 1st month, ₹109/mo regular), Quarterly (₹299), or Yearly (₹1,109) at ${pricingUrl}\n\n— The CrestFlow Team`;
+  const text = `${greetingText}\n\nYou have 1 day remaining on your 7-day free trial${endDateSentence}.\n\nReminder: 7-day free trial, no card needed, no automatic charge. Your clients, deliverables, and invoices stay safe when the trial ends.\n\nTo keep creating invoices and managing client portals without interruption, pick Monthly (₹${mPrice} 1st month, ₹109/mo regular), Quarterly (₹${qPrice}), or Yearly (₹${yPrice}) at ${pricingUrl}\n\n— The CrestFlow Team`;
   const html = wrapEmailHtml(
     subject,
     `<h1>1 day left on your CrestFlow trial</h1>
      <p>${greetingHtml}</p>
      <p>You have <strong>1 day remaining</strong> on your 7-day free trial${safeEndDateHtml}.</p>
      <p>No card is stored and there is no automatic charge. All of your existing clients, deliverables, and invoices stay safe when the trial ends.</p>
-     <p>Choose Monthly (&#8377;79 1st month, &#8377;109/mo regular), Quarterly (&#8377;299), or Yearly (&#8377;1,109) anytime to continue without interruption:</p>
+     <p>Choose Monthly (&#8377;${mPrice} 1st month, &#8377;109/mo regular), Quarterly (&#8377;${qPrice}), or Yearly (&#8377;${yPrice}) anytime to continue without interruption:</p>
      <p><a href="${safePricingUrl}" class="btn">View Pro Plans</a></p>`
   );
 

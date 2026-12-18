@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { db, auth, googleProvider } from '../firebase';
 import { collection, getDocs, limit, query } from 'firebase/firestore';
 import { signInWithPopup, signOut, User } from 'firebase/auth';
-import { Users, UserCheck, ShieldCheck, RefreshCw, ArrowLeft, LogOut, Mail, History, Compass, Zap, Tag } from 'lucide-react';
+import { Users, UserCheck, ShieldCheck, RefreshCw, ArrowLeft, ArrowUpRight, LogOut, Mail, History, Compass, Zap, Tag } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import AdminQuickExecute from './admin/AdminQuickExecute';
 import AdminWhitelistManager from './admin/AdminWhitelistManager';
@@ -36,7 +36,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
   const { isAdmin, isSuperAdmin, adminEmails } = useAdminAuth(currentUser);
   const { isEnabled: isSubscriptionEnabled, setEnabled: setSubscriptionEnabled } = useSubscriptionConfig();
   const [togglingSubscription, setTogglingSubscription] = useState(false);
-  const [activeSection, setActiveSection] = useState<AdminSection>('execute');
+  const [activeSection, setActiveSection] = useState<AdminSection | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -101,15 +101,16 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
   }
 
   const navItems = [
-    { id: 'execute' as const, label: 'Quick Execute', icon: Zap },
-    { id: 'subscriptions' as const, label: 'User Subscriptions', icon: Users },
-    { id: 'discounts' as const, label: 'Discounts & Coupons', icon: Tag },
-    { id: 'history' as const, label: 'Platform History', icon: History },
-    { id: 'whitelist' as const, label: 'VIP Whitelist', icon: UserCheck },
-    { id: 'admins' as const, label: 'Admin Accounts', icon: ShieldCheck },
-    { id: 'email' as const, label: 'Email & Mailer', icon: Mail },
-    { id: 'sitemap' as const, label: 'Portal Sitemap & Pages', icon: Compass },
+    { id: 'execute' as const, label: 'Quick Execute', description: 'Run admin grants, overrides, and quick actions', icon: Zap },
+    { id: 'subscriptions' as const, label: 'User Subscriptions', description: 'Inspect active plans, renewals, and payments', icon: Users },
+    { id: 'discounts' as const, label: 'Discounts & Coupons', description: 'Manage plan discounts, durations, and coupon codes', icon: Tag },
+    { id: 'history' as const, label: 'Platform History', description: 'Audit logs, billing events, and user timelines', icon: History },
+    { id: 'whitelist' as const, label: 'VIP Whitelist', description: 'Grant or revoke complimentary Pro access', icon: UserCheck },
+    { id: 'admins' as const, label: 'Admin Accounts', description: 'Manage administrator emails and permissions', icon: ShieldCheck },
+    { id: 'email' as const, label: 'Email & Mailer', description: 'Automated triggers, campaigns, and delivery logs', icon: Mail },
+    { id: 'sitemap' as const, label: 'Portal Sitemap & Pages', description: 'Inspect all live app and public portal routes', icon: Compass },
   ];
+  const activeItem = navItems.find((item) => item.id === activeSection) || null;
 
   return (
     <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 text-text-primary w-full min-w-0">
@@ -145,86 +146,118 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
         </div>
       )}
 
-      {/* Platform Feature Controls */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Subscription Feature Toggle */}
-        <div className="bg-bg-surface rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4 border border-border-default">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <span className={`w-2.5 h-2.5 rounded-full ${isSubscriptionEnabled ? 'admin-indicator-active' : 'admin-indicator-inactive'}`} />
-              <h2 className="text-base font-bold text-text-primary">Subscriptions: {isSubscriptionEnabled ? 'ACTIVE (ON)' : 'DISABLED (OFF)'}</h2>
+      <AnimatePresence mode="wait">
+        {!activeSection ? (
+          <motion.div
+            key="overview"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.25, 1, 0.5, 1] }}
+            className="space-y-6"
+          >
+            {/* Platform Feature Controls */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {/* Subscription Feature Toggle */}
+              <div className="bg-bg-surface rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4 border border-border-default">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2.5">
+                    <span className={`w-2.5 h-2.5 rounded-full ${isSubscriptionEnabled ? 'admin-indicator-active' : 'admin-indicator-inactive'}`} />
+                    <h2 className="text-base font-bold text-text-primary">Subscriptions: {isSubscriptionEnabled ? 'ACTIVE (ON)' : 'DISABLED (OFF)'}</h2>
+                  </div>
+                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                    {isSubscriptionEnabled
+                      ? 'Subscriptions are active across the platform. Non-whitelisted freelancers are prompted for membership.'
+                      : 'Subscriptions are turned OFF. All membership banners, upgrade buttons, and paywalls are removed.'}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-border-default">
+                  <span className="text-xs sm:text-sm font-medium text-text-primary">{isSubscriptionEnabled ? 'Subscriptions ON' : 'Subscriptions OFF'}</span>
+                  <button
+                    type="button" role="switch" aria-checked={isSubscriptionEnabled} aria-label="Toggle Platform Subscription System"
+                    onClick={() => handleToggleSubscription(!isSubscriptionEnabled)} disabled={togglingSubscription}
+                    className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 cursor-pointer border-0 ${isSubscriptionEnabled ? 'admin-toggle-active' : 'admin-toggle-inactive'}`}
+                  >
+                    <span className={`admin-toggle-knob inline-block h-4 w-4 transform rounded-full transition-transform duration-150 ${isSubscriptionEnabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                  </button>
+                </div>
+              </div>
             </div>
-            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-              {isSubscriptionEnabled
-                ? 'Subscriptions are active across the platform. Non-whitelisted freelancers are prompted for membership.'
-                : 'Subscriptions are turned OFF. All membership banners, upgrade buttons, and paywalls are removed.'}
-            </p>
-          </div>
-          <div className="flex items-center justify-between pt-2 border-t border-border-default">
-            <span className="text-xs sm:text-sm font-medium text-text-primary">{isSubscriptionEnabled ? 'Subscriptions ON' : 'Subscriptions OFF'}</span>
-            <button
-              type="button" role="switch" aria-checked={isSubscriptionEnabled} aria-label="Toggle Platform Subscription System"
-              onClick={() => handleToggleSubscription(!isSubscriptionEnabled)} disabled={togglingSubscription}
-              className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 cursor-pointer border-0 ${isSubscriptionEnabled ? 'admin-toggle-active' : 'admin-toggle-inactive'}`}
-            >
-              <span className={`admin-toggle-knob inline-block h-4 w-4 transform rounded-full transition-transform duration-150 ${isSubscriptionEnabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
-            </button>
-          </div>
-        </div>
-      </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">
-          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Total Freelancers</div>
-          <div className="text-2xl sm:text-3xl font-bold">{unifiedStats.totalUsers}</div>
-        </div>
-        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">
-          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Active Subscriptions</div>
-          <div className="text-2xl sm:text-3xl font-bold text-text-primary">{unifiedStats.activeSubscribers}</div>
-        </div>
-        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">
-          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">VIP Whitelist</div>
-          <div className="text-2xl sm:text-3xl font-bold">{whitelistCount}</div>
-        </div>
-        <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">
-          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Admin Accounts</div>
-          <div className="text-2xl sm:text-3xl font-bold">{adminEmails.length}</div>
-        </div>
-      </div>
+            {/* Metrics Row */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">
+                <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Total Freelancers</div>
+                <div className="text-2xl sm:text-3xl font-bold">{unifiedStats.totalUsers}</div>
+              </div>
+              <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">
+                <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Active Subscriptions</div>
+                <div className="text-2xl sm:text-3xl font-bold text-text-primary">{unifiedStats.activeSubscribers}</div>
+              </div>
+              <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">
+                <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">VIP Whitelist</div>
+                <div className="text-2xl sm:text-3xl font-bold">{whitelistCount}</div>
+              </div>
+              <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">
+                <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Admin Accounts</div>
+                <div className="text-2xl sm:text-3xl font-bold">{adminEmails.length}</div>
+              </div>
+            </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 pb-2.5 overflow-x-auto text-sm relative">
-        {navItems.map((sec) => {
-          const Icon = sec.icon;
-          const isActive = activeSection === sec.id;
-          return (
-            <motion.button
-              key={sec.id} onClick={() => setActiveSection(sec.id)} whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-              className={`relative px-4 py-2 rounded-lg font-medium transition-colors duration-150 inline-flex items-center gap-2 cursor-pointer border-0 select-none ${isActive ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary hover:bg-bg-surface'}`}
-            >
-              {isActive && (
-                <motion.div layoutId="adminActiveTabIndicator" className="absolute inset-0 bg-bg-surface rounded-lg -z-0" transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 38 }} />
-              )}
-              <span className="relative z-10 inline-flex items-center gap-2">
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="font-semibold text-sm whitespace-nowrap">{sec.label}</span>
-              </span>
-            </motion.button>
-          );
-        })}
-      </div>
-
-      {/* Main Section Content */}
-      <div className="space-y-4">
-        <AnimatePresence mode="wait">
+            {/* 4x2 Admin Modules Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {navItems.map((sec) => {
+                const Icon = sec.icon;
+                return (
+                  <motion.button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => setActiveSection(sec.id)}
+                    whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
+                    className="group bg-bg-surface hover:bg-bg-surface-raised border border-border-default hover:border-border-strong rounded-xl p-5 min-h-[132px] flex flex-col justify-between text-left cursor-pointer transition-colors duration-150"
+                  >
+                    <div className="flex items-center justify-between w-full">
+                      <span className="p-2 rounded-lg bg-bg-surface-raised border border-border-default text-text-primary">
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <ArrowUpRight className="w-4 h-4 text-text-secondary group-hover:text-text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-150" />
+                    </div>
+                    <div className="space-y-1 pt-4">
+                      <div className="text-sm font-semibold text-text-primary">{sec.label}</div>
+                      <p className="text-xs text-text-secondary leading-snug line-clamp-2">{sec.description}</p>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </motion.div>
+        ) : (
           <motion.div
             key={activeSection}
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
             transition={{ duration: 0.16, ease: [0.25, 1, 0.5, 1] }}
+            className="space-y-4"
           >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setActiveSection(null)}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-bg-surface hover:bg-bg-surface-raised border border-border-default text-xs font-semibold text-text-primary cursor-pointer transition-colors duration-150"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Command Center</span>
+              </button>
+              {activeItem && (
+                <div className="inline-flex items-center gap-2 text-xs text-text-secondary">
+                  <activeItem.icon className="w-3.5 h-3.5 text-text-primary" />
+                  <span className="font-semibold text-text-primary">{activeItem.label}</span>
+                </div>
+              )}
+            </div>
+
             {activeSection === 'execute' && <AdminQuickExecute users={users} onRefresh={handleRefreshAll} />}
             {activeSection === 'subscriptions' && <AdminUserSubscriptions users={users} loading={loadingUnified} onRefresh={refreshUnified} />}
             {activeSection === 'discounts' && <AdminDiscountsManager />}
@@ -234,8 +267,8 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
             {activeSection === 'email' && <AdminEmailManager users={users} />}
             {activeSection === 'sitemap' && <AdminSitemapManager />}
           </motion.div>
-        </AnimatePresence>
-      </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

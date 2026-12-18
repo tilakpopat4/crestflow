@@ -1,4 +1,5 @@
 import { Env } from './types';
+import { SERVER_PLAN_CATALOG } from '../src/shared/pricing';
 import { parseServiceAccount } from './firestore';
 import { sendGmailDirect } from './gmail';
 import { getAuthoritativeGmailConfig } from './routes/adminGmailRoutes';
@@ -118,7 +119,10 @@ export async function sendTrialEndingSoonEmail(
   const greetingHtml = safeName ? `Hi ${safeName},` : 'Hello,';
   const endText = validUntilFormatted ? ` (ends ${validUntilFormatted})` : '';
   const subject = '1 day left on your CrestFlow trial';
-  const text = `${greetingText}\n\nYou have 1 day remaining on your 7-day free trial${endText}.\n\nReminder: 7-day free trial, no card needed, no automatic charge. Your clients, deliverables, and invoices stay safe when the trial ends.\n\nTo keep creating invoices and managing client portals after day 7, pick Monthly (₹79 1st month, ₹109/mo regular), Quarterly (₹299), or Yearly (₹1,109) at ${baseUrl}/pricing\n\n— The CrestFlow Team`;
+  const mPrice = SERVER_PLAN_CATALOG.monthly.priceInr;
+  const qPrice = SERVER_PLAN_CATALOG.quarterly.priceInr;
+  const yPrice = SERVER_PLAN_CATALOG.yearly.priceInr.toLocaleString('en-IN');
+  const text = `${greetingText}\n\nYou have 1 day remaining on your 7-day free trial${endText}.\n\nReminder: 7-day free trial, no card needed, no automatic charge. Your clients, deliverables, and invoices stay safe when the trial ends.\n\nTo keep creating invoices and managing client portals after day 7, pick Monthly (₹${mPrice} 1st month, ₹109/mo regular), Quarterly (₹${qPrice}), or Yearly (₹${yPrice}) at ${baseUrl}/pricing\n\n— The CrestFlow Team`;
 
   const html = wrapEmailHtml(
     subject,
@@ -126,7 +130,7 @@ export async function sendTrialEndingSoonEmail(
      <p>${greetingHtml}</p>
      <p>You have <strong>1 day remaining</strong> on your 7-day free trial${endText}.</p>
      <p>7-day free trial, no card needed, no automatic charge. All of your existing clients, deliverables, and invoices stay safe when the trial ends.</p>
-     <p>Choose Monthly (&#8377;79 1st month, &#8377;109/mo regular), Quarterly (&#8377;299), or Yearly (&#8377;1,109) anytime to continue without interruption:</p>
+     <p>Choose Monthly (&#8377;${mPrice} 1st month, &#8377;109/mo regular), Quarterly (&#8377;${qPrice}), or Yearly (&#8377;${yPrice}) anytime to continue without interruption:</p>
      <p><a href="${baseUrl}/pricing" class="btn">View Pro Plans</a></p>`
   );
 
