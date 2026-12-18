@@ -66,6 +66,43 @@ export async function validateCouponOnServer(
   return { valid: true, pricing: data as ComputedPlanDiscount };
 }
 
+export interface ValidatedCouponBundle {
+  code: string;
+  name: string;
+  discountType: 'percent' | 'flat';
+  discountValue: number;
+  applicablePlans: PaidPlanKey[];
+  endsAt: number;
+  plans: Partial<Record<PaidPlanKey, ComputedPlanDiscount>>;
+}
+
+export async function validateCouponAcrossPlans(
+  code: string,
+): Promise<{ valid: true; bundle: ValidatedCouponBundle } | { valid: false; error: string }> {
+  const token = await auth.currentUser?.getIdToken();
+  if (!token) {
+    return { valid: false, error: 'Please sign in first to apply a coupon code.' };
+  }
+
+  const res = await fetch('/api/validate-coupon', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ code: code.trim().toUpperCase() }),
+  });
+  const data = (await res.json().catch(() => ({}))) as Partial<ValidatedCouponBundle> & {
+    valid?: boolean;
+    error?: string;
+  };
+
+  if (!res.ok || !data.valid || !data.plans) {
+    return { valid: false, error: data.error || 'Invalid or expired coupon code.' };
+  }
+  return { valid: true, bundle: data as ValidatedCouponBundle };
+}
+
 export async function fetchAdminDiscounts(): Promise<DiscountsConfig> {
   const token = await auth.currentUser?.getIdToken();
   if (!token) throw new Error('Admin authentication required.');

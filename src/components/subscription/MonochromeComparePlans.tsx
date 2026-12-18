@@ -6,7 +6,8 @@ import '../../test-landing/landing-styles.css';
 import { UserProfile } from '../../types';
 import { AppRoute } from '../../lib/router';
 import { PaidPlanKey, PlanPricing } from '../../shared/pricing';
-import { PlanCheckoutConfirmModal } from './PlanCheckoutConfirmModal';
+import { computeBestPlanDiscount } from '../../shared/discounts';
+import { usePublicDiscounts, type ValidatedCouponBundle } from '../../lib/discountsApi';
 import { usePricingConfig } from '../../lib/pricingConfig';
 import { useAccess } from '../../hooks/useAccess';
 import { useToast } from '../../context/ToastContext';
@@ -16,6 +17,7 @@ import { hasLocalDeviceTrialClaimed } from '../../lib/deviceId';
 import { FernlyMagneticButton } from '../ui/fernly-matte';
 import { getLegalTheme } from '../legal/MonochromeLegalPrimitives';
 import { PricingPlanCard } from './PricingPlanCard';
+import { CouponCodeInput } from './CouponCodeInput';
 
 export interface MonochromeComparePlansProps {
   user?: User | null;
@@ -57,7 +59,8 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [chosenPlan, setChosenPlan] = useState<ChosenPlanKey | null>(() => readChosenPlan());
   const [deviceTrialClaimed, setDeviceTrialClaimed] = useState(false);
-  const [confirmPlan, setConfirmPlan] = useState<PlanPricing | null>(null);
+  const [appliedBundle, setAppliedBundle] = useState<ValidatedCouponBundle | null>(null);
+  const { campaigns } = usePublicDiscounts();
   const [autoProceeding, setAutoProceeding] = useState<boolean>(() => Boolean(user && readChosenPlan()));
   const autoTriggeredRef = useRef(false);
   const timeoutRef = useRef<number | null>(null);
@@ -70,7 +73,24 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
   }, []);
 
-  const orderedPlans: PlanPricing[] = [trialPlan, ...proPlans].filter(Boolean);
+  const orderedPlans: PlanPricing[] = [trialPlan, ...proPlans].filter(Boolean).map((plan) => {
+    if (plan.isTrial || plan.id === 'trial') return plan;
+    const pk = plan.id as PaidPlanKey;
+    const camp = computeBestPlanDiscount({ planKey: pk, campaigns });
+    const coup = appliedBundle?.plans?.[pk];
+    const best = coup && coup.discountPaise >= camp.discountPaise ? coup : camp;
+    if (!best || best.discountPaise <= 0) return plan;
+    const finalInr = Math.round(best.finalAmountPaise / 100);
+    const label = plan.tabLabel || plan.name.replace('Pro ', '');
+    return {
+      ...plan,
+      price: finalInr,
+      originalPrice: plan.price,
+      discountQualifier: best.couponCode ? `${best.couponCode} applied` : best.discountName || plan.discountQualifier,
+      savingsBadge: best.discountName || plan.savingsBadge,
+      ctaLabel: `${pk === 'yearly' ? 'Get' : 'Choose'} ${label} — ₹${finalInr.toLocaleString('en-IN')}`,
+    };
+  });
   const isReturningExpired = Boolean(user && (access.isExpired || access.trialUsed));
 
   useEffect(() => {
@@ -126,18 +146,16 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
       return;
     }
 
-    setAutoProceeding(false);
-    setConfirmPlan(plan);
-  };
+    const paidKey = plan.id as PaidPlanKey;
+    const applicableCoupon =
+      appliedBundle && appliedBundle.applicablePlans.includes(paidKey) ? appliedBundle.code : undefined;
 
-  const handleConfirmCheckout = async (plan: PlanPricing, couponCode?: string) => {
-    setConfirmPlan(null);
     setLoadingPlanId(plan.id);
     setActivatingTimedOut(false);
     try {
       await launchPlanCheckout({
-        planKey: plan.id as PaidPlanKey,
-        couponCode,
+        planKey: paidKey,
+        couponCode: applicableCoupon,
         name: profile?.name || user?.displayName || 'CrestFlow Creator',
         email: user.email || '',
         phone: profile?.phone || '',
@@ -284,6 +302,17 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
         </div>
       )}
 
+      {!autoProceeding && user && access.state !== 'active' && (
+        <div className="max-w-md mx-auto w-full">
+          <CouponCodeInput
+            appliedBundle={appliedBundle}
+            onApplyBundle={setAppliedBundle}
+            onClear={() => setAppliedBundle(null)}
+            dark={dark}
+          />
+        </div>
+      )}
+
       {!autoProceeding && (
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
         {orderedPlans.map((plan) => {
@@ -310,14 +339,6 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
         })}
       </div>
       )}
-
-      <PlanCheckoutConfirmModal
-        plan={confirmPlan}
-        dark={dark}
-        isSubmitting={Boolean(loadingPlanId)}
-        onConfirm={(p, code) => void handleConfirmCheckout(p, code)}
-        onClose={() => setConfirmPlan(null)}
-      />
     </motion.div>
   );
 };

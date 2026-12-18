@@ -248,7 +248,7 @@ export async function resolveServerPlanPricing(params: {
       return { ok: false, error: 'This coupon code is invalid or inactive.' };
     }
     if (nowMs < found.startsAt) {
-      return { ok: false, error: 'This coupon code is not active yet.' };
+      return { ok: false, error: 'This coupon code is not valid yet. It will become active when its scheduled duration starts.' };
     }
     if (nowMs > found.endsAt) {
       return { ok: false, error: 'This coupon code has expired.' };
@@ -294,30 +294,78 @@ export async function handleValidateCoupon(request: Request, env: Env): Promise<
   }
 
   const body = (await request.json().catch(() => ({}))) as { code?: string; planKey?: string; plan?: string };
-  const paidPlanKey = resolvePaidPlanKey(body.planKey || body.plan);
-  if (!paidPlanKey) {
-    return jsonResponse({ error: 'Please select a valid paid plan first.' }, 400, request, env);
-  }
-
   const code = normalizeCouponCode(body.code);
   if (!code) {
     return jsonResponse({ error: 'Please enter a coupon code.' }, 400, request, env);
   }
 
-  const result = await resolveServerPlanPricing({
-    creds,
-    uid: verifiedUser.uid,
-    planKey: paidPlanKey,
-    couponCode: code,
-  });
+  const rawPlanInput = body.planKey || body.plan;
+  if (rawPlanInput) {
+    const paidPlanKey = resolvePaidPlanKey(rawPlanInput);
+    if (!paidPlanKey) {
+      return jsonResponse({ error: 'Please select a valid paid plan first.' }, 400, request, env);
+    }
+    const result = await resolveServerPlanPricing({
+      creds,
+      uid: verifiedUser.uid,
+      planKey: paidPlanKey,
+      couponCode: code,
+    });
+    if (!('pricing' in result)) {
+      return jsonResponse({ valid: false, error: (result as { error: string }).error }, 400, request, env);
+    }
+    return jsonResponse({ valid: true, ...result.pricing }, 200, request, env);
+  }
 
-  if (!('pricing' in result)) {
-    return jsonResponse({ valid: false, error: (result as { error: string }).error }, 400, request, env);
+  // Validate across all paid plans so the pricing grid can update every applicable card
+  const allKeys: PaidPlanKey[] = ['monthly', 'quarterly', 'yearly'];
+  const plans: Partial<Record<PaidPlanKey, ComputedPlanDiscount>> = {};
+  let firstError = 'This coupon code is invalid or inactive.';
+  let matchedRule: DiscountRule | null = null;
+  const nowMs = Date.now();
+  const config = await loadDiscountsConfig(creds);
+  const found = config.items.find((r) => r.kind === 'coupon' && normalizeCouponCode(r.code) === code);
+
+  if (!found || !found.active) {
+    return jsonResponse({ valid: false, error: 'This coupon code is invalid or inactive.' }, 400, request, env);
+  }
+  if (nowMs < found.startsAt) {
+    return jsonResponse({ valid: false, error: 'This coupon code is not valid yet. It will become active when its scheduled duration starts.' }, 400, request, env);
+  }
+  if (nowMs > found.endsAt) {
+    return jsonResponse({ valid: false, error: 'This coupon code has expired.' }, 400, request, env);
+  }
+  matchedRule = found;
+
+  for (const pk of allKeys) {
+    if (!matchedRule.applicablePlans.includes(pk)) continue;
+    const res = await resolveServerPlanPricing({
+      creds,
+      uid: verifiedUser.uid,
+      planKey: pk,
+      couponCode: code,
+      nowMs,
+    });
+    if ('pricing' in res) {
+      plans[pk] = res.pricing;
+    } else {
+      firstError = (res as { error: string }).error;
+    }
+  }
+
+  if (Object.keys(plans).length === 0) {
+    return jsonResponse({ valid: false, error: firstError }, 400, request, env);
   }
 
   return jsonResponse({
     valid: true,
-    ...result.pricing,
+    code: matchedRule.code || code,
+    name: matchedRule.name,
+    discountType: matchedRule.discountType,
+    discountValue: matchedRule.discountValue,
+    applicablePlans: matchedRule.applicablePlans,
+    endsAt: matchedRule.endsAt,
+    plans,
   }, 200, request, env);
 }
 
