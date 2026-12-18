@@ -88,13 +88,82 @@ export async function probeDriveIsImage(rawUrl: string): Promise<boolean> {
   });
 }
 
+const warmedOrigins = new Set<string>();
+
 /**
- * Appends autoplay=1 query parameter to an embed URL if not already present.
+ * Injects a one-time <link rel="preconnect"> hint on hover/touch so the TLS handshake
+ * completes before the user clicks Play on a YouTube, Vimeo, or Google Drive embed.
+ */
+export function warmVideoProviderConnection(embedUrl?: string): void {
+  if (!embedUrl || typeof document === 'undefined') return;
+  try {
+    const origin = new URL(embedUrl).origin;
+    const targets =
+      origin === 'https://www.youtube-nocookie.com'
+        ? [origin, 'https://i.ytimg.com']
+        : origin === 'https://drive.google.com'
+          ? [origin, 'https://lh3.googleusercontent.com']
+          : [origin];
+    for (const href of targets) {
+      if (warmedOrigins.has(href)) continue;
+      warmedOrigins.add(href);
+      const link = document.createElement('link');
+      link.rel = 'preconnect';
+      link.href = href;
+      link.crossOrigin = 'anonymous';
+      document.head.appendChild(link);
+    }
+  } catch {
+    // ignore malformed URLs
+  }
+}
+
+/**
+ * Returns optimized [primary, fallback] thumbnail URLs for portfolio video cards.
+ * Upgrades YouTube hqdefault -> maxresdefault (crisp 16:9, no black bars) with hqdefault fallback,
+ * and trims Drive video card thumbnails from w800 to w640 for faster first paint.
+ */
+export function resolveCardThumbnailCandidates(url: string, isVideo: boolean): [string, string] {
+  if (!url) return ['', ''];
+  if (isVideo && /^https:\/\/i\.ytimg\.com\/vi\/([^/]+)\/hqdefault\.jpg$/.test(url)) {
+    return [url.replace('/hqdefault.jpg', '/maxresdefault.jpg'), url];
+  }
+  if (isVideo && url.includes('drive.google.com/thumbnail') && url.includes('sz=w800')) {
+    return [url.replace('sz=w800', 'sz=w640'), url];
+  }
+  return [url, ''];
+}
+
+const FAILED_THUMBS_KEY = 'cf_failed_thumbs_v1';
+
+export function readFailedThumbCache(): Record<string, boolean> {
+  try {
+    const raw = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(FAILED_THUMBS_KEY) : null;
+    return raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveFailedThumbCache(next: Record<string, boolean>): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(FAILED_THUMBS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota / privacy mode
+  }
+}
+
+/**
+ * Appends autoplay=1 (plus inline/clean playback params for YouTube) to an embed URL.
  */
 export function withAutoplay(embedUrl: string): string {
   try {
     const parsed = new URL(embedUrl);
     if (!parsed.searchParams.has('autoplay')) parsed.searchParams.set('autoplay', '1');
+    if (parsed.hostname.includes('youtube-nocookie.com')) {
+      if (!parsed.searchParams.has('playsinline')) parsed.searchParams.set('playsinline', '1');
+      if (!parsed.searchParams.has('iv_load_policy')) parsed.searchParams.set('iv_load_policy', '3');
+    }
     return parsed.toString();
   } catch {
     return embedUrl;

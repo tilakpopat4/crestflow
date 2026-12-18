@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { PortfolioWorkItem } from '../../types/portfolio';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
+import { warmVideoProviderConnection, withAutoplay } from './portfolioMediaHelpers';
 
 interface PortfolioWorkLightboxProps {
   works: PortfolioWorkItem[];
@@ -144,15 +145,17 @@ export const PortfolioWorkLightbox: React.FC<PortfolioWorkLightboxProps> = ({
             />
           ) : iframeLoaded && item.embedUrl ? (
             <iframe
-              src={item.embedUrl}
+              src={withAutoplay(item.embedUrl)}
               title={item.title}
               className="w-full h-full border-0"
-              allow="encrypted-media; picture-in-picture"
+              allow="autoplay; encrypted-media; picture-in-picture"
               allowFullScreen
             />
           ) : (
             <button
               type="button"
+              onPointerEnter={() => warmVideoProviderConnection(item.embedUrl)}
+              onTouchStart={() => warmVideoProviderConnection(item.embedUrl)}
               onClick={() => setIframeLoaded(true)}
               className="w-full h-full relative flex items-center justify-center cursor-pointer border-0 bg-bg-app p-0"
               aria-label={`Play ${item.title}`}

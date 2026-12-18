@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Play, Star, Film } from 'lucide-react';
 import { PortfolioTestimonial, PortfolioWorkItem } from '../../types/portfolio';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
 import { PortfolioServiceTab } from '../../shared/portfolioServiceTabs';
 import { packPortfolioWorks } from './portfolioLayoutPacker';
-import { probeDriveIsImage, withAutoplay } from './portfolioMediaHelpers';
+import { readFailedThumbCache, resolveCardThumbnailCandidates, saveFailedThumbCache, warmVideoProviderConnection, withAutoplay } from './portfolioMediaHelpers';
 
 interface PortfolioWorksSectionProps {
   works: PortfolioWorkItem[];
@@ -37,23 +37,10 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
   onSelectWork,
 }) => {
   const reduced = useReducedMotion();
-  const [playingWorkIds, setPlayingWorkIds] = useState<Record<string, boolean>>({});
+  const [activePlayId, setActivePlayId] = useState<string | null>(null);
   const [detectedPortraits, setDetectedPortraits] = useState<Record<string, boolean>>({});
-  const [detectedImages, setDetectedImages] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    let active = true;
-    works
-      .filter((w) => w.mediaType === 'drive' && detectedImages[w.id] === undefined)
-      .forEach((w) => {
-        void probeDriveIsImage(w.mediaUrl).then((isImg) => {
-          if (active && isImg) setDetectedImages((prev) => ({ ...prev, [w.id]: true }));
-        });
-      });
-    return () => {
-      active = false;
-    };
-  }, [works]);
+  const [usedFallbackThumb, setUsedFallbackThumb] = useState<Record<string, boolean>>({});
+  const [failedThumbIds, setFailedThumbIds] = useState<Record<string, boolean>>(readFailedThumbCache);
 
   const activeTab = useMemo(
     () => serviceTabs.find((tab) => tab.key === activeServiceKey) || serviceTabs[0] || null,
@@ -70,43 +57,50 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
   const layoutBlocks = useMemo(() => packPortfolioWorks(filtered), [filtered]);
 
   const renderWorkCard = (item: PortfolioWorkItem, idx: number, extraCls: string) => {
-    const isVideo = item.mediaType !== 'image' && !detectedImages[item.id];
-    const isPlaying = isVideo && Boolean(item.embedUrl) && Boolean(playingWorkIds[item.id]);
-    const imgSrc = item.thumbnailUrl || (isVideo ? '' : item.mediaUrl);
+    const isVideo = item.mediaType !== 'image';
+    const isPlaying = isVideo && Boolean(item.embedUrl) && activePlayId === item.id;
+    const rawImg = item.thumbnailUrl || (isVideo ? '' : item.mediaUrl);
+    const [primaryThumb, fallbackThumb] = resolveCardThumbnailCandidates(rawImg, isVideo);
+    const imgSrc = usedFallbackThumb[item.id] && fallbackThumb ? fallbackThumb : primaryThumb;
     const cardMedia = (
       <>
-        {imgSrc ? (
+        {imgSrc && !failedThumbIds[item.id] ? (
           <img
-            src={imgSrc}
-            alt={item.title}
-            loading="lazy"
-            draggable={false}
+            src={imgSrc} alt={item.title} loading={idx < 3 ? 'eager' : 'lazy'} decoding="async" fetchPriority={idx < 3 ? 'high' : 'auto'} draggable={false}
+            onError={() => {
+              if (!usedFallbackThumb[item.id] && fallbackThumb && fallbackThumb !== imgSrc) { setUsedFallbackThumb((prev) => ({ ...prev, [item.id]: true })); return; }
+              setFailedThumbIds((prev) => { if (prev[item.id]) return prev; const next = { ...prev, [item.id]: true }; saveFailedThumbCache(next); return next; });
+            }}
             onLoad={(e) => {
               const img = e.currentTarget;
-              if (img.naturalHeight > img.naturalWidth && !item.isPortrait) {
-                setDetectedPortraits((prev) => (prev[item.id] ? prev : { ...prev, [item.id]: true }));
-              }
+              if (img.naturalHeight > img.naturalWidth && !item.isPortrait) setDetectedPortraits((prev) => (prev[item.id] ? prev : { ...prev, [item.id]: true }));
             }}
             className={`${isVideo ? 'w-full h-full object-cover' : 'w-full h-auto block pointer-events-none'} transition-transform duration-500 ease-out group-hover:scale-[1.06]`}
           />
         ) : (
-          <div className={isVideo ? 'w-full h-full bg-bg-surface' : 'w-full aspect-video bg-bg-surface'} />
+          <div className={isVideo ? 'w-full h-full' : 'w-full aspect-video'} style={{ backgroundColor: isVideo ? '#16161A' : tokens.surface }} />
         )}
         {!isVideo && <div className="absolute inset-0 z-10" aria-hidden="true" />}
         {isVideo && (
           <span className="absolute inset-0 flex items-center justify-center z-10" aria-hidden="true">
-            <span className="w-12 h-12 rounded-full flex items-center justify-center bg-white/90 text-[#111111] backdrop-blur-md shadow-[0_8px_24px_-4px_rgba(17,17,17,0.35)] transition-transform duration-300 group-hover:scale-110">
+            <span
+              className="w-12 h-12 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+              style={{ backgroundColor: 'rgba(255,255,255,0.92)', color: '#111111', backdropFilter: 'blur(8px)', boxShadow: '0 8px 24px -4px rgba(17,17,17,0.35)' }}
+            >
               <Play size={18} className="ml-0.5 fill-current" />
             </span>
           </span>
         )}
         {item.featured && (
-          <span className="absolute top-3 left-3 z-20 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-[#111111] backdrop-blur-md shadow-sm">
+          <span className="absolute top-3 left-3 z-20 px-3 py-1 rounded-full text-[11px] font-semibold" style={{ backgroundColor: 'rgba(255,255,255,0.92)', color: '#111111', backdropFilter: 'blur(8px)' }}>
             Featured
           </span>
         )}
-        <div className="absolute inset-x-0 bottom-0 z-20 p-4 pt-12 bg-gradient-to-t from-[#111111]/85 via-[#111111]/40 to-transparent pointer-events-none">
-          <h3 className="text-sm sm:text-base font-semibold text-white line-clamp-2 drop-shadow-sm">{item.title}</h3>
+        <div
+          className="absolute inset-x-0 bottom-0 z-20 p-4 pt-12 pointer-events-none"
+          style={{ background: 'linear-gradient(to top, rgba(17,17,17,0.88), rgba(17,17,17,0.42), transparent)' }}
+        >
+          <h3 className="text-sm sm:text-base font-semibold line-clamp-2" style={{ color: '#FFFFFF' }}>{item.title}</h3>
         </div>
       </>
     );
@@ -132,9 +126,11 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
         ) : isVideo ? (
           <button
             type="button"
+            onPointerEnter={() => warmVideoProviderConnection(item.embedUrl)}
+            onTouchStart={() => warmVideoProviderConnection(item.embedUrl)}
             onClick={(e) => {
               if (item.embedUrl) {
-                setPlayingWorkIds((prev) => ({ ...prev, [item.id]: true }));
+                setActivePlayId(item.id);
               } else {
                 const targetIdx = filtered.findIndex((w) => w.id === item.id);
                 onSelectWork(targetIdx >= 0 ? targetIdx : 0, e.currentTarget);
@@ -222,7 +218,7 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
                       {renderWorkCard(block.portrait, bIdx * 3 + 2, 'aspect-[9/16] sm:aspect-auto sm:h-full')}
                     </div>
                   );
-                  const portraitIsImg = block.portrait.mediaType === 'image' || Boolean(detectedImages[block.portrait.id]);
+                  const portraitIsImg = block.portrait.mediaType === 'image';
                   return (
                     <div key={`bento-${block.portrait.id}`} className={`grid grid-cols-1 sm:grid-cols-5 gap-5 ${portraitIsImg ? 'items-start' : 'items-stretch'}`}>
                       {block.portraitSide === 'left' ? <>{tall}{stack}</> : <>{stack}{tall}</>}
