@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Tag, Check, X, Loader2, PartyPopper } from 'lucide-react';
+import { Tag, Check, X, Loader2 } from 'lucide-react';
 import type { PaidPlanKey } from '../../shared/pricing';
 import type { ComputedPlanDiscount } from '../../shared/discounts';
 import {
@@ -94,17 +94,19 @@ export function CouponCodeInput({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.97 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs ${
+            className={`flex items-center justify-between gap-3 px-4 py-2.5 rounded-full border text-xs shadow-sm ${
               dark
-                ? 'bg-bg-surface-raised border-[#2DD4A0]/45 text-text-primary'
-                : 'bg-[#F4FBF8] border-[#2DD4A0]/55 text-[#111111]'
+                ? 'bg-[#1B1B22] border-[#2A2A33] text-[#F7F7F8]'
+                : 'bg-[#111111] border-[#111111] text-[#F7F7F8]'
             }`}
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <PartyPopper className="w-4 h-4 text-[#2DD4A0] shrink-0" />
-              <Check className="w-3.5 h-3.5 text-[#2DD4A0] shrink-0" />
-              <span className="font-mono font-semibold uppercase truncate">{activeCode}</span>
-              <span className="text-[11px] opacity-85 truncate">{discountLabel}</span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#2DD4A0]/20 text-[#2DD4A0] shrink-0">
+                <Check className="w-2.5 h-2.5 stroke-[2.75]" />
+              </span>
+              <span className="font-mono font-semibold tracking-wide uppercase truncate">{activeCode}</span>
+              <span className="h-3 w-px bg-[#FFFFFF]/20 shrink-0" aria-hidden="true" />
+              <span className="text-[11px] text-[#A1A1AA] truncate">{discountLabel}</span>
             </div>
             <button
               type="button"
@@ -113,10 +115,11 @@ export function CouponCodeInput({
                 setError(null);
                 onClear();
               }}
-              className="p-1 rounded hover:opacity-80 bg-transparent border-0 cursor-pointer text-current shrink-0"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium text-[#A1A1AA] hover:text-[#FFFFFF] hover:bg-[#FFFFFF]/10 bg-transparent border-0 cursor-pointer transition-colors shrink-0"
               aria-label="Remove coupon code"
             >
-              <X className="w-3.5 h-3.5" />
+              <span>Remove</span>
+              <X className="w-3 h-3" />
             </button>
           </motion.div>
         ) : (

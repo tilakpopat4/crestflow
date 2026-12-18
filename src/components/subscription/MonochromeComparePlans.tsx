@@ -81,13 +81,14 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
     const best = coup && coup.discountPaise >= camp.discountPaise ? coup : camp;
     if (!best || best.discountPaise <= 0) return plan;
     const finalInr = Math.round(best.finalAmountPaise / 100);
+    const savedInr = Math.round(best.discountPaise / 100);
     const label = plan.tabLabel || plan.name.replace('Pro ', '');
     return {
       ...plan,
       price: finalInr,
       originalPrice: plan.price,
-      discountQualifier: best.couponCode ? `${best.couponCode} applied` : best.discountName || plan.discountQualifier,
-      savingsBadge: best.discountName || plan.savingsBadge,
+      discountQualifier: undefined,
+      savingsBadge: `${best.discountName || 'Discount'} · Save ₹${savedInr.toLocaleString('en-IN')}`,
       ctaLabel: `${pk === 'yearly' ? 'Get' : 'Choose'} ${label} — ₹${finalInr.toLocaleString('en-IN')}`,
     };
   });

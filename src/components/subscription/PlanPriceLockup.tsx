@@ -63,18 +63,20 @@ export const PlanPriceLockup: React.FC<PlanPriceLockupProps> = ({
       ? 'lt-font-number font-bold text-[3.25rem] leading-none tracking-tight'
       : 'lt-font-number font-bold text-[2.75rem] leading-none tracking-tight';
 
+  const mutedClass = isDark ? 'text-[#A1A1AA]' : 'text-[#71717A]';
+
   return (
     <div className="flex flex-wrap items-baseline gap-2.5 tabular-figures">
       <span className={`${priceSizeClass} text-current`}>
         {formatInr(price)}
       </span>
       {hasDiscount && (
-        <span className="text-base font-medium text-text-secondary line-through">
+        <span className={`text-base font-medium line-through ${mutedClass}`}>
           {formatInr(originalPrice)}
         </span>
       )}
       {discountQualifier && (
-        <span className="text-xs font-medium uppercase tracking-wider text-text-secondary">
+        <span className={`text-[11px] font-medium uppercase tracking-wider ${mutedClass}`}>
           {discountQualifier}
         </span>
       )}
