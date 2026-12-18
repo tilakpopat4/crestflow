@@ -1,31 +1,44 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
-const PARTICLES = [
-  { angle: -155, dist: 58, color: '#2DD4A0', size: 6, shape: 'dot' },
-  { angle: -135, dist: 74, color: '#FFC145', size: 7, shape: 'rect' },
-  { angle: -115, dist: 62, color: '#FF2D4A', size: 5, shape: 'dot' },
-  { angle: -95, dist: 78, color: '#2DD4A0', size: 6, shape: 'spark' },
-  { angle: -75, dist: 66, color: '#FFC145', size: 6, shape: 'dot' },
-  { angle: -55, dist: 76, color: '#FF2D4A', size: 7, shape: 'rect' },
-  { angle: -35, dist: 60, color: '#2DD4A0', size: 5, shape: 'spark' },
-  { angle: -18, dist: 72, color: '#FFC145', size: 6, shape: 'dot' },
-  { angle: 12, dist: 64, color: '#2DD4A0', size: 6, shape: 'rect' },
-  { angle: 32, dist: 70, color: '#FF2D4A', size: 5, shape: 'dot' },
-  { angle: 148, dist: 62, color: '#FFC145', size: 6, shape: 'spark' },
-  { angle: 168, dist: 74, color: '#2DD4A0', size: 7, shape: 'rect' },
-  { angle: -172, dist: 68, color: '#FF2D4A', size: 5, shape: 'dot' },
-  { angle: -125, dist: 46, color: '#FFFFFF', size: 4, shape: 'spark' },
-  { angle: -65, dist: 48, color: '#FFC145', size: 4, shape: 'spark' },
-  { angle: -25, dist: 44, color: '#2DD4A0', size: 4, shape: 'dot' },
-] as const;
+interface BurstOrigin {
+  id: string;
+  xVw: number;
+  yVh: number;
+  delay: number;
+  scale: number;
+}
+
+const ORIGINS: BurstOrigin[] = [
+  { id: 'center', xVw: 50, yVh: 26, delay: 0.04, scale: 1.05 },
+  { id: 'left', xVw: 28, yVh: 34, delay: 0.16, scale: 0.88 },
+  { id: 'right', xVw: 72, yVh: 32, delay: 0.24, scale: 0.9 },
+];
+
+const COLORS = ['#2DD4A0', '#FFC145', '#FF2D4A', '#F7F7F8', '#2DD4A0', '#FFC145'];
+
+const RAYS = Array.from({ length: 20 }, (_, i) => {
+  const angleDeg = (360 / 20) * i + (i % 2 === 0 ? -4 : 4);
+  const dist = 120 + (i % 3) * 58;
+  const shape = i % 3 === 0 ? 'spark' : i % 3 === 1 ? 'ribbon' : 'dot';
+  return {
+    id: i,
+    angleDeg,
+    dist,
+    shape,
+    color: COLORS[i % COLORS.length],
+    size: shape === 'dot' ? 7 : shape === 'ribbon' ? 8 : 6,
+    spin: (i % 2 === 0 ? 1 : -1) * (120 + (i % 4) * 45),
+  };
+});
 
 interface CouponCelebrationBurstProps {
   burstKey: number;
 }
 
 /**
- * Minimal party-popper and firecracker burst shown once when a coupon code succeeds.
+ * Full-viewport multi-burst firecracker & party-popper celebration
+ * rendered smoothly when a coupon code is successfully applied.
  */
 export function CouponCelebrationBurst({ burstKey }: CouponCelebrationBurstProps) {
   const reduced = useReducedMotion();
@@ -35,46 +48,64 @@ export function CouponCelebrationBurst({ burstKey }: CouponCelebrationBurstProps
     <div
       key={burstKey}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-visible z-20"
+      className="fixed inset-0 pointer-events-none z-[120] overflow-hidden"
     >
-      {/* Subtle firecracker shockwave ring */}
-      <motion.span
-        initial={{ scale: 0.35, opacity: 0.7 }}
-        animate={{ scale: 1.9, opacity: 0 }}
-        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute w-10 h-10 rounded-full border border-[#2DD4A0]"
-      />
-
-      {PARTICLES.map((p, idx) => {
-        const rad = (p.angle * Math.PI) / 180;
-        const tx = Math.cos(rad) * p.dist;
-        const ty = Math.sin(rad) * p.dist;
-        return (
+      {ORIGINS.map((origin) => (
+        <div
+          key={origin.id}
+          style={{ left: `${origin.xVw}vw`, top: `${origin.yVh}vh` }}
+          className="absolute -translate-x-1/2 -translate-y-1/2"
+        >
+          {/* Soft flash core */}
           <motion.span
-            key={idx}
-            initial={{ x: 0, y: 0, scale: 0.2, opacity: 1, rotate: 0 }}
-            animate={{
-              x: tx,
-              y: ty + 10,
-              scale: [0.2, 1.15, 0.6],
-              opacity: [1, 1, 0],
-              rotate: p.shape === 'rect' ? 140 : 60,
-            }}
-            transition={{
-              duration: 0.68,
-              delay: (idx % 4) * 0.02,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            style={{
-              width: p.shape === 'spark' ? p.size * 1.8 : p.size,
-              height: p.shape === 'spark' ? 2 : p.size,
-              backgroundColor: p.color,
-              borderRadius: p.shape === 'rect' ? 2 : 999,
-            }}
-            className="absolute block"
+            initial={{ scale: 0.1, opacity: 0 }}
+            animate={{ scale: [0.1, 1.4 * origin.scale, 2.2 * origin.scale], opacity: [0, 0.85, 0] }}
+            transition={{ duration: 0.55, delay: origin.delay, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-[#FFC145]/30 blur-md"
           />
-        );
-      })}
+
+          {/* Expanding firecracker ring */}
+          <motion.span
+            initial={{ scale: 0.2, opacity: 0 }}
+            animate={{ scale: [0.2, 2.6 * origin.scale], opacity: [0.8, 0] }}
+            transition={{ duration: 0.72, delay: origin.delay, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border-2 border-[#2DD4A0]/70"
+          />
+
+          {/* Radial sparks & confetti ribbons with gentle gravity drift */}
+          {RAYS.map((ray) => {
+            const rad = (ray.angleDeg * Math.PI) / 180;
+            const tx = Math.cos(rad) * ray.dist * origin.scale;
+            const ty = Math.sin(rad) * ray.dist * origin.scale;
+            return (
+              <motion.span
+                key={ray.id}
+                initial={{ x: 0, y: 0, scale: 0.2, opacity: 0, rotate: 0 }}
+                animate={{
+                  x: [0, tx * 0.78, tx],
+                  y: [0, ty * 0.72, ty + 34],
+                  scale: [0.2, 1.1, 0.55],
+                  opacity: [0, 1, 1, 0],
+                  rotate: ray.spin,
+                }}
+                transition={{
+                  duration: 1.05,
+                  delay: origin.delay + (ray.id % 4) * 0.025,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                style={{
+                  width: ray.shape === 'spark' ? ray.size * 2.4 : ray.shape === 'ribbon' ? ray.size * 1.4 : ray.size,
+                  height: ray.shape === 'spark' ? 3 : ray.shape === 'ribbon' ? 5 : ray.size,
+                  backgroundColor: ray.color,
+                  borderRadius: ray.shape === 'ribbon' ? 2 : 999,
+                  boxShadow: `0 0 8px ${ray.color}66`,
+                }}
+                className="absolute block"
+              />
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }
