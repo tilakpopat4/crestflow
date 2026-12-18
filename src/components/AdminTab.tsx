@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { db, auth, googleProvider } from '../firebase';
 import { collection, getDocs, limit, query } from 'firebase/firestore';
 import { signInWithPopup, signOut, User } from 'firebase/auth';
-import { Users, UserCheck, ShieldCheck, RefreshCw, ArrowLeft, LogOut, Mail, History, Compass, Zap } from 'lucide-react';
+import { Users, UserCheck, ShieldCheck, RefreshCw, ArrowLeft, LogOut, Mail, History, Compass, Zap, Tag } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import AdminQuickExecute from './admin/AdminQuickExecute';
 import AdminWhitelistManager from './admin/AdminWhitelistManager';
@@ -12,6 +12,7 @@ import AdminAccessDeniedCard from './admin/AdminAccessDeniedCard';
 import AdminEmailManager from './admin/AdminEmailManager';
 import AdminPlatformHistory from './admin/AdminPlatformHistory';
 import AdminSitemapManager from './admin/AdminSitemapManager';
+import AdminDiscountsManager from './admin/AdminDiscountsManager';
 import { useSubscriptionConfig } from '../lib/subscriptionConfig';
 import { useAdminAuth } from '../hooks/useAdminAuth';
 import { useAdminUsersAndHistory } from '../hooks/useAdminUsersAndHistory';
@@ -19,7 +20,7 @@ import { logAdminAudit } from '../lib/adminExecutionService';
 import { handleFirestoreError, OperationType } from '../lib/firestoreError';
 import { isDedicatedAdminHostname, MAIN_APP_URL } from '../shared/adminHost';
 
-type AdminSection = 'execute' | 'subscriptions' | 'history' | 'whitelist' | 'admins' | 'email' | 'sitemap';
+type AdminSection = 'execute' | 'subscriptions' | 'discounts' | 'history' | 'whitelist' | 'admins' | 'email' | 'sitemap';
 
 interface AdminTabProps {
   user?: User | null;
@@ -102,6 +103,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
   const navItems = [
     { id: 'execute' as const, label: 'Quick Execute', icon: Zap },
     { id: 'subscriptions' as const, label: 'User Subscriptions', icon: Users },
+    { id: 'discounts' as const, label: 'Discounts & Coupons', icon: Tag },
     { id: 'history' as const, label: 'Platform History', icon: History },
     { id: 'whitelist' as const, label: 'VIP Whitelist', icon: UserCheck },
     { id: 'admins' as const, label: 'Admin Accounts', icon: ShieldCheck },
@@ -225,6 +227,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
           >
             {activeSection === 'execute' && <AdminQuickExecute users={users} onRefresh={handleRefreshAll} />}
             {activeSection === 'subscriptions' && <AdminUserSubscriptions users={users} loading={loadingUnified} onRefresh={refreshUnified} />}
+            {activeSection === 'discounts' && <AdminDiscountsManager />}
             {activeSection === 'history' && <AdminPlatformHistory users={users} stats={unifiedStats} loading={loadingUnified} onRefresh={refreshUnified} />}
             {activeSection === 'whitelist' && <AdminWhitelistManager />}
             {activeSection === 'admins' && <AdminUsersManager currentUserEmail={currentUser?.email} />}

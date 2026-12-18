@@ -16,6 +16,7 @@ export interface CheckoutVerifyResult {
 
 export interface PlanCheckoutParams {
   planKey: PaidPlanKey;
+  couponCode?: string;
   name: string;
   email: string;
   phone?: string;
@@ -29,6 +30,7 @@ export interface PlanCheckoutParams {
 export interface StandardCheckoutParams {
   planKey?: PaidPlanKey | string;
   plan?: string;
+  couponCode?: string;
   name: string;
   email: string;
   phone?: string;
@@ -123,7 +125,10 @@ export async function launchPlanCheckout(params: PlanCheckoutParams): Promise<{
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ planKey: params.planKey }),
+    body: JSON.stringify({
+      planKey: params.planKey,
+      ...(params.couponCode ? { couponCode: params.couponCode } : {}),
+    }),
   });
 
   const createData = (await createRes.json().catch(() => ({}))) as {

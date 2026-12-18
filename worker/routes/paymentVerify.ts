@@ -12,6 +12,7 @@ import {
   fetchRazorpaySubscription,
 } from '../razorpay';
 import { resolvePaidPlanKey, SERVER_PLAN_CATALOG } from '../../src/shared/pricing';
+import { recordCouponRedemptionOnce, resolveExpectedOrderAmountPaise } from './discounts';
 import { sendPaymentChargedReceipt } from '../emailDispatcher';
 import { sendWelcomeEmailForUser } from './notifications';
 import { jsonResponse, getBearerToken } from './subscription';
@@ -118,7 +119,26 @@ export async function handleVerifyPayment(request: Request, env: Env): Promise<R
     resolvePaidPlanKey(payData.notes?.planKey || body.planKey || existing?.billingCycle) || 'monthly';
   const planSpec = SERVER_PLAN_CATALOG[resolvedKey];
 
-  if (typeof payData.amount === 'number' && payData.amount < planSpec.amountPaise) {
+  if (payData.currency && payData.currency !== 'INR') {
+    return jsonResponse({ error: 'Invalid payment currency.' }, 400, request, env);
+  }
+  if (orderId && payData.order_id && payData.order_id !== orderId) {
+    return jsonResponse({ error: 'Payment order mismatch.' }, 400, request, env);
+  }
+
+  const expectedCheck = await resolveExpectedOrderAmountPaise({
+    creds,
+    uid: verifiedUser.uid,
+    existing: existing || null,
+    resolvedKey,
+    orderId: orderId || payData.order_id || null,
+    paymentId,
+  });
+  if (!('expectedAmountPaise' in expectedCheck)) {
+    return jsonResponse({ error: (expectedCheck as { error: string }).error }, 400, request, env);
+  }
+
+  if (typeof payData.amount === 'number' && payData.amount < expectedCheck.expectedAmountPaise) {
     return jsonResponse(
       { error: 'Verified payment amount does not match selected plan.' },
       400,
@@ -165,6 +185,13 @@ export async function handleVerifyPayment(request: Request, env: Env): Promise<R
     razorpaySubscriptionId: subscriptionId || existing?.razorpaySubscriptionId || null,
     razorpayOrderId: orderId || payData.order_id || existing?.razorpayOrderId || null,
     razorpayPaymentId: paymentId,
+    pendingOrderId: null,
+    pendingOrderPlanKey: null,
+    pendingOrderAmountPaise: null,
+    pendingDiscountId: null,
+    pendingDiscountName: null,
+    pendingCouponId: null,
+    pendingCouponCode: null,
     lastPaymentAmount: paymentAmount,
     lastPaymentMethod: paymentMethod,
     lastPaymentVpa: paymentVpa,
@@ -173,6 +200,15 @@ export async function handleVerifyPayment(request: Request, env: Env): Promise<R
     notifiedChargeFailed: false,
     updatedAt: new Date(nowMs).toISOString(),
   });
+
+  if (expectedCheck.usedCouponId) {
+    await recordCouponRedemptionOnce({
+      creds,
+      couponId: expectedCheck.usedCouponId,
+      uid: verifiedUser.uid,
+      paymentId,
+    }).catch((err) => console.warn('[verify-payment] Coupon redemption record warning:', err));
+  }
 
   if (verifiedUser.email) {
     const planLabel =

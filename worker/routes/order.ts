@@ -9,6 +9,7 @@ import {
 } from '../entitlements';
 import { createRazorpayOrder } from '../razorpay';
 import { resolvePaidPlanKey, SERVER_PLAN_CATALOG } from '../../src/shared/pricing';
+import { resolveServerPlanPricing } from './discounts';
 import { jsonResponse, getBearerToken } from './subscription';
 
 /**
@@ -35,6 +36,7 @@ export async function handleCreateOrder(request: Request, env: Env): Promise<Res
   const body = (await request.json().catch(() => ({}))) as {
     plan?: string;
     planKey?: string;
+    couponCode?: string;
   };
 
   const paidPlanKey = resolvePaidPlanKey(body.planKey || body.plan);
@@ -64,17 +66,29 @@ export async function handleCreateOrder(request: Request, env: Env): Promise<Res
     );
   }
 
+  const now = Date.now();
+  const pricingRes = await resolveServerPlanPricing({
+    creds,
+    uid: verifiedUser.uid,
+    planKey: paidPlanKey,
+    couponCode: body.couponCode,
+    nowMs: now,
+  });
+  if (!('pricing' in pricingRes)) {
+    return jsonResponse({ error: (pricingRes as { error: string }).error }, 400, request, env);
+  }
+  const pricing = pricingRes.pricing;
+
   try {
     const orderData = await createRazorpayOrder(
       env,
-      planSpec.amountPaise,
+      pricing.finalAmountPaise,
       verifiedUser.uid,
       paidPlanKey,
       verifiedUser.email,
       verifiedUser.name
     );
 
-    const now = Date.now();
     const validUntilEstimate = new Date(now + planSpec.durationDays * 86400 * 1000).toISOString();
 
     await writeEntitlement(creds, verifiedUser.uid, {
@@ -88,6 +102,13 @@ export async function handleCreateOrder(request: Request, env: Env): Promise<Res
       cancelAtPeriodEnd: Boolean(existing?.cancelAtPeriodEnd),
       checkoutMode: 'order',
       razorpayOrderId: orderData.id,
+      pendingOrderId: orderData.id,
+      pendingOrderPlanKey: paidPlanKey,
+      pendingOrderAmountPaise: pricing.finalAmountPaise,
+      pendingDiscountId: pricing.discountId,
+      pendingDiscountName: pricing.discountName,
+      pendingCouponId: pricing.appliedSource === 'coupon' ? pricing.discountId : null,
+      pendingCouponCode: pricing.couponCode,
       updatedAt: new Date(now).toISOString(),
     });
 
@@ -97,6 +118,10 @@ export async function handleCreateOrder(request: Request, env: Env): Promise<Res
         order_id: orderData.id,
         orderId: orderData.id,
         amount: orderData.amount,
+        baseAmount: pricing.basePaise,
+        discountAmount: pricing.discountPaise,
+        appliedDiscountName: pricing.discountName,
+        appliedCouponCode: pricing.couponCode,
         currency: orderData.currency,
         key_id: env.RAZORPAY_KEY_ID,
         keyId: env.RAZORPAY_KEY_ID,

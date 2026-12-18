@@ -30,6 +30,12 @@ import { handleStaticAsset, applySecurityHeaders } from './staticHandler';
 import { AccountStatusUnavailableError, BlockedAccountError, enforceNotBlocked } from './auth';
 import { handleCreateClient, handleCreateInvoice } from './routes/limits';
 import { handleAdminSettings, handleGetPricingConfig, handleGetHeroConfig, handleGetFooterConfig } from './routes/adminSettings';
+import {
+  handleGetPublicDiscounts,
+  handleGetAdminDiscounts,
+  handleSaveAdminDiscounts,
+  handleValidateCoupon,
+} from './routes/discounts';
 import { handleGetPublicProfile } from './routes/publicProfile';
 import { handlePortfolioRoutes } from './routes/publicPortfolio';
 import { handleDeleteAccount } from './routes/account';
@@ -223,6 +229,18 @@ async function handleRequest(request: Request, env: Env, ctx?: { waitUntil?: (pr
       }
       if (url.pathname === '/api/pricing-config' && request.method === 'GET') {
         return await handleGetPricingConfig(env);
+      }
+      if (url.pathname === '/api/discounts/public' && request.method === 'GET') {
+        return await handleGetPublicDiscounts(request, env);
+      }
+      if (url.pathname === '/api/validate-coupon' && request.method === 'POST') {
+        return await handleValidateCoupon(request, env);
+      }
+      if (url.pathname === '/api/admin/discounts' && request.method === 'GET') {
+        return await handleGetAdminDiscounts(request, env);
+      }
+      if (url.pathname === '/api/admin/discounts' && request.method === 'POST') {
+        return await handleSaveAdminDiscounts(request, env);
       }
       if (url.pathname === '/api/hero-config' && request.method === 'GET') {
         return await handleGetHeroConfig(env);

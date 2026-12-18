@@ -2,6 +2,7 @@ import { Env } from '../types';
 import { ServiceAccountCredentials } from '../firestore';
 import { getEntitlementFromFirestore, isEntitledRecord, writeEntitlement } from '../entitlements';
 import { resolvePaidPlanKey, SERVER_PLAN_CATALOG } from '../../src/shared/pricing';
+import { recordCouponRedemptionOnce, resolveExpectedOrderAmountPaise } from './discounts';
 import { jsonResponse } from './subscription';
 import { sendPaymentChargedReceipt } from '../emailDispatcher';
 import { sendWelcomeEmailForUser } from './notifications';
@@ -62,8 +63,20 @@ export async function handleOrderWebhook(
     ) || 'monthly';
   const planSpec = SERVER_PLAN_CATALOG[paidKey];
 
+  const expectedCheck = await resolveExpectedOrderAmountPaise({
+    creds,
+    uid: userId,
+    existing: existing || null,
+    resolvedKey: paidKey,
+    orderId,
+    paymentId: paymentId || orderId || `evt_${nowMs}`,
+  });
+  if (!('expectedAmountPaise' in expectedCheck)) {
+    return jsonResponse({ status: 'ignored', reason: (expectedCheck as { error: string }).error }, 200, request, env);
+  }
+
   // Reject underpaid events (and zero ₹1 trial fallback)
-  if (typeof paymentEntity?.amount === 'number' && paymentEntity.amount < planSpec.amountPaise) {
+  if (typeof paymentEntity?.amount === 'number' && paymentEntity.amount < expectedCheck.expectedAmountPaise) {
     return jsonResponse({ status: 'ignored', reason: 'amount below plan minimum' }, 200, request, env);
   }
 
@@ -95,6 +108,13 @@ export async function handleOrderWebhook(
     checkoutMode: 'order',
     razorpayOrderId: orderId || existing?.razorpayOrderId || null,
     razorpayPaymentId: paymentId || existing?.razorpayPaymentId || null,
+    pendingOrderId: null,
+    pendingOrderPlanKey: null,
+    pendingOrderAmountPaise: null,
+    pendingDiscountId: null,
+    pendingDiscountName: null,
+    pendingCouponId: null,
+    pendingCouponCode: null,
     lastPaymentAmount: paymentAmount,
     lastPaymentMethod: paymentMethod,
     lastPaymentVpa: paymentVpa,
@@ -103,6 +123,15 @@ export async function handleOrderWebhook(
     notifiedExpired: false,
     updatedAt: new Date(nowMs).toISOString(),
   });
+
+  if (expectedCheck.usedCouponId && !alreadyVerifiedSamePayment && paymentId) {
+    await recordCouponRedemptionOnce({
+      creds,
+      couponId: expectedCheck.usedCouponId,
+      uid: userId,
+      paymentId,
+    }).catch((err) => console.warn('[webhookOrderHandler] Coupon redemption warning:', err));
+  }
 
   const userEmail = orderEntity?.notes?.userEmail || paymentEntity?.email || existing?.userEmail;
   const userName = orderEntity?.notes?.userName || paymentEntity?.notes?.userName || existing?.userName;

@@ -8,8 +8,11 @@ import {
   TRIAL_PROMISE_COPY,
   getPlanDisclosureText,
 } from '../../shared/pricing';
+import { computeBestPlanDiscount, type ComputedPlanDiscount } from '../../shared/discounts';
+import { usePublicDiscounts } from '../../lib/discountsApi';
 import { launchPlanCheckout } from '../../lib/razorpay';
 import { PlanPriceLockup } from '../subscription/PlanPriceLockup';
+import { CouponCodeInput } from '../subscription/CouponCodeInput';
 
 /**
  * Dismissible slide-over upgrade & trial activation sheet opened only on explicit gated action.
@@ -18,6 +21,8 @@ export function UpgradeSheet() {
   const access = useAccess();
   const { showToast } = useToast();
   const [selectedPlan, setSelectedPlan] = useState<PaidPlanKey>('yearly');
+  const [appliedCoupon, setAppliedCoupon] = useState<ComputedPlanDiscount | null>(null);
+  const { campaigns } = usePublicDiscounts();
   const [startingTrial, setStartingTrial] = useState(false);
   const [submittingPayment, setSubmittingPayment] = useState(false);
   const [activatingTimedOut, setActivatingTimedOut] = useState(false);
@@ -27,7 +32,16 @@ export function UpgradeSheet() {
   const isPaidOnlyFeature = access.upgradeContext?.action === 'portfolio_premium';
   const canStartTrial = access.state === 'none' && !access.trialUsed && !isPaidOnlyFeature;
   const activePlanObj = PRO_PLANS.find((p) => p.id === selectedPlan) || PRO_PLANS[2];
-  const checkoutModePreview = access.recurringPlansConfigured ? 'subscription' : 'order';
+  const campaignPricing = computeBestPlanDiscount({ planKey: selectedPlan, campaigns });
+  const effectivePricing =
+    appliedCoupon && appliedCoupon.planKey === selectedPlan && appliedCoupon.discountPaise >= campaignPricing.discountPaise
+      ? appliedCoupon
+      : campaignPricing;
+  const effectivePriceInr = Math.round(effectivePricing.finalAmountPaise / 100);
+  const checkoutModePreview =
+    effectivePricing.finalAmountPaise < activePlanObj.pricePaise || !access.recurringPlansConfigured
+      ? 'order'
+      : 'subscription';
   const disclosureCopy = getPlanDisclosureText(activePlanObj, checkoutModePreview);
 
   useEffect(() => {
@@ -82,6 +96,7 @@ export function UpgradeSheet() {
     try {
       await launchPlanCheckout({
         planKey: selectedPlan,
+        couponCode: effectivePricing.couponCode || undefined,
         name: access.user.displayName || 'CrestFlow Creator',
         email: access.user.email || '',
         uid: access.user.uid,
@@ -219,12 +234,21 @@ export function UpgradeSheet() {
                   const id = plan.id as PaidPlanKey;
                   const selected = selectedPlan === id;
                   const isBestValue = Boolean(plan.isBestValue);
+                  const planCampaign = computeBestPlanDiscount({ planKey: id, campaigns });
+                  const planCoupon = appliedCoupon && appliedCoupon.planKey === id ? appliedCoupon : null;
+                  const bestForCard =
+                    planCoupon && planCoupon.discountPaise >= planCampaign.discountPaise ? planCoupon : planCampaign;
+                  const displayPriceInr = Math.round(bestForCard.finalAmountPaise / 100);
+                  const displayOrigInr = bestForCard.discountPaise > 0 ? plan.price : plan.originalPrice;
 
                   return (
                     <button
                       key={plan.id}
                       type="button"
-                      onClick={() => setSelectedPlan(id)}
+                      onClick={() => {
+                        setSelectedPlan(id);
+                        if (appliedCoupon && appliedCoupon.planKey !== id) setAppliedCoupon(null);
+                      }}
                       className={`w-full text-left rounded-xl p-3.5 border transition-colors cursor-pointer ${
                         selected
                           ? isBestValue
@@ -242,9 +266,9 @@ export function UpgradeSheet() {
                         <div className="text-right">
                           <div className="flex items-baseline justify-end gap-1">
                             <PlanPriceLockup
-                              price={plan.price}
-                              originalPrice={plan.originalPrice}
-                              discountQualifier={plan.discountQualifier}
+                              price={displayPriceInr}
+                              originalPrice={displayOrigInr}
+                              discountQualifier={bestForCard.discountName || plan.discountQualifier}
                               highlight={isBestValue}
                               size="compact"
                             />
@@ -257,6 +281,14 @@ export function UpgradeSheet() {
                   );
                 })}
               </div>
+
+              <CouponCodeInput
+                planKey={selectedPlan}
+                appliedPricing={appliedCoupon}
+                onApply={setAppliedCoupon}
+                onClear={() => setAppliedCoupon(null)}
+                dark={true}
+              />
 
               <div className="rounded-xl bg-bg-surface-raised border border-border-default p-3.5 space-y-2">
                 {activePlanObj.features.slice(0, 4).map((feat) => (
@@ -280,7 +312,7 @@ export function UpgradeSheet() {
         {!access.activatingPlan && (
           <div className="p-5 border-t border-border-default">
             <button type="button" disabled={submittingPayment || startingTrial} onClick={handleCheckout} className="w-full py-2.5 px-4 rounded-lg bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg text-xs font-semibold cursor-pointer disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg">
-              {submittingPayment ? 'Opening Razorpay checkout...' : `Pay ₹${activePlanObj.price.toLocaleString('en-IN')} for ${activePlanObj.name}`}
+              {submittingPayment ? 'Opening Razorpay checkout...' : `Pay ₹${effectivePriceInr.toLocaleString('en-IN')} for ${activePlanObj.name}`}
             </button>
           </div>
         )}

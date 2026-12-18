@@ -7,6 +7,7 @@ import {
 } from '../../lib/pricingConfig';
 import { PlanIntervalKey, PlanPricing } from '../../lib/subscriptionPlans';
 import AdminPlanEditorCard from './AdminPlanEditorCard';
+import AdminDiscountsManager from './AdminDiscountsManager';
 
 /**
  * Admin manager for editing all Subscription Wall copy, Pricing Page copy,
@@ -17,6 +18,7 @@ export default function AdminPricingManager() {
   const { config, saveConfig, resetConfig, loading } = usePricingConfig();
   const [draft, setDraft] = useState<PricingWallConfig>(config);
   const [selectedPlanId, setSelectedPlanId] = useState<PlanIntervalKey>('trial');
+  const [adminTab, setAdminTab] = useState<'plans' | 'discounts'>('plans');
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -119,6 +121,32 @@ export default function AdminPricingManager() {
         </div>
       )}
 
+      {/* Sub-navigation: Plans & Copy vs Discounts & Coupons */}
+      <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-bg-surface border border-border-default">
+        <button
+          type="button"
+          onClick={() => setAdminTab('plans')}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border-0 cursor-pointer transition-colors ${
+            adminTab === 'plans' ? 'bg-bg-surface-raised text-text-primary' : 'bg-transparent text-text-secondary hover:text-text-primary'
+          }`}
+        >
+          Plans &amp; Copy
+        </button>
+        <button
+          type="button"
+          onClick={() => setAdminTab('discounts')}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border-0 cursor-pointer transition-colors ${
+            adminTab === 'discounts' ? 'bg-bg-surface-raised text-text-primary' : 'bg-transparent text-text-secondary hover:text-text-primary'
+          }`}
+        >
+          Discounts &amp; Coupons
+        </button>
+      </div>
+
+      {adminTab === 'discounts' ? (
+        <AdminDiscountsManager />
+      ) : (
+        <>
       {/* Section 1: Plan Selector & Plan Editor */}
       <div className="space-y-3">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-bg-surface rounded-lg border border-border-default">
@@ -242,6 +270,8 @@ export default function AdminPricingManager() {
           />
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

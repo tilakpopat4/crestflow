@@ -6,6 +6,8 @@ import '../../test-landing/landing-styles.css';
 import { UserProfile } from '../../types';
 import { AppRoute } from '../../lib/router';
 import { PaidPlanKey, PlanPricing } from '../../shared/pricing';
+import type { ComputedPlanDiscount } from '../../shared/discounts';
+import { CouponCodeInput } from './CouponCodeInput';
 import { usePricingConfig } from '../../lib/pricingConfig';
 import { useAccess } from '../../hooks/useAccess';
 import { useToast } from '../../context/ToastContext';
@@ -56,6 +58,8 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [chosenPlan, setChosenPlan] = useState<ChosenPlanKey | null>(() => readChosenPlan());
   const [deviceTrialClaimed, setDeviceTrialClaimed] = useState(false);
+  const [couponPricing, setCouponPricing] = useState<ComputedPlanDiscount | null>(null);
+  const [couponPlanKey, setCouponPlanKey] = useState<PaidPlanKey>('yearly');
   const [autoProceeding, setAutoProceeding] = useState<boolean>(() => Boolean(user && readChosenPlan()));
   const autoTriggeredRef = useRef(false);
   const timeoutRef = useRef<number | null>(null);
@@ -129,6 +133,7 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
     try {
       await launchPlanCheckout({
         planKey: plan.id as PaidPlanKey,
+        couponCode: couponPricing && couponPricing.planKey === plan.id ? couponPricing.couponCode || undefined : undefined,
         name: profile?.name || user.displayName || 'CrestFlow Creator',
         email: user.email || '',
         phone: profile?.phone || '',
@@ -272,6 +277,27 @@ export const MonochromeComparePlans: React.FC<MonochromeComparePlansProps> = ({
         >
           <AlertCircle className={`size-4 shrink-0 mt-0.5 ${t.strong}`} aria-hidden="true" />
           <span>{error}</span>
+        </div>
+      )}
+
+      {!autoProceeding && user && access.state !== 'active' && (
+        <div className="max-w-md mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <select
+            aria-label="Select plan for coupon"
+            value={couponPlanKey}
+            onChange={(e) => {
+              setCouponPlanKey(e.target.value as PaidPlanKey);
+              setCouponPricing(null);
+            }}
+            className={`px-2.5 py-2 rounded-lg border text-xs outline-none ${dark ? 'bg-bg-surface-raised border-border-default text-text-primary' : 'bg-[#FFFFFF] border-[#E4E4E7] text-[#111111]'}`}
+          >
+            <option value="monthly">Monthly</option>
+            <option value="quarterly">Quarterly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+          <div className="flex-1">
+            <CouponCodeInput planKey={couponPlanKey} appliedPricing={couponPricing} onApply={setCouponPricing} onClear={() => setCouponPricing(null)} dark={dark} />
+          </div>
         </div>
       )}
 

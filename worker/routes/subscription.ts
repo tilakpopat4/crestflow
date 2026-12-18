@@ -12,6 +12,7 @@ import {
   createRazorpayOrder,
 } from '../razorpay';
 import { resolvePaidPlanKey, SERVER_PLAN_CATALOG } from '../../src/shared/pricing';
+import { resolveServerPlanPricing } from './discounts';
 
 const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/crestflow\.space$/i,
@@ -105,6 +106,7 @@ export async function handleCreateSubscription(request: Request, env: Env): Prom
   const body = (await request.json().catch(() => ({}))) as {
     plan?: string;
     planKey?: string;
+    couponCode?: string;
   };
   const paidPlanKey = resolvePaidPlanKey(body.planKey || body.plan);
   if (!paidPlanKey) {
@@ -142,7 +144,21 @@ export async function handleCreateSubscription(request: Request, env: Env): Prom
     await writeEntitlement(creds, verifiedUser.uid, { lockTimestamp: now });
   }
 
-  const planId = resolveServerPlanId(env, paidPlanKey);
+  const pricingRes = await resolveServerPlanPricing({
+    creds,
+    uid: verifiedUser.uid,
+    planKey: paidPlanKey,
+    couponCode: body.couponCode,
+    nowMs: now,
+  });
+  if (!('pricing' in pricingRes)) {
+    if (existing) await writeEntitlement(creds, verifiedUser.uid, { lockTimestamp: 0 }).catch(() => {});
+    return jsonResponse({ error: (pricingRes as { error: string }).error }, 400, request, env);
+  }
+  const pricing = pricingRes.pricing;
+  const hasDiscount = pricing.finalAmountPaise < planSpec.amountPaise;
+
+  const planId = hasDiscount ? null : resolveServerPlanId(env, paidPlanKey);
   let subscriptionId: string | undefined;
   let orderId: string | undefined;
   let checkoutMode: 'subscription' | 'order' = 'order';
@@ -167,7 +183,7 @@ export async function handleCreateSubscription(request: Request, env: Env): Prom
   if (!subscriptionId) {
     const rzpOrder = await createRazorpayOrder(
       env,
-      planSpec.amountPaise,
+      pricing.finalAmountPaise,
       verifiedUser.uid,
       paidPlanKey,
       verifiedUser.email,
@@ -191,6 +207,13 @@ export async function handleCreateSubscription(request: Request, env: Env): Prom
     checkoutMode,
     razorpaySubscriptionId: subscriptionId || existing?.razorpaySubscriptionId || null,
     razorpayOrderId: orderId || existing?.razorpayOrderId || null,
+    pendingOrderId: orderId || null,
+    pendingOrderPlanKey: orderId ? paidPlanKey : null,
+    pendingOrderAmountPaise: orderId ? pricing.finalAmountPaise : null,
+    pendingDiscountId: orderId ? pricing.discountId : null,
+    pendingDiscountName: orderId ? pricing.discountName : null,
+    pendingCouponId: orderId && pricing.appliedSource === 'coupon' ? pricing.discountId : null,
+    pendingCouponCode: orderId ? pricing.couponCode : null,
     lockTimestamp: 0,
     updatedAt: new Date(now).toISOString(),
   });
@@ -200,7 +223,11 @@ export async function handleCreateSubscription(request: Request, env: Env): Prom
       mode: checkoutMode,
       subscriptionId,
       orderId,
-      amount: planSpec.amountPaise,
+      amount: pricing.finalAmountPaise,
+      baseAmount: pricing.basePaise,
+      discountAmount: pricing.discountPaise,
+      appliedDiscountName: pricing.discountName,
+      appliedCouponCode: pricing.couponCode,
       currency: 'INR',
       keyId: env.RAZORPAY_KEY_ID,
       planKey: paidPlanKey,

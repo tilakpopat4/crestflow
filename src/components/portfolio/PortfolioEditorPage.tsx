@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { User } from 'firebase/auth';
 import { AlertTriangle, Globe, Lock, Save, X } from 'lucide-react';
 import { UserProfile, WorkItem } from '../../types';
@@ -27,9 +28,10 @@ import { PortfolioWorksManager } from './PortfolioWorksManager';
 import { PortfolioSetupWizard } from './PortfolioSetupWizard';
 import { PortfolioDetailsSummary } from './PortfolioDetailsSummary';
 import { PortfolioRequestsPanel } from './PortfolioRequestsPanel';
+import { PortfolioSectionTabs, type PortfolioSubTab } from './PortfolioSectionTabs';
 import { PortfolioEditorSkeleton } from '../skeletons';
 
-export type PortfolioSubTab = 'portfolio' | 'requests';
+export type { PortfolioSubTab };
 type PortfolioViewMode = 'wizard' | 'summary' | 'edit';
 
 interface PortfolioEditorPageProps {
@@ -219,6 +221,8 @@ export default function PortfolioEditorPage({
 
   const savedCheck = validatePortfolioUsername(savedHandle);
   const validSavedHandle = savedCheck.valid ? savedCheck.handle : '';
+  const prefersReducedMotion = useReducedMotion();
+  const slideOffset = prefersReducedMotion ? 0 : activeSubTab === 'requests' ? 12 : -12;
   const portfolioUrl = validSavedHandle ? buildPortfolioUrl(validSavedHandle, SITE_URL) : '';
   const previewUrl =
     validSavedHandle && typeof window !== 'undefined' && window.location.origin !== SITE_URL
@@ -241,13 +245,7 @@ export default function PortfolioEditorPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div role="tablist" aria-label="Portfolio sections" className="inline-flex items-center gap-1 p-1 rounded-lg bg-bg-surface border border-border-default">
-            <button type="button" role="tab" aria-selected={activeSubTab === 'portfolio'} onClick={() => setActiveSubTab('portfolio')} className={`px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer border-0 ${activeSubTab === 'portfolio' ? 'bg-bg-surface-raised text-text-primary' : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'}`}>Portfolio</button>
-            <button type="button" role="tab" aria-selected={activeSubTab === 'requests'} onClick={() => setActiveSubTab('requests')} className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer border-0 ${activeSubTab === 'requests' ? 'bg-bg-surface-raised text-text-primary' : 'bg-transparent text-text-secondary hover:text-pill-hover-fg hover:bg-pill-hover-bg'}`}>
-              <span>Requests</span>
-              {requests.pendingCount > 0 && <span className="font-mono tabular-nums text-[11px] opacity-80">({requests.pendingCount})</span>}
-            </button>
-          </div>
+          <PortfolioSectionTabs activeSubTab={activeSubTab} pendingCount={requests.pendingCount} onChange={setActiveSubTab} />
 
           {activeSubTab === 'portfolio' && viewMode === 'summary' && (
             <button type="button" onClick={() => void saveProfileDoc({ isPublished: !form.isPublished })} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer">
@@ -274,22 +272,26 @@ export default function PortfolioEditorPage({
 
       {activeSubTab === 'portfolio' && msg && <p className="text-xs font-medium text-text-primary">{msg}</p>}
 
-      {activeSubTab === 'requests' ? (
-        <PortfolioRequestsPanel serviceRequests={requests.serviceRequests} loading={requests.loading} onAccept={requests.handleAcceptRequest} onDecline={requests.handleDeclineRequest} onRestore={requests.handleRestoreRequest} onNavigateToClients={onNavigateToClients} />
-      ) : loadingProfile ? (
-        <PortfolioEditorSkeleton />
-      ) : viewMode === 'wizard' ? (
-        <PortfolioSetupWizard user={user} form={form} setForm={setForm} skillsText={skillsText} setSkillsText={setSkillsText} highlightsText={highlightsText} setHighlightsText={setHighlightsText} works={works} workLogItems={workLogItems} onSaveWork={handleSaveWork} onDeleteWork={handleDeleteWork} onReorderWorks={handleReorderWorks} onFinish={async () => { await saveProfileDoc(); }} saving={saving} inputCls={inputCls} />
-      ) : viewMode === 'summary' ? (
-        <PortfolioDetailsSummary user={user} form={form} works={works} portfolioUrl={portfolioUrl} previewUrl={previewUrl} completenessScore={completeness.score} onEdit={() => setViewMode('edit')} />
-      ) : (
-        <div className="space-y-5">
-          <PortfolioIdentityForm form={form} setForm={setForm} savedHandle={validSavedHandle} skillsText={skillsText} setSkillsText={setSkillsText} highlightsText={highlightsText} setHighlightsText={setHighlightsText} defaultContactEmail={profile?.email || user.email || ''} inputCls={inputCls} />
-          <div className="p-5 rounded-xl bg-bg-surface border border-border-default">
-            <PortfolioWorksManager user={user} services={form.services} works={works} workLogItems={workLogItems} onSaveWork={handleSaveWork} onDeleteWork={handleDeleteWork} onReorderWorks={handleReorderWorks} />
-          </div>
-        </div>
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={activeSubTab} initial={{ opacity: 0, x: slideOffset }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -slideOffset }} transition={prefersReducedMotion ? { duration: 0.1 } : { duration: 0.2, ease: [0.16, 1, 0.3, 1] }}>
+          {activeSubTab === 'requests' ? (
+            <PortfolioRequestsPanel serviceRequests={requests.serviceRequests} loading={requests.loading} onAccept={requests.handleAcceptRequest} onDecline={requests.handleDeclineRequest} onRestore={requests.handleRestoreRequest} onNavigateToClients={onNavigateToClients} />
+          ) : loadingProfile ? (
+            <PortfolioEditorSkeleton />
+          ) : viewMode === 'wizard' ? (
+            <PortfolioSetupWizard user={user} form={form} setForm={setForm} skillsText={skillsText} setSkillsText={setSkillsText} highlightsText={highlightsText} setHighlightsText={setHighlightsText} works={works} workLogItems={workLogItems} onSaveWork={handleSaveWork} onDeleteWork={handleDeleteWork} onReorderWorks={handleReorderWorks} onFinish={async () => { await saveProfileDoc(); }} saving={saving} inputCls={inputCls} />
+          ) : viewMode === 'summary' ? (
+            <PortfolioDetailsSummary user={user} form={form} works={works} portfolioUrl={portfolioUrl} previewUrl={previewUrl} completenessScore={completeness.score} onEdit={() => setViewMode('edit')} />
+          ) : (
+            <div className="space-y-5">
+              <PortfolioIdentityForm form={form} setForm={setForm} savedHandle={validSavedHandle} skillsText={skillsText} setSkillsText={setSkillsText} highlightsText={highlightsText} setHighlightsText={setHighlightsText} defaultContactEmail={profile?.email || user.email || ''} inputCls={inputCls} />
+              <div className="p-5 rounded-xl bg-bg-surface border border-border-default">
+                <PortfolioWorksManager user={user} services={form.services} works={works} workLogItems={workLogItems} onSaveWork={handleSaveWork} onDeleteWork={handleDeleteWork} onReorderWorks={handleReorderWorks} />
+              </div>
+            </div>
+          )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

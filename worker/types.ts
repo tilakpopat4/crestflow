@@ -144,6 +144,13 @@ export interface EntitlementRecord {
   razorpayOrderId?: string | null;
   razorpayPaymentId?: string | null;
   checkoutMode?: 'subscription' | 'order' | null;
+  pendingOrderId?: string | null;
+  pendingOrderPlanKey?: PaidPlanKey | null;
+  pendingOrderAmountPaise?: number | null;
+  pendingDiscountId?: string | null;
+  pendingDiscountName?: string | null;
+  pendingCouponId?: string | null;
+  pendingCouponCode?: string | null;
   lastEventTimestamp?: number;
   lockTimestamp?: number;
   notifiedTrialDay5?: boolean;
