@@ -33,30 +33,43 @@ export function useAdminAuth(user: User | null): AdminAuthState {
   });
   const [claimEmail, setClaimEmail] = useState<string>('');
   const [claimIsAdmin, setClaimIsAdmin] = useState<boolean>(false);
+  const [serverIsAdmin, setServerIsAdmin] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(Boolean(user));
 
-  // Read email & admin claim from ID token so custom-token SSO sessions (where user.email is null) resolve properly
+  // Read email & admin claim from ID token AND confirm with server (/api/admin/sso-cookie)
+  // so custom-token SSO sessions AND secondary admin_users emails always resolve reliably.
   useEffect(() => {
     if (!user) {
       setClaimEmail('');
       setClaimIsAdmin(false);
+      setServerIsAdmin(false);
       setLoading(false);
       return;
     }
     let active = true;
     setLoading(true);
-    void user
-      .getIdTokenResult()
-      .then((res) => {
+    void (async () => {
+      try {
+        const res = await user.getIdTokenResult();
         if (!active) return;
         const emailFromClaim = typeof res.claims?.email === 'string' ? res.claims.email.trim().toLowerCase() : '';
         setClaimEmail(emailFromClaim);
         setClaimIsAdmin(res.claims?.admin === true);
-      })
-      .catch(() => {})
-      .finally(() => {
+
+        const ssoRes = await fetch('/api/admin/sso-cookie', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { Authorization: `Bearer ${res.token}` },
+        }).catch(() => null);
+        if (active && ssoRes && ssoRes.ok) {
+          setServerIsAdmin(true);
+        }
+      } catch {
+        // Ignore transient token lookup errors
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    })();
     return () => {
       active = false;
     };
@@ -82,12 +95,10 @@ export function useAdminAuth(user: User | null): AdminAuthState {
         try {
           localStorage.setItem(CACHED_ADMINS_KEY, JSON.stringify(emails));
         } catch {}
-        setLoading(false);
       },
       (err) => {
         console.warn('Error reading admin_users collection:', err);
         setAdminEmails([SUPER_ADMIN_EMAIL]);
-        setLoading(false);
       }
     );
 
@@ -96,7 +107,7 @@ export function useAdminAuth(user: User | null): AdminAuthState {
 
   const cleanUserEmail = (user?.email || claimEmail || '').trim().toLowerCase();
   const isSuperAdmin = cleanUserEmail === SUPER_ADMIN_EMAIL;
-  const isAdmin = isSuperAdmin || claimIsAdmin || adminEmails.includes(cleanUserEmail);
+  const isAdmin = isSuperAdmin || claimIsAdmin || serverIsAdmin || adminEmails.includes(cleanUserEmail);
 
   // Keep cross-subdomain HttpOnly admin SSO cookie fresh when an admin is signed in on the main app
   useEffect(() => {
