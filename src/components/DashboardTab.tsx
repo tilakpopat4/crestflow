@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Invoice, WorkItem, Client, UserProfile } from '../types';
-import { StickyNote as StickyNoteIcon, FileText, Wrench } from 'lucide-react';
+import { FileText } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { User } from 'firebase/auth';
 import { useFirestore } from '../hooks/useFirestore';
 import { useAccess } from '../hooks/useAccess';
@@ -72,6 +73,7 @@ export default function DashboardTab({
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
   const [paymentModalState, setPaymentModalState] = useState<{ invoiceId: string | null; isOpen: boolean }>({ invoiceId: null, isOpen: false });
+  const reduceMotion = useReducedMotion();
 
   const { migrateLocalData } = useDashboardBackup({
     invoices,
@@ -220,20 +222,42 @@ export default function DashboardTab({
               <span className="cf-dash-allo-sub text-[0.6875rem] uppercase tracking-[0.12em] opacity-60 block">Workspace</span>
               <h3 className="cf-dash-allo-heading text-base sm:text-lg text-text-primary">Notes &amp; Utils</h3>
             </div>
-            <div className="inline-flex gap-1 p-1 bg-bg-app rounded-full shrink-0">
+            <div
+              role="tablist"
+              aria-label="Workspace tool view"
+              className="cf-cb-seg cf-dash-allo-inside ml-auto shrink-0"
+            >
+              <span
+                className="pointer-events-none absolute inset-y-[3px] left-[3px]"
+                style={{ width: 'calc((100% - 6px) / 2)' }}
+                aria-hidden="true"
+              >
+                <motion.span
+                  className="cf-cb-seg-pill"
+                  initial={false}
+                  animate={{ x: '0%' }}
+                  transition={reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                />
+              </span>
               <button
                 type="button"
+                role="tab"
+                aria-selected={true}
+                data-active={true}
                 onClick={() => setActiveWorkspaceTool('notes')}
-                className={`cf-dash-allo-inside px-3 py-1 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 ${activeWorkspaceTool === 'notes' || activeWorkspaceTool === 'none' ? 'bg-pill-active-bg text-pill-active-fg font-medium' : 'bg-transparent text-pill-inactive-fg hover:bg-pill-hover-bg'}`}
+                className="cf-cb-seg-btn"
               >
-                <StickyNoteIcon size={13} strokeWidth={1.6} /> Notes
+                Notes
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={false}
+                data-active={false}
                 onClick={handleOpenUtils}
-                className="cf-dash-allo-inside px-3 py-1 rounded-full text-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer border-0 bg-transparent text-pill-inactive-fg hover:bg-pill-hover-bg"
+                className="cf-cb-seg-btn"
               >
-                <Wrench size={13} strokeWidth={1.6} /> Utils
+                Utils
               </button>
             </div>
           </div>

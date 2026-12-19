@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Copy, Check, QrCode, BarChart3, MessageCircle, Eye, RefreshCw } from 'lucide-react';
+import { Copy, Check, QrCode, MessageCircle, Eye, RefreshCw } from 'lucide-react';
 import { User } from 'firebase/auth';
 import QRCode from 'qrcode';
 import { PortfolioStatsSummary } from '../../types/portfolio';
@@ -122,15 +122,6 @@ export const PortfolioSharePanel: React.FC<PortfolioSharePanelProps> = ({
           </div>
         )}
         <div className="flex-1 min-w-[220px] space-y-3">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-text-primary font-medium">
-              <BarChart3 size={14} /> Cookie-free portfolio activity
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-bg-app text-[11px] font-mono text-text-secondary tabular-nums">
-              {stats.currentWeekKey}
-            </span>
-          </div>
-
           <div className="grid grid-cols-3 gap-2.5">
             <div className="px-3.5 py-2.5 rounded-[16px] bg-bg-app">
               <div className="flex items-center gap-1 text-[11px] text-text-secondary">

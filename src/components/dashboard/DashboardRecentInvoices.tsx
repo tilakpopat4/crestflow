@@ -2,7 +2,6 @@ import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Check, Clock, FileText, Plus, Trash2 } from 'lucide-react';
 import { Invoice } from '../../types';
-import StatusBadge from '../StatusBadge';
 import { AnimatedList } from '../ui/AnimatedList';
 import './dashboard-hero-kpi.css';
 
@@ -107,12 +106,12 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
                     className={`animated-list__lead shrink-0 ${
                       isPaid ? 'text-text-primary' : 'text-text-secondary'
                     }`}
-                    title={isPaid ? 'Paid' : undefined}
+                    title={isPaid ? 'Paid' : 'Pending'}
                   >
                     {isPaid ? (
                       <Check size={15} strokeWidth={2.2} aria-label="Paid" />
                     ) : (
-                      <FileText size={15} strokeWidth={1.8} />
+                      <Clock size={15} strokeWidth={2} aria-label="Pending" />
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -130,13 +129,6 @@ export const DashboardRecentInvoices: React.FC<DashboardRecentInvoicesProps> = (
                   <span className="cf-dash-allo-num text-[0.84375rem] text-text-primary">
                     ₹{inv.totalAmount.toLocaleString('en-IN')}
                   </span>
-                  {!isPaid && (
-                    <StatusBadge
-                      status={inv.status}
-                      onClick={() => toggleInvoiceStatus(inv.id)}
-                      title="Toggle payment status"
-                    />
-                  )}
                   <button
                     type="button"
                     onClick={(e) => {

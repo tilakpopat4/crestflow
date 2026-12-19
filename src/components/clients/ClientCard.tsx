@@ -57,7 +57,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
   return (
     <div
       className={cn(
-        'group rounded-xl border border-border-default/80 bg-bg-surface p-6 min-h-[268px] transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong/70 hover:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.18)] flex flex-col justify-between gap-5 overflow-hidden w-full min-w-0',
+        'group rounded-xl border border-border-default/80 bg-bg-surface p-6 min-h-[268px] transition-all duration-200 hover:-translate-y-0.5 hover:border-border-default hover:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.18)] flex flex-col justify-between gap-5 overflow-hidden w-full min-w-0',
         client.isClosed ? 'opacity-75' : '',
       )}
     >
