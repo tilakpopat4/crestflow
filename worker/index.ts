@@ -29,6 +29,11 @@ import { processDueEmailJobs } from './emailDispatcher';
 import { handleStaticAsset, applySecurityHeaders } from './staticHandler';
 import { AccountStatusUnavailableError, BlockedAccountError, enforceNotBlocked } from './auth';
 import { handleCreateClient, handleCreateInvoice } from './routes/limits';
+import {
+  handleClearAdminSsoCookie,
+  handleExchangeAdminSso,
+  handleSetAdminSsoCookie,
+} from './routes/adminSso';
 import { handleAdminSettings, handleGetPricingConfig, handleGetHeroConfig, handleGetFooterConfig } from './routes/adminSettings';
 import {
   handleGetPublicDiscounts,
@@ -226,6 +231,15 @@ async function handleRequest(request: Request, env: Env, ctx?: { waitUntil?: (pr
       }
       if (url.pathname === '/api/admin/settings' && request.method === 'POST') {
         return await handleAdminSettings(request, env);
+      }
+      if (url.pathname === '/api/admin/sso-cookie' && request.method === 'POST') {
+        return await handleSetAdminSsoCookie(request, env);
+      }
+      if (url.pathname === '/api/admin/sso-cookie' && request.method === 'DELETE') {
+        return await handleClearAdminSsoCookie(request, env);
+      }
+      if (url.pathname === '/api/admin/sso-exchange' && request.method === 'GET') {
+        return await handleExchangeAdminSso(request, env);
       }
       if (url.pathname === '/api/pricing-config' && request.method === 'GET') {
         return await handleGetPricingConfig(env);

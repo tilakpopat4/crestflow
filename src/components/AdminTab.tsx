@@ -89,6 +89,7 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
 
   const handleSignOut = async () => {
     try {
+      await fetch('/api/admin/sso-cookie', { method: 'DELETE', credentials: 'include' }).catch(() => {});
       await signOut(auth);
       if (!isStandaloneAdminHost) onNavigateBack?.();
     } catch (err) {

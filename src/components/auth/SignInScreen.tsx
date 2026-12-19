@@ -54,8 +54,8 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
   }, []);
 
   useEffect(() => {
-    if (user || auth.currentUser) onSupportingNavigate('dashboard');
-  }, [user, onSupportingNavigate]);
+    if ((user || auth.currentUser) && !isAdminRoute) onSupportingNavigate('dashboard');
+  }, [user, isAdminRoute, onSupportingNavigate]);
 
   useEffect(() => {
     const el = footerRef.current;

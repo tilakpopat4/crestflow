@@ -22,6 +22,7 @@ import { WorkspaceShellSkeleton } from './components/skeletons';
 import { updatePageMeta } from './lib/seoMeta';
 import { scheduleScrollReset } from './lib/scrollReset';
 import { isBrowserAdminHost } from './shared/adminHost';
+import { useAdminSso } from './hooks/useAdminSso';
 
 const BlockedUserScreen: ComponentType<any> = lazyWithRetry(() => import('./components/auth/BlockedUserScreen'), m => ({ default: m.BlockedUserScreen }));
 const AccessPaywallGate: ComponentType<any> = lazyWithRetry(() => import('./components/access/AccessPaywallGate'), m => ({ default: m.AccessPaywallGate }));
@@ -65,6 +66,7 @@ function AppWorkspace({
   handleLogout,
 }: AppWorkspaceProps) {
   const { currentRoute, currentPath, params, isSpecialMode, navigate } = useAppRouter();
+  const ssoChecking = useAdminSso(user, authLoading);
   const access = useAccess();
   const subscriptionState = useSubscription(user?.uid, user?.email || undefined);
   const { isCollapsed: isSidebarCollapsed, toggleSidebar, collapseSidebar, expandSidebar } = useSidebarCollapse();
@@ -150,7 +152,7 @@ function AppWorkspace({
     !user && !hasAuthSessionCookie() && !isBrowserAdminHost() && currentRoute !== 'admin' && (rawPathname === '/' || rawPathname === '' || isSpecialMode === 'promo');
 
   // Flicker-free initialization for signed-in users without blocking public homepage or legal pages
-  if ((authLoading && !isPublicHomeVisit) || (user && (profilesLoading || access.isLoading))) {
+  if ((authLoading && !isPublicHomeVisit) || ssoChecking || (user && (profilesLoading || access.isLoading))) {
     return <WorkspaceShellSkeleton />;
   }
 

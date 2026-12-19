@@ -70,6 +70,26 @@ export function useAdminAuth(user: User | null): AdminAuthState {
   const isSuperAdmin = cleanUserEmail === SUPER_ADMIN_EMAIL;
   const isAdmin = isSuperAdmin || adminEmails.includes(cleanUserEmail);
 
+  // Keep cross-subdomain HttpOnly admin SSO cookie fresh when an admin is signed in on the main app
+  useEffect(() => {
+    if (!user || !isAdmin) return;
+    let cancelled = false;
+    void user
+      .getIdToken()
+      .then((token) => {
+        if (cancelled) return;
+        return fetch('/api/admin/sso-cookie', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.uid, isAdmin]);
+
   return {
     isAdmin,
     isSuperAdmin,
