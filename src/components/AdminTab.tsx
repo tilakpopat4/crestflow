@@ -33,7 +33,7 @@ interface AdminTabProps {
  */
 export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabProps = {}) {
   const currentUser = propUser ?? auth.currentUser;
-  const { isAdmin, isSuperAdmin, adminEmails } = useAdminAuth(currentUser);
+  const { isAdmin, isSuperAdmin, loading: adminAuthLoading, adminEmails } = useAdminAuth(currentUser);
   const { isEnabled: isSubscriptionEnabled, setEnabled: setSubscriptionEnabled } = useSubscriptionConfig();
   const [togglingSubscription, setTogglingSubscription] = useState(false);
   const [activeSection, setActiveSection] = useState<AdminSection | null>(null);
@@ -96,6 +96,14 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
       console.error('Error signing out:', err);
     }
   };
+
+  if (adminAuthLoading) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center bg-bg-app text-text-secondary text-xs">
+        Checking access...
+      </div>
+    );
+  }
 
   if (!isAdmin) {
     return <NotFoundScreen onBack={handleExitToApp} />;

@@ -31,7 +31,36 @@ export function useAdminAuth(user: User | null): AdminAuthState {
     } catch {}
     return [SUPER_ADMIN_EMAIL];
   });
-  const [loading, setLoading] = useState(false);
+  const [claimEmail, setClaimEmail] = useState<string>('');
+  const [claimIsAdmin, setClaimIsAdmin] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(Boolean(user));
+
+  // Read email & admin claim from ID token so custom-token SSO sessions (where user.email is null) resolve properly
+  useEffect(() => {
+    if (!user) {
+      setClaimEmail('');
+      setClaimIsAdmin(false);
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    setLoading(true);
+    void user
+      .getIdTokenResult()
+      .then((res) => {
+        if (!active) return;
+        const emailFromClaim = typeof res.claims?.email === 'string' ? res.claims.email.trim().toLowerCase() : '';
+        setClaimEmail(emailFromClaim);
+        setClaimIsAdmin(res.claims?.admin === true);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!user) {
@@ -57,7 +86,6 @@ export function useAdminAuth(user: User | null): AdminAuthState {
       },
       (err) => {
         console.warn('Error reading admin_users collection:', err);
-        // Fallback: Super Admin is always valid even if collection read has issues
         setAdminEmails([SUPER_ADMIN_EMAIL]);
         setLoading(false);
       }
@@ -66,9 +94,9 @@ export function useAdminAuth(user: User | null): AdminAuthState {
     return () => unsub();
   }, [user]);
 
-  const cleanUserEmail = user?.email?.trim().toLowerCase() || '';
+  const cleanUserEmail = (user?.email || claimEmail || '').trim().toLowerCase();
   const isSuperAdmin = cleanUserEmail === SUPER_ADMIN_EMAIL;
-  const isAdmin = isSuperAdmin || adminEmails.includes(cleanUserEmail);
+  const isAdmin = isSuperAdmin || claimIsAdmin || adminEmails.includes(cleanUserEmail);
 
   // Keep cross-subdomain HttpOnly admin SSO cookie fresh when an admin is signed in on the main app
   useEffect(() => {

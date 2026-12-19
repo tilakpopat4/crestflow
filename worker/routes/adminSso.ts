@@ -85,7 +85,7 @@ async function mintFirebaseCustomToken(creds: ServiceAccountCredentials, uid: st
     JSON.stringify({
       iss: creds.client_email,
       sub: creds.client_email,
-      aud: 'https://identitytoolkit.googleapis.com/google.identity.v1.IdentityToolkitService',
+      aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',
       iat: now,
       exp: now + 3600,
       uid,
