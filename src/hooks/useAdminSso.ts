@@ -4,16 +4,44 @@ import { auth } from '../firebase';
 import { isBrowserAdminHost } from '../shared/adminHost';
 
 /**
- * On admin.crestflow.space, exchanges an active cross-subdomain HttpOnly
- * `cf_admin_sso` cookie (issued only to verified admins) for a Firebase session.
- * When no cookie is present, completes silently so the Gmail login screen renders.
+ * Cross-subdomain admin SSO bridge:
+ * 1. On the main app (`crestflow.space`), when signed in as an admin, silently mints
+ *    the `HttpOnly` `cf_admin_sso` cookie so visiting `admin.crestflow.space/` logs in automatically.
+ * 2. On `admin.crestflow.space/`, when no local Firebase session exists, exchanges that
+ *    cookie for a Firebase Custom Token. If absent, completes silently so the Gmail login screen renders.
  */
 export function useAdminSso(user: User | null, authLoading: boolean): boolean {
-  const attemptedRef = useRef(false);
+  const attemptedExchangeRef = useRef(false);
+  const syncedCookieForUidRef = useRef<string | null>(null);
   const [checking, setChecking] = useState<boolean>(
     () => typeof window !== 'undefined' && isBrowserAdminHost(),
   );
 
+  // Sync admin SSO cookie from ANY page of the main app once the user is signed in
+  useEffect(() => {
+    if (authLoading || !user) return;
+    if (syncedCookieForUidRef.current === user.uid) return;
+    syncedCookieForUidRef.current = user.uid;
+
+    let cancelled = false;
+    void user
+      .getIdToken()
+      .then((token) => {
+        if (cancelled) return;
+        return fetch('/api/admin/sso-cookie', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading]);
+
+  // Exchange cookie for Firebase session on admin.crestflow.space when signed out locally
   useEffect(() => {
     if (!isBrowserAdminHost()) {
       setChecking(false);
@@ -24,12 +52,12 @@ export function useAdminSso(user: User | null, authLoading: boolean): boolean {
       setChecking(false);
       return;
     }
-    if (attemptedRef.current) {
+    if (attemptedExchangeRef.current) {
       setChecking(false);
       return;
     }
 
-    attemptedRef.current = true;
+    attemptedExchangeRef.current = true;
     let active = true;
     void fetch('/api/admin/sso-exchange', {
       method: 'GET',
