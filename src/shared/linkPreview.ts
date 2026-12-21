@@ -23,6 +23,7 @@ export interface LinkPreviewMetadata {
   description: string;
   image?: string;
   favicon?: string;
+  themeColor?: string;
   contentType?: string;
   kind: LinkPreviewKind;
   embedUrl?: string;

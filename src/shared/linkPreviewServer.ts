@@ -227,6 +227,7 @@ export async function fetchLinkPreviewMetadata(rawUrl: string): Promise<LinkPrev
     extractMetaTag(html, 'property', 'og:image:secure_url') ||
     extractMetaTag(html, 'name', 'twitter:image');
   const ogSiteName = extractMetaTag(html, 'property', 'og:site_name');
+  const themeColor = extractMetaTag(html, 'name', 'theme-color');
   const docTitle = extractTitle(html);
 
   const canIframe = Boolean(classified.embedUrl) || !blockedByHeader;
@@ -240,6 +241,7 @@ export async function fetchLinkPreviewMetadata(rawUrl: string): Promise<LinkPrev
     description: ogDesc || finalParsed.toString(),
     image: resolveImageUrl(ogImage, finalParsed.toString()),
     favicon: extractFavicon(html, finalParsed.toString()),
+    themeColor: themeColor && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(themeColor) ? themeColor : undefined,
     contentType,
     kind,
     embedUrl: embedUrl || (!blockedByHeader ? finalParsed.toString() : undefined),

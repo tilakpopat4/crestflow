@@ -6,6 +6,7 @@ import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
 import { PortfolioServiceTab } from '../../shared/portfolioServiceTabs';
 import { packPortfolioWorks } from './portfolioLayoutPacker';
 import { readFailedThumbCache, resolveCardThumbnailCandidates, saveFailedThumbCache, warmVideoProviderConnection, withAutoplay } from './portfolioMediaHelpers';
+import { PortfolioWebsiteStack } from './PortfolioWebsiteStack';
 
 interface PortfolioWorksSectionProps {
   works: PortfolioWorkItem[];
@@ -205,6 +206,8 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
               <p className="text-sm font-semibold">Work samples coming soon</p>
               <p className="text-xs" style={{ color: tokens.muted }}>Use the form below to request custom samples for your project.</p>
             </div>
+          ) : filtered.every((w) => w.mediaType === 'link') ? (
+            <PortfolioWebsiteStack items={filtered} tokens={tokens} onSelectWork={onSelectWork} />
           ) : (
             <div className="space-y-5">
               {layoutBlocks.map((block, bIdx) => {

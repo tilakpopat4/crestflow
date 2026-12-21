@@ -14,6 +14,7 @@ import { GoogleGenAI, ThinkingLevel, type GenerateContentResponse } from '@googl
 import { handleGuideChatRequest } from './server/guideChatHandler.ts';
 import { registerAuthOtpRoutes } from './server/authOtpRoutes.ts';
 import { fetchLinkPreviewMetadata } from './src/shared/linkPreviewServer.ts';
+import { parseSafePublicUrl } from './src/shared/linkPreview.ts';
 import { attachLiveChatWebSocket } from './server/liveChatHub.ts';
 import { renderDevConsoleHtml } from './crestflow-bot-worker/src/devConsoleHtml.ts';
 import {
@@ -264,6 +265,29 @@ async function startServer(): Promise<void> {
     }
     res.setHeader('Cache-Control', 'public, max-age=300');
     res.status(200).json({ preview });
+  });
+  app.get('/api/link-preview/image', async (req, res) => {
+    const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
+    const parsed = parseSafePublicUrl(rawUrl);
+    if (!parsed) {
+      res.status(400).json({ error: 'Valid public image URL is required.' });
+      return;
+    }
+    try {
+      const upstream = await fetch(parsed.toString(), { headers: { Accept: 'image/*,*/*;q=0.8' } });
+      const ct = (upstream.headers.get('content-type') || '').toLowerCase();
+      if (!upstream.ok || !ct.startsWith('image/')) {
+        res.status(404).json({ error: 'Image unavailable.' });
+        return;
+      }
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      res.setHeader('Content-Type', ct);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.status(200).send(buf);
+    } catch {
+      res.status(502).json({ error: 'Failed to fetch image.' });
+    }
   });
   app.post('/api/chat', express.json({ limit: '2mb' }), handleGuideChatRequest);
   app.use(express.json({ limit: '64kb' }));

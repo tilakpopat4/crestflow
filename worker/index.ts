@@ -63,7 +63,7 @@ import { handleLicenseRequest } from './routes/license';
 import { handleOnboardingChat } from './routes/onboardingChat';
 import { handleGuideChat } from './routes/guideChat';
 import { handleAuthOtpRoutes } from './routes/authOtp';
-import { handleLinkPreview } from './routes/linkPreview';
+import { handleLinkPreview, handleLinkPreviewImage } from './routes/linkPreview';
 
 async function handleRequest(request: Request, env: Env, ctx?: { waitUntil?: (promise: Promise<unknown>) => void }): Promise<Response> {
   const url = new URL(request.url);
@@ -160,6 +160,9 @@ async function handleRequest(request: Request, env: Env, ctx?: { waitUntil?: (pr
       }
       if (url.pathname === '/api/link-preview' && request.method === 'GET') {
         return await handleLinkPreview(request, url, env);
+      }
+      if (url.pathname === '/api/link-preview/image' && request.method === 'GET') {
+        return await handleLinkPreviewImage(request, url, env);
       }
       if (url.pathname === '/api/public-profile' && request.method === 'GET') {
         return await handleGetPublicProfile(request, env);
