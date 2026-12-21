@@ -33,6 +33,13 @@ const CARD_SPRING: Transition = {
   mass: 0.6,
 };
 
+const LANDING_CARD_TAGLINES: Record<string, string> = {
+  trial: '7 Day Trial, No Card Needed.',
+  monthly: 'Starter Pack For Beginners.',
+  quarterly: '3 Monthly Saver Pack.',
+  yearly: 'Yearly Mega Saver Pack.',
+};
+
 const BG_COMPONENTS: Record<string, React.FC<{ active?: boolean }>> = {
   trial: TrialModalBg,
   monthly: SquishyBgCircles,
@@ -211,7 +218,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onZoomPlan, onSi
                       isDark ? 'text-[#FFFFFF]/80' : 'text-[#52525B]'
                     }`}
                   >
-                    {plan.description}{' '}
+                    {LANDING_CARD_TAGLINES[plan.id] ?? plan.description}{' '}
                     <span
                       className={`spectral-regular-italic ${
                         isDark ? 'text-[#FFFFFF]' : 'text-[#111111]'
