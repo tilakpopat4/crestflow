@@ -116,10 +116,18 @@ async function readLimitedText(res: Response, maxBytes: number): Promise<string>
   return new TextDecoder('utf-8', { fatal: false }).decode(merged);
 }
 
+export interface LinkPreviewFetchOptions {
+  /** Optional override fetcher (e.g. Cloudflare env.ASSETS.fetch for same-zone URLs). */
+  customFetch?: (targetUrl: string, init: RequestInit) => Promise<Response>;
+}
+
 /**
  * Fetches SSRF-safe OpenGraph / document metadata and iframe capability for a public URL.
  */
-export async function fetchLinkPreviewMetadata(rawUrl: string): Promise<LinkPreviewMetadata | null> {
+export async function fetchLinkPreviewMetadata(
+  rawUrl: string,
+  options?: LinkPreviewFetchOptions,
+): Promise<LinkPreviewMetadata | null> {
   const initialParsed = parseSafePublicUrl(rawUrl);
   if (!initialParsed) return null;
 
@@ -132,7 +140,7 @@ export async function fetchLinkPreviewMetadata(rawUrl: string): Promise<LinkPrev
 
   try {
     for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
-      const candidate = await fetch(currentUrl, {
+      const fetchInit: RequestInit = {
         method: 'GET',
         redirect: 'manual',
         signal: controller.signal,
@@ -140,7 +148,10 @@ export async function fetchLinkPreviewMetadata(rawUrl: string): Promise<LinkPrev
           'User-Agent': 'Mozilla/5.0 (compatible; CrestFlowLinkPreview/1.0; +https://crestflow.space)',
           Accept: 'text/html,application/xhtml+xml,application/pdf,image/*;q=0.9,*/*;q=0.8',
         },
-      });
+      };
+      const candidate = options?.customFetch
+        ? await options.customFetch(currentUrl, fetchInit)
+        : await fetch(currentUrl, fetchInit);
 
       if (candidate.status >= 300 && candidate.status < 400) {
         const location = candidate.headers.get('location');

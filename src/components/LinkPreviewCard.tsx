@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ExternalLink,
   FileText,
@@ -37,6 +37,11 @@ const KIND_META: Record<LinkPreviewKind, { label: string; Icon: React.FC<{ size?
  */
 export function LinkPreviewCard({ url, compact = false, onOpenModal }: LinkPreviewCardProps) {
   const { data, loading, isValidUrl } = useLinkPreview(url, Boolean(url));
+  const [faviconFailed, setFaviconFailed] = useState(false);
+
+  useEffect(() => {
+    setFaviconFailed(false);
+  }, [url, data?.favicon]);
 
   if (!isValidUrl) return null;
 
@@ -75,13 +80,16 @@ export function LinkPreviewCard({ url, compact = false, onOpenModal }: LinkPrevi
 
         <div className="min-w-0 flex-1 flex flex-col justify-center">
           <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
-            {data.favicon && (
+            {data.favicon && !faviconFailed ? (
               <img
                 src={data.favicon}
                 alt=""
+                onError={() => setFaviconFailed(true)}
                 className="w-3.5 h-3.5 rounded-sm shrink-0"
                 referrerPolicy="no-referrer"
               />
+            ) : (
+              <Icon size={12} className="shrink-0" />
             )}
             <span className="truncate">{data.siteName || data.hostname}</span>
             <span>·</span>
@@ -138,10 +146,11 @@ export function LinkPreviewCard({ url, compact = false, onOpenModal }: LinkPrevi
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              {data.favicon ? (
+              {data.favicon && !faviconFailed ? (
                 <img
                   src={data.favicon}
                   alt=""
+                  onError={() => setFaviconFailed(true)}
                   className="w-4 h-4 rounded-sm shrink-0"
                   referrerPolicy="no-referrer"
                 />
