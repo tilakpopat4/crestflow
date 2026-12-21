@@ -79,6 +79,13 @@ export function useAuthSession() {
     if (isSigningIn) return;
     setIsSigningIn(true);
     try {
+      const isDesktopShell =
+        typeof window !== 'undefined' &&
+        Boolean((window as unknown as { crestflowDesktop?: unknown }).crestflowDesktop);
+      if (isDesktopShell) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
       const res = await signInWithPopup(auth, googleProvider);
       if (res?.user) {
         const u = res.user;

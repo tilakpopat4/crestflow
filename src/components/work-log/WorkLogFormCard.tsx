@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { DateInput } from '../DateInput';
 import { SelectDropdown } from '../ui/SelectDropdown';
 import { WorkLogFormData } from '../../hooks/useWorkLog';
+import LinkPreviewCard from '../LinkPreviewCard';
 
 interface WorkLogFormCardProps {
   editingWorkId: string | null;
@@ -114,8 +115,13 @@ export function WorkLogFormCard({
             className="w-full p-2.5 bg-bg-surface text-text-primary placeholder:text-text-secondary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-mono"
             value={formData.videoUrl}
             onChange={(e) => setFormData({ ...formData, videoUrl: e.target.value })}
-            placeholder="Drive, YouTube, or Instagram URL"
+            placeholder="Website, document, PDF, Drive, or video URL"
           />
+          {formData.videoUrl.trim() && (
+            <div className="mt-2">
+              <LinkPreviewCard url={formData.videoUrl} compact />
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { User } from 'firebase/auth';
 import { IndianRupee, FileText } from 'lucide-react';
-import { UserProfile } from '../types';
+import { Invoice, UserProfile } from '../types';
 import { Button } from '@/components/ui/button';
 import { InvoicesSkeleton } from './skeletons';
 import PaymentDateModal from './PaymentDateModal';
@@ -13,6 +13,7 @@ import InvoiceMetrics from './invoice/InvoiceMetrics';
 import InvoiceFormCard from './invoice/InvoiceFormCard';
 import InvoiceTable from './invoice/InvoiceTable';
 import InvoiceEmailModal from './invoice/InvoiceEmailModal';
+import InvoicePreviewModal from './invoice/InvoicePreviewModal';
 import { GstReportsPage } from './gst/GstReportsPage';
 import { formatInvoiceNumber } from '../lib/invoiceUtils';
 import { SubscriptionState } from '../hooks/useSubscription';
@@ -44,6 +45,7 @@ export default function InvoiceTab({
 }: InvoiceTabProps) {
   const access = useAccess();
   const { showToast } = useToast();
+  const [previewInvoice, setPreviewInvoice] = useState<Invoice | null>(null);
   const {
     isExploring, canWrite, hasValidUpi, upiMissingError, setUpiMissingError,
     sharedLinks, shareLoadingId, handleCreateShareLink, handleRevokeShareLink,
@@ -277,6 +279,7 @@ export default function InvoiceTab({
           onRedownloadPdf={handleRedownloadPdf}
           onEditInvoice={handleEditInvoice}
           onDeleteInvoice={handleDeleteInvoice}
+          onPreviewInvoice={(inv) => setPreviewInvoice(inv)}
           onCreateShareLink={handleCreateShareLink}
           onRevokeShareLink={handleRevokeShareLink}
           onConfirmPaymentClaim={(inv) => {
@@ -314,6 +317,14 @@ export default function InvoiceTab({
       {emailModalData && (
         <InvoiceEmailModal data={emailModalData} onClose={() => setEmailModalData(null)} onSendGmail={handleSendGmailManual} isSendingGmail={isSendingGmail} />
       )}
+      <InvoicePreviewModal
+        invoice={previewInvoice}
+        allInvoices={invoices}
+        clients={clients}
+        workItems={workItems}
+        onClose={() => setPreviewInvoice(null)}
+        onDownloadPdf={handleRedownloadPdf}
+      />
     </div>
     </>
   );

@@ -14,6 +14,7 @@ import {
   Check,
   CheckCircle2,
   Lock,
+  Eye,
 } from 'lucide-react';
 import { Client, Invoice, WorkItem } from '../../types';
 import { Button } from '@/components/ui/button';
@@ -75,6 +76,7 @@ interface InvoiceTableProps {
   onEditInvoice: (inv: Invoice) => void;
   onDeleteInvoice: (id: string) => void;
   onOpenEmailModal: (inv: Invoice) => void;
+  onPreviewInvoice?: (inv: Invoice) => void;
   onCreateShareLink?: (inv: Invoice) => void;
   onRevokeShareLink?: (inv: Invoice) => void;
   onConfirmPaymentClaim?: (inv: Invoice) => void;
@@ -102,6 +104,7 @@ export function InvoiceTable({
   onEditInvoice,
   onDeleteInvoice,
   onOpenEmailModal,
+  onPreviewInvoice,
   onCreateShareLink,
   onRevokeShareLink,
   onConfirmPaymentClaim,
@@ -295,6 +298,17 @@ export function InvoiceTable({
                           {!canWrite ? <Lock size={11} /> : <Mail size={12} />}
                           <span>Send via Gmail</span>
                         </button>
+
+                        {onPreviewInvoice && (
+                          <button
+                            type="button"
+                            onClick={() => onPreviewInvoice(inv)}
+                            title="Preview Invoice & Attached Links"
+                            className="cf-dash-action-pill h-7 w-7 inline-flex items-center justify-center cursor-pointer"
+                          >
+                            <Eye size={13} />
+                          </button>
+                        )}
 
                         <button
                           type="button"

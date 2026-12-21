@@ -1,7 +1,8 @@
 import React from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Play, ExternalLink, Edit2, Trash2 } from 'lucide-react';
+import { Play, ExternalLink, Edit2, Trash2, Globe, FileText, Image as ImageIcon } from 'lucide-react';
 import clsx from 'clsx';
+import { classifyLinkTarget } from '../../shared/linkPreview';
 import { Client, WorkItem } from '../../types';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -119,16 +120,20 @@ export function WorkLogTable({
                       {work.quantity > 1 && (
                         <span className="text-text-secondary font-mono tabular-nums">×{work.quantity}</span>
                       )}
-                      {videoUrl && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenEmbed({ isOpen: true, url: videoUrl, title: work.description, clientName: client?.name })}
-                          className="text-xs font-medium text-text-secondary hover:text-text-primary inline-flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0 shrink-0"
-                          title={`Preview: ${videoUrl}`}
-                        >
-                          <Play size={12} /> Preview
-                        </button>
-                      )}
+                      {videoUrl && (() => {
+                        const kind = classifyLinkTarget(videoUrl).kind;
+                        const PreviewIcon = kind === 'video' ? Play : kind === 'image' ? ImageIcon : kind === 'website' ? Globe : FileText;
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => onOpenEmbed({ isOpen: true, url: videoUrl, title: work.description, clientName: client?.name })}
+                            className="text-xs font-medium text-text-secondary hover:text-text-primary inline-flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0 shrink-0"
+                            title={`Preview: ${videoUrl}`}
+                          >
+                            <PreviewIcon size={12} /> Preview
+                          </button>
+                        );
+                      })()}
                     </div>
                   </td>
                   <td className="py-3 px-3 text-right font-semibold text-text-primary whitespace-nowrap font-mono tabular-nums">

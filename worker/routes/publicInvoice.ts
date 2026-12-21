@@ -33,6 +33,7 @@ function buildPublicInvoiceSnapshot(invoice: Record<string, any>, profile: Recor
         quantity: Number(r?.quantity || 0),
         rate: Number(r?.rate || 0),
         subClientName: r?.subClientName ? String(r.subClientName) : undefined,
+        videoUrl: r?.videoUrl ? String(r.videoUrl) : undefined,
       }))
     : [];
   const safeDeliverables = Array.isArray(invoice.deliverables)
@@ -40,6 +41,7 @@ function buildPublicInvoiceSnapshot(invoice: Record<string, any>, profile: Recor
         title: String(d?.title || ''),
         quantity: Number(d?.quantity || 0),
         subClientName: d?.subClientName ? String(d.subClientName) : undefined,
+        videoUrl: d?.videoUrl ? String(d.videoUrl) : undefined,
         date: d?.date || undefined,
       }))
     : [];

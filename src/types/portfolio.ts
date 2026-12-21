@@ -1,6 +1,6 @@
 export type PortfolioThemePreset = 'studio_dark' | 'editorial_light' | 'bold_color';
 export type PortfolioAvailability = 'open' | 'limited' | 'closed';
-export type PortfolioMediaType = 'youtube' | 'vimeo' | 'drive' | 'image';
+export type PortfolioMediaType = 'youtube' | 'vimeo' | 'drive' | 'image' | 'link';
 export type PortfolioWorkStatus = 'draft' | 'published';
 
 export type PortfolioCtaLabel =

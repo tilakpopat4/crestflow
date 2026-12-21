@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, type GenerateContentResponse } from '@google/genai';
 import { handleGuideChatRequest } from './server/guideChatHandler.ts';
 import { registerAuthOtpRoutes } from './server/authOtpRoutes.ts';
+import { fetchLinkPreviewMetadata } from './src/shared/linkPreviewServer.ts';
 import { attachLiveChatWebSocket } from './server/liveChatHub.ts';
 import { renderDevConsoleHtml } from './crestflow-bot-worker/src/devConsoleHtml.ts';
 import {
@@ -254,6 +255,16 @@ async function startServer(): Promise<void> {
   const port = resolveListenPort();
   const app = express();
   app.get('/api/health', (_req, res) => { res.status(200).json({ ok: true }); });
+  app.get('/api/link-preview', async (req, res) => {
+    const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
+    const preview = await fetchLinkPreviewMetadata(rawUrl);
+    if (!preview) {
+      res.status(400).json({ error: 'Valid public http(s) URL is required.' });
+      return;
+    }
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.status(200).json({ preview });
+  });
   app.post('/api/chat', express.json({ limit: '2mb' }), handleGuideChatRequest);
   app.use(express.json({ limit: '64kb' }));
   registerAuthOtpRoutes(app);

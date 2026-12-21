@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { PortfolioWorkItem } from '../../types/portfolio';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
 import { warmVideoProviderConnection, withAutoplay } from './portfolioMediaHelpers';
+import LinkPreviewCard from '../LinkPreviewCard';
 
 interface PortfolioWorkLightboxProps {
   works: PortfolioWorkItem[];
@@ -134,8 +135,10 @@ export const PortfolioWorkLightbox: React.FC<PortfolioWorkLightboxProps> = ({
           </div>
         </div>
 
-        <div className={`w-full bg-bg-app relative ${item.isPortrait ? 'aspect-[9/16] max-h-[72vh] mx-auto' : 'aspect-video'}`}>
-          {item.mediaType === 'image' ? (
+        <div className={`w-full bg-bg-app relative ${item.mediaType === 'link' ? 'p-4 sm:p-5' : item.isPortrait ? 'aspect-[9/16] max-h-[72vh] mx-auto' : 'aspect-video'}`}>
+          {item.mediaType === 'link' ? (
+            <LinkPreviewCard url={item.mediaUrl} />
+          ) : item.mediaType === 'image' ? (
             <img
               src={item.thumbnailUrl || item.mediaUrl}
               alt={item.title}

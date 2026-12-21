@@ -5,7 +5,7 @@ import {
   PublicPortfolioProfile,
 } from '../types/portfolio';
 import { resolveAccessibleAccent } from './portfolioContrast';
-import { parsePortfolioMediaUrl, sanitizeExternalHttpsUrl } from './portfolioEmbeds';
+import { parsePortfolioLinkUrl, parsePortfolioMediaUrl, sanitizeExternalHttpsUrl } from './portfolioEmbeds';
 import { sanitizePlainText } from './portfolioValidation';
 
 export const DEFAULT_PORTFOLIO_ACCENT = '#E1002D';
@@ -121,9 +121,9 @@ export function buildCanonicalPortfolioDoc(
  * Shared by both Worker API and client preview fallback for exact schema parity.
  */
 export function buildCanonicalWorkDoc(item: Partial<PortfolioWorkItem>, userId: string): PortfolioWorkItem {
-  const parsed = parsePortfolioMediaUrl(String(item.mediaUrl || ''));
+  const parsed = parsePortfolioMediaUrl(String(item.mediaUrl || '')) || parsePortfolioLinkUrl(String(item.mediaUrl || ''));
   if (!parsed) {
-    throw new Error('Only YouTube, Vimeo, Google Drive preview, and allowlisted HTTPS image URLs are supported.');
+    throw new Error('Only valid HTTPS website, document, YouTube, Vimeo, Google Drive, or image URLs are supported.');
   }
   const isExplicitImage = item.mediaType === 'image';
   const workId = sanitizePlainText(item.id || crypto.randomUUID(), 80) || crypto.randomUUID();

@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Clock, AlertCircle, Loader2 } from 'lucide-react';
+import { CheckCircle2, Clock, AlertCircle, Loader2, Eye } from 'lucide-react';
 import { generateUpiQrCodeDataUrl, isValidUpiId } from '../../lib/upiQr';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
+import { parseSafePublicUrl } from '../../shared/linkPreview';
 import { PublicInvoicePaymentBox } from './PublicInvoicePaymentBox';
 import { RetroTvNotFound } from '../admin/RetroTvNotFound';
+import LinkPreviewCard from '../LinkPreviewCard';
+import MediaEmbedModal from '../MediaEmbedModal';
 
 interface PublicInvoiceData {
   id: string;
@@ -11,7 +14,8 @@ interface PublicInvoiceData {
   date: number;
   clientName: string;
   currency?: string;
-  reels: Array<{ id: string; title: string; quantity: number; rate: number; subClientName?: string }>;
+  reels: Array<{ id: string; title: string; quantity: number; rate: number; subClientName?: string; videoUrl?: string }>;
+  deliverables?: Array<{ id?: string; title: string; quantity: number; subClientName?: string; videoUrl?: string }>;
   totalAmount: number;
   status: 'Pending' | 'Paid';
   discountAmount?: number;
@@ -35,6 +39,7 @@ export function PublicInvoicePage({ invoiceId, token }: PublicInvoicePageProps) 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [qrUrl, setQrUrl] = useState<string | null>(null);
+  const [embedTarget, setEmbedTarget] = useState<{ url: string; title: string } | null>(null);
 
   useEffect(() => {
     const meta = document.createElement('meta');
@@ -185,7 +190,19 @@ export function PublicInvoicePage({ invoiceId, token }: PublicInvoicePageProps) 
               {invoice.reels.map((item) => (
                 <tr key={item.id}>
                   <td className="py-2.5 pr-3 text-text-primary">
-                    <div>{item.title}</div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span>{item.title}</span>
+                      {item.videoUrl && parseSafePublicUrl(item.videoUrl) && (
+                        <button
+                          type="button"
+                          onClick={() => setEmbedTarget({ url: item.videoUrl!, title: item.title })}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-bg-surface-raised hover:bg-pill-hover-bg text-text-primary text-[11px] font-medium border border-border-default cursor-pointer shrink-0"
+                        >
+                          <Eye size={11} />
+                          <span>Preview</span>
+                        </button>
+                      )}
+                    </div>
                     {item.subClientName && (
                       <div className="text-[11px] text-text-secondary">{item.subClientName}</div>
                     )}
@@ -202,6 +219,31 @@ export function PublicInvoicePage({ invoiceId, token }: PublicInvoicePageProps) 
             </tbody>
           </table>
 
+          {(() => {
+            const attached = [
+              ...(invoice.reels || []).map((r, i) => ({ id: r.id || `r-${i}`, title: r.title, url: r.videoUrl })),
+              ...(invoice.deliverables || []).map((d, i) => ({ id: d.id || `d-${i}`, title: d.title, url: d.videoUrl })),
+            ].filter((x) => x.url && parseSafePublicUrl(x.url));
+            if (attached.length === 0) return null;
+            return (
+              <div className="space-y-2 pt-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
+                  Deliverables &amp; Link Previews ({attached.length})
+                </div>
+                <div className="space-y-2">
+                  {attached.map((item) => (
+                    <LinkPreviewCard
+                      key={`${item.id}-${item.url}`}
+                      url={item.url!}
+                      compact
+                      onOpenModal={() => setEmbedTarget({ url: item.url!, title: item.title })}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+
           {!isPaid && (
             <PublicInvoicePaymentBox
               invoiceId={invoice.id}
@@ -216,6 +258,14 @@ export function PublicInvoicePage({ invoiceId, token }: PublicInvoicePageProps) 
           )}
         </div>
       </div>
+
+      <MediaEmbedModal
+        isOpen={Boolean(embedTarget)}
+        onClose={() => setEmbedTarget(null)}
+        url={embedTarget?.url || null}
+        title={embedTarget?.title}
+        clientName={invoice.clientName}
+      />
     </div>
   );
 }

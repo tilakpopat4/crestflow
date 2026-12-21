@@ -1,7 +1,8 @@
 import React from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Play, ExternalLink, Edit2, Trash2 } from 'lucide-react';
+import { Play, ExternalLink, Edit2, Trash2, Globe, FileText, Image as ImageIcon } from 'lucide-react';
 import clsx from 'clsx';
+import { classifyLinkTarget } from '../../shared/linkPreview';
 import { Client, WorkItem } from '../../types';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -124,15 +125,19 @@ export function WorkLogMobileCards({
 
                 <div className="flex items-center justify-between text-[11px] text-text-secondary pt-1">
                   <span className="font-mono tabular-nums">{formattedDate}</span>
-                  {videoUrl && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenEmbed({ isOpen: true, url: videoUrl, title: work.description, clientName: client?.name })}
-                      className="text-xs font-medium text-text-secondary hover:text-text-primary inline-flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0"
-                    >
-                      <Play size={12} /> Preview
-                    </button>
-                  )}
+                  {videoUrl && (() => {
+                    const kind = classifyLinkTarget(videoUrl).kind;
+                    const PreviewIcon = kind === 'video' ? Play : kind === 'image' ? ImageIcon : kind === 'website' ? Globe : FileText;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => onOpenEmbed({ isOpen: true, url: videoUrl, title: work.description, clientName: client?.name })}
+                        className="text-xs font-medium text-text-secondary hover:text-text-primary inline-flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0"
+                      >
+                        <PreviewIcon size={12} /> Preview
+                      </button>
+                    );
+                  })()}
                 </div>
               </div>
 

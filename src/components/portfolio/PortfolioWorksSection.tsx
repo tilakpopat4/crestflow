@@ -57,9 +57,10 @@ export const PortfolioWorksSection: React.FC<PortfolioWorksSectionProps> = ({
   const layoutBlocks = useMemo(() => packPortfolioWorks(filtered), [filtered]);
 
   const renderWorkCard = (item: PortfolioWorkItem, idx: number, extraCls: string) => {
-    const isVideo = item.mediaType !== 'image';
+    const isLink = item.mediaType === 'link';
+    const isVideo = item.mediaType === 'youtube' || item.mediaType === 'vimeo' || item.mediaType === 'drive';
     const isPlaying = isVideo && Boolean(item.embedUrl) && activePlayId === item.id;
-    const rawImg = item.thumbnailUrl || (isVideo ? '' : item.mediaUrl);
+    const rawImg = item.thumbnailUrl || (isVideo || isLink ? '' : item.mediaUrl);
     const [primaryThumb, fallbackThumb] = resolveCardThumbnailCandidates(rawImg, isVideo);
     const imgSrc = usedFallbackThumb[item.id] && fallbackThumb ? fallbackThumb : primaryThumb;
     const cardMedia = (

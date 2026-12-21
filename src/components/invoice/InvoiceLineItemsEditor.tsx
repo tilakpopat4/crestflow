@@ -1,7 +1,8 @@
 import React from 'react';
-import { Plus, Trash2, Coins } from 'lucide-react';
+import { Plus, Trash2, Coins, Link2 } from 'lucide-react';
 import { Reel } from '../../types';
 import { Button } from '@/components/ui/button';
+import LinkPreviewCard from '../LinkPreviewCard';
 
 interface InvoiceLineItemsEditorProps {
   effectiveReels: Reel[];
@@ -58,50 +59,65 @@ export function InvoiceLineItemsEditor({
         {effectiveReels.map((reel) => (
           <div
             key={reel.id}
-            className="grid grid-cols-12 gap-2 items-center bg-bg-surface p-2.5 rounded-lg border-0"
+            className="space-y-2 bg-bg-surface p-2.5 rounded-lg border-0"
           >
-            <div className="col-span-12 sm:col-span-6">
+            <div className="grid grid-cols-12 gap-2 items-center">
+              <div className="col-span-12 sm:col-span-6">
+                <input
+                  type="text"
+                  value={reel.title}
+                  onChange={(e) => onUpdateReel(reel.id, 'title', e.target.value)}
+                  placeholder="Description"
+                  className="w-full bg-bg-app border border-border-default rounded px-2.5 py-1.5 text-xs text-text-primary outline-none focus:border-border-default"
+                />
+              </div>
+              <div className="col-span-4 sm:col-span-2">
+                <input
+                  type="number"
+                  min="1"
+                  value={reel.quantity}
+                  onChange={(e) => onUpdateReel(reel.id, 'quantity', Number(e.target.value))}
+                  className="w-full bg-bg-app border border-border-default rounded px-2 py-1.5 text-xs text-text-primary font-mono outline-none focus:border-border-default"
+                  title="Quantity"
+                />
+              </div>
+              <div className="col-span-6 sm:col-span-3">
+                <input
+                  type="number"
+                  min="0"
+                  value={reel.rate}
+                  onChange={(e) => onUpdateReel(reel.id, 'rate', Number(e.target.value))}
+                  className="w-full bg-bg-app border border-border-default rounded px-2 py-1.5 text-xs text-text-primary font-mono outline-none focus:border-border-default"
+                  title="Rate"
+                />
+              </div>
+              <div className="col-span-2 sm:col-span-1 flex justify-end">
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="icon"
+                  onClick={() => onRemoveReel(reel.id)}
+                  disabled={effectiveReels.length <= 1}
+                  title="Remove item"
+                  className="h-7 w-7 border-0"
+                >
+                  <Trash2 size={12} />
+                </Button>
+              </div>
+            </div>
+            <div className="relative">
+              <Link2 size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-secondary" />
               <input
-                type="text"
-                value={reel.title}
-                onChange={(e) => onUpdateReel(reel.id, 'title', e.target.value)}
-                placeholder="Description"
-                className="w-full bg-bg-app border border-border-default rounded px-2.5 py-1.5 text-xs text-text-primary outline-none focus:border-border-default"
+                type="url"
+                value={reel.videoUrl || ''}
+                onChange={(e) => onUpdateReel(reel.id, 'videoUrl', e.target.value)}
+                placeholder="Optional link (website, document, PDF, Drive, or video URL)"
+                className="w-full bg-bg-app border border-border-default rounded pl-7 pr-2.5 py-1 text-[11px] text-text-primary placeholder:text-text-secondary font-mono outline-none focus:border-border-default"
               />
             </div>
-            <div className="col-span-4 sm:col-span-2">
-              <input
-                type="number"
-                min="1"
-                value={reel.quantity}
-                onChange={(e) => onUpdateReel(reel.id, 'quantity', Number(e.target.value))}
-                className="w-full bg-bg-app border border-border-default rounded px-2 py-1.5 text-xs text-text-primary font-mono outline-none focus:border-border-default"
-                title="Quantity"
-              />
-            </div>
-            <div className="col-span-6 sm:col-span-3">
-              <input
-                type="number"
-                min="0"
-                value={reel.rate}
-                onChange={(e) => onUpdateReel(reel.id, 'rate', Number(e.target.value))}
-                className="w-full bg-bg-app border border-border-default rounded px-2 py-1.5 text-xs text-text-primary font-mono outline-none focus:border-border-default"
-                title="Rate"
-              />
-            </div>
-            <div className="col-span-2 sm:col-span-1 flex justify-end">
-              <Button
-                type="button"
-                variant="destructive"
-                size="icon"
-                onClick={() => onRemoveReel(reel.id)}
-                disabled={effectiveReels.length <= 1}
-                title="Remove item"
-                className="h-7 w-7 border-0"
-              >
-                <Trash2 size={12} />
-              </Button>
-            </div>
+            {reel.videoUrl && reel.videoUrl.trim() && (
+              <LinkPreviewCard url={reel.videoUrl} compact />
+            )}
           </div>
         ))}
       </div>

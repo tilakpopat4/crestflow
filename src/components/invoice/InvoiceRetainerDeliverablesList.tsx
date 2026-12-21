@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Eye } from 'lucide-react';
 import { InvoiceDeliverable } from '../../types';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
+import { parseSafePublicUrl } from '../../shared/linkPreview';
+import MediaEmbedModal from '../MediaEmbedModal';
 
 interface InvoiceRetainerDeliverablesListProps {
   deliverables: InvoiceDeliverable[];
@@ -16,6 +19,7 @@ export const InvoiceRetainerDeliverablesList: React.FC<InvoiceRetainerDeliverabl
   currency = 'INR',
   fixedTotal,
 }) => {
+  const [previewItem, setPreviewItem] = useState<{ url: string; title: string } | null>(null);
   return (
     <div className="bg-bg-surface p-3.5 rounded-lg border-0 space-y-2.5">
       <div className="flex items-center justify-between text-xs">
@@ -47,6 +51,17 @@ export const InvoiceRetainerDeliverablesList: React.FC<InvoiceRetainerDeliverabl
                   </span>
                 </div>
                 <div className="flex items-center gap-3 shrink-0 text-text-secondary text-[11px]">
+                  {item.videoUrl && parseSafePublicUrl(item.videoUrl) && (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewItem({ url: item.videoUrl!, title: item.title })}
+                      className="inline-flex items-center gap-1 text-text-primary hover:opacity-80 cursor-pointer bg-transparent border-0 p-0 font-medium"
+                      title="Preview attached link"
+                    >
+                      <Eye size={11} />
+                      <span>Preview</span>
+                    </button>
+                  )}
                   {dateStr && <span>{dateStr}</span>}
                   <span className="font-mono">x{item.quantity}</span>
                   <span className="text-text-secondary font-medium font-mono text-[11px]">
@@ -65,6 +80,12 @@ export const InvoiceRetainerDeliverablesList: React.FC<InvoiceRetainerDeliverabl
           No uninvoiced work logs; billed as a single retainer item.
         </p>
       )}
+      <MediaEmbedModal
+        isOpen={Boolean(previewItem)}
+        onClose={() => setPreviewItem(null)}
+        url={previewItem?.url || null}
+        title={previewItem?.title}
+      />
     </div>
   );
 };

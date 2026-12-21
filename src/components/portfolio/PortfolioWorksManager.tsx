@@ -3,12 +3,13 @@ import { ArrowDown, ArrowUp, Plus, Star, Trash2, CheckCircle2, FileDown, GripVer
 import { User } from 'firebase/auth';
 import { WorkItem } from '../../types';
 import { PortfolioMediaType, PortfolioServiceItem, PortfolioWorkItem } from '../../types/portfolio';
-import { parsePortfolioMediaUrl } from '../../shared/portfolioEmbeds';
+import { parsePortfolioLinkUrl, parsePortfolioMediaUrl } from '../../shared/portfolioEmbeds';
 import { sanitizePlainText } from '../../shared/portfolioValidation';
 import { getAvailableServiceOptions, normalizeServiceKey } from '../../shared/portfolioServiceTabs';
 import { safeReadJson } from '../../lib/safeJson';
 import { fetchPortfolioApiWithAuth } from '../../lib/portfolioApi';
 import { SelectDropdown } from '../ui/SelectDropdown';
+import LinkPreviewCard from '../LinkPreviewCard';
 import { MediaKindOverride, probeDriveIsImage, resolveAutoPortrait, resolveWorkMediaChoice } from './portfolioMediaHelpers';
 
 interface PortfolioWorksManagerProps {
@@ -95,9 +96,9 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
       setError('Please confirm you have permission to publish this work.');
       return;
     }
-    const parsed = parsePortfolioMediaUrl(mediaUrl);
+    const parsed = parsePortfolioMediaUrl(mediaUrl) || parsePortfolioLinkUrl(mediaUrl);
     if (!parsed) {
-      setError('Enter a valid YouTube, Vimeo, Google Drive preview, or allowlisted HTTPS image URL.');
+      setError('Enter a valid HTTPS website, document, YouTube, Vimeo, Google Drive, or image URL.');
       return;
     }
     if (featured && featuredCount >= 3) {
@@ -108,13 +109,22 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
     setSaving(true);
     try {
       let meta: { thumbnailUrl?: string; mediaType?: PortfolioMediaType; embedUrl?: string } | undefined;
-      const metaRes = await fetchPortfolioApiWithAuth(user, '/api/portfolio/work-metadata', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mediaUrl: parsed.mediaUrl }),
-      });
-      if (metaRes.ok) {
-        meta = (await safeReadJson<{ thumbnailUrl?: string; mediaType?: PortfolioMediaType; embedUrl?: string }>(metaRes)) || undefined;
+      if (parsed.mediaType === 'link') {
+        const lpRes = await fetch(`/api/link-preview?url=${encodeURIComponent(parsed.mediaUrl)}`).catch(() => null);
+        if (lpRes?.ok) {
+          const lpJson = await safeReadJson<{ preview?: { image?: string } }>(lpRes);
+          const previewImage = lpJson?.preview?.image;
+          meta = { mediaType: 'link', thumbnailUrl: previewImage?.startsWith('https://') ? previewImage : '', embedUrl: '' };
+        }
+      } else {
+        const metaRes = await fetchPortfolioApiWithAuth(user, '/api/portfolio/work-metadata', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mediaUrl: parsed.mediaUrl }),
+        });
+        if (metaRes.ok) {
+          meta = (await safeReadJson<{ thumbnailUrl?: string; mediaType?: PortfolioMediaType; embedUrl?: string }>(metaRes)) || undefined;
+        }
       }
       let resolved = resolveWorkMediaChoice(parsed, mediaKind, meta);
       if (mediaKind === 'auto' && resolved.mediaType === 'drive' && (await probeDriveIsImage(parsed.mediaUrl))) {
@@ -220,7 +230,10 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
         {listedServiceOptions.length === 0 && (
           <p className="text-xs text-text-secondary">Tip: Add your services to organize portfolio samples into separate tabs per service.</p>
         )}
-        <input type="url" required placeholder="YouTube, Vimeo, Google Drive preview, or HTTPS image URL *" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className={inputCls} />
+        <input type="url" required placeholder="Website, document, PDF, YouTube, Vimeo, Drive, or HTTPS image URL *" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className={inputCls} />
+        {mediaUrl.trim() && !parsePortfolioMediaUrl(mediaUrl) && parsePortfolioLinkUrl(mediaUrl) && (
+          <LinkPreviewCard url={mediaUrl} compact />
+        )}
         <input type="text" maxLength={240} placeholder="One-line description" value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls} />
 
         {fromWorkLog && (

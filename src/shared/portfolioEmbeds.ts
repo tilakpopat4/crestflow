@@ -1,4 +1,5 @@
 import { PortfolioMediaType } from '../types/portfolio';
+import { parseSafePublicUrl } from './linkPreview';
 
 export interface ParsedPortfolioMedia {
   mediaType: PortfolioMediaType;
@@ -148,4 +149,20 @@ export function parsePortfolioMediaUrl(rawUrl: string): ParsedPortfolioMedia | n
   }
 
   return null;
+}
+
+/**
+ * Parses any SSRF-safe public HTTPS website or document URL as a portfolio link item.
+ */
+export function parsePortfolioLinkUrl(rawUrl: string): ParsedPortfolioMedia | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.length > 1000) return null;
+  const parsed = parseSafePublicUrl(trimmed);
+  if (!parsed || parsed.protocol !== 'https:') return null;
+  return {
+    mediaType: 'link',
+    mediaUrl: parsed.toString(),
+    embedUrl: '',
+    defaultThumbnailUrl: '',
+  };
 }

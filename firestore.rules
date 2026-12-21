@@ -30,8 +30,15 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.status in ['active', 'grace']
         && (!('duePayment' in get(/databases/$(database)/documents/entitlements/$(uid)).data) || get(/databases/$(database)/documents/entitlements/$(uid)).data.duePayment != true)
         && get(/databases/$(database)/documents/entitlements/$(uid)).data.plan != 'pro_trial'
+        && get(/databases/$(database)/documents/entitlements/$(uid)).data.plan != 'trial'
         && (!('billingCycle' in get(/databases/$(database)/documents/entitlements/$(uid)).data) || get(/databases/$(database)/documents/entitlements/$(uid)).data.billingCycle != 'trial')
-        && (get(/databases/$(database)/documents/entitlements/$(uid)).data.plan == 'lifetime' || (get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil is timestamp && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time));
+        && (
+          get(/databases/$(database)/documents/entitlements/$(uid)).data.plan in ['lifetime', 'pro_lifetime', 'admin_grant', 'whitelisted']
+          || !('validUntil' in get(/databases/$(database)/documents/entitlements/$(uid)).data)
+          || get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil == null
+          || (get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil is timestamp && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time)
+          || (get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil is int && get(/databases/$(database)/documents/entitlements/$(uid)).data.validUntil > request.time.toMillis())
+        );
     }
 
     function isValidSelfTrialCreate(data, userId) {
@@ -127,7 +134,7 @@ service cloud.firestore {
     function isValidPortfolioWork(data) {
       return data.keys().hasOnly(['id', 'userId', 'title', 'category', 'year', 'clientLabel', 'description', 'mediaType', 'mediaUrl', 'embedUrl', 'thumbnailUrl', 'isPortrait', 'featured', 'status', 'order', 'createdAt', 'updatedAt'])
         && data.userId is string && data.userId == request.auth.uid && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
-        && data.description is string && data.description.size() <= 240 && data.mediaType in ['youtube', 'vimeo', 'drive', 'image']
+        && data.description is string && data.description.size() <= 240 && data.mediaType in ['youtube', 'vimeo', 'drive', 'image', 'link']
         && data.mediaUrl is string && data.mediaUrl.matches('^https://.*') && data.mediaUrl.size() <= 1000
         && data.embedUrl is string && (data.embedUrl == '' || (data.embedUrl.matches('^https://.*') && data.embedUrl.size() <= 1000))
         && data.thumbnailUrl is string && (data.thumbnailUrl == '' || (data.thumbnailUrl.matches('^https://.*') && data.thumbnailUrl.size() <= 1000))
@@ -221,13 +228,13 @@ service cloud.firestore {
     match /publicProfiles/{username} {
       allow get: if (isValidPortfolioUsername(username) && resource != null && resource.data.isPublished == true) || (isSignedIn() && isValidId(username) && (resource == null || resource.data.userId == request.auth.uid) && paidSubscriber(request.auth.uid)) || isAdmin();
       allow list: if (isSignedIn() && resource != null && resource.data.userId == request.auth.uid && paidSubscriber(request.auth.uid)) || isAdmin();
-      allow create, update: if isSignedIn() && isValidPortfolioUsername(username) && request.resource.data.username == username && isOwner(request.resource.data.userId) && isValidPublicPortfolio(request.resource.data) && paidSubscriber(request.auth.uid) && (resource == null || resource.data.userId == request.auth.uid);
-      allow delete: if isOwner(resource.data.userId) && isValidId(username) && paidSubscriber(request.auth.uid);
+      allow create, update: if isSignedIn() && isValidPortfolioUsername(username) && request.resource.data.username == username && isOwner(request.resource.data.userId) && isValidPublicPortfolio(request.resource.data) && (paidSubscriber(request.auth.uid) || isAdmin()) && (resource == null || resource.data.userId == request.auth.uid);
+      allow delete: if isOwner(resource.data.userId) && isValidId(username) && (paidSubscriber(request.auth.uid) || isAdmin());
       match /works/{workId} {
         allow get: if isValidId(workId) && ((isValidPortfolioUsername(username) && resource != null && resource.data.status == 'published' && get(/databases/$(database)/documents/publicProfiles/$(username)).data.isPublished == true) || (isSignedIn() && isValidId(username) && (resource == null || resource.data.userId == request.auth.uid) && paidSubscriber(request.auth.uid)) || isAdmin());
         allow list: if (isValidPortfolioUsername(username) && resource != null && resource.data.status == 'published' && get(/databases/$(database)/documents/publicProfiles/$(username)).data.isPublished == true) || (isSignedIn() && isValidId(username) && resource != null && resource.data.userId == request.auth.uid && paidSubscriber(request.auth.uid)) || isAdmin();
-        allow create, update: if isSignedIn() && isValidPortfolioUsername(username) && isOwner(request.resource.data.userId) && isValidId(workId) && isValidPortfolioWork(request.resource.data) && paidSubscriber(request.auth.uid) && (resource == null || resource.data.userId == request.auth.uid);
-        allow delete: if isOwner(resource.data.userId) && isValidId(username) && isValidId(workId) && paidSubscriber(request.auth.uid);
+        allow create, update: if isSignedIn() && isValidPortfolioUsername(username) && isOwner(request.resource.data.userId) && isValidId(workId) && isValidPortfolioWork(request.resource.data) && (paidSubscriber(request.auth.uid) || isAdmin()) && (resource == null || resource.data.userId == request.auth.uid);
+        allow delete: if isOwner(resource.data.userId) && isValidId(username) && isValidId(workId) && (paidSubscriber(request.auth.uid) || isAdmin());
       }
     }
     match /portfolioStats/{userId} { allow read: if (isOwner(userId) && isValidId(userId) && paidSubscriber(userId)) || isAdmin(); allow write: if false; }
