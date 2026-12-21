@@ -357,3 +357,21 @@ table { min-width: 100%; }
     max-height: calc(var(--cf-tune-lower-h, 230px) * var(--cf-geo-scale, 1));
   }
 }
+
+.cf-no-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.cf-no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+.cf-no-scrollbar::-webkit-scrollbar-track,
+.cf-no-scrollbar::-webkit-scrollbar-thumb {
+  display: none !important;
+  background: transparent !important;
+}

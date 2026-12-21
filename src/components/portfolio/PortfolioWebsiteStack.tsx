@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import { PortfolioWorkItem } from '../../types/portfolio';
 import { PresetSurfaceTokens } from '../../shared/portfolioContrast';
 import { useLinkPreview } from '../../hooks/useLinkPreview';
@@ -72,10 +72,9 @@ function sampleEdgeColorFromImage(src: string): Promise<SampledBg | null> {
 const WebsiteStackCard: React.FC<{
   item: PortfolioWorkItem;
   idx: number;
-  isTrailingFade: boolean;
   tokens: PresetSurfaceTokens;
   onSelect: (el: HTMLElement) => void;
-}> = ({ item, idx, isTrailingFade, tokens, onSelect }) => {
+}> = ({ item, idx, tokens, onSelect }) => {
   const reduced = useReducedMotion();
   const [matchedBg, setMatchedBg] = useState<SampledBg | null>(null);
   const { data: preview } = useLinkPreview(item.mediaUrl, true);
@@ -117,7 +116,7 @@ const WebsiteStackCard: React.FC<{
       transition={{ duration: 0.2, delay: reduced ? 0 : Math.min(idx * 0.04, 0.2) }}
       onClick={(e) => onSelect(e.currentTarget)}
       aria-label={`Inspect ${item.title}`}
-      className="group relative w-full h-[210px] sm:h-[250px] rounded-[22px] overflow-hidden text-left border-0 p-0 cursor-pointer block shadow-[0_10px_28px_-10px_rgba(17,17,17,0.16)] transition-colors duration-300"
+      className="group relative w-full h-[210px] sm:h-[250px] shrink-0 snap-start rounded-[22px] overflow-hidden text-left border-0 p-0 cursor-pointer block shadow-[0_10px_28px_-10px_rgba(17,17,17,0.16)] transition-colors duration-300"
       style={{ background: cardBg }}
     >
       {proxiedThumb && (
@@ -140,17 +139,7 @@ const WebsiteStackCard: React.FC<{
         </div>
       )}
 
-      {isTrailingFade && (
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(17,17,17,0.18) 58%, rgba(255,255,255,0.92) 100%)',
-          }}
-        />
-      )}
-
-      {!matchedBg && !isTrailingFade && (
+      {!matchedBg && (
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -186,36 +175,85 @@ const WebsiteStackCard: React.FC<{
 };
 
 /**
- * Full-width stacked website banner cards with adaptive color matching.
+ * Full-width stacked website banner cards capped at 2 visible rows with smooth vertical scrolling.
  */
 export const PortfolioWebsiteStack: React.FC<PortfolioWebsiteStackProps> = ({
   items,
   tokens,
   onSelectWork,
 }) => {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [atTop, setAtTop] = useState(true);
+  const [atBottom, setAtBottom] = useState(false);
+  const hasOverflow = items.length > 2;
+
+  const handleScrollCheck = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setAtTop(el.scrollTop <= 8);
+    setAtBottom(el.scrollTop + el.clientHeight >= el.scrollHeight - 12);
+  };
+
+  const handleStepScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    if (atBottom) {
+      el.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      el.scrollBy({ top: 266, behavior: 'smooth' });
+    }
+  };
+
+  const scrollMask = hasOverflow
+    ? atTop
+      ? 'linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%)'
+      : atBottom
+        ? 'linear-gradient(to bottom, transparent 0%, #000 10%, #000 100%)'
+        : 'linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%)'
+    : undefined;
+
   return (
     <div className="relative">
-      <div className="space-y-4">
+      <div
+        ref={scrollRef}
+        onScroll={handleScrollCheck}
+        style={
+          scrollMask
+            ? { maskImage: scrollMask, WebkitMaskImage: scrollMask }
+            : undefined
+        }
+        className={`space-y-4 ${
+          hasOverflow
+            ? 'cf-no-scrollbar max-h-[456px] sm:max-h-[536px] overflow-y-auto snap-y snap-mandatory pb-5'
+            : ''
+        }`}
+      >
         {items.map((item, idx) => (
           <WebsiteStackCard
             key={item.id}
             item={item}
             idx={idx}
-            isTrailingFade={items.length > 1 && idx === items.length - 1}
             tokens={tokens}
             onSelect={(el) => onSelectWork(idx, el)}
           />
         ))}
       </div>
 
-      {items.length > 1 && (
-        <div
-          className="hidden lg:flex items-center justify-center w-8 h-8 rounded-full absolute -right-12 bottom-1/3"
-          style={{ color: tokens.text }}
-          aria-hidden="true"
+      {hasOverflow && (
+        <button
+          type="button"
+          onClick={handleStepScroll}
+          aria-label={atBottom ? 'Scroll back to top' : 'Scroll down to see more websites'}
+          title={atBottom ? 'Back to top' : 'See more websites'}
+          className="hidden lg:flex items-center justify-center w-9 h-9 rounded-full absolute -right-12 top-1/2 -translate-y-1/2 border cursor-pointer transition-transform hover:scale-105"
+          style={{
+            color: tokens.text,
+            backgroundColor: tokens.surface,
+            borderColor: tokens.border,
+          }}
         >
-          <ArrowDown size={16} />
-        </div>
+          {atBottom ? <ArrowUp size={15} /> : <ArrowDown size={15} />}
+        </button>
       )}
     </div>
   );
