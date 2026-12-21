@@ -80,12 +80,13 @@ const WebsiteStackCard: React.FC<{
   const [matchedBg, setMatchedBg] = useState<SampledBg | null>(null);
   const { data: preview } = useLinkPreview(item.mediaUrl, true);
 
-  const thumbUrl = item.thumbnailUrl || preview?.image || '';
+  const rawThumb = item.thumbnailUrl || preview?.image || preview?.favicon || '';
+  const proxiedThumb = rawThumb ? `/api/link-preview/image?url=${encodeURIComponent(rawThumb)}` : '';
 
   useEffect(() => {
     let active = true;
-    if (thumbUrl) {
-      void sampleEdgeColorFromImage(thumbUrl).then((sampled) => {
+    if (rawThumb) {
+      void sampleEdgeColorFromImage(rawThumb).then((sampled) => {
         if (!active) return;
         if (sampled) {
           setMatchedBg(sampled);
@@ -99,7 +100,7 @@ const WebsiteStackCard: React.FC<{
     return () => {
       active = false;
     };
-  }, [preview?.themeColor, thumbUrl]);
+  }, [preview?.themeColor, rawThumb]);
 
   const cardBg =
     matchedBg?.css ||
@@ -119,23 +120,21 @@ const WebsiteStackCard: React.FC<{
       className="group relative w-full h-[210px] sm:h-[250px] rounded-[22px] overflow-hidden text-left border-0 p-0 cursor-pointer block shadow-[0_10px_28px_-10px_rgba(17,17,17,0.16)] transition-colors duration-300"
       style={{ background: cardBg }}
     >
-      {thumbUrl && (
+      {proxiedThumb && (
         <div className="absolute inset-0 flex items-center justify-center p-6 overflow-hidden">
           {!matchedBg && (
             <img
-              src={thumbUrl}
+              src={proxiedThumb}
               alt=""
               aria-hidden="true"
-              referrerPolicy="no-referrer"
               className="absolute inset-0 w-full h-full object-cover scale-[1.8] blur-3xl opacity-80 pointer-events-none"
             />
           )}
           <img
-            src={thumbUrl}
+            src={proxiedThumb}
             alt={item.title}
             loading={idx < 2 ? 'eager' : 'lazy'}
             decoding="async"
-            referrerPolicy="no-referrer"
             className="relative z-[1] max-h-36 sm:max-h-[168px] max-w-full w-auto h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           />
         </div>

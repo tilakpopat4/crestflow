@@ -38,10 +38,12 @@ const KIND_META: Record<LinkPreviewKind, { label: string; Icon: React.FC<{ size?
 export function LinkPreviewCard({ url, compact = false, onOpenModal }: LinkPreviewCardProps) {
   const { data, loading, isValidUrl } = useLinkPreview(url, Boolean(url));
   const [faviconFailed, setFaviconFailed] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
     setFaviconFailed(false);
-  }, [url, data?.favicon]);
+    setImageFailed(false);
+  }, [url, data?.favicon, data?.image]);
 
   if (!isValidUrl) return null;
 
@@ -60,17 +62,19 @@ export function LinkPreviewCard({ url, compact = false, onOpenModal }: LinkPrevi
   if (!data) return null;
 
   const { label, Icon } = KIND_META[data.kind] || KIND_META.website;
+  const proxiedImage = data.image ? `/api/link-preview/image?url=${encodeURIComponent(data.image)}` : undefined;
+  const proxiedFavicon = data.favicon ? `/api/link-preview/image?url=${encodeURIComponent(data.favicon)}` : undefined;
 
   if (compact) {
     return (
       <div className="rounded-xl bg-bg-surface border border-border-default overflow-hidden flex items-stretch gap-3 p-2.5 transition-colors hover:border-border-default">
-        {data.image ? (
+        {proxiedImage && !imageFailed ? (
           <img
-            src={data.image}
+            src={proxiedImage}
             alt={data.title}
+            onError={() => setImageFailed(true)}
             className="w-16 h-14 rounded-lg object-cover bg-bg-app shrink-0 border border-border-default/60"
             loading="lazy"
-            referrerPolicy="no-referrer"
           />
         ) : (
           <div className="w-14 h-14 rounded-lg bg-bg-surface-raised border border-border-default/60 flex items-center justify-center shrink-0 text-text-secondary">
@@ -80,13 +84,12 @@ export function LinkPreviewCard({ url, compact = false, onOpenModal }: LinkPrevi
 
         <div className="min-w-0 flex-1 flex flex-col justify-center">
           <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
-            {data.favicon && !faviconFailed ? (
+            {proxiedFavicon && !faviconFailed ? (
               <img
-                src={data.favicon}
+                src={proxiedFavicon}
                 alt=""
                 onError={() => setFaviconFailed(true)}
                 className="w-3.5 h-3.5 rounded-sm shrink-0"
-                referrerPolicy="no-referrer"
               />
             ) : (
               <Icon size={12} className="shrink-0" />
@@ -131,13 +134,13 @@ export function LinkPreviewCard({ url, compact = false, onOpenModal }: LinkPrevi
 
   return (
     <div className="w-full rounded-2xl bg-bg-surface border border-border-default overflow-hidden shadow-sm text-left flex flex-col sm:flex-row items-stretch">
-      {data.image && (
+      {proxiedImage && !imageFailed && (
         <div className="sm:w-[220px] md:w-[240px] min-h-[180px] shrink-0 bg-[#141418] border-b sm:border-b-0 sm:border-r border-border-default overflow-hidden">
           <img
-            src={data.image}
+            src={proxiedImage}
             alt={data.title}
+            onError={() => setImageFailed(true)}
             className="w-full h-full object-cover block"
-            referrerPolicy="no-referrer"
           />
         </div>
       )}
@@ -146,13 +149,12 @@ export function LinkPreviewCard({ url, compact = false, onOpenModal }: LinkPrevi
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              {data.favicon && !faviconFailed ? (
+              {proxiedFavicon && !faviconFailed ? (
                 <img
-                  src={data.favicon}
+                  src={proxiedFavicon}
                   alt=""
                   onError={() => setFaviconFailed(true)}
                   className="w-4 h-4 rounded-sm shrink-0"
-                  referrerPolicy="no-referrer"
                 />
               ) : (
                 <Icon size={15} className="text-text-secondary shrink-0" />
