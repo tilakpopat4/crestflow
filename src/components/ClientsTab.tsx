@@ -60,6 +60,7 @@ export default function ClientsTab({
     handleDeleteClient,
     handleCloseClient,
     handleReopenClient,
+    handleToggleMuteClient,
     cancelEdit,
     handleSubmit,
     handleAcceptRequest,
@@ -210,6 +211,7 @@ export default function ClientsTab({
                   onEdit={handleEditClient}
                   onCloseClient={handleCloseClient}
                   onReopenClient={handleReopenClient}
+                  onToggleMuteClient={handleToggleMuteClient}
                   onDeleteClient={handleDeleteClient}
                   adminClientCode={isAdmin ? adminClientCodes.get(client.id) : undefined}
                   craftConfig={craftConfig}

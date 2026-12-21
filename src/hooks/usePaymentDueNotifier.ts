@@ -20,7 +20,7 @@ export function usePaymentDueNotifier(
     const todayStr = new Date().toISOString().slice(0, 10);
 
     clients.forEach((client) => {
-      if (client.isClosed) return;
+      if (client.isClosed || client.notificationsMuted) return;
 
       const status = getPaymentStatusInfo(client, invoices, workItems);
       if (status.code !== 'DUE_TODAY') return;

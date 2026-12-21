@@ -154,6 +154,12 @@ export function useClientsTab(
     catch (err: any) { alert('Failed to reopen client: ' + (err?.message || String(err))); }
   };
 
+  const handleToggleMuteClient = async (client: Client) => {
+    if (!access.requireAccess('edit_client', 'Mute or unmute notifications for a client.')) return;
+    try { await saveClient({ ...client, notificationsMuted: !client.notificationsMuted }); }
+    catch (err: any) { alert('Failed to update notification setting: ' + (err?.message || String(err))); }
+  };
+
   const cancelEdit = () => {
     setIsEditing(null);
     setIsFormOpen(false);
@@ -245,7 +251,7 @@ export function useClientsTab(
     selectedClientId, setSelectedClientId, isEditing, isFormOpen, isImportModalOpen, setIsImportModalOpen,
     searchQuery, setSearchQuery, filterType, setFilterType, formData, setFormData,
     filteredClients, selectedClient: clients.find((c) => c.id === selectedClientId),
-    handleOpenAddClient, handleEditClient, handleDeleteClient, handleCloseClient, handleReopenClient,
+    handleOpenAddClient, handleEditClient, handleDeleteClient, handleCloseClient, handleReopenClient, handleToggleMuteClient,
     cancelEdit, handleSubmit, handleAcceptRequest, handleDeclineRequest,
   };
 }

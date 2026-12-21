@@ -41,6 +41,7 @@ export interface Client {
   paymentCycleDays?: number; // default 30 days
   revisionsIncluded?: number; // Revisions included per deliverable (e.g. 2 revisions)
   emailRemindersEnabled?: boolean; // toggle for overdue payment email reminders
+  notificationsMuted?: boolean; // manually mute bell & email due notifications for this client
   notes?: string;
   isClosed?: boolean; // soft-archive: work is closed, data is preserved
   closedAt?: number; // timestamp when client was closed

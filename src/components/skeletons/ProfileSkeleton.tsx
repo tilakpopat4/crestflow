@@ -1,72 +1,48 @@
 import React from 'react';
 import { Skeleton } from './Skeleton';
 
+/**
+ * Profile skeleton matching ProfileTab sidebar + single main settings column.
+ */
 export const ProfileSkeleton: React.FC = () => {
   return (
-    <div className="p-4 md:p-8 pt-1 md:pt-2 pb-24 max-w-[1440px] mx-auto space-y-6 w-full min-w-0" aria-label="Loading profile">
-      {/* Header Bar */}
-      <div className="space-y-2">
-        <Skeleton className="h-8 w-44" />
-        <Skeleton className="h-4 w-60" />
-      </div>
-
-      {/* Main Profile Identity Card */}
-      <div className="p-6 rounded-[24px] bg-bg-surface flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6">
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-          <Skeleton className="h-20 w-20" rounded="full" />
-          <div className="space-y-2 text-center sm:text-left">
-            <Skeleton className="h-6 w-40 mx-auto sm:mx-0" />
-            <Skeleton className="h-3.5 w-28 mx-auto sm:mx-0" />
-            <div className="flex items-center gap-2 pt-1">
-              <Skeleton className="h-6 w-20" rounded="full" />
-              <Skeleton className="h-6 w-24" rounded="full" />
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-10 w-28" rounded="full" />
-          <Skeleton className="h-10 w-32" rounded="full" />
-        </div>
-      </div>
-
-      {/* 2-Column Form Settings Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Personal & Business Info */}
-        <div className="p-6 rounded-[24px] bg-bg-surface space-y-5">
-          <Skeleton className="h-5 w-36" />
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Skeleton className="h-3 w-20" />
-              <Skeleton className="h-10 w-full" rounded="lg" />
-            </div>
-            <div className="space-y-2">
-              <Skeleton className="h-3 w-20" />
-              <Skeleton className="h-10 w-full" rounded="lg" />
-            </div>
-            <div className="space-y-2">
-              <Skeleton className="h-3 w-24" />
-              <Skeleton className="h-10 w-full" rounded="lg" />
-            </div>
+    <div
+      className="cf-tune-dash-root p-4 md:p-8 pt-1 md:pt-2 !pb-2 max-w-[1440px] mx-auto w-full min-w-0"
+      aria-label="Loading profile"
+    >
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Left Settings Sidebar */}
+        <div className="lg:w-56 shrink-0 space-y-3">
+          <Skeleton className="h-3 w-16 ml-2" />
+          <div className="flex flex-wrap lg:flex-col gap-1.5">
+            <Skeleton className="h-9 w-32 lg:w-full" rounded="lg" />
+            <Skeleton className="h-9 w-36 lg:w-full" rounded="lg" />
+            <Skeleton className="h-9 w-28 lg:w-full" rounded="lg" />
           </div>
         </div>
 
-        {/* UPI & Payment Settings */}
-        <div className="p-6 rounded-[24px] bg-bg-surface space-y-5">
-          <Skeleton className="h-5 w-40" />
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Skeleton className="h-3 w-24" />
-              <Skeleton className="h-10 w-full" rounded="lg" />
-            </div>
-            <div className="space-y-2">
-              <Skeleton className="h-3 w-28" />
-              <Skeleton className="h-10 w-full" rounded="lg" />
-            </div>
-            <div className="space-y-2">
-              <Skeleton className="h-3 w-32" />
-              <div className="h-28 border border-dashed border-border-default rounded-[16px] flex items-center justify-center">
-                <Skeleton className="h-6 w-32" />
+        {/* Main Settings Panel */}
+        <div className="flex-1 min-w-0 space-y-5">
+          <div className="cf-dash-bubble cf-tune-bubble-pad p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <Skeleton className="h-14 w-14 shrink-0" rounded="full" />
+              <div className="space-y-2">
+                <Skeleton className="h-5 w-36" />
+                <Skeleton className="h-3 w-44" />
               </div>
+            </div>
+            <Skeleton className="h-9 w-28" rounded="full" />
+          </div>
+
+          <div className="cf-dash-bubble cf-tune-bubble-pad p-5 sm:p-6 space-y-4">
+            <Skeleton className="h-4 w-36" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {[1, 2, 3, 4].map((field) => (
+                <div key={field} className="space-y-1.5">
+                  <Skeleton className="h-2.5 w-20" />
+                  <Skeleton className="h-9 w-full" rounded="lg" />
+                </div>
+              ))}
             </div>
           </div>
         </div>

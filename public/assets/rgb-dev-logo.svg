@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 48 882 770" fill="none">
+  <!-- Top-left Red faceted pentagon -->
+  <g>
+    <polygon points="59,345 238,61 260,159 161,326" fill="#E43E26" />
+    <polygon points="238,61 470,120 474,389 403,356 402,192 260,159" fill="#F96D55" />
+    <polygon points="474,389 234,528 59,345 161,326 261,427 403,356" fill="#B08DD9" />
+    <polygon points="260,159 402,192 403,356 261,427 161,326" fill="#E43E26" />
+    <line x1="161" y1="326" x2="260" y2="159" stroke="#490206" stroke-width="6" stroke-linecap="round" />
+  </g>
+
+  <!-- Top-right Blue faceted pentagon -->
+  <g>
+    <polygon points="505,393 507,120 753,59 719,158 577,192 576,354" fill="#273ABD" />
+    <polygon points="753,59 918,347 815,326 719,158" fill="#394CE8" />
+    <polygon points="918,347 745,528 718,425 815,326" fill="#3FC6C8" />
+    <polygon points="745,528 505,393 576,354 718,425" fill="#2AA0A6" />
+    <polygon points="719,158 815,326 718,425 576,354 577,192" fill="#394CE8" />
+    <line x1="719" y1="158" x2="815" y2="326" stroke="#140E56" stroke-width="6" stroke-linecap="round" />
+  </g>
+
+  <!-- Bottom Green faceted pentagon -->
+  <g>
+    <polygon points="334,806 255,558 494,421 494,513 357,585 394,720" fill="#16634B" />
+    <polygon points="494,421 724,572 651,804 587,719 625,591 494,513" fill="#C5CA31" />
+    <polygon points="651,804 334,806 394,720 587,719" fill="#2A9C9D" />
+    <polygon points="494,513 625,591 587,719 394,720 357,585" fill="#668B3C" />
+    <polyline points="357,585 394,720 587,719" stroke="#121C15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  </g>
+</svg>

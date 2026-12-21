@@ -60,7 +60,7 @@ export function useNotificationBell({
   const activeNotifications: ActivePaymentNotification[] = useMemo(() => {
     const list: ActivePaymentNotification[] = [];
     clients.forEach((client) => {
-      if (client.isClosed) return;
+      if (client.isClosed || client.notificationsMuted) return;
       const statusInfo = getPaymentStatusInfo(client, invoices, workItems);
       const isDueOrOverdue =
         statusInfo.code === 'DUE_TODAY' ||

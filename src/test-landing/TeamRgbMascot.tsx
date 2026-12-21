@@ -9,8 +9,8 @@ const CELL_SPRING: Transition = {
 };
 
 /**
- * Matte three-cell pentagon mascot for Team RGB dev inspired by the Tricell
- * geometric lockup, rendered in calm matte Red / Green / Blue pigments on warm cream.
+ * Transparent three-cell faceted pentagon mascot for Team RGB dev
+ * preserving exact footer dimensions and spring hover separation.
  */
 export const TeamRgbMascot: React.FC = () => {
   const reduced = useReducedMotion();
@@ -19,65 +19,64 @@ export const TeamRgbMascot: React.FC = () => {
     <motion.div
       initial="rest"
       whileHover={reduced ? undefined : 'hover'}
-      className="relative flex min-h-[10.875rem] w-full shrink-0 flex-col items-center justify-center overflow-hidden rounded-[0.75rem] border border-[#E6DFC5]/35 bg-[#FAF6E8] px-4 py-4 text-[#111111] sm:w-[13.375rem]"
+      className="relative flex min-h-[10.875rem] w-full shrink-0 flex-col items-center justify-center overflow-visible px-4 py-4 text-[#FAF6E8] sm:w-[13.375rem]"
     >
-      {/* Subtle monochrome corner hairline framing matching CrestFlow card grammar */}
       <svg
-        viewBox="0 0 214 174"
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-30"
-        fill="none"
-      >
-        <path
-          d="M14 28 V14 H28 M186 14 H200 V28 M14 146 V160 H28 M186 160 H200 V146"
-          stroke="#A19776"
-          strokeWidth="1.1"
-        />
-      </svg>
-
-      {/* Matte three-cell R / G / B pentagon cluster */}
-      <svg
-        viewBox="24 26 172 146"
+        viewBox="48 48 882 770"
         className="relative z-10 h-[6rem] w-[7rem] overflow-visible"
         role="img"
         aria-label="Team RGB dev three-cell mascot"
+        fill="none"
       >
-        {/* Top-left matte Red cell */}
-        <motion.polygon
-          points="106.8,93.2 65.2,117.2 34.0,84.6 63.0,34.4 106.8,45.1"
-          fill="#A9534E"
+        {/* Top-left Red faceted cell */}
+        <motion.g
           variants={{
             rest: { x: 0, y: 0 },
-            hover: { x: -2.5, y: -1.8 },
+            hover: { x: -13, y: -9 },
           }}
           transition={CELL_SPRING}
-        />
+        >
+          <polygon points="59,345 238,61 260,159 161,326" fill="#E43E26" />
+          <polygon points="238,61 470,120 474,389 403,356 402,192 260,159" fill="#F96D55" />
+          <polygon points="474,389 234,528 59,345 161,326 261,427 403,356" fill="#B08DD9" />
+          <polygon points="260,159 402,192 403,356 261,427 161,326" fill="#E43E26" />
+          <line x1="161" y1="326" x2="260" y2="159" stroke="#490206" strokeWidth="6" strokeLinecap="round" />
+        </motion.g>
 
-        {/* Top-right matte Blue cell */}
-        <motion.polygon
-          points="113.2,93.2 113.2,45.1 157.0,34.4 186.0,84.6 154.8,117.2"
-          fill="#5A83A6"
+        {/* Top-right Blue faceted cell */}
+        <motion.g
           variants={{
             rest: { x: 0, y: 0 },
-            hover: { x: 2.5, y: -1.8 },
+            hover: { x: 13, y: -9 },
           }}
           transition={CELL_SPRING}
-        />
+        >
+          <polygon points="505,393 507,120 753,59 719,158 577,192 576,354" fill="#273ABD" />
+          <polygon points="753,59 918,347 815,326 719,158" fill="#394CE8" />
+          <polygon points="918,347 745,528 718,425 815,326" fill="#3FC6C8" />
+          <polygon points="745,528 505,393 576,354 718,425" fill="#2AA0A6" />
+          <polygon points="719,158 815,326 718,425 576,354 577,192" fill="#394CE8" />
+          <line x1="719" y1="158" x2="815" y2="326" stroke="#140E56" strokeWidth="6" strokeLinecap="round" />
+        </motion.g>
 
-        {/* Bottom matte Green cell */}
-        <motion.polygon
-          points="110.0,98.7 151.6,122.7 139.0,166.0 81.0,166.0 68.4,122.7"
-          fill="#73944C"
+        {/* Bottom Green faceted cell */}
+        <motion.g
           variants={{
             rest: { x: 0, y: 0 },
-            hover: { x: 0, y: 2.8 },
+            hover: { x: 0, y: 14 },
           }}
           transition={CELL_SPRING}
-        />
+        >
+          <polygon points="334,806 255,558 494,421 494,513 357,585 394,720" fill="#16634B" />
+          <polygon points="494,421 724,572 651,804 587,719 625,591 494,513" fill="#C5CA31" />
+          <polygon points="651,804 334,806 394,720 587,719" fill="#2A9C9D" />
+          <polygon points="494,513 625,591 587,719 394,720 357,585" fill="#668B3C" />
+          <polyline points="357,585 394,720 587,719" stroke="#121C15" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </motion.g>
       </svg>
 
-      <span className="lt-font-sub relative z-10 mt-2.5 text-[1rem] font-bold tracking-[0.14em] text-[#111111]">
-        RGB dev
+      <span className="lt-font-sub relative z-10 mt-2.5 text-[1rem] font-bold tracking-[0.14em] text-[#FAF6E8]">
+        RGB Dev
       </span>
     </motion.div>
   );

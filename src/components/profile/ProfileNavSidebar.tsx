@@ -22,12 +22,13 @@ export const ProfileNavSidebar: React.FC<ProfileNavSidebarProps> = ({
   const accountLinks = [
     { id: 'profile' as const, label: 'Public Profile', icon: User },
     { id: 'invoicing' as const, label: 'Invoicing & Payouts', icon: QrCode },
-    { id: 'danger' as const, label: 'Delete Account', icon: Trash2 },
   ];
 
   const systemLinks = [
     ...(hasSubscription ? [{ id: 'billing' as const, label: 'Plan & Billing', icon: ShieldCheck }] : []),
   ];
+
+  const dangerLink = { id: 'danger' as const, label: 'Delete Account', icon: Trash2 };
 
   const renderLink = (item: { id: SettingsSectionId; label: string; icon: React.ElementType }) => {
     const Icon = item.icon;
@@ -74,6 +75,12 @@ export const ProfileNavSidebar: React.FC<ProfileNavSidebarProps> = ({
             </ul>
           </div>
         )}
+
+        <div className="min-w-0 md:border-l md:border-border-default md:pl-4 lg:border-l-0 lg:border-t lg:border-border-default lg:pl-0 lg:pt-3">
+          <ul className="flex flex-wrap gap-1 lg:flex-col lg:gap-1">
+            {renderLink(dangerLink)}
+          </ul>
+        </div>
       </div>
     </nav>
   );

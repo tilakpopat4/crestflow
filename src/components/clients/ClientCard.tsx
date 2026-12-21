@@ -1,6 +1,6 @@
 import React from 'react';
 import { Client, Invoice, WorkItem } from '../../types';
-import { Edit2, Trash2, Download, Archive, ArchiveRestore, ChevronRight } from 'lucide-react';
+import { Edit2, Trash2, Download, Archive, ArchiveRestore, ChevronRight, Bell, BellOff } from 'lucide-react';
 import { cn, getDriveDirectImageUrl } from '../../lib/utils';
 import { exportClientCSV } from '../../lib/csvExport';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
@@ -19,6 +19,7 @@ interface ClientCardProps {
   onEdit: (client: Client) => void;
   onCloseClient: (client: Client) => void;
   onReopenClient: (client: Client) => void;
+  onToggleMuteClient?: (client: Client) => void;
   onDeleteClient: (clientId: string, clientName: string) => void;
   adminClientCode?: string;
   craftConfig?: FreelancerCraftConfig;
@@ -34,6 +35,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
   onEdit,
   onCloseClient,
   onReopenClient,
+  onToggleMuteClient,
   onDeleteClient,
   adminClientCode,
   craftConfig: providedCraftConfig,
@@ -115,6 +117,19 @@ export const ClientCard: React.FC<ClientCardProps> = ({
           </div>
 
           <div className="flex items-center gap-0.5 shrink-0 opacity-70 group-hover:opacity-100 transition-opacity duration-150">
+            {onToggleMuteClient && (
+              <Button
+                variant="icon"
+                size="icon"
+                onClick={(e) => { e.stopPropagation(); onToggleMuteClient(client); }}
+                title={client.notificationsMuted ? 'Unmute Client Notifications' : 'Mute Client Notifications'}
+                aria-label={client.notificationsMuted ? 'Unmute Client Notifications' : 'Mute Client Notifications'}
+                aria-pressed={Boolean(client.notificationsMuted)}
+                className={client.notificationsMuted ? 'text-text-primary opacity-100' : ''}
+              >
+                {client.notificationsMuted ? <BellOff size={14} /> : <Bell size={14} />}
+              </Button>
+            )}
             {client.isClosed ? (
               <Button
                 variant="icon"

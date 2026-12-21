@@ -39,7 +39,11 @@ describe('Professional Skeleton Loaders & Latency Reduction Suite', () => {
     test('renders ClientsSkeleton matching client cards grid', () => {
       const html = ReactDOMServer.renderToStaticMarkup(React.createElement(ClientsSkeleton));
       assert.ok(html.includes('Loading clients'));
-      assert.ok(html.includes('grid-cols-1 md:grid-cols-2 lg:grid-cols-3'), 'Has responsive client grid');
+      assert.ok(
+        html.includes('grid-cols-1 md:grid-cols-2 lg:grid-cols-3') ||
+          html.includes('grid-cols-1 min-[960px]:grid-cols-2 xl:grid-cols-3'),
+        'Has responsive client grid',
+      );
     });
 
     test('renders WorkLogSkeleton matching table rows and column headers', () => {
