@@ -34,7 +34,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const CACHE_PREFIX = 'crestflow_entitlement_';
 
 export const ACTION_BENEFIT_COPY: Record<string, string> = {
-  add_client: 'Add unlimited clients with per-reel or monthly retainer billing.',
+  add_client: 'Add unlimited clients with per-reel or monthly fixed amount billing.',
   edit_client: 'Keep client terms, sub-clients, and payment reminders up to date.',
   log_work: 'Track deliverables, quantities, revisions, and preview links.',
   create_invoice: 'Generate GST-ready PDFs and shareable UPI QR invoices in seconds.',

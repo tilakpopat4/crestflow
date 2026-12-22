@@ -74,7 +74,7 @@ export const RatesBasisSelector: React.FC<RatesBasisSelectorProps> = ({
             />
           )}
           <div className="relative z-10">
-            <div className="text-xs font-bold">Monthly Retainer</div>
+            <div className="text-xs font-bold">Monthly Fixed Amount</div>
             <div className="text-[11px] mt-0.5">Fixed monthly fee</div>
           </div>
         </motion.button>

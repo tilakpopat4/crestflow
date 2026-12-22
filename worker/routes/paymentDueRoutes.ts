@@ -43,7 +43,7 @@ export async function handleNotifyPaymentDueToday(request: Request, env: Env): P
     freelancerName: verifiedUser.name || undefined,
     clientName: String(clientName).trim(),
     amountDueFormatted: String(amountDueFormatted).trim(),
-    paymentBasis: paymentBasis ? String(paymentBasis).trim() : 'Monthly Retainer',
+    paymentBasis: paymentBasis ? String(paymentBasis).trim() : 'Monthly Fixed Amount',
     dueDateFormatted: String(dueDateFormatted).trim(),
     invoiceId: invoiceId ? String(invoiceId).trim() : undefined,
     workspaceUrl: `${env.BASE_URL || 'https://crestflow.app'}/invoices`,

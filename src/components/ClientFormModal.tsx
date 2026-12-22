@@ -146,7 +146,7 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
           {formData.paymentBasis === 'monthly_retainer' ? (
             <div className="space-y-1.5 md:col-span-2 p-3.5 bg-bg-surface rounded-xl">
               <label className="block text-xs font-semibold text-text-primary">
-                Fixed Monthly Retainer ({currencySymbol}) *
+                Fixed Monthly Amount ({currencySymbol}) *
               </label>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-secondary">

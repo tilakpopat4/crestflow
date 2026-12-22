@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, CheckCircle2, Clock, Eye, Download } from 'lucide-react';
+import { X, CheckCircle2, Clock, Eye, Printer, FileText } from 'lucide-react';
 import type { Client, Invoice, WorkItem } from '../../types';
 import { formatInvoiceNumber } from '../../lib/invoiceUtils';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
@@ -14,6 +14,8 @@ interface InvoicePreviewModalProps {
   workItems: WorkItem[];
   onClose: () => void;
   onDownloadPdf: (inv: Invoice) => void;
+  onPrintInvoice?: (inv: Invoice) => void;
+  onPrintDeliverables?: (inv: Invoice) => void;
 }
 
 /**
@@ -26,6 +28,8 @@ export function InvoicePreviewModal({
   workItems,
   onClose,
   onDownloadPdf,
+  onPrintInvoice,
+  onPrintDeliverables,
 }: InvoicePreviewModalProps) {
   const [embedTarget, setEmbedTarget] = useState<{ url: string; title: string } | null>(null);
 
@@ -86,13 +90,23 @@ export function InvoicePreviewModal({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              {onPrintDeliverables && (
+                <button
+                  type="button"
+                  onClick={() => onPrintDeliverables(invoice)}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-bg-surface-raised hover:bg-pill-hover-bg text-text-primary text-xs font-medium border border-border-default cursor-pointer"
+                >
+                  <FileText size={13} />
+                  <span>Deliverables</span>
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => onDownloadPdf(invoice)}
+                onClick={() => (onPrintInvoice ? onPrintInvoice(invoice) : onDownloadPdf(invoice))}
                 className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-bg-surface-raised hover:bg-pill-hover-bg text-text-primary text-xs font-medium border border-border-default cursor-pointer"
               >
-                <Download size={13} />
-                <span>PDF</span>
+                <Printer size={13} />
+                <span>Print</span>
               </button>
               <button
                 type="button"

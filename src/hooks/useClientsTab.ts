@@ -96,7 +96,7 @@ export function useClientsTab(
   }));
 
   const handleOpenAddClient = () => {
-    if (!access.requireAccess('add_client', 'Add unlimited clients with per-reel or monthly retainer billing.')) {
+    if (!access.requireAccess('add_client', 'Add unlimited clients with per-reel or monthly fixed amount billing.')) {
       return;
     }
     setIsEditing(null);

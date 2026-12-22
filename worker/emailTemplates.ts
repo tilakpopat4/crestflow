@@ -215,13 +215,13 @@ export function renderPaymentDueTodayTemplate(data: {
   const greeting = data.freelancerName ? `Hi ${escapeHtml(data.freelancerName)},` : 'Hello,';
   const client = escapeHtml(data.clientName);
   const amount = escapeHtml(data.amountDueFormatted);
-  const basis = escapeHtml(data.paymentBasis || 'Monthly Retainer');
+  const basis = escapeHtml(data.paymentBasis || 'Monthly Fixed Amount');
   const dueDate = escapeHtml(data.dueDateFormatted);
   const inv = data.invoiceId ? escapeHtml(data.invoiceId) : 'Scheduled Cycle';
   const url = escapeHtml(data.workspaceUrl || 'https://crestflow.app/invoices');
 
   const emailSubject = `Payment Due Today: ${data.clientName} (${data.amountDueFormatted})`;
-  const text = `${data.freelancerName ? `Hi ${data.freelancerName},` : 'Hello,'}\n\nThis is an automated notification that your client ${data.clientName} has a payment due today (${data.dueDateFormatted}).\n\nPayment Details:\n- Client: ${data.clientName}\n- Amount Due: ${data.amountDueFormatted}\n- Billing Basis: ${data.paymentBasis || 'Monthly Retainer'}\n- Due Date: ${data.dueDateFormatted}\n- Reference: ${data.invoiceId || 'Scheduled Cycle'}\n\nYou can review this invoice or send a friendly reminder directly from your CrestFlow workspace: ${data.workspaceUrl || 'https://crestflow.app/invoices'}\n\n— The CrestFlow Team`;
+  const text = `${data.freelancerName ? `Hi ${data.freelancerName},` : 'Hello,'}\n\nThis is an automated notification that your client ${data.clientName} has a payment due today (${data.dueDateFormatted}).\n\nPayment Details:\n- Client: ${data.clientName}\n- Amount Due: ${data.amountDueFormatted}\n- Billing Basis: ${data.paymentBasis || 'Monthly Fixed Amount'}\n- Due Date: ${data.dueDateFormatted}\n- Reference: ${data.invoiceId || 'Scheduled Cycle'}\n\nYou can review this invoice or send a friendly reminder directly from your CrestFlow workspace: ${data.workspaceUrl || 'https://crestflow.app/invoices'}\n\n— The CrestFlow Team`;
 
   const html = wrapEmailHtml(
     emailSubject,

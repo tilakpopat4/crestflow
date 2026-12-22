@@ -83,7 +83,7 @@ export function buildClientsCsv(clients: Client[]): string {
     'Phone',
     'Billing Basis',
     'Default Rate',
-    'Monthly Retainer',
+    'Monthly Fixed Amount',
     'Currency',
     'Status',
     'Created Date',

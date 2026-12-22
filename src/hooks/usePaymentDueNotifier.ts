@@ -40,7 +40,7 @@ export function usePaymentDueNotifier(
               clientId: client.id,
               clientName: client.name,
               amountDueFormatted: `₹${(status.totalPendingAmount || client.monthlyRetainerAmount || 0).toLocaleString('en-IN')}`,
-              paymentBasis: client.paymentBasis === 'monthly_retainer' ? 'Monthly Retainer' : 'Per Deliverable',
+              paymentBasis: client.paymentBasis === 'monthly_retainer' ? 'Monthly Fixed Amount' : 'Per Deliverable',
               dueDateFormatted: new Date(status.nextDueDate).toLocaleDateString('en-IN', {
                 day: 'numeric',
                 month: 'short',

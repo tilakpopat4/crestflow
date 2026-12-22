@@ -86,7 +86,7 @@ export function ClientInvoicesTab({
                         </span>
                         {inv.invoiceType === 'monthly_retainer' && (
                           <span className="text-[11px] text-text-secondary">
-                            Monthly Retainer
+                            Monthly Fixed Amount
                           </span>
                         )}
                       </div>

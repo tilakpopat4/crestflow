@@ -102,7 +102,7 @@ export function ClientWorkFormModal({
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-text-secondary">Billing Basis</label>
               <div className="px-3 py-2 bg-bg-surface border border-border-default rounded-lg text-xs font-medium text-text-secondary flex items-center h-[38px]">
-                <span>Monthly Retainer</span>
+                <span>Monthly Fixed Amount</span>
               </div>
             </div>
           ) : (

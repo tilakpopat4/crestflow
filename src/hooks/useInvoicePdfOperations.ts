@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Invoice, Client, UserProfile } from '../types';
-import { generateOffscreenPdfBlob } from '../lib/invoiceRenderer';
+import { generateOffscreenPdfBlob, printInvoiceInBrowser } from '../lib/invoiceRenderer';
 import { sendEmailWithPdfAttachment } from '../lib/gmailService';
 import { formatInvoiceNumber } from '../lib/invoiceUtils';
 import { resolveConfiguredUpiId, UPI_REQUIRED_MESSAGE, UpiNotConfiguredError } from '../lib/upiQr';
@@ -79,6 +79,49 @@ export function useInvoicePdfOperations({
     }
   };
 
+  const handlePrintDocument = async (inv: Invoice, hideFinance: boolean) => {
+    if (!hideFinance) {
+      const configuredUpi = resolveConfiguredUpiId(profile, customUpiId);
+      if (!configuredUpi) {
+        onUpiMissing?.(UPI_REQUIRED_MESSAGE);
+        showToast(UPI_REQUIRED_MESSAGE, 'warning');
+        return;
+      }
+    }
+    const clientObj = clients.find((c) => c.id === inv.clientId) || {
+      id: inv.clientId,
+      name: inv.clientName,
+      email: '',
+      phone: '',
+      defaultRate: 0,
+      createdAt: 0,
+    };
+    setDownloadingPdfId(inv.id);
+    try {
+      await printInvoiceInBrowser({
+        invoice: inv,
+        client: clientObj,
+        profile,
+        customUpiId,
+        hideFinance,
+        deliverables: inv.deliverables,
+      });
+    } catch (e) {
+      if (e instanceof UpiNotConfiguredError) {
+        onUpiMissing?.(e.message);
+        showToast(e.message, 'warning');
+      } else {
+        console.error(e);
+        showToast(hideFinance ? 'Failed to open deliverables print dialog.' : 'Failed to open invoice print dialog.', 'error');
+      }
+    } finally {
+      setDownloadingPdfId(null);
+    }
+  };
+
+  const handlePrintInvoice = (inv: Invoice) => handlePrintDocument(inv, false);
+  const handlePrintDeliverables = (inv: Invoice) => handlePrintDocument(inv, true);
+
   const handleSendGmailManual = async () => {
     if (!emailModalData?.clientEmail?.trim()) {
       showToast('Please enter a recipient email address.', 'warning');
@@ -110,6 +153,8 @@ export function useInvoicePdfOperations({
     downloadingPdfId,
     isSendingGmail,
     handleRedownloadPdf,
+    handlePrintInvoice,
+    handlePrintDeliverables,
     handleSendGmailManual,
   };
 }

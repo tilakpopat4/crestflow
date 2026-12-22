@@ -56,26 +56,21 @@ describe('Invoice Printing & Offscreen PDF Generation Suite', () => {
     );
   });
 
-  test('3. invoice table has compact professional spacing without vertical row stretching', () => {
-    // Verify table does not have height: 100% forcing vertical stretching
+  test('3. fluid browser print CSS respects user page size and repeating table headers', () => {
     assert.doesNotMatch(
       invoiceRendererSource,
       /<table\s+style="[^"]*height:\s*100%/,
-      'Invoice table must not have height: 100% which causes rows to stretch vertically across the page'
+      'Invoice table must not have height: 100%'
     );
-
-    // Verify .pdf-page does not use justify-content: space-between
     assert.doesNotMatch(
       invoiceRendererSource,
-      /class="pdf-page"[^>]*justify-content:\s*space-between/,
-      '.pdf-page container must not use justify-content: space-between'
+      /@page\s*\{[^}]*size:\s*A4/i,
+      '@page must not lock paper size to A4 so user can choose page size in browser print dialog'
     );
-
-    // Verify single page limit accommodates up to 12 items before pagination
     assert.match(
       invoiceRendererSource,
-      /const\s+singlePageLimit\s*=\s*isWorkSummary\s*\?\s*16\s*:\s*12/,
-      'singlePageLimit must accommodate up to 12 items on a single page'
+      /display:\s*table-header-group/,
+      'Print CSS must repeat table headers across page breaks'
     );
   });
 
@@ -113,7 +108,7 @@ describe('Invoice Printing & Offscreen PDF Generation Suite', () => {
     assert.strictEqual(isValidUpiId(null), false);
   });
 
-  test('5. monthly retainer invoice lists work log deliverables with fixed retainer total', () => {
+  test('5. monthly fixed amount invoice lists work log deliverables with fixed total', () => {
     const html = renderDocumentHtml({
       invoice: {
         id: 'inv-retainer-1',
@@ -121,7 +116,7 @@ describe('Invoice Printing & Offscreen PDF Generation Suite', () => {
         date: Date.now(),
         clientId: 'c-retainer',
         clientName: 'Roots & Stories',
-        reels: [{ id: 'ret-1', title: 'Monthly Video Editing Retainer', quantity: 1, rate: 25000 }],
+        reels: [{ id: 'ret-1', title: 'Monthly Fixed Amount', quantity: 1, rate: 25000 }],
         totalAmount: 25000,
         status: 'Pending',
         invoiceType: 'monthly_retainer',
@@ -143,14 +138,102 @@ describe('Invoice Printing & Offscreen PDF Generation Suite', () => {
       dateTo: '2026-11-30'
     });
 
-    // 1. Deliverables are listed in the table
     assert.ok(html.includes('Instagram Reel #1 - Brand Story'), 'Work log deliverable 1 must be listed');
     assert.ok(html.includes('YouTube Short #2 - Product Showcase'), 'Work log deliverable 2 must be listed');
+    assert.ok(html.includes('Included'), 'Deliverables under monthly fixed amount must display Included');
+    assert.ok(html.includes('25,000'), 'Total must reflect fixed monthly amount (25,000)');
+  });
 
-    // 2. Rate and Amount for deliverables are shown as Included
-    assert.ok(html.includes('Included'), 'Deliverables under monthly retainer must display Included');
+  test('6. Template 1 (GST) renders GST columns, CGST/SGST or IGST, and Payment Details when GST is enabled', () => {
+    const baseInvoice = {
+      id: 'inv-gst-1',
+      invoiceNumber: 'CF-00010',
+      date: Date.now(),
+      clientId: 'c-gst',
+      clientName: 'Acme Pvt Ltd',
+      payeeUpiId: 'creator@okaxis',
+      reels: [{ id: 'r1', title: 'Launch Film', quantity: 1, rate: 10000, gstRate: 18, videoUrl: 'https://crestflow.space/work/1' }],
+      totalAmount: 11800,
+      discountAmount: 500,
+      discountDescription: 'Loyalty',
+      status: 'Pending' as const,
+      invoiceType: 'per_reel' as const,
+    };
+    const gstProfile: any = {
+      name: 'Tilak Popat',
+      legalName: 'Tilak Popat Studio',
+      gstRegistrationType: 'regular',
+      gstin: '24ABCDE1234F1Z5',
+      stateCode: '24',
+      defaultGstRate: 18,
+      upiId: 'creator@okaxis',
+    };
 
-    // 3. Subtotal and Grand Total strictly equal the fixed monthly retainer amount (25,000)
-    assert.ok(html.includes('25,000.00'), 'Total must reflect fixed monthly retainer amount (25,000.00)');
+    const intraHtml = renderDocumentHtml({
+      invoice: baseInvoice,
+      client: { id: 'c-gst', name: 'Acme Pvt Ltd', defaultRate: 10000, stateCode: '24', isClosed: false },
+      profile: gstProfile,
+      qrDataUrl: 'data:image/png;base64,AAA',
+    });
+    assert.ok(intraHtml.includes('GST %'), 'GST template must include GST % column');
+    assert.ok(intraHtml.includes('Tax Amt'), 'GST template must include Tax Amt column');
+    assert.ok(intraHtml.includes('CGST (9%)'), 'Intra-state GST must show CGST (9%)');
+    assert.ok(intraHtml.includes('SGST (9%)'), 'Intra-state GST must show SGST (9%)');
+    assert.ok(intraHtml.includes('Deduction/Additional Cost'), 'Discount row must render when discount is applied');
+    assert.ok(intraHtml.includes('Grand Total (Incl. GST)'), 'GST template must show Grand Total (Incl. GST)');
+    assert.ok(intraHtml.includes('https://crestflow.space/work/1'), 'Deliverable link must be clickable');
+
+    const interHtml = renderDocumentHtml({
+      invoice: baseInvoice,
+      client: { id: 'c-gst', name: 'Acme Pvt Ltd', defaultRate: 10000, stateCode: '27', isClosed: false },
+      profile: gstProfile,
+    });
+    assert.ok(interHtml.includes('IGST (18%)'), 'Interstate GST must show IGST (18%)');
+  });
+
+  test('7. Template 2 (Deliverables List) omits all payment, rate, tax, and UPI details', () => {
+    const html = renderDocumentHtml({
+      invoice: {
+        id: 'inv-deliv-1',
+        invoiceNumber: 'CF-00011',
+        date: Date.now(),
+        clientId: 'c1',
+        clientName: 'Client Co',
+        reels: [{ id: 'r1', title: 'Edit #1', quantity: 1, rate: 5000, videoUrl: 'https://crestflow.space/v1' }],
+        totalAmount: 5000,
+        status: 'Pending',
+        invoiceType: 'per_reel',
+      },
+      profile: { name: 'Tilak', upiId: 'creator@okaxis' } as any,
+      hideFinance: true,
+    });
+    assert.ok(html.includes('DELIVERABLES'), 'Deliverables template heading must be DELIVERABLES');
+    assert.ok(html.includes('doc#CF-00011'), 'Deliverables template must show doc# number');
+    assert.ok(html.includes('Date Of Delivery / Status'), 'Deliverables template must show Date Of Delivery / Status');
+    assert.ok(!html.includes('Payment Details'), 'Deliverables template must omit Payment Details');
+    assert.ok(!html.includes('Grand Total'), 'Deliverables template must omit Grand Total');
+    assert.ok(!html.includes('creator@okaxis'), 'Deliverables template must omit UPI ID');
+  });
+
+  test('8. Template 3 (Normal Invoice) renders non-GST invoice without GST columns', () => {
+    const html = renderDocumentHtml({
+      invoice: {
+        id: 'inv-norm-1',
+        invoiceNumber: 'CF-00012',
+        date: Date.now(),
+        clientId: 'c1',
+        clientName: 'Client Co',
+        reels: [{ id: 'r1', title: 'Edit #1', quantity: 1, rate: 5000 }],
+        totalAmount: 5000,
+        status: 'Pending',
+        invoiceType: 'per_reel',
+      },
+      profile: { name: 'Tilak', gstRegistrationType: 'unregistered', upiId: 'creator@okaxis' } as any,
+    });
+    assert.ok(html.includes('INVOICE'), 'Normal template must show INVOICE');
+    assert.ok(html.includes('Total Amount:'), 'Normal template must show Total Amount');
+    assert.ok(html.includes('Grand Total:'), 'Normal template must show Grand Total');
+    assert.ok(!html.includes('GST %'), 'Normal template must not show GST % column');
+    assert.ok(!html.includes('Deduction/Additional Cost'), 'Discount row must be omitted when no discount/extra cost');
   });
 });

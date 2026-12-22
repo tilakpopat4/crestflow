@@ -343,7 +343,7 @@ export default function BulkEditWorkModal({
 
                 {rateMode === 'clientDefault' && (
                   <p className="text-xs text-text-secondary">
-                    Applies each client's standard per-reel rate. For monthly basis clients, reel rate is set to ₹0 because deliverables are covered by the monthly retainer.
+                    Applies each client's standard per-reel rate. For monthly basis clients, reel rate is set to ₹0 because deliverables are covered by the monthly fixed amount.
                   </p>
                 )}
 

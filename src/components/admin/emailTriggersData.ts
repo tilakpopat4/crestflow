@@ -43,7 +43,7 @@ export const AUTOMATED_TRIGGERS: TriggerItem[] = [
   {
     id: 'due_today',
     name: 'Client Payment Due Today Alert',
-    triggerEvent: 'Active client invoice or monthly retainer due date is today',
+    triggerEvent: 'Active client invoice or monthly fixed amount due date is today',
     recipient: 'Freelancer Email',
     subject: 'Payment Due Today: [Client Name] ([Amount])',
     status: 'Active',

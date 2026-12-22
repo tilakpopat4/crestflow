@@ -111,7 +111,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                     <span aria-hidden="true" className="opacity-45">·</span>
                   </>
                 )}
-                <span>{isRetainer ? 'Monthly Retainer' : craftConfig.perUnitBadge}</span>
+                <span>{isRetainer ? 'Monthly Fixed Amount' : craftConfig.perUnitBadge}</span>
               </div>
             </div>
           </div>

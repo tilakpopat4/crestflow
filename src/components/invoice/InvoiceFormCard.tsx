@@ -168,7 +168,7 @@ export function InvoiceFormCard({
                 type="text"
                 value={monthlyServiceDescription}
                 onChange={(e) => setMonthlyServiceDescription(e.target.value)}
-                placeholder="Monthly retainer"
+                placeholder="Monthly fixed amount"
                 className="w-full p-2 bg-bg-app border border-border-default rounded-md text-xs text-text-primary outline-none focus:border-border-default"
               />
             </div>

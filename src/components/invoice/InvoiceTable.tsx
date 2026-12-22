@@ -2,7 +2,8 @@ import React from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Mail,
-  Download,
+  Printer,
+  FileText,
   Edit2,
   Trash2,
   Search,
@@ -73,6 +74,8 @@ interface InvoiceTableProps {
   shareLoadingId?: string | null;
   onToggleStatus: (id: string) => void;
   onRedownloadPdf: (inv: Invoice) => void;
+  onPrintInvoice?: (inv: Invoice) => void;
+  onPrintDeliverables?: (inv: Invoice) => void;
   onEditInvoice: (inv: Invoice) => void;
   onDeleteInvoice: (id: string) => void;
   onOpenEmailModal: (inv: Invoice) => void;
@@ -101,6 +104,8 @@ export function InvoiceTable({
   shareLoadingId,
   onToggleStatus,
   onRedownloadPdf,
+  onPrintInvoice,
+  onPrintDeliverables,
   onEditInvoice,
   onDeleteInvoice,
   onOpenEmailModal,
@@ -312,13 +317,24 @@ export function InvoiceTable({
 
                         <button
                           type="button"
-                          onClick={() => onRedownloadPdf(inv)}
+                          onClick={() => (onPrintInvoice ? onPrintInvoice(inv) : onRedownloadPdf(inv))}
                           disabled={downloadingPdfId === inv.id}
-                          title="Download PDF"
+                          title="Print Invoice"
                           className="cf-dash-action-pill h-7 w-7 inline-flex items-center justify-center cursor-pointer disabled:opacity-50"
                         >
-                          {downloadingPdfId === inv.id ? <Loader2 size={13} className="animate-spin text-text-secondary" /> : <Download size={13} />}
+                          {downloadingPdfId === inv.id ? <Loader2 size={13} className="animate-spin text-text-secondary" /> : <Printer size={13} />}
                         </button>
+                        {onPrintDeliverables && (
+                          <button
+                            type="button"
+                            onClick={() => onPrintDeliverables(inv)}
+                            disabled={downloadingPdfId === inv.id}
+                            title="Print Deliverables List"
+                            className="cf-dash-action-pill h-7 w-7 inline-flex items-center justify-center cursor-pointer disabled:opacity-50"
+                          >
+                            <FileText size={13} />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => onEditInvoice(inv)}

@@ -67,7 +67,7 @@ export function parseWorkspaceClients(rows: string[][], headerRowIndex: number):
       phone: getCol(row, headers, ['phone']),
       paymentBasis,
       defaultRate: parseNumberCell(getCol(row, headers, ['default rate', 'default reel rate (₹)']), 0),
-      monthlyRetainerAmount: parseNumberCell(getCol(row, headers, ['monthly retainer']), 0),
+      monthlyRetainerAmount: parseNumberCell(getCol(row, headers, ['monthly fixed amount', 'monthly retainer']), 0),
       currency: getCol(row, headers, ['currency']) || 'INR',
       isClosed: getCol(row, headers, ['status']).toLowerCase() === 'closed',
       createdAt,
