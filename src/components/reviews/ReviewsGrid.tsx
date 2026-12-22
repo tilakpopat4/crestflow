@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Coffee, Trash2, MessageSquare } from 'lucide-react';
+import { Check, Coffee, EyeOff, Loader2, Trash2, MessageSquare } from 'lucide-react';
 import { ClientReview } from '../../types';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/button';
@@ -10,17 +10,21 @@ interface ReviewsGridProps {
   searchQuery: string;
   ratingFilter: number | 'all';
   onDeleteReview: (id: string) => void;
+  onToggleApprove?: (id: string, nextApproved: boolean) => void;
+  pendingApprovalId?: string | null;
 }
 
 /**
  * ReviewsGrid Component
- * Renders client review cards or empty state, with delete confirmation.
+ * Renders client review cards or empty state, with portfolio approval toggle and delete confirmation.
  */
 export const ReviewsGrid: React.FC<ReviewsGridProps> = ({
   reviews,
   searchQuery,
   ratingFilter,
   onDeleteReview,
+  onToggleApprove,
+  pendingApprovalId = null,
 }) => {
   const [reviewToDelete, setReviewToDelete] = useState<string | null>(null);
 
@@ -79,13 +83,38 @@ export const ReviewsGrid: React.FC<ReviewsGridProps> = ({
                 </div>
               </div>
 
-              <div className="pt-3.5 border-t border-bg-surface-raised mt-4 flex items-center justify-between">
-                <span className="text-sm font-semibold text-text-primary">
-                  {review.clientName}
-                </span>
-                <div className="w-7 h-7 rounded-full bg-bg-surface-raised flex items-center justify-center text-xs font-bold text-text-primary border-0">
-                  {review.clientName.charAt(0).toUpperCase()}
+              <div className="pt-3.5 border-t border-bg-surface-raised mt-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-7 h-7 rounded-full bg-bg-app flex items-center justify-center text-xs font-bold text-text-primary shrink-0">
+                    {review.clientName.charAt(0).toUpperCase()}
+                  </div>
+                  <span className="text-sm font-semibold text-text-primary truncate">
+                    {review.clientName}
+                  </span>
                 </div>
+
+                {onToggleApprove && (
+                  <button
+                    type="button"
+                    aria-pressed={review.isApproved === true}
+                    disabled={pendingApprovalId === review.id}
+                    onClick={() => onToggleApprove(review.id, review.isApproved !== true)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 border-0 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${
+                      review.isApproved === true
+                        ? 'bg-btn-primary-bg text-btn-primary-fg hover:bg-btn-primary-hover'
+                        : 'bg-bg-app text-text-secondary hover:text-text-primary'
+                    }`}
+                  >
+                    {pendingApprovalId === review.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                    ) : review.isApproved === true ? (
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                    {review.isApproved === true ? 'On portfolio' : 'Approve'}
+                  </button>
+                )}
               </div>
             </Card>
           ))}

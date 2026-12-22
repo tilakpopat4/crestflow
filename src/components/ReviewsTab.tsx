@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { User } from 'firebase/auth';
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '../firebase';
 import { Client, ClientReview, UserProfile } from '../types';
 import { useFirestore } from '../hooks/useFirestore';
 import { useAccess } from '../hooks/useAccess';
@@ -35,6 +37,25 @@ export default function ReviewsTab({ user, profile }: ReviewsTabProps) {
   const deleteReview = async (reviewId: string) => {
     if (!access.requireAccess('manage_reviews', 'Manage and curate verified client reviews.')) return;
     await rawDeleteReview(reviewId);
+  };
+
+  const [pendingApprovalId, setPendingApprovalId] = useState<string | null>(null);
+  const [approvalError, setApprovalError] = useState<string | null>(null);
+
+  // Updates strictly `isApproved` to match firestore.rules affectedKeys().hasOnly(['isApproved']).
+  const toggleApproveReview = async (reviewId: string, nextApproved: boolean) => {
+    if (!access.requireAccess('manage_reviews', 'Manage and curate verified client reviews.')) return;
+    setApprovalError(null);
+    setPendingApprovalId(reviewId);
+    try {
+      await updateDoc(doc(db, 'reviews', reviewId), { isApproved: nextApproved });
+    } catch (err) {
+      setApprovalError(
+        err instanceof Error ? err.message : 'Could not update review visibility. Please try again.',
+      );
+    } finally {
+      setPendingApprovalId(null);
+    }
   };
 
   const [selectedClientId, setSelectedClientId] = useState('');
@@ -160,12 +181,24 @@ export default function ReviewsTab({ user, profile }: ReviewsTabProps) {
         onRatingFilterChange={setRatingFilter}
       />
 
+      {/* Approval Error Banner */}
+      {approvalError && (
+        <div
+          role="alert"
+          className="rounded-xl bg-bg-surface border border-border-default px-4 py-3 text-xs text-accent-critical"
+        >
+          {approvalError}
+        </div>
+      )}
+
       {/* Reviews Content Grid */}
       <ReviewsGrid
         reviews={filteredReviews}
         searchQuery={searchQuery}
         ratingFilter={ratingFilter}
         onDeleteReview={deleteReview}
+        onToggleApprove={toggleApproveReview}
+        pendingApprovalId={pendingApprovalId}
       />
     </div>
   );
