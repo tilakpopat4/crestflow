@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-import { Invoice, Client, UserProfile, UserProfilePrivate, InvoiceDeliverable } from '../types';
+import { Invoice, Client, UserProfile, UserProfilePrivate, InvoiceDeliverable, WorkItem } from '../types';
 import {
   assertInvoiceUpiConfigured,
   generateUpiQrCodeDataUrl,
@@ -23,6 +23,7 @@ export function renderDocumentHtml(params: {
   invoice: Invoice;
   client?: Client;
   profile: UserProfile | null;
+  workItems?: WorkItem[];
   dateFrom?: string;
   dateTo?: string;
   qrDataUrl?: string;
@@ -38,6 +39,7 @@ export async function printInvoiceInBrowser(params: {
   invoice: Invoice;
   client?: Client;
   profile: UserProfile | null;
+  workItems?: WorkItem[];
   dateFrom?: string;
   dateTo?: string;
   customUpiId?: string;

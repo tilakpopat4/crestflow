@@ -1,13 +1,14 @@
-import { Invoice, Client, UserProfile, InvoiceDeliverable, UserProfilePrivate } from '../types';
+import { Invoice, Client, UserProfile, InvoiceDeliverable, UserProfilePrivate, WorkItem } from '../types';
 import { formatInvoiceNumber } from './invoiceUtils';
 import { formatCurrencyAmount } from './currencyUtils';
 import { isValidUpiId } from './upiQr';
-import { rupeesToPaise, paiseToRupees } from '../shared/gstMath';
+import { paiseToRupees } from '../shared/gstMath';
 
 export interface PrintTemplateParams {
   invoice: Invoice;
   client?: Client;
   profile: (UserProfile & Partial<UserProfilePrivate>) | null;
+  workItems?: WorkItem[];
   dateFrom?: string;
   dateTo?: string;
   qrDataUrl?: string;
@@ -30,9 +31,14 @@ function safeHref(rawUrl: unknown): string | null {
   if (typeof rawUrl !== 'string') return null;
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return null;
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : null;
+    const parsed = new URL(candidate);
+    if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.hostname.includes('.')) {
+      return parsed.toString();
+    }
+    return null;
   } catch {
     return null;
   }
@@ -45,7 +51,12 @@ function fmtDate(ms?: number | string): string {
   return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-const LINK_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+const LINK_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex-shrink:0;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+
+function renderActiveLinkCell(link: string | null): string {
+  if (!link) return '—';
+  return `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:3px;color:#111111;text-decoration:underline;font-size:11px;font-weight:500;">${LINK_ICON_SVG}<span>Link</span></a>`;
+}
 
 /**
  * Returns true when the freelancer has GST enabled and filled details,
@@ -79,7 +90,8 @@ function resolveItems(params: PrintTemplateParams): Array<{
   statusLabel?: string;
   isIncluded: boolean;
 }> {
-  const { invoice, profile, deliverables } = params;
+  const { invoice, profile, deliverables, workItems } = params;
+  const workById = new Map((workItems || []).map((w) => [w.id, w]));
   const reels = invoice.reels || [];
   const deliverablesList: InvoiceDeliverable[] =
     deliverables && deliverables.length > 0
@@ -94,30 +106,36 @@ function resolveItems(params: PrintTemplateParams): Array<{
 
   if (params.hideFinance) {
     const source = deliverablesList.length > 0 ? deliverablesList : reels;
-    return source.map((item: any) => ({
-      title: String(item.title || 'Deliverable'),
-      link: safeHref(item.videoUrl),
-      rate: 0,
-      quantity: Number(item.quantity) || 1,
-      gstRate: 0,
-      taxAmt: 0,
-      dateStr: item.date ? fmtDate(item.date) : issueDateStr,
-      statusLabel: item.status || undefined,
-      isIncluded: true,
-    }));
+    return source.map((item: any) => {
+      const linkedWork = item.workItemId ? workById.get(item.workItemId) : item.id ? workById.get(item.id) : undefined;
+      return {
+        title: String(item.title || 'Deliverable'),
+        link: safeHref(item.videoUrl || linkedWork?.videoUrl),
+        rate: 0,
+        quantity: Number(item.quantity) || 1,
+        gstRate: 0,
+        taxAmt: 0,
+        dateStr: item.date ? fmtDate(item.date) : issueDateStr,
+        statusLabel: item.status || undefined,
+        isIncluded: true,
+      };
+    });
   }
 
   if (isMonthlyFixed && deliverablesList.length > 0) {
-    return deliverablesList.map((d) => ({
-      title: String(d.title || 'Deliverable'),
-      link: safeHref(d.videoUrl),
-      rate: 0,
-      quantity: Number(d.quantity) || 1,
-      gstRate: defaultGstRate,
-      taxAmt: 0,
-      dateStr: d.date ? fmtDate(d.date) : issueDateStr,
-      isIncluded: true,
-    }));
+    return deliverablesList.map((d) => {
+      const linkedWork = d.id ? workById.get(d.id) : undefined;
+      return {
+        title: String(d.title || 'Deliverable'),
+        link: safeHref(d.videoUrl || linkedWork?.videoUrl),
+        rate: 0,
+        quantity: Number(d.quantity) || 1,
+        gstRate: defaultGstRate,
+        taxAmt: 0,
+        dateStr: d.date ? fmtDate(d.date) : issueDateStr,
+        isIncluded: true,
+      };
+    });
   }
 
   const lineSource =
@@ -126,6 +144,7 @@ function resolveItems(params: PrintTemplateParams): Array<{
       : [{ id: '1', title: isMonthlyFixed ? 'Monthly Fixed Amount' : 'Creative Services', quantity: 1, rate: invoice.totalAmount }];
 
   return lineSource.map((r: any) => {
+    const linkedWork = r.workItemId ? workById.get(r.workItemId) : undefined;
     const qty = Number(r.quantity) || 1;
     const rate = Number(r.rate) || 0;
     const gstRate = typeof r.gstRate === 'number' ? r.gstRate : defaultGstRate;
@@ -136,7 +155,7 @@ function resolveItems(params: PrintTemplateParams): Array<{
         : Math.round(qty * rate * (gstRate / 100) * 100) / 100;
     return {
       title: String(r.title || 'Deliverable'),
-      link: safeHref(r.videoUrl),
+      link: safeHref(r.videoUrl || linkedWork?.videoUrl),
       rate,
       quantity: qty,
       gstRate,
@@ -207,7 +226,7 @@ function buildPaymentDetailsBlock(params: {
       ${
         params.qrDataUrl
           ? `<div style="text-align:center;flex-shrink:0;">
-              <img src="${params.qrDataUrl}" alt="UPI Payment QR" style="width:118px;height:118px;display:block;margin:0 auto;border:1px solid #e5e7eb;padding:4px;background:#fff;" />
+              <img src="${params.qrDataUrl}" alt="UPI Payment QR" style="width:118px;height:118px;display:block;margin:0 auto;background:#fff;" />
               <div style="font-size:10px;color:#4b5563;margin-top:5px;">${esc(params.scanLabel)}</div>
             </div>`
           : ''
@@ -266,12 +285,8 @@ export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
         (item, idx) => `
         <tr>
           <td style="text-align:center;width:44px;">${idx + 1}</td>
-          <td style="text-align:left;">${esc(item.title)}</td>
-          <td style="text-align:center;width:54px;">${
-            item.link
-              ? `<a href="${esc(item.link)}" target="_blank" rel="noopener noreferrer" title="Open deliverable link" style="color:#111;text-decoration:none;">${LINK_ICON_SVG}</a>`
-              : '—'
-          }</td>
+          <td style="text-align:center;">${esc(item.title)}</td>
+          <td style="text-align:center;width:64px;">${renderActiveLinkCell(item.link)}</td>
           <td style="text-align:center;width:150px;">${esc(item.statusLabel ? `${item.dateStr} (${item.statusLabel})` : item.dateStr)}</td>
         </tr>`
       )
@@ -284,8 +299,8 @@ export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
           <thead>
             <tr>
               <th style="text-align:center;width:44px;">No.</th>
-              <th style="text-align:left;">Deliverable Name</th>
-              <th style="text-align:center;width:54px;">Link</th>
+              <th style="text-align:center;">Deliverable Name</th>
+              <th style="text-align:center;width:64px;">Link</th>
               <th style="text-align:center;width:150px;">Date Of Delivery / Status</th>
             </tr>
           </thead>
@@ -351,12 +366,10 @@ export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
       docNumber: invNoLabel,
       freelancerName,
       freelancerContact,
-      gstinLine: supplierGstin ? `GSTIN: <strong>${esc(supplierGstin)}</strong>` : undefined,
       clientName,
       clientContactLine,
-      clientGstinLine: clientGstin ? `Client GSTIN: <strong>${esc(clientGstin)}</strong>` : undefined,
       rightMetaTop: `Billing Cycle: ${billingCycle}`,
-      rightMetaBottom: `Previous Payment Date: ${prevPaymentStr}`,
+      rightMetaBottom: `Previous Payment Date:${prevPaymentStr}`,
     });
 
     const rows = items
@@ -364,12 +377,8 @@ export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
         (item, idx) => `
         <tr>
           <td style="text-align:center;width:36px;">${idx + 1}</td>
-          <td style="text-align:left;">${esc(item.title)}</td>
-          <td style="text-align:center;width:44px;">${
-            item.link
-              ? `<a href="${esc(item.link)}" target="_blank" rel="noopener noreferrer" title="Open deliverable link" style="color:#111;text-decoration:none;">${LINK_ICON_SVG}</a>`
-              : '—'
-          }</td>
+          <td style="text-align:center;">${esc(item.title)}</td>
+          <td style="text-align:center;width:60px;">${renderActiveLinkCell(item.link)}</td>
           <td style="text-align:center;width:82px;">${item.isIncluded ? 'Included' : esc(fmtMoney(item.rate))}</td>
           <td style="text-align:center;width:54px;">${item.gstRate}%</td>
           <td style="text-align:center;width:78px;">${esc(fmtMoney(item.taxAmt))}</td>
@@ -385,8 +394,8 @@ export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
           <thead>
             <tr>
               <th style="text-align:center;width:36px;">No.</th>
-              <th style="text-align:left;">Deliverable Name</th>
-              <th style="text-align:center;width:44px;">Link</th>
+              <th style="text-align:center;">Deliverable Name</th>
+              <th style="text-align:center;width:60px;">Link</th>
               <th style="text-align:center;width:82px;">Rate</th>
               <th style="text-align:center;width:54px;">GST %</th>
               <th style="text-align:center;width:78px;">Tax Amt</th>
@@ -447,12 +456,8 @@ export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
       (item, idx) => `
       <tr>
         <td style="text-align:center;width:40px;">${idx + 1}</td>
-        <td style="text-align:left;">${esc(item.title)}</td>
-        <td style="text-align:center;width:48px;">${
-          item.link
-            ? `<a href="${esc(item.link)}" target="_blank" rel="noopener noreferrer" title="Open deliverable link" style="color:#111;text-decoration:none;">${LINK_ICON_SVG}</a>`
-            : '—'
-        }</td>
+        <td style="text-align:center;">${esc(item.title)}</td>
+        <td style="text-align:center;width:60px;">${renderActiveLinkCell(item.link)}</td>
         <td style="text-align:center;width:105px;">${item.isIncluded ? 'Included' : esc(fmtMoney(item.rate))}</td>
         <td style="text-align:center;width:115px;">${esc(item.dateStr)}</td>
       </tr>`
@@ -466,8 +471,8 @@ export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
         <thead>
           <tr>
             <th style="text-align:center;width:40px;">No.</th>
-            <th style="text-align:left;">Deliverable Name</th>
-            <th style="text-align:center;width:48px;">Link</th>
+            <th style="text-align:center;">Deliverable Name</th>
+            <th style="text-align:center;width:60px;">Link</th>
             <th style="text-align:center;width:105px;">Rate</th>
             <th style="text-align:center;width:115px;">Date Of Delivery</th>
           </tr>

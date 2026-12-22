@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Invoice, Client, UserProfile } from '../types';
+import { Invoice, Client, UserProfile, WorkItem } from '../types';
 import { generateOffscreenPdfBlob, printInvoiceInBrowser } from '../lib/invoiceRenderer';
 import { sendEmailWithPdfAttachment } from '../lib/gmailService';
 import { formatInvoiceNumber } from '../lib/invoiceUtils';
@@ -11,6 +11,7 @@ interface UseInvoicePdfOperationsOptions {
   customUpiId: string;
   invoices: Invoice[];
   clients: Client[];
+  workItems?: WorkItem[];
   emailModalData: any;
   setEmailModalData: (val: any) => void;
   onUpiMissing?: (message: string) => void;
@@ -25,6 +26,7 @@ export function useInvoicePdfOperations({
   customUpiId,
   invoices,
   clients,
+  workItems,
   emailModalData,
   setEmailModalData,
   onUpiMissing,
@@ -102,6 +104,7 @@ export function useInvoicePdfOperations({
         invoice: inv,
         client: clientObj,
         profile,
+        workItems,
         customUpiId,
         hideFinance,
         deliverables: inv.deliverables,
