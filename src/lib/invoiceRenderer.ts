@@ -153,12 +153,12 @@ export function printDocumentHtml(
             page-break-inside: avoid;
           }
           .cf-print-table th {
-            background: #d8d3cd;
+            background: #d9d9d9;
             color: #111827;
             font-weight: 700;
             padding: 8px 8px;
-            border-top: 1px solid #9ca3af;
-            border-bottom: 1px solid #9ca3af;
+            border-top: 1px solid #a3a3a3;
+            border-bottom: 1px solid #a3a3a3;
           }
           .cf-print-table td {
             padding: 8px 8px;
