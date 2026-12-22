@@ -158,8 +158,9 @@ export default function GlobalHeader({
           : "justify-end";
 
   return (
-    <header className="cf-bubble-g2-scope cf-tune-header pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 sm:pb-5 transition-colors duration-150">
-      <div className={`mx-auto w-full max-w-[1440px] px-4 md:px-8 flex items-center gap-3 ${rowAlignClass}`}>
+    <header className="cf-bubble-g2-scope cf-tune-header pointer-events-none sticky top-0 z-30 bg-transparent shrink-0 pt-[max(env(safe-area-inset-top),0.875rem)] sm:pt-[max(env(safe-area-inset-top),1rem)] pb-3 sm:pb-4 transition-colors duration-150">
+      <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8">
+        <div className={`cf-dash-header-capsule pointer-events-auto flex items-center gap-3 ${rowAlignClass}`}>
         {tuner.headerShowLogo && (
           <div
             style={{
@@ -213,6 +214,7 @@ export default function GlobalHeader({
               <LogOut size={16} strokeWidth={1.6} />
             </button>
           )}
+        </div>
         </div>
       </div>
     </header>

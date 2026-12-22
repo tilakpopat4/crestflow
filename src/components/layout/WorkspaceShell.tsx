@@ -13,6 +13,7 @@ import { useViewportScale } from '../../lib/viewportScale';
 import { SubscriptionState } from '../../hooks/useSubscription';
 import { UserProfile } from '../../types';
 import type { Tab } from '../../App';
+import '../dashboard/dashboard-outer-bubble.css';
 
 const AnniversaryModal = lazyWithRetry(() => import('../AnniversaryModal'));
 

@@ -1,0 +1,43 @@
+/* Single floating G2 header capsule scoped to the main header only.
+ * Zero square outer box, zero shadows, and zero outer wrapper around the dashboard body.
+ */
+
+.cf-dash-header-capsule {
+  width: 100%;
+  padding: 10px 14px;
+  background-color: var(--c-surface);
+  border: 0;
+  border-radius: 9999px;
+  box-shadow: none;
+}
+
+@media (min-width: 640px) {
+  .cf-dash-header-capsule {
+    padding: 10px 16px;
+  }
+}
+
+.cf-dash-header-capsule .cf-top-logo-pill,
+.cf-dash-header-capsule .cf-top-bubble,
+.cf-dash-header-capsule .cf-top-issue-pill {
+  box-shadow: none !important;
+}
+
+.cf-dash-header-capsule .cf-top-logo-pill,
+.cf-dash-header-capsule .cf-top-bubble {
+  background-color: var(--c-bg);
+}
+
+/* Dark mode parity */
+:root[data-theme="dark"] .cf-dash-header-capsule,
+.dark .cf-dash-header-capsule {
+  background-color: #131318;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .cf-dash-header-capsule .cf-top-logo-pill,
+:root[data-theme="dark"] .cf-dash-header-capsule .cf-top-bubble,
+.dark .cf-dash-header-capsule .cf-top-logo-pill,
+.dark .cf-dash-header-capsule .cf-top-bubble {
+  background-color: #1b1b22;
+}
