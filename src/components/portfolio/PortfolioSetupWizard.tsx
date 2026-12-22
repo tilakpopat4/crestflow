@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
 import { User } from 'firebase/auth';
-import { ArrowLeft, ArrowRight, Check, Plus, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Sparkles } from 'lucide-react';
 import { SelectDropdown } from '../ui/SelectDropdown';
 import { WorkItem } from '../../types';
 import {
   PortfolioAvailability,
   PortfolioCtaLabel,
-  PortfolioServiceItem,
   PortfolioWorkItem,
   PublicPortfolioProfile,
 } from '../../types/portfolio';
-import { ALLOWED_CTA_LABELS, sanitizePlainText, validatePortfolioUsername } from '../../shared/portfolioValidation';
+import { ALLOWED_CTA_LABELS, validatePortfolioUsername } from '../../shared/portfolioValidation';
 import { PortfolioUsernameField } from './PortfolioUsernameField';
+import { PortfolioSkillPicker } from './PortfolioSkillPicker';
 import { PortfolioWorksManager } from './PortfolioWorksManager';
 
 interface PortfolioSetupWizardProps {
@@ -36,7 +36,7 @@ const TOTAL_STEPS = 4;
 const WIZARD_STEPS = [
   { id: 1, title: 'Basic Identity', subtitle: 'URL & headline' },
   { id: 2, title: 'Availability & Bio', subtitle: 'Status & story' },
-  { id: 3, title: 'Skills & Services', subtitle: 'Tools & rates' },
+  { id: 3, title: 'Skills & Quote', subtitle: 'Tools & highlights' },
   { id: 4, title: 'Sample Works', subtitle: 'Links & media' },
 ] as const;
 
@@ -48,21 +48,7 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
   works, workLogItems, onSaveWork, onDeleteWork, onReorderWorks, onFinish, saving, inputCls,
 }) => {
   const [step, setStep] = useState<number>(0);
-  const [svcName, setSvcName] = useState('');
-  const [svcRate, setSvcRate] = useState('');
   const [stepError, setStepError] = useState('');
-
-  const addService = () => {
-    if (!svcName.trim()) return;
-    const item: PortfolioServiceItem = {
-      id: crypto.randomUUID(),
-      name: sanitizePlainText(svcName, 60),
-      startingPriceInr: svcRate ? Number(svcRate) : undefined,
-    };
-    setForm({ ...form, services: [...form.services, item] });
-    setSvcName('');
-    setSvcRate('');
-  };
 
   const handleNext = () => {
     setStepError('');
@@ -147,10 +133,6 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
               <label className="block text-xs font-semibold text-text-secondary mb-1">Role / Job Title</label>
               <input type="text" placeholder="e.g. Video Editor" value={form.jobTitle} onChange={(e) => setForm({ ...form, jobTitle: e.target.value })} className={inputCls} />
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-text-secondary mb-1">Hero Headline (max 80 chars)</label>
-              <input type="text" maxLength={80} placeholder="e.g. Short-form &amp; brand video editor for creators" value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} className={inputCls} />
-            </div>
           </div>
         </div>
       )}
@@ -205,45 +187,21 @@ export const PortfolioSetupWizard: React.FC<PortfolioSetupWizardProps> = ({
       {step === 3 && (
         <div className="space-y-4">
           <div>
-            <h2 className="text-lg font-bold text-text-primary">3. Skills, Highlights &amp; Services</h2>
-            <p className="text-xs text-text-secondary mt-0.5">Add your tools, key wins, and starting rates (all optional).</p>
+            <h2 className="text-lg font-bold text-text-primary">3. Skills, Quote &amp; Highlights</h2>
+            <p className="text-xs text-text-secondary mt-0.5">Add your tools, fallback quote, and key wins (all optional).</p>
           </div>
+          <PortfolioSkillPicker
+            skillsText={skillsText}
+            setSkillsText={setSkillsText}
+            inputCls={inputCls}
+          />
           <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Tools &amp; Skills (comma-separated)</label>
-            <input type="text" placeholder="e.g. Premiere Pro, After Effects, DaVinci Resolve" value={skillsText} onChange={(e) => setSkillsText(e.target.value)} className={inputCls} />
+            <label className="block text-xs font-semibold text-text-secondary mb-1">Fallback Quote (shown when you have no clients yet)</label>
+            <input type="text" maxLength={240} placeholder="e.g. A camera is a camera, how you tell the story is the main thing." value={form.heroQuote || ''} onChange={(e) => setForm({ ...form, heroQuote: e.target.value })} className={inputCls} />
           </div>
           <div>
             <label className="block text-xs font-semibold text-text-secondary mb-1">Highlights (one per line)</label>
             <textarea rows={2} placeholder="e.g. 20+ campaigns delivered" value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} className={inputCls} />
-          </div>
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-text-secondary">Services (creates tabs for your sample works)</label>
-            <div className="flex flex-wrap gap-2">
-              <input
-                type="text"
-                placeholder="Service name (e.g. Reels Editing)"
-                value={svcName}
-                onChange={(e) => setSvcName(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addService(); } }}
-                className={`${inputCls} sm:w-52`}
-              />
-              <input type="number" placeholder="Starting ₹ (optional)" value={svcRate} onChange={(e) => setSvcRate(e.target.value)} className={`${inputCls} sm:w-44`} />
-              <button type="button" onClick={addService} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer">
-                <Plus size={13} /> Add service
-              </button>
-            </div>
-            {form.services.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {form.services.map((s) => (
-                  <span key={s.id} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface-raised text-xs text-text-primary">
-                    {s.name}{s.startingPriceInr ? ` (₹${s.startingPriceInr})` : ''}
-                    <button type="button" onClick={() => setForm({ ...form, services: form.services.filter((x) => x.id !== s.id) })} className="text-accent-critical bg-transparent border-0 cursor-pointer p-0" aria-label={`Remove ${s.name}`}>
-                      <X size={12} />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
         </div>
       )}

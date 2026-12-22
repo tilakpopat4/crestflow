@@ -3,6 +3,9 @@ import { useReducedMotion } from 'motion/react';
 import { PublicPortfolioResponse } from '../../types/portfolio';
 import { resolveAccessibleAccent, THEME_PRESET_TOKENS } from '../../shared/portfolioContrast';
 import { buildPortfolioServiceTabs, normalizeServiceKey } from '../../shared/portfolioServiceTabs';
+import { crestEngine } from '../../lib/crestEngine';
+import { VideoPortfolioLayout } from './variants/VideoPortfolioLayout';
+import type { VariantExtraData } from './variants/devPortfolioSamples';
 import { PortfolioHero } from './PortfolioHero';
 import { PortfolioWorksSection } from './PortfolioWorksSection';
 import { PortfolioWorkLightbox } from './PortfolioWorkLightbox';
@@ -14,7 +17,39 @@ interface PublicPortfolioPageProps {
   isPreview?: boolean;
 }
 
+const DEFAULT_VIDEO_EXTRA: VariantExtraData = {
+  heroKpis: [],
+  stackOrTools: ['Premiere Pro', 'After Effects', 'DaVinci Resolve'],
+  packages: [],
+  projectMeta: {},
+};
+
 export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, isPreview = false }) => {
+  const { profile } = data;
+  const resolvedLayout = useMemo(
+    () => crestEngine.resolveLayout(profile),
+    [profile.portfolioCategory, profile.jobTitle],
+  );
+
+  // Route video portfolios through the crestEngine-powered dark studio-grain VideoPortfolioLayout.
+  if (resolvedLayout === 'video') {
+    const extra: VariantExtraData = {
+      ...DEFAULT_VIDEO_EXTRA,
+      stackOrTools: profile.skills?.length ? profile.skills : DEFAULT_VIDEO_EXTRA.stackOrTools,
+    };
+    return (
+      <VideoPortfolioLayout
+        data={data}
+        extra={extra}
+        mockSubmit={isPreview}
+      />
+    );
+  }
+
+  return <LegacyEditorialPortfolioPage data={data} isPreview={isPreview} />;
+};
+
+const LegacyEditorialPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, isPreview = false }) => {
   const { profile, works, testimonials, acceptingRequests } = data;
   const reduced = useReducedMotion();
   const tokens = THEME_PRESET_TOKENS.editorial_light;

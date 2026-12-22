@@ -23,6 +23,15 @@ export interface PortfolioSocialLinks {
   website?: string;
 }
 
+export interface PortfolioClientEntry {
+  id: string;
+  name: string;
+  subtitle?: string;
+  workSummary?: string;
+}
+
+export type PortfolioCategorySlug = 'video' | 'design' | 'code' | 'studio' | 'unicorn';
+
 export interface PublicPortfolioProfile {
   userId: string;
   username: string;
@@ -30,11 +39,14 @@ export interface PublicPortfolioProfile {
   searchIndexable: boolean;
   themePreset: PortfolioThemePreset;
   accentColor: string;
+  portfolioCategory?: PortfolioCategorySlug;
   name: string;
   jobTitle: string;
   headline: string;
   bio: string;
   aboutText: string;
+  heroQuote?: string;
+  heroQuoteAuthor?: string;
   availability: PortfolioAvailability;
   responseTimeText: string;
   location?: string;
@@ -48,6 +60,8 @@ export interface PublicPortfolioProfile {
   services: PortfolioServiceItem[];
   skills: string[];
   highlights: string[];
+  hashtags?: string[];
+  featuredClients?: PortfolioClientEntry[];
   socialLinks: PortfolioSocialLinks;
   sectionOrder: Array<'works' | 'testimonials'>;
   showWorks: boolean;
@@ -78,6 +92,7 @@ export interface PortfolioWorkItem {
 export interface PortfolioTestimonial {
   id: string;
   clientName: string;
+  clientPhotoUrl?: string;
   projectName?: string;
   rating: number;
   feedbackText: string;

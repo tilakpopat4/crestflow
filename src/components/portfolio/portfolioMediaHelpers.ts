@@ -119,17 +119,20 @@ export function warmVideoProviderConnection(embedUrl?: string): void {
 }
 
 /**
- * Returns optimized [primary, fallback] thumbnail URLs for portfolio video cards.
- * Upgrades YouTube hqdefault -> maxresdefault (crisp 16:9, no black bars) with hqdefault fallback,
- * and trims Drive video card thumbnails from w800 to w640 for faster first paint.
+ * Returns optimized [primary, fallback] thumbnail URLs for portfolio cards.
+ * - Upgrades YouTube hqdefault -> maxresdefault (crisp 16:9, no black bars) with hqdefault fallback.
+ * - Upgrades Google Drive thumbnail redirects -> direct lh3.googleusercontent.com/d/{id} CDN
+ *   (no 302 redirect, Access-Control-Allow-Origin: *, sharper image) with original URL fallback.
  */
 export function resolveCardThumbnailCandidates(url: string, isVideo: boolean): [string, string] {
   if (!url) return ['', ''];
   if (isVideo && /^https:\/\/i\.ytimg\.com\/vi\/([^/]+)\/hqdefault\.jpg$/.test(url)) {
     return [url.replace('/hqdefault.jpg', '/maxresdefault.jpg'), url];
   }
-  if (isVideo && url.includes('drive.google.com/thumbnail') && url.includes('sz=w800')) {
-    return [url.replace('sz=w800', 'sz=w640'), url];
+  const driveThumbMatch = url.match(/drive\.google\.com\/thumbnail\?[^#]*\bid=([a-zA-Z0-9_-]{10,120})/);
+  if (driveThumbMatch?.[1]) {
+    const size = isVideo ? 'w1000' : 'w1400';
+    return [`https://lh3.googleusercontent.com/d/${driveThumbMatch[1]}=${size}`, url];
   }
   return [url, ''];
 }

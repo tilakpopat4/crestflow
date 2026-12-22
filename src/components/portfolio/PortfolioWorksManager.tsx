@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, Star, Trash2, CheckCircle2, FileDown, GripVertical } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, Plus, Star, Trash2, CheckCircle2, FileDown, GripVertical, Upload, Link2, Loader2, X } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { WorkItem } from '../../types';
 import { PortfolioMediaType, PortfolioServiceItem, PortfolioWorkItem } from '../../types/portfolio';
@@ -8,6 +8,7 @@ import { sanitizePlainText } from '../../shared/portfolioValidation';
 import { getAvailableServiceOptions, normalizeServiceKey } from '../../shared/portfolioServiceTabs';
 import { safeReadJson } from '../../lib/safeJson';
 import { fetchPortfolioApiWithAuth } from '../../lib/portfolioApi';
+import { processPortfolioImage } from '../../lib/imageUpload';
 import { SelectDropdown } from '../ui/SelectDropdown';
 import LinkPreviewCard from '../LinkPreviewCard';
 import { MediaKindOverride, probeDriveIsImage, resolveAutoPortrait, resolveWorkMediaChoice } from './portfolioMediaHelpers';
@@ -40,6 +41,11 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
   const [description, setDescription] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
   const [mediaKind, setMediaKind] = useState<MediaKindOverride>('auto');
+  const [uploadMode, setUploadMode] = useState<'link' | 'image_upload'>('link');
+  const [uploadedImageDataUrl, setUploadedImageDataUrl] = useState('');
+  const [uploadedIsPortrait, setUploadedIsPortrait] = useState(false);
+  const [processingImage, setProcessingImage] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [featured, setFeatured] = useState(false);
   const [permissionAck, setPermissionAck] = useState(false);
   const [fromWorkLog, setFromWorkLog] = useState(false);
@@ -67,7 +73,9 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
   const resetForm = () => {
     setEditingId(null); setTitle(''); setCategory(listedServiceOptions[0] || '');
     setYear(String(new Date().getFullYear())); setClientLabel(''); setDescription('');
-    setMediaUrl(''); setMediaKind('auto'); setFeatured(false); setPermissionAck(false);
+    setMediaUrl(''); setMediaKind('auto'); setUploadMode('link');
+    setUploadedImageDataUrl(''); setUploadedIsPortrait(false);
+    setFeatured(false); setPermissionAck(false);
     setFromWorkLog(false); setError('');
   };
 
@@ -76,8 +84,37 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
     const matchedListed = listedServiceOptions.find((opt) => normalizeServiceKey(opt) === normalizeServiceKey(item.category));
     setCategory(matchedListed || item.category); setYear(item.year);
     setClientLabel(item.clientLabel || ''); setDescription(item.description);
-    setMediaUrl(item.mediaUrl); setMediaKind(item.mediaType === 'image' ? 'image' : 'auto');
+    if (item.mediaType === 'image' && item.mediaUrl.startsWith('data:image/')) {
+      setUploadMode('image_upload');
+      setUploadedImageDataUrl(item.mediaUrl);
+      setUploadedIsPortrait(item.isPortrait);
+      setMediaUrl('');
+      setMediaKind('image');
+    } else {
+      setUploadMode('link');
+      setUploadedImageDataUrl('');
+      setMediaUrl(item.mediaUrl);
+      setMediaKind(item.mediaType === 'image' ? 'image' : 'auto');
+    }
     setFeatured(item.featured); setPermissionAck(true); setFromWorkLog(false); setError('');
+  };
+
+  const handleImageFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setProcessingImage(true);
+    setError('');
+    try {
+      const processed = await processPortfolioImage(file, 1280, 0.82);
+      setUploadedImageDataUrl(processed.dataUrl);
+      setUploadedIsPortrait(processed.isPortrait);
+      setMediaKind('image');
+    } catch (err: any) {
+      setError(err?.message || 'Could not process image file.');
+    } finally {
+      setProcessingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
   };
 
   const handlePreFillFromWorkLog = (w: WorkItem) => {
@@ -96,13 +133,52 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
       setError('Please confirm you have permission to publish this work.');
       return;
     }
+    if (featured && featuredCount >= 3) {
+      setError('You can feature at most 3 works.');
+      return;
+    }
+
+    // Direct Image Upload path (compressed WebP/JPEG data URL, preserves aspect ratio)
+    if (uploadMode === 'image_upload') {
+      if (!uploadedImageDataUrl) {
+        setError('Please upload an image file (PNG, JPG, or WEBP).');
+        return;
+      }
+      setSaving(true);
+      try {
+        const existing = editingId ? works.find((w) => w.id === editingId) : undefined;
+        const item: PortfolioWorkItem = {
+          id: existing?.id || crypto.randomUUID(),
+          userId: user.uid,
+          title: sanitizePlainText(title, 140),
+          category: sanitizePlainText(category, 60) || 'Photo',
+          year: sanitizePlainText(year, 10) || String(new Date().getFullYear()),
+          clientLabel: sanitizePlainText(clientLabel, 80),
+          description: sanitizePlainText(description, 240),
+          mediaType: 'image',
+          mediaUrl: uploadedImageDataUrl,
+          embedUrl: '',
+          thumbnailUrl: uploadedImageDataUrl,
+          isPortrait: uploadedIsPortrait,
+          featured,
+          status: 'published',
+          order: existing ? existing.order : works.length,
+          createdAt: existing?.createdAt || Date.now(),
+          updatedAt: Date.now(),
+        };
+        await onSaveWork(item);
+        resetForm();
+      } catch (err: any) {
+        setError(err?.message || 'Failed to save uploaded image.');
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
+
     const parsed = parsePortfolioMediaUrl(mediaUrl) || parsePortfolioLinkUrl(mediaUrl);
     if (!parsed) {
       setError('Enter a valid HTTPS website, document, YouTube, Vimeo, Google Drive, or image URL.');
-      return;
-    }
-    if (featured && featuredCount >= 3) {
-      setError('You can feature at most 3 works.');
       return;
     }
 
@@ -230,9 +306,89 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
         {listedServiceOptions.length === 0 && (
           <p className="text-xs text-text-secondary">Tip: Add your services to organize portfolio samples into separate tabs per service.</p>
         )}
-        <input type="url" required placeholder="Website, document, PDF, YouTube, Vimeo, Drive, or HTTPS image URL *" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className={inputCls} />
-        {mediaUrl.trim() && !parsePortfolioMediaUrl(mediaUrl) && parsePortfolioLinkUrl(mediaUrl) && (
-          <LinkPreviewCard url={mediaUrl} compact />
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => { setUploadMode('link'); setError(''); }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border-0 cursor-pointer transition-colors ${
+              uploadMode === 'link'
+                ? 'bg-pill-active-bg text-pill-active-fg'
+                : 'bg-bg-surface-raised text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            <Link2 size={13} /> Video / Drive / Link
+          </button>
+          <button
+            type="button"
+            onClick={() => { setUploadMode('image_upload'); setError(''); }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border-0 cursor-pointer transition-colors ${
+              uploadMode === 'image_upload'
+                ? 'bg-pill-active-bg text-pill-active-fg'
+                : 'bg-bg-surface-raised text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            <Upload size={13} /> Direct Image Upload
+          </button>
+          <span className="ml-auto text-[11px] font-medium text-text-secondary">
+            {uploadMode === 'image_upload' ? '→ Goes to Photos section' : '→ Goes to Videos section'}
+          </span>
+        </div>
+
+        {uploadMode === 'image_upload' ? (
+          <div className="space-y-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleImageFileSelect}
+              className="hidden"
+            />
+            {uploadedImageDataUrl ? (
+              <div className="relative inline-flex items-center gap-3 p-2.5 rounded-lg bg-bg-surface border border-border-default">
+                <img
+                  src={uploadedImageDataUrl}
+                  alt="Uploaded preview"
+                  className="h-20 w-auto max-w-[160px] rounded object-cover"
+                />
+                <div className="text-xs text-text-secondary space-y-1 pr-6">
+                  <p className="font-semibold text-text-primary">Image ready</p>
+                  <p>{uploadedIsPortrait ? 'Portrait orientation' : 'Landscape orientation'}</p>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="text-xs underline bg-transparent border-0 p-0 text-text-primary cursor-pointer"
+                  >
+                    Replace image
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Remove uploaded image"
+                  onClick={() => setUploadedImageDataUrl('')}
+                  className="absolute top-2 right-2 p-1 rounded bg-bg-surface-raised text-text-secondary hover:text-accent-critical border-0 cursor-pointer"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={processingImage}
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full py-6 px-4 rounded-lg border border-dashed border-border-default bg-bg-surface hover:bg-bg-surface-raised text-xs text-text-secondary hover:text-text-primary flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              >
+                {processingImage ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
+                <span>{processingImage ? 'Optimizing image...' : 'Click to upload PNG, JPG, or WEBP directly from device'}</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            <input type="url" required placeholder="Google Drive, YouTube, Vimeo, or HTTPS link *" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className={inputCls} />
+            {mediaUrl.trim() && !parsePortfolioMediaUrl(mediaUrl) && parsePortfolioLinkUrl(mediaUrl) && (
+              <LinkPreviewCard url={mediaUrl} compact />
+            )}
+          </>
         )}
         <input type="text" maxLength={240} placeholder="One-line description" value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls} />
 
@@ -272,7 +428,9 @@ export const PortfolioWorksManager: React.FC<PortfolioWorksManagerProps> = ({
                   <span className="text-sm font-medium text-text-primary truncate">{w.title}</span>
                   {w.featured && <Star size={12} className="text-[#F59E0B] fill-[#F59E0B] shrink-0" />}
                 </div>
-                <p className="text-xs text-text-secondary truncate">{w.category} • {w.mediaType}</p>
+                <p className="text-xs text-text-secondary truncate">
+                  {w.category} • {w.mediaType === 'image' ? 'Photos' : 'Videos'} ({w.mediaType})
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">

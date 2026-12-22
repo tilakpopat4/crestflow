@@ -120,7 +120,7 @@ service cloud.firestore {
     }
 
     function isValidPublicPortfolio(data) {
-      return data.keys().hasOnly(['userId', 'username', 'isPublished', 'searchIndexable', 'themePreset', 'accentColor', 'name', 'jobTitle', 'headline', 'bio', 'aboutText', 'availability', 'responseTimeText', 'location', 'freelanceStartDate', 'coverImageUrl', 'photoURL', 'ctaLabel', 'showContactButton', 'publicContactEmail', 'publicWhatsApp', 'services', 'skills', 'highlights', 'socialLinks', 'sectionOrder', 'showWorks', 'showTestimonials', 'updatedAt'])
+      return data.keys().hasOnly(['userId', 'username', 'isPublished', 'searchIndexable', 'themePreset', 'accentColor', 'name', 'jobTitle', 'headline', 'bio', 'aboutText', 'availability', 'responseTimeText', 'location', 'freelanceStartDate', 'coverImageUrl', 'photoURL', 'ctaLabel', 'showContactButton', 'publicContactEmail', 'publicWhatsApp', 'services', 'skills', 'highlights', 'socialLinks', 'sectionOrder', 'showWorks', 'showTestimonials', 'featuredClients', 'heroQuote', 'heroQuoteAuthor', 'hashtags', 'portfolioCategory', 'updatedAt'])
         && data.userId is string && data.userId == request.auth.uid && isValidPortfolioUsername(data.username)
         && data.isPublished is bool && data.searchIndexable is bool
         && data.themePreset in ['studio_dark', 'editorial_light', 'bold_color'] && data.accentColor is string && data.accentColor.matches('^#[0-9A-Fa-f]{6}$')
@@ -128,16 +128,21 @@ service cloud.firestore {
         && (!('bio' in data) || (data.bio is string && data.bio.size() <= 2000)) && (!('aboutText' in data) || (data.aboutText is string && data.aboutText.size() <= 5000))
         && (!('coverImageUrl' in data) || (data.coverImageUrl is string && (data.coverImageUrl == '' || (data.coverImageUrl.matches('^https://.*') && data.coverImageUrl.size() <= 1000))))
         && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 250000 && (data.photoURL == '' || data.photoURL.matches('^https://.*') || data.photoURL.matches('^data:image/.*'))))
-        && (!('services' in data) || (data.services is list && data.services.size() <= 12)) && (!('skills' in data) || (data.skills is list && data.skills.size() <= 20)) && (!('highlights' in data) || (data.highlights is list && data.highlights.size() <= 8));
+        && (!('services' in data) || (data.services is list && data.services.size() <= 12)) && (!('skills' in data) || (data.skills is list && data.skills.size() <= 20)) && (!('highlights' in data) || (data.highlights is list && data.highlights.size() <= 8))
+        && (!('featuredClients' in data) || (data.featuredClients is list && data.featuredClients.size() <= 12))
+        && (!('heroQuote' in data) || (data.heroQuote is string && data.heroQuote.size() <= 240))
+        && (!('heroQuoteAuthor' in data) || (data.heroQuoteAuthor is string && data.heroQuoteAuthor.size() <= 80))
+        && (!('hashtags' in data) || (data.hashtags is list && data.hashtags.size() <= 10))
+        && (!('portfolioCategory' in data) || data.portfolioCategory in ['', 'video', 'design', 'code', 'studio', 'unicorn']);
     }
 
     function isValidPortfolioWork(data) {
       return data.keys().hasOnly(['id', 'userId', 'title', 'category', 'year', 'clientLabel', 'description', 'mediaType', 'mediaUrl', 'embedUrl', 'thumbnailUrl', 'isPortrait', 'featured', 'status', 'order', 'createdAt', 'updatedAt'])
         && data.userId is string && data.userId == request.auth.uid && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
         && data.description is string && data.description.size() <= 240 && data.mediaType in ['youtube', 'vimeo', 'drive', 'image', 'link']
-        && data.mediaUrl is string && data.mediaUrl.matches('^https://.*') && data.mediaUrl.size() <= 1000
+        && data.mediaUrl is string && ((data.mediaUrl.matches('^https://.*') && data.mediaUrl.size() <= 1000) || (data.mediaType == 'image' && data.mediaUrl.matches('^data:image/(webp|jpeg|png);base64,.*') && data.mediaUrl.size() <= 250000))
         && data.embedUrl is string && (data.embedUrl == '' || (data.embedUrl.matches('^https://.*') && data.embedUrl.size() <= 1000))
-        && data.thumbnailUrl is string && (data.thumbnailUrl == '' || (data.thumbnailUrl.matches('^https://.*') && data.thumbnailUrl.size() <= 1000))
+        && data.thumbnailUrl is string && (data.thumbnailUrl == '' || (data.thumbnailUrl.matches('^https://.*') && data.thumbnailUrl.size() <= 1000) || (data.mediaType == 'image' && data.thumbnailUrl.matches('^data:image/(webp|jpeg|png);base64,.*') && data.thumbnailUrl.size() <= 250000))
         && data.status in ['draft', 'published'] && data.featured is bool;
     }
 

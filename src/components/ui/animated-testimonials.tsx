@@ -1,0 +1,239 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { cn } from '@/lib/utils';
+
+export interface AnimatedTestimonialItem {
+  quote: string;
+  name: string;
+  designation: string;
+  src?: string;
+}
+
+export interface AnimatedTestimonialsProps {
+  testimonials: AnimatedTestimonialItem[];
+  autoplay?: boolean;
+  dark?: boolean;
+  className?: string;
+}
+
+const CARD_ANGLES = [-7, 5, -4, 7, -5] as const;
+
+function getFirstCharacter(name: string): string {
+  return name.trim().charAt(0).toUpperCase() || '?';
+}
+
+/**
+ * Clean, borderless AnimatedTestimonials deck (no divider line, arrows, or counter).
+ * - Displays reviewer photo when provided, or the single first character of their name.
+ * - Click/tap anywhere on the card (or swipe left/right on phones) to cycle reviews.
+ * - Hovering gently cycles through reviews when multiple exist.
+ */
+export const AnimatedTestimonials: React.FC<AnimatedTestimonialsProps> = ({
+  testimonials,
+  autoplay = false,
+  dark = false,
+  className,
+}) => {
+  const reduced = useReducedMotion();
+  const [active, setActive] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [failedSrcs, setFailedSrcs] = useState<Record<string, boolean>>({});
+
+  const count = testimonials.length;
+  const safeActive = count > 0 ? active % count : 0;
+
+  const handleNext = useCallback(() => {
+    if (count <= 1) return;
+    setActive((prev) => (prev + 1) % count);
+  }, [count]);
+
+  const handlePrev = useCallback(() => {
+    if (count <= 1) return;
+    setActive((prev) => (prev - 1 + count) % count);
+  }, [count]);
+
+  // Cycle continuously while hovered (or when autoplay is explicitly enabled).
+  useEffect(() => {
+    if (count <= 1 || reduced) return;
+    if (!isHovered && !autoplay) return;
+    const delay = isHovered ? 2400 : 5000;
+    const interval = window.setInterval(handleNext, delay);
+    return () => window.clearInterval(interval);
+  }, [autoplay, isHovered, count, reduced, handleNext]);
+
+  const current = testimonials[safeActive];
+  const ink = dark ? '#F7F7F8' : '#111111';
+  const muted = dark ? '#A1A1AA' : '#52525B';
+  const subtle = '#71717A';
+  const fallbackBg = dark ? '#1B1B22' : '#E4E4E7';
+
+  if (count === 0 || !current) {
+    return (
+      <div
+        className={cn(
+          'cf-vid-inner-bubble flex h-full min-h-[112px] sm:min-h-[240px] items-center justify-center p-5 sm:p-6',
+          className,
+        )}
+        style={{ fontFamily: '"Allo", "Inter", system-ui, sans-serif' }}
+      >
+        <p className="text-xs font-medium" style={{ color: subtle }}>
+          No client reviews yet.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      role={count > 1 ? 'button' : undefined}
+      tabIndex={count > 1 ? 0 : undefined}
+      aria-label={count > 1 ? 'Client review. Click or press Enter for next review.' : 'Client review'}
+      onClick={count > 1 ? handleNext : undefined}
+      onKeyDown={
+        count > 1
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                handleNext();
+              } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                handlePrev();
+              }
+            }
+          : undefined
+      }
+      onMouseEnter={() => {
+        if (count > 1) setIsHovered(true);
+      }}
+      onMouseLeave={() => setIsHovered(false)}
+      className={cn(
+        'cf-vid-inner-bubble flex h-full flex-col justify-center overflow-hidden p-5 sm:p-6 touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7F7F8]',
+        count > 1 && 'cursor-pointer',
+        className,
+      )}
+      style={{ fontFamily: '"Allo", "Inter", system-ui, sans-serif' }}
+    >
+      {/* Side-by-side compact layout on phones & desktop */}
+      <div className="grid grid-cols-[100px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[152px_minmax(0,1fr)] sm:gap-6">
+        {/* Stacked portrait card deck (supports swipe left/right when count > 1) */}
+        <motion.div
+          className="relative h-[126px] w-[100px] shrink-0 sm:h-[204px] sm:w-[152px] touch-pan-y select-none"
+          drag={count > 1 ? 'x' : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.22}
+          onDragEnd={(_e, info) => {
+            if (count <= 1) return;
+            if (info.offset.x < -36 || info.velocity.x < -300) handleNext();
+            else if (info.offset.x > 36 || info.velocity.x > 300) handlePrev();
+          }}
+        >
+          <AnimatePresence initial={false}>
+            {testimonials.map((item, index) => {
+              const isActive = index === safeActive;
+              const angle = CARD_ANGLES[index % CARD_ANGLES.length];
+              const hasValidPhoto = Boolean(item.src) && !failedSrcs[item.src!];
+
+              return (
+                <motion.div
+                  key={`${item.name}-${index}`}
+                  initial={
+                    reduced
+                      ? { opacity: 0 }
+                      : { opacity: 0, scale: 0.92, rotate: angle }
+                  }
+                  animate={{
+                    opacity: isActive ? 1 : 0.65,
+                    scale: isActive ? 1 : 0.93,
+                    rotate: isActive ? 0 : angle,
+                    zIndex: isActive ? count + 2 : count - index,
+                    y: !reduced && isActive ? [0, -14, 0] : 0,
+                  }}
+                  exit={
+                    reduced
+                      ? { opacity: 0 }
+                      : { opacity: 0, scale: 0.92, rotate: angle }
+                  }
+                  transition={
+                    reduced
+                      ? { duration: 0.12 }
+                      : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+                  }
+                  className="absolute inset-0 origin-bottom overflow-hidden rounded-[18px] sm:rounded-[22px] will-change-transform"
+                  style={{
+                    backgroundColor: fallbackBg,
+                    boxShadow: dark
+                      ? '0 10px 26px rgba(0,0,0,0.42)'
+                      : '0 10px 24px rgba(17,17,17,0.12)',
+                  }}
+                >
+                  {hasValidPhoto ? (
+                    <img
+                      src={item.src}
+                      alt={item.name}
+                      draggable={false}
+                      loading="eager"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      onError={() => {
+                        if (!item.src) return;
+                        setFailedSrcs((prev) => ({ ...prev, [item.src!]: true }));
+                      }}
+                      className="h-full w-full select-none object-cover object-center"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-full w-full items-center justify-center text-4xl sm:text-6xl font-bold leading-none tracking-[-0.04em] select-none"
+                      style={{ color: ink }}
+                      aria-hidden="true"
+                    >
+                      {getFirstCharacter(item.name)}
+                    </div>
+                  )}
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </motion.div>
+
+        {/* Name, designation, and interruptible composite-only quote reveal */}
+        <div className="flex min-w-0 flex-col justify-center gap-2 sm:gap-3 py-0.5 sm:py-1">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div
+              key={`${current.name}-${safeActive}`}
+              initial={reduced ? { opacity: 0 } : { y: 6, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={reduced ? { opacity: 0 } : { y: -6, opacity: 0 }}
+              transition={
+                reduced
+                  ? { duration: 0.1 }
+                  : { duration: 0.18, ease: [0.23, 1, 0.32, 1] }
+              }
+              className="space-y-2 sm:space-y-3"
+            >
+              <div>
+                <h3
+                  className="text-base sm:text-[19px] font-bold leading-tight tracking-[-0.02em] truncate"
+                  style={{ color: ink }}
+                >
+                  {current.name}
+                </h3>
+                <p className="mt-0.5 text-xs truncate" style={{ color: subtle }}>
+                  {current.designation}
+                </p>
+              </div>
+
+              <p
+                className="text-[13.5px] sm:text-[14px] leading-relaxed"
+                style={{ color: muted }}
+              >
+                {current.quote}
+              </p>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AnimatedTestimonials;

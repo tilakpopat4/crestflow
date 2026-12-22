@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
+import { Plus, Users, X } from 'lucide-react';
+import { Client } from '../../types';
 import {
   PortfolioAvailability,
+  PortfolioCategorySlug,
+  PortfolioClientEntry,
   PortfolioCtaLabel,
-  PortfolioServiceItem,
   PublicPortfolioProfile,
 } from '../../types/portfolio';
 import { ALLOWED_CTA_LABELS, sanitizePlainText } from '../../shared/portfolioValidation';
+import { crestEngine } from '../../lib/crestEngine';
 import { PortfolioUsernameField } from './PortfolioUsernameField';
+import { PortfolioSkillPicker } from './PortfolioSkillPicker';
 import { SelectDropdown } from '../ui/SelectDropdown';
 
 interface PortfolioIdentityFormProps {
@@ -17,6 +22,9 @@ interface PortfolioIdentityFormProps {
   setSkillsText: (v: string) => void;
   highlightsText: string;
   setHighlightsText: (v: string) => void;
+  hashtagsText: string;
+  setHashtagsText: (v: string) => void;
+  boardClients?: Client[];
   defaultContactEmail: string;
   inputCls: string;
 }
@@ -29,14 +37,46 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
   setSkillsText,
   highlightsText,
   setHighlightsText,
-  defaultContactEmail,
+  hashtagsText,
+  setHashtagsText,
+  boardClients = [],
+  defaultContactEmail: _defaultContactEmail,
   inputCls,
 }) => {
-  const [svcName, setSvcName] = useState('');
-  const [svcRate, setSvcRate] = useState('');
+  const [clientName, setClientName] = useState('');
+  const [clientSubtitle, setClientSubtitle] = useState('');
+  const [clientWork, setClientWork] = useState('');
+
+  const featuredClients = form.featuredClients || [];
+
+  const addClientEntry = () => {
+    const cleanName = sanitizePlainText(clientName, 80);
+    if (!cleanName) return;
+    const entry: PortfolioClientEntry = {
+      id: crypto.randomUUID(),
+      name: cleanName,
+      subtitle: sanitizePlainText(clientSubtitle, 60) || undefined,
+      workSummary: sanitizePlainText(clientWork, 120) || undefined,
+    };
+    setForm({ ...form, featuredClients: [...featuredClients, entry].slice(0, 12) });
+    setClientName('');
+    setClientSubtitle('');
+    setClientWork('');
+  };
+
+  const importBoardClients = () => {
+    const mapped = crestEngine.mapBoardClients(boardClients);
+    if (mapped.length === 0) return;
+    const existingKeys = new Set(featuredClients.map((c) => c.name.toLowerCase()));
+    const merged = [
+      ...featuredClients,
+      ...mapped.filter((c) => !existingKeys.has(c.name.toLowerCase())),
+    ].slice(0, 12);
+    setForm({ ...form, featuredClients: merged });
+  };
 
   return (
-    <div className="p-5 rounded-xl bg-bg-surface border border-border-default space-y-4">
+    <div className="p-5 rounded-xl bg-bg-surface border border-border-default space-y-5">
       <h2 className="text-base font-semibold">Portfolio Details</h2>
       <PortfolioUsernameField
         value={form.username}
@@ -45,8 +85,26 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input type="text" placeholder="Display name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
-        <input type="text" placeholder="Job title" value={form.jobTitle} onChange={(e) => setForm({ ...form, jobTitle: e.target.value })} className={inputCls} />
-        <input type="text" maxLength={80} placeholder="Hero headline (max 80 chars)" value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} className={`${inputCls} sm:col-span-2`} />
+        <input type="text" placeholder="Job title (e.g. Video Editor)" value={form.jobTitle} onChange={(e) => setForm({ ...form, jobTitle: e.target.value })} className={inputCls} />
+        <SelectDropdown
+          value={form.portfolioCategory || 'auto'}
+          showPlaceholderOption={false}
+          ariaLabel="Portfolio layout"
+          onChange={(val) =>
+            setForm({
+              ...form,
+              portfolioCategory: val === 'auto' ? undefined : (val as PortfolioCategorySlug),
+            })
+          }
+          options={[
+            { value: 'auto', label: 'Auto layout (from job title)' },
+            { value: 'video', label: 'Video & Motion (Studio Dark)' },
+            { value: 'design', label: 'Design & Visuals' },
+            { value: 'code', label: 'Code & Digital' },
+            { value: 'studio', label: 'Strategy & Studio' },
+            { value: 'unicorn', label: 'Other / Multi-Craft' },
+          ]}
+        />
         <input type="text" placeholder="Location (city, optional)" value={form.location || ''} onChange={(e) => setForm({ ...form, location: e.target.value })} className={inputCls} />
         <input type="text" placeholder="Reply time (e.g. within 24 hours)" value={form.responseTimeText} onChange={(e) => setForm({ ...form, responseTimeText: e.target.value })} className={inputCls} />
         <SelectDropdown
@@ -68,56 +126,143 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
           options={ALLOWED_CTA_LABELS.map((l) => ({ value: l, label: l }))}
         />
       </div>
-      <textarea rows={3} placeholder="Short bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} className={inputCls} />
-      <input type="text" placeholder="Tools &amp; skills (comma-separated)" value={skillsText} onChange={(e) => setSkillsText(e.target.value)} className={inputCls} />
-      <textarea rows={2} placeholder="Highlights (one per line, e.g. 20+ campaigns delivered)" value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} className={inputCls} />
+      <div className="space-y-1">
+        <label className="block text-xs font-semibold text-text-secondary">
+          Bio (shown directly below your name &amp; above your skills)
+        </label>
+        <textarea rows={3} placeholder="Tell clients who you are, what you do, and your experience..." value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} className={inputCls} />
+      </div>
 
-      <div className="space-y-2">
-        <label className="block text-xs font-semibold text-text-secondary">Services (creates tabs for your sample works)</label>
-        <div className="flex flex-wrap gap-2">
+      <PortfolioSkillPicker
+        skillsText={skillsText}
+        setSkillsText={setSkillsText}
+        inputCls={inputCls}
+      />
+
+      {/* Recent / Previous Clients (auto-falls back to work labels, board clients, or hero quote) */}
+      <div className="p-4 rounded-xl bg-bg-app border border-border-default space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <label className="block text-xs font-semibold text-text-primary">
+              Recent / Previous Clients
+            </label>
+            <p className="text-[11px] text-text-secondary">
+              Optional. Leave empty to auto-pull from your sample works or board clients. If you have none yet, your fallback quote appears instead.
+            </p>
+          </div>
+          {boardClients.length > 0 && (
+            <button
+              type="button"
+              onClick={importBoardClients}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 text-text-primary cursor-pointer shrink-0"
+            >
+              <Users size={13} />
+              Import from Board ({boardClients.length})
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input
             type="text"
-            placeholder="Service name (e.g. Reels Editing)"
-            value={svcName}
-            onChange={(e) => setSvcName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key !== 'Enter') return;
-              e.preventDefault();
-              if (!svcName.trim()) return;
-              const item: PortfolioServiceItem = { id: crypto.randomUUID(), name: sanitizePlainText(svcName, 60), startingPriceInr: svcRate ? Number(svcRate) : undefined };
-              setForm({ ...form, services: [...form.services, item] });
-              setSvcName(''); setSvcRate('');
-            }}
-            className={`${inputCls} sm:w-48`}
+            placeholder="Client / brand name"
+            value={clientName}
+            onChange={(e) => setClientName(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addClientEntry(); } }}
+            className={inputCls}
           />
-          <input type="number" placeholder="Starting ₹ (optional)" value={svcRate} onChange={(e) => setSvcRate(e.target.value)} className={`${inputCls} sm:w-40`} />
-          <button type="button" onClick={() => {
-            if (!svcName.trim()) return;
-            const item: PortfolioServiceItem = { id: crypto.randomUUID(), name: sanitizePlainText(svcName, 60), startingPriceInr: svcRate ? Number(svcRate) : undefined };
-            setForm({ ...form, services: [...form.services, item] });
-            setSvcName(''); setSvcRate('');
-          }} className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer">Add service</button>
+          <input
+            type="text"
+            placeholder="City or count (e.g. Ahmedabad)"
+            value={clientSubtitle}
+            onChange={(e) => setClientSubtitle(e.target.value)}
+            className={inputCls}
+          />
+          <div className="flex gap-2">
+            <input
+              type="text"
+              placeholder="Project summary"
+              value={clientWork}
+              onChange={(e) => setClientWork(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addClientEntry(); } }}
+              className={inputCls}
+            />
+            <button
+              type="button"
+              onClick={addClientEntry}
+              disabled={!clientName.trim()}
+              className="inline-flex items-center justify-center px-3 py-2 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 cursor-pointer disabled:opacity-50 shrink-0"
+              aria-label="Add client"
+            >
+              <Plus size={14} />
+            </button>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {form.services.map((s) => (
-            <span key={s.id} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface-raised text-xs">
-              {s.name}{s.startingPriceInr ? ` (₹${s.startingPriceInr})` : ''}
-              <button type="button" onClick={() => setForm({ ...form, services: form.services.filter((x) => x.id !== s.id) })} className="text-accent-critical bg-transparent border-0 cursor-pointer">×</button>
-            </span>
-          ))}
+        {featuredClients.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {featuredClients.map((c) => (
+              <span key={c.id} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface-raised text-xs text-text-primary">
+                <span className="font-semibold">{c.name}</span>
+                {c.subtitle ? <span className="text-text-secondary">· {c.subtitle}</span> : null}
+                <button
+                  type="button"
+                  aria-label={`Remove ${c.name}`}
+                  onClick={() => setForm({ ...form, featuredClients: featuredClients.filter((x) => x.id !== c.id) })}
+                  className="text-accent-critical bg-transparent border-0 cursor-pointer p-0"
+                >
+                  <X size={12} />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Hero Hashtags & Quote Fallback */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="sm:col-span-2 space-y-1">
+          <label className="block text-xs font-semibold text-text-secondary">
+            Hero Hashtags (comma-separated, optional)
+          </label>
+          <input
+            type="text"
+            placeholder="Innovator, Storyteller, Filmmaker, VisualCraft, Editor"
+            value={hashtagsText}
+            onChange={(e) => setHashtagsText(e.target.value)}
+            className={inputCls}
+          />
+          <p className="text-[11px] text-text-secondary">
+            #PreviousWork and #YouAreNext are added automatically to the first and final cards.
+          </p>
+        </div>
+        <div className="space-y-1">
+          <label className="block text-xs font-semibold text-text-secondary">
+            Hero Quote (shown when you have no clients yet)
+          </label>
+          <input
+            type="text"
+            maxLength={240}
+            placeholder="e.g. A camera is a camera, how you tell the story is the main thing."
+            value={form.heroQuote || ''}
+            onChange={(e) => setForm({ ...form, heroQuote: e.target.value })}
+            className={inputCls}
+          />
+        </div>
+        <div className="space-y-1">
+          <label className="block text-xs font-semibold text-text-secondary">
+            Quote Author (optional)
+          </label>
+          <input
+            type="text"
+            maxLength={80}
+            placeholder="e.g. Christopher Nolan"
+            value={form.heroQuoteAuthor || ''}
+            onChange={(e) => setForm({ ...form, heroQuoteAuthor: e.target.value })}
+            className={inputCls}
+          />
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-4 text-xs text-text-secondary">
-        <label className="inline-flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" checked={form.searchIndexable} onChange={(e) => setForm({ ...form, searchIndexable: e.target.checked })} />
-          Allow search engines to index (noindex when off)
-        </label>
-        <label className="inline-flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" checked={form.showContactButton} onChange={(e) => setForm({ ...form, showContactButton: e.target.checked, publicContactEmail: e.target.checked ? defaultContactEmail : '' })} />
-          Show direct contact button
-        </label>
-      </div>
+      <textarea rows={2} placeholder="Highlights (one per line, e.g. 20+ campaigns delivered)" value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} className={inputCls} />
     </div>
   );
 };

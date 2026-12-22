@@ -34,11 +34,21 @@ function projectWhitelistedProfile(raw: Record<string, any>, handle: string): Pu
     searchIndexable: raw.searchIndexable === true,
     themePreset: 'studio_dark',
     accentColor: resolvePortfolioAccentColor(raw.accentColor),
+    portfolioCategory:
+      raw.portfolioCategory === 'video' ||
+      raw.portfolioCategory === 'design' ||
+      raw.portfolioCategory === 'code' ||
+      raw.portfolioCategory === 'studio' ||
+      raw.portfolioCategory === 'unicorn'
+        ? raw.portfolioCategory
+        : undefined,
     name: String(raw.name || 'Freelancer'),
     jobTitle: String(raw.jobTitle || ''),
     headline: String(raw.headline || ''),
     bio: String(raw.bio || ''),
     aboutText: String(raw.aboutText || ''),
+    heroQuote: typeof raw.heroQuote === 'string' ? raw.heroQuote : '',
+    heroQuoteAuthor: typeof raw.heroQuoteAuthor === 'string' ? raw.heroQuoteAuthor : '',
     availability: raw.availability === 'limited' || raw.availability === 'closed' ? raw.availability : 'open',
     responseTimeText: String(raw.responseTimeText || 'within 24 hours'),
     location: typeof raw.location === 'string' ? raw.location : '',
@@ -52,6 +62,8 @@ function projectWhitelistedProfile(raw: Record<string, any>, handle: string): Pu
     services: Array.isArray(raw.services) ? raw.services.slice(0, 12) : [],
     skills: Array.isArray(raw.skills) ? raw.skills.slice(0, 20) : [],
     highlights: Array.isArray(raw.highlights) ? raw.highlights.slice(0, 8) : [],
+    hashtags: Array.isArray(raw.hashtags) ? raw.hashtags.slice(0, 10) : [],
+    featuredClients: Array.isArray(raw.featuredClients) ? raw.featuredClients.slice(0, 12) : [],
     socialLinks: raw.socialLinks && typeof raw.socialLinks === 'object' ? raw.socialLinks : {},
     sectionOrder: Array.isArray(raw.sectionOrder) ? raw.sectionOrder : ['works', 'testimonials'],
     showWorks: raw.showWorks !== false,

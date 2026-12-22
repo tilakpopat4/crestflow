@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { User } from 'firebase/auth';
 import { AlertTriangle, Globe, Lock, Save, X } from 'lucide-react';
-import { UserProfile, WorkItem } from '../../types';
+import { Client, UserProfile, WorkItem } from '../../types';
 import { PortfolioWorkItem, PublicPortfolioProfile } from '../../types/portfolio';
 import { resolveAccessibleAccent } from '../../shared/portfolioContrast';
 import {
@@ -56,7 +56,9 @@ export default function PortfolioEditorPage({
     [profile?.username, profile?.email, profile?.name, user.email, user.displayName, user.uid],
   );
   const { data: fsWorkLogItems } = useFirestore<WorkItem>('workItems', isPaidSubscriber ? user.uid : undefined);
+  const { data: fsClients } = useFirestore<Client>('clients', isPaidSubscriber ? user.uid : undefined);
   const workLogItems = isExploring ? SAMPLE_WORK_ITEMS : fsWorkLogItems;
+  const boardClients = isExploring ? [] : fsClients;
   const requests = usePortfolioRequests({ userId: user.uid, enabled: isPaidSubscriber, onNavigateToClients });
 
   useEffect(() => { setActiveSubTab(initialSubTab); }, [initialSubTab]);
@@ -80,6 +82,7 @@ export default function PortfolioEditorPage({
   const [works, setWorks] = useState<PortfolioWorkItem[]>([]);
   const [skillsText, setSkillsText] = useState('');
   const [highlightsText, setHighlightsText] = useState('');
+  const [hashtagsText, setHashtagsText] = useState('');
   const [viewMode, setViewMode] = useState<PortfolioViewMode>('wizard');
   const [loadingProfile, setLoadingProfile] = useState(!isExploring);
   const [saving, setSaving] = useState(false);
@@ -109,6 +112,7 @@ export default function PortfolioEditorPage({
           setForm(merged);
           setSkillsText((res.profile.skills || []).join(', '));
           setHighlightsText((res.profile.highlights || []).join('\n'));
+          setHashtagsText((res.profile.hashtags || []).map((h) => h.replace(/^#/, '')).join(', '));
           if (handleCheck.valid) {
             setViewMode('summary');
           } else {
@@ -172,6 +176,12 @@ export default function PortfolioEditorPage({
         responseTimeText: sanitizePlainText(form.responseTimeText, 80) || 'within 24 hours',
         skills: skillsText.split(',').map((s) => sanitizePlainText(s, 40)).filter(Boolean).slice(0, 20),
         highlights: highlightsText.split('\n').map((s) => sanitizePlainText(s, 100)).filter(Boolean).slice(0, 8),
+        hashtags: hashtagsText
+          .split(',')
+          .map((s) => sanitizePlainText(s, 36).replace(/^#*/, ''))
+          .filter(Boolean)
+          .map((s) => `#${s}`)
+          .slice(0, 10),
         socialLinks: {
           instagram: sanitizeExternalHttpsUrl(form.socialLinks.instagram || '') || '',
           youtube: sanitizeExternalHttpsUrl(form.socialLinks.youtube || '') || '',
@@ -284,7 +294,7 @@ export default function PortfolioEditorPage({
             <PortfolioDetailsSummary user={user} form={form} works={works} portfolioUrl={portfolioUrl} previewUrl={previewUrl} completenessScore={completeness.score} onEdit={() => setViewMode('edit')} />
           ) : (
             <div className="space-y-5">
-              <PortfolioIdentityForm form={form} setForm={setForm} savedHandle={validSavedHandle} skillsText={skillsText} setSkillsText={setSkillsText} highlightsText={highlightsText} setHighlightsText={setHighlightsText} defaultContactEmail={profile?.email || user.email || ''} inputCls={inputCls} />
+              <PortfolioIdentityForm form={form} setForm={setForm} savedHandle={validSavedHandle} skillsText={skillsText} setSkillsText={setSkillsText} highlightsText={highlightsText} setHighlightsText={setHighlightsText} hashtagsText={hashtagsText} setHashtagsText={setHashtagsText} boardClients={boardClients} defaultContactEmail={profile?.email || user.email || ''} inputCls={inputCls} />
               <div className="p-5 rounded-xl bg-bg-surface border border-border-default">
                 <PortfolioWorksManager user={user} services={form.services} works={works} workLogItems={workLogItems} onSaveWork={handleSaveWork} onDeleteWork={handleDeleteWork} onReorderWorks={handleReorderWorks} />
               </div>
