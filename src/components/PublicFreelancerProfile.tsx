@@ -3,7 +3,8 @@ import { PublicPortfolioResponse } from '../types/portfolio';
 import { loadPublicPortfolio } from '../lib/portfolioApi';
 import { PublicPortfolioPage } from './portfolio/PublicPortfolioPage';
 import PublicProfileNotFound from './onboarding/PublicProfileNotFound';
-import { PublicProfileSkeleton } from './skeletons';
+import { IntroLoader } from '../test-landing/IntroLoader';
+import '../test-landing/intro-loader.css';
 
 interface PublicFreelancerProfileProps {
   freelancerId: string;
@@ -12,6 +13,7 @@ interface PublicFreelancerProfileProps {
 /**
  * Canonical public /:username/onboarding and /portfolio/:portfolioId entry point.
  * Loads portfolio data from /api/public/portfolio/:id with Firestore fallback in preview.
+ * Uses the MP4 IntroLoader directly instead of a skeleton screen.
  */
 export default function PublicFreelancerProfile({ freelancerId }: PublicFreelancerProfileProps) {
   const [data, setData] = useState<PublicPortfolioResponse | null>(null);
@@ -45,7 +47,16 @@ export default function PublicFreelancerProfile({ freelancerId }: PublicFreelanc
     };
   }, [freelancerId]);
 
-  if (loading) return <PublicProfileSkeleton />;
+  if (loading) {
+    return (
+      <div className="fixed inset-0 bg-[#FFFFFF]">
+        <IntroLoader
+          cacheKey="cf-vid-portfolio-intro-v1"
+          backdropColor="#FFFFFF"
+        />
+      </div>
+    );
+  }
   if (error || !data) return <PublicProfileNotFound error={error} />;
   return <PublicPortfolioPage data={data} />;
 }

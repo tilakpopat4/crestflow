@@ -12,6 +12,7 @@ import { ALLOWED_CTA_LABELS, sanitizePlainText } from '../../shared/portfolioVal
 import { crestEngine } from '../../lib/crestEngine';
 import { PortfolioUsernameField } from './PortfolioUsernameField';
 import { PortfolioSkillPicker } from './PortfolioSkillPicker';
+import { PortfolioHeroPhotoEditor } from './PortfolioHeroPhotoEditor';
 import { SelectDropdown } from '../ui/SelectDropdown';
 
 interface PortfolioIdentityFormProps {
@@ -82,6 +83,10 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
         value={form.username}
         savedHandle={savedHandle}
         onChange={(nextUsername) => setForm({ ...form, username: nextUsername })}
+      />
+      <PortfolioHeroPhotoEditor
+        currentPhotoUrl={form.photoURL}
+        onApplyPhoto={(dataUrl) => setForm((prev) => ({ ...prev, photoURL: dataUrl }))}
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input type="text" placeholder="Display name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />

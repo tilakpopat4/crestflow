@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Camera, Loader2, Trash2 } from 'lucide-react';
-import { processProfileImage } from '../../lib/imageUpload';
+import { processPortfolioImage } from '../../lib/imageUpload';
 
 interface ProfileAvatarUploaderProps {
   currentPhotoUrl?: string | null;
@@ -38,7 +38,7 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
     setUploadError(null);
 
     try {
-      const result = await processProfileImage(file, 320, 1.0);
+      const result = await processPortfolioImage(file, 1024, 0.88);
       await onPhotoUploaded(result.dataUrl);
     } catch (err: any) {
       setUploadError(err.message || 'Failed to process image');

@@ -295,7 +295,11 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
     document.getElementById('video-hire')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
   };
 
-  const profileImage = profile.photoURL || STOCK_PROFILE_IMAGE;
+  const rawProfileImage = profile.photoURL || STOCK_PROFILE_IMAGE;
+  // Upgrade low-resolution Google profile URLs (e.g. =s96-c, =s320-c) to crisp Retina =s1200-c.
+  const profileImage = /googleusercontent\.com/.test(rawProfileImage)
+    ? rawProfileImage.replace(/=s\d+(-c)?$/, '=s1200-c')
+    : rawProfileImage;
 
   return (
     <div
@@ -338,7 +342,7 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
                 image={profileImage}
                 dark={isDark}
                 photoOnly
-                enableCrop
+                enableCrop={false}
                 className="h-[268px] sm:h-[360px] lg:h-full lg:min-h-[372px]"
               />
             </motion.div>
