@@ -78,12 +78,11 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactPhone, setContactPhone] = useState('');
-  const [serviceType, setServiceType] = useState(services[0]?.name || 'Reels & Shorts');
+  const [serviceType] = useState(services[0]?.name || 'Reels & Shorts');
   const [budgetRange, setBudgetRange] = useState('');
   const [timeline, setTimeline] = useState('');
   const [projectDetails, setProjectDetails] = useState('');
   const [referenceLinks, setReferenceLinks] = useState('');
-  const [consentGiven, setConsentGiven] = useState(true);
   const [websiteTrap, setWebsiteTrap] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -174,10 +173,6 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
       setErrorMsg('Please share a brief project description.');
       return;
     }
-    if (!consentGiven) {
-      setErrorMsg('Please confirm consent before submitting.');
-      return;
-    }
 
     setPhase('sending');
     const now = new Date();
@@ -197,7 +192,7 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
             timeline: timeline.trim(),
             projectDetails: projectDetails.trim(),
             referenceLinks: referenceLinks.trim(),
-            consentGiven,
+            consentGiven: true,
             websiteTrap,
           }),
         });
@@ -257,8 +252,8 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
   const airDark = dark ? '#F7F7F8' : '#111111';
 
   return (
-    <div className={cn('relative overflow-hidden', className)}>
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
+    <div className={cn('relative overflow-hidden flex flex-col', className)}>
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 gap-3">
         <input
           type="text"
           tabIndex={-1}
@@ -270,7 +265,7 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
         />
 
         <motion.div
-          className="relative"
+          className="relative flex flex-col flex-1"
           style={{
             x: groupX,
             y: groupY,
@@ -354,7 +349,7 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
               borderRadius: '22px',
               border: `1px solid ${dark ? 'rgba(255, 255, 255, 0.08)' : '#E4E4E7'}`,
             }}
-            className="relative z-[2] p-4 space-y-3"
+            className="relative z-[2] flex flex-1 flex-col gap-3 p-4 sm:p-5"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <FloatingLabel
@@ -416,41 +411,6 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
               />
             </div>
 
-            {services.length > 0 && (
-              <div className="flex flex-nowrap sm:flex-wrap gap-2 sm:gap-1.5 overflow-x-auto sm:overflow-visible cf-vid-scroll-strip -mx-1 px-1 pb-0.5 sm:mx-0 sm:px-0 sm:pb-0">
-                {[...services.map((s) => s.name), 'Other'].map((option) => {
-                  const active = serviceType === option;
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => setServiceType(option)}
-                      style={{
-                        backgroundColor: active
-                          ? dark
-                            ? '#F7F7F8'
-                            : '#111111'
-                          : dark
-                            ? '#1B1B22'
-                            : '#FFFFFF',
-                        color: active
-                          ? dark
-                            ? '#0B0B0E'
-                            : '#FFFFFF'
-                          : dark
-                            ? '#A1A1AA'
-                            : '#52525B',
-                        border: `1px solid ${dark ? '#2A2A33' : '#E4E4E7'}`,
-                      }}
-                      className="shrink-0 whitespace-nowrap min-h-[38px] sm:min-h-0 px-3.5 sm:px-3 py-2 sm:py-1 rounded-full text-xs sm:text-[11px] font-medium cursor-pointer select-none touch-manipulation [-webkit-tap-highlight-color:transparent] transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]"
-                    >
-                      {option}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
             <textarea
               rows={3}
               required
@@ -468,18 +428,48 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
                 border: `1px solid ${dark ? '#2A2A33' : '#E4E4E7'}`,
                 borderRadius: '14px',
               }}
-              className="w-full px-3.5 py-2.5 text-base sm:text-sm resize-none outline-none focus:ring-1 focus:ring-current"
+              className="w-full flex-1 min-h-[92px] px-3.5 py-2.5 text-base sm:text-sm resize-none outline-none focus:ring-1 focus:ring-current"
             />
 
-            <label className="flex min-h-[44px] sm:min-h-0 items-center gap-2.5 sm:gap-2 text-xs sm:text-[11px] cursor-pointer select-none touch-manipulation" style={{ color: textMuted }}>
-              <input
-                type="checkbox"
-                checked={consentGiven}
-                onChange={(e) => setConsentGiven(e.target.checked)}
-                className="h-[18px] w-[18px] sm:h-3.5 sm:w-3.5 shrink-0 accent-current"
-              />
-              <span>Share my details with {creatorName} ({replyWindow.toLowerCase()}).</span>
-            </label>
+            <motion.div
+              className={cn(
+                'flex flex-wrap items-center gap-3 pt-0.5',
+                errorMsg ? 'justify-between' : 'justify-end',
+              )}
+              style={{ opacity: chrome }}
+            >
+              {errorMsg && (
+                <span
+                  role="alert"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium"
+                  style={{ color: textMain }}
+                >
+                  <AlertCircle size={13} aria-hidden="true" />
+                  {errorMsg}
+                </span>
+              )}
+
+              <button
+                type="submit"
+                disabled={phase !== 'compose'}
+                className="cf-vid-btn-brand w-full sm:w-auto min-h-[48px] sm:min-h-0 px-5 py-3 sm:py-2.5 text-sm sm:text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer select-none disabled:opacity-50"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  className="size-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.75}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="1.75" y="3.5" width="12.5" height="9" rx="1.5" />
+                  <path d="m2.25 4.25 5.75 4.25 5.75-4.25" />
+                </svg>
+                {phase === 'sending' ? 'Sealing & sending...' : 'Send project request'}
+              </button>
+            </motion.div>
           </motion.div>
 
           {/* Envelope pocket front */}
@@ -531,46 +521,6 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
               strokeLinejoin="round"
             />
           </motion.svg>
-        </motion.div>
-
-        <motion.div
-          className={cn(
-            'flex flex-wrap items-center gap-3 pt-1',
-            errorMsg ? 'justify-between' : 'justify-end',
-          )}
-          style={{ opacity: chrome }}
-        >
-          {errorMsg && (
-            <span
-              role="alert"
-              className="inline-flex items-center gap-1.5 text-xs font-medium"
-              style={{ color: textMain }}
-            >
-              <AlertCircle size={13} aria-hidden="true" />
-              {errorMsg}
-            </span>
-          )}
-
-          <button
-            type="submit"
-            disabled={phase !== 'compose'}
-            className="cf-vid-btn-brand w-full sm:w-auto min-h-[48px] sm:min-h-0 px-5 py-3 sm:py-2.5 text-sm sm:text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer select-none disabled:opacity-50"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 16 16"
-              className="size-3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.75}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="1.75" y="3.5" width="12.5" height="9" rx="1.5" />
-              <path d="m2.25 4.25 5.75 4.25 5.75-4.25" />
-            </svg>
-            {phase === 'sending' ? 'Sealing & sending...' : 'Send project request'}
-          </button>
         </motion.div>
       </form>
 

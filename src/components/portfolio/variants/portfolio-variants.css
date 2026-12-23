@@ -601,6 +601,13 @@
   -webkit-mask-image: linear-gradient(to right, transparent 0px, black 64px, black calc(100% - 64px), transparent 100%);
 }
 
+@media (min-width: 1024px) {
+  .cf-vid-clients-mask {
+    mask-image: linear-gradient(to right, transparent 0px, black 96px, black calc(100% - 96px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0px, black 96px, black calc(100% - 96px), transparent 100%);
+  }
+}
+
 @media (max-width: 639px) {
   .cf-vid-clients-mask {
     mask-image: linear-gradient(to right, transparent 0px, black 26px, black calc(100% - 26px), transparent 100%);

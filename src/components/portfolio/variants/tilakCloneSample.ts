@@ -18,7 +18,7 @@ export const TILAK_CLONE_RESPONSE: PublicPortfolioResponse = {
     name: 'Tilak Popat',
     jobTitle: 'Video Editor & Social Media Manager',
     headline: 'Working Professionally From 9 Months For More Than 10+ Satisfied Clients.',
-    bio: '',
+    bio: 'Working Professionally From 9 Months For More Than 10+ Satisfied Clients.',
     aboutText: '',
     availability: 'open',
     responseTimeText: 'within 24 hours',

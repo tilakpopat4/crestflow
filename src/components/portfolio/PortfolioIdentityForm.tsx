@@ -107,6 +107,7 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
         jobTitle={form.jobTitle}
         location={form.location}
         bio={form.bio}
+        socialLinks={socialLinks}
         onApplyPhoto={(dataUrl) => setForm((prev) => ({ ...prev, photoURL: dataUrl }))}
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -361,7 +362,12 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
         </div>
       </div>
 
-      <textarea rows={2} placeholder="Highlights (one per line, e.g. 20+ campaigns delivered)" value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} className={inputCls} />
+      <div className="space-y-1">
+        <label className="block text-xs font-semibold text-text-secondary">
+          Highlights (one per line)
+        </label>
+        <textarea rows={2} placeholder="e.g. 20+ campaigns delivered" value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} className={inputCls} />
+      </div>
     </div>
   );
 };

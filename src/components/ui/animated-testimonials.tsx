@@ -71,12 +71,18 @@ export const AnimatedTestimonials: React.FC<AnimatedTestimonialsProps> = ({
     return (
       <div
         className={cn(
-          'cf-vid-inner-bubble flex h-full min-h-[112px] sm:min-h-[240px] items-center justify-center p-5 sm:p-6',
+          'flex h-full min-h-[72px] sm:min-h-[240px] items-center justify-center px-2 py-4 sm:px-4',
           className,
         )}
         style={{ fontFamily: '"Allo", "Inter", system-ui, sans-serif' }}
       >
-        <p className="text-xs font-medium" style={{ color: subtle }}>
+        <p
+          className="text-xs font-medium"
+          style={{
+            color: dark ? '#F7F7F8' : subtle,
+            textShadow: dark ? '0 1px 12px rgba(0, 0, 0, 0.72)' : undefined,
+          }}
+        >
           No client reviews yet.
         </p>
       </div>
@@ -107,7 +113,7 @@ export const AnimatedTestimonials: React.FC<AnimatedTestimonialsProps> = ({
       }}
       onMouseLeave={() => setIsHovered(false)}
       className={cn(
-        'cf-vid-inner-bubble flex h-full flex-col justify-center overflow-hidden p-5 sm:p-6 touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7F7F8]',
+        'flex h-full flex-col justify-center rounded-[22px] px-2 py-4 sm:px-4 touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7F7F8]',
         count > 1 && 'cursor-pointer',
         className,
       )}

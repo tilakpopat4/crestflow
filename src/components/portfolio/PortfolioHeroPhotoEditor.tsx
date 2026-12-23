@@ -1,5 +1,7 @@
-import React, { useRef, useState } from 'react';
-import { Check, Loader2, Monitor, RotateCcw, Smartphone, Upload } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Globe, Loader2, Monitor, RotateCcw, Smartphone, Upload } from 'lucide-react';
+import type { PortfolioSocialLinks } from '../../types/portfolio';
+import { crestEngine } from '../../lib/crestEngine';
 import { processPortfolioImage } from '../../lib/imageUpload';
 
 interface PortfolioHeroPhotoEditorProps {
@@ -8,16 +10,94 @@ interface PortfolioHeroPhotoEditorProps {
   jobTitle?: string;
   location?: string;
   bio?: string;
+  socialLinks?: PortfolioSocialLinks;
   onApplyPhoto: (dataUrl: string) => void;
 }
 
-const DEFAULT_CROP = { x: 50, y: 24, scale: 1 };
+interface FramingState {
+  /** Normalized horizontal offset in [0, 1] (0 = left edge, 0.5 = center, 1 = right edge). */
+  posX: number;
+  /** Normalized vertical offset in [0, 1] (0 = top edge, 0.5 = center, 1 = bottom edge). */
+  posY: number;
+  /** Zoom factor >= 1.0 (1.0 = exact cover fit, up to 3.0x). */
+  scale: number;
+}
+
+const DEFAULT_FRAMING: FramingState = { posX: 0.5, posY: 0.22, scale: 1 };
+const MIN_SCALE = 1;
+const MAX_SCALE = 3;
+const MAX_DATA_URL_LEN = 240000;
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, v));
+}
+
+function upgradeGooglePhotoUrl(url: string): string {
+  return /googleusercontent\.com/.test(url)
+    ? url.replace(/=s\d+(-c)?$/, '=s1200-c')
+    : url;
+}
+
+function getBakeSize(mode: 'web' | 'phone'): { w: number; h: number } {
+  return mode === 'phone' ? { w: 720, h: 540 } : { w: 720, h: 800 };
+}
+
+async function encodeFramedCanvas(
+  sourceUrl: string,
+  framing: FramingState,
+  mode: 'web' | 'phone',
+): Promise<string> {
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.crossOrigin = 'anonymous';
+    el.onload = () => resolve(el);
+    el.onerror = () => reject(new Error('CORS_BLOCKED'));
+    el.src = sourceUrl;
+  });
+
+  const { w: targetW, h: targetH } = getBakeSize(mode);
+  const canvas = document.createElement('canvas');
+  canvas.width = targetW;
+  canvas.height = targetH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('CANVAS_UNAVAILABLE');
+
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const baseScale = Math.max(targetW / iw, targetH / ih);
+  const drawW = iw * baseScale * framing.scale;
+  const drawH = ih * baseScale * framing.scale;
+  const dx = (targetW - drawW) * framing.posX;
+  const dy = (targetH - drawH) * framing.posY;
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, dx, dy, drawW, drawH);
+
+  const attempts: Array<['image/webp' | 'image/jpeg', number]> = [
+    ['image/webp', 0.86],
+    ['image/webp', 0.76],
+    ['image/jpeg', 0.78],
+    ['image/jpeg', 0.65],
+    ['image/jpeg', 0.52],
+  ];
+
+  for (const [mime, q] of attempts) {
+    const candidate = canvas.toDataURL(mime, q);
+    if (candidate.length <= MAX_DATA_URL_LEN) return candidate;
+  }
+  throw new Error('IMAGE_TOO_LARGE');
+}
+
+function getTouchDistance(a: { x: number; y: number }, b: { x: number; y: number }): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
 
 /**
- * Dashboard-only hero portrait uploader & framing editor.
- * Lets creators upload a crisp high-res photo, preview exact Web & Phone framing,
- * adjust Top/Center/Bottom + X/Y/Zoom, and apply the baked high-res crop cleanly
- * without exposing any crop controls on the public portfolio page.
+ * WhatsApp DP–style direct photo crop inside the live portfolio preview.
+ * Drag directly on the photo to reposition, scroll or pinch to zoom, double-click/tap
+ * to toggle zoom — zero sliders or technical numbers. Non-destructively auto-bakes
+ * from the uncropped high-res master image into `form.photoURL` in real time.
  */
 export const PortfolioHeroPhotoEditor: React.FC<PortfolioHeroPhotoEditorProps> = ({
   currentPhotoUrl,
@@ -25,107 +105,455 @@ export const PortfolioHeroPhotoEditor: React.FC<PortfolioHeroPhotoEditorProps> =
   jobTitle,
   location,
   bio,
+  socialLinks,
   onApplyPhoto,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [sourceUrl, setSourceUrl] = useState(currentPhotoUrl || '');
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const onApplyPhotoRef = useRef(onApplyPhoto);
+  onApplyPhotoRef.current = onApplyPhoto;
+
+  const [masterUrl, setMasterUrl] = useState(() =>
+    currentPhotoUrl ? upgradeGooglePhotoUrl(currentPhotoUrl) : '',
+  );
+  const [naturalSize, setNaturalSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+  const [frameSize, setFrameSize] = useState<{ w: number; h: number }>({ w: 188, h: 208 });
   const [previewMode, setPreviewMode] = useState<'web' | 'phone'>('web');
-  const [crop, setCrop] = useState(DEFAULT_CROP);
+  const [framing, setFraming] = useState<FramingState>(DEFAULT_FRAMING);
+  const [isInteracting, setIsInteracting] = useState(false);
   const [processing, setProcessing] = useState(false);
-  const [applied, setApplied] = useState(false);
+  const [syncState, setSyncState] = useState<'idle' | 'syncing' | 'synced'>('idle');
   const [error, setError] = useState('');
 
-  // Keep preview synced if currentPhotoUrl arrives after load.
-  React.useEffect(() => {
-    if (!sourceUrl && currentPhotoUrl) {
-      setSourceUrl(currentPhotoUrl);
+  const framingRef = useRef<FramingState>(DEFAULT_FRAMING);
+  const naturalRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
+  const frameSizeRef = useRef<{ w: number; h: number }>({ w: 188, h: 208 });
+  const lastEmittedRef = useRef('');
+  const bakeSeqRef = useRef(0);
+  const debounceTimerRef = useRef<number | null>(null);
+  const guideFadeTimerRef = useRef<number | null>(null);
+  const hasAdjustedRef = useRef(false);
+
+  // Active pointers for 1-finger drag and 2-finger pinch-to-zoom.
+  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchStartRef = useRef<{ dist: number; scale: number } | null>(null);
+  const dragLastRef = useRef<{ x: number; y: number } | null>(null);
+
+  const resolvedSocialPreview = useMemo(
+    () => crestEngine.resolveSocialLinks(socialLinks),
+    [
+      socialLinks?.instagram,
+      socialLinks?.youtube,
+      socialLinks?.linkedin,
+      socialLinks?.x,
+      socialLinks?.website,
+    ],
+  );
+
+  // Sync initial photo from parent only when it didn't come from our own live bake.
+  useEffect(() => {
+    if (!currentPhotoUrl) return;
+    if (currentPhotoUrl === lastEmittedRef.current) return;
+    if (!masterUrl) {
+      setMasterUrl(upgradeGooglePhotoUrl(currentPhotoUrl));
     }
-  }, [currentPhotoUrl, sourceUrl]);
+  }, [currentPhotoUrl, masterUrl]);
+
+  // Measure the active live preview frame continuously for pixel-accurate drag/zoom math.
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const measure = () => {
+      const next = { w: el.clientWidth || 188, h: el.clientHeight || 208 };
+      frameSizeRef.current = next;
+      setFrameSize(next);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [previewMode]);
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current !== null) window.clearTimeout(debounceTimerRef.current);
+      if (guideFadeTimerRef.current !== null) window.clearTimeout(guideFadeTimerRef.current);
+    };
+  }, []);
+
+  const flashGuides = useCallback(() => {
+    setIsInteracting(true);
+    if (guideFadeTimerRef.current !== null) window.clearTimeout(guideFadeTimerRef.current);
+    guideFadeTimerRef.current = window.setTimeout(() => {
+      guideFadeTimerRef.current = null;
+      if (pointersRef.current.size === 0) {
+        setIsInteracting(false);
+      }
+    }, 360);
+  }, []);
+
+  const runLiveBake = useCallback(
+    async (source: string, next: FramingState, mode: 'web' | 'phone') => {
+      if (!source) return;
+      const seq = ++bakeSeqRef.current;
+      setSyncState('syncing');
+      setError('');
+      try {
+        const baked = await encodeFramedCanvas(source, next, mode);
+        if (seq !== bakeSeqRef.current) return;
+        lastEmittedRef.current = baked;
+        onApplyPhotoRef.current(baked);
+        setSyncState('synced');
+      } catch (err: any) {
+        if (seq !== bakeSeqRef.current) return;
+        setSyncState('idle');
+        if (err?.message === 'CORS_BLOCKED') {
+          setError('Drag preview is live — upload the photo file directly to save custom framing.');
+        } else if (err?.message === 'IMAGE_TOO_LARGE') {
+          setError('Image is still too large after compression. Try a smaller photo.');
+        } else {
+          setError('Could not update framed image.');
+        }
+      }
+    },
+    [],
+  );
+
+  const scheduleBake = useCallback(
+    (next: FramingState, mode: 'web' | 'phone', immediate = false) => {
+      if (!masterUrl) return;
+      if (debounceTimerRef.current !== null) {
+        window.clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      if (immediate) {
+        void runLiveBake(masterUrl, next, mode);
+        return;
+      }
+      setSyncState('syncing');
+      debounceTimerRef.current = window.setTimeout(() => {
+        debounceTimerRef.current = null;
+        void runLiveBake(masterUrl, next, mode);
+      }, 180);
+    },
+    [masterUrl, runLiveBake],
+  );
+
+  const commitFraming = useCallback(
+    (next: FramingState, mode: 'web' | 'phone', immediate = false) => {
+      hasAdjustedRef.current = true;
+      framingRef.current = next;
+      setFraming(next);
+      scheduleBake(next, mode, immediate);
+    },
+    [scheduleBake],
+  );
+
+  // Non-passive wheel listener so scrolling over the photo zooms cleanly instead of scrolling the page.
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el || !masterUrl) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const prev = framingRef.current;
+      const zoomFactor = Math.exp(-e.deltaY * 0.0022);
+      const nextScale = clamp(prev.scale * zoomFactor, MIN_SCALE, MAX_SCALE);
+      if (Math.abs(nextScale - prev.scale) < 0.001) return;
+      flashGuides();
+      commitFraming({ ...prev, scale: nextScale }, previewMode, false);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [masterUrl, previewMode, commitFraming, flashGuides]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!masterUrl || naturalRef.current.w === 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    setIsInteracting(true);
+    if (guideFadeTimerRef.current !== null) {
+      window.clearTimeout(guideFadeTimerRef.current);
+      guideFadeTimerRef.current = null;
+    }
+
+    if (pointersRef.current.size === 1) {
+      dragLastRef.current = { x: e.clientX, y: e.clientY };
+      pinchStartRef.current = null;
+    } else if (pointersRef.current.size === 2) {
+      const [p1, p2] = Array.from(pointersRef.current.values());
+      pinchStartRef.current = {
+        dist: Math.max(12, getTouchDistance(p1, p2)),
+        scale: framingRef.current.scale,
+      };
+      dragLastRef.current = null;
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointersRef.current.has(e.pointerId)) return;
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    const prev = framingRef.current;
+    const nat = naturalRef.current;
+    const frm = frameSizeRef.current;
+
+    if (pointersRef.current.size === 2 && pinchStartRef.current) {
+      const [p1, p2] = Array.from(pointersRef.current.values());
+      const dist = Math.max(12, getTouchDistance(p1, p2));
+      const nextScale = clamp(
+        pinchStartRef.current.scale * (dist / pinchStartRef.current.dist),
+        MIN_SCALE,
+        MAX_SCALE,
+      );
+      framingRef.current = { ...prev, scale: nextScale };
+      setFraming(framingRef.current);
+      return;
+    }
+
+    if (pointersRef.current.size === 1 && dragLastRef.current && nat.w > 0 && nat.h > 0) {
+      const moveX = e.clientX - dragLastRef.current.x;
+      const moveY = e.clientY - dragLastRef.current.y;
+      dragLastRef.current = { x: e.clientX, y: e.clientY };
+
+      const baseScale = Math.max(frm.w / nat.w, frm.h / nat.h);
+      const overflowX = nat.w * baseScale * prev.scale - frm.w;
+      const overflowY = nat.h * baseScale * prev.scale - frm.h;
+
+      const nextPosX =
+        overflowX > 1 ? clamp(prev.posX - moveX / overflowX, 0, 1) : prev.posX;
+      const nextPosY =
+        overflowY > 1 ? clamp(prev.posY - moveY / overflowY, 0, 1) : prev.posY;
+
+      hasAdjustedRef.current = true;
+      framingRef.current = { ...prev, posX: nextPosX, posY: nextPosY };
+      setFraming(framingRef.current);
+    }
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointersRef.current.has(e.pointerId)) return;
+    pointersRef.current.delete(e.pointerId);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+
+    if (pointersRef.current.size === 1) {
+      const remaining = Array.from(pointersRef.current.values())[0];
+      dragLastRef.current = remaining;
+      pinchStartRef.current = null;
+      return;
+    }
+
+    dragLastRef.current = null;
+    pinchStartRef.current = null;
+    setIsInteracting(false);
+    if (hasAdjustedRef.current && masterUrl) {
+      scheduleBake(framingRef.current, previewMode, true);
+    }
+  };
+
+  const handleDoubleClick = () => {
+    if (!masterUrl) return;
+    const prev = framingRef.current;
+    const next: FramingState =
+      prev.scale > 1.15 ? DEFAULT_FRAMING : { ...prev, scale: 1.5 };
+    flashGuides();
+    commitFraming(next, previewMode, true);
+  };
+
+  const handleModeChange = (mode: 'web' | 'phone') => {
+    setPreviewMode(mode);
+    if (hasAdjustedRef.current && masterUrl) {
+      scheduleBake(framingRef.current, mode, true);
+    }
+  };
+
+  const handleReset = () => {
+    if (!masterUrl) return;
+    commitFraming(DEFAULT_FRAMING, previewMode, true);
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setProcessing(true);
     setError('');
-    setApplied(false);
     try {
-      const processed = await processPortfolioImage(file, 1280, 0.88);
-      setSourceUrl(processed.dataUrl);
-      setCrop(DEFAULT_CROP);
-      onApplyPhoto(processed.dataUrl);
+      const processed = await processPortfolioImage(file, 1280, 0.9);
+      hasAdjustedRef.current = true;
+      framingRef.current = DEFAULT_FRAMING;
+      setMasterUrl(processed.dataUrl);
+      setFraming(DEFAULT_FRAMING);
+      const baked = await encodeFramedCanvas(processed.dataUrl, DEFAULT_FRAMING, previewMode);
+      lastEmittedRef.current = baked;
+      onApplyPhotoRef.current(baked);
+      setSyncState('synced');
     } catch (err: any) {
       setError(err?.message || 'Could not process image file.');
+      setSyncState('idle');
     } finally {
       setProcessing(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
-  /** Bakes the chosen X/Y/Zoom framing into a crisp WebP/JPEG data URL safe for Firestore (<= 240KB). */
-  const handleApplyCrop = async () => {
-    if (!sourceUrl) return;
-    setProcessing(true);
-    setError('');
-    setApplied(false);
-    try {
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const el = new Image();
-        el.crossOrigin = 'anonymous';
-        el.onload = () => resolve(el);
-        el.onerror = () => reject(new Error('Could not crop external photo directly. Upload the image file here first.'));
-        el.src = sourceUrl;
-      });
-
-      const targetW = 720;
-      const targetH = previewMode === 'phone' ? 560 : 800;
-      const canvas = document.createElement('canvas');
-      canvas.width = targetW;
-      canvas.height = targetH;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Canvas unavailable.');
-
-      const iw = img.naturalWidth;
-      const ih = img.naturalHeight;
-      const coverScale = Math.max(targetW / iw, targetH / ih) * crop.scale;
-      const drawW = iw * coverScale;
-      const drawH = ih * coverScale;
-      const dx = (targetW - drawW) * (crop.x / 100);
-      const dy = (targetH - drawH) * (crop.y / 100);
-
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(img, dx, dy, drawW, drawH);
-
-      let out = canvas.toDataURL('image/webp', 0.86);
-      if (out.length > 240000) out = canvas.toDataURL('image/jpeg', 0.78);
-      if (out.length > 240000) out = canvas.toDataURL('image/jpeg', 0.65);
-
-      onApplyPhoto(out);
-      setSourceUrl(out);
-      setCrop(DEFAULT_CROP);
-      setApplied(true);
-    } catch (err: any) {
-      setError(err?.message || 'Failed to apply crop.');
-    } finally {
-      setProcessing(false);
+  const handleImgLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    if (img.naturalWidth && img.naturalHeight) {
+      const next = { w: img.naturalWidth, h: img.naturalHeight };
+      naturalRef.current = next;
+      setNaturalSize(next);
     }
   };
 
+  const hasCustomAdjustment =
+    Math.abs(framing.posX - DEFAULT_FRAMING.posX) > 0.01 ||
+    Math.abs(framing.posY - DEFAULT_FRAMING.posY) > 0.01 ||
+    Math.abs(framing.scale - DEFAULT_FRAMING.scale) > 0.01;
+
+  // Pixel-exact image positioning matching Canvas baking math 1:1.
+  const imgPlacementStyle = useMemo<React.CSSProperties>(() => {
+    if (!naturalSize.w || !naturalSize.h || !frameSize.w || !frameSize.h) {
+      return {
+        position: 'absolute',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover',
+        objectPosition: `${framing.posX * 100}% ${framing.posY * 100}%`,
+      };
+    }
+    const baseScale = Math.max(frameSize.w / naturalSize.w, frameSize.h / naturalSize.h);
+    const drawW = naturalSize.w * baseScale * framing.scale;
+    const drawH = naturalSize.h * baseScale * framing.scale;
+    const dx = (frameSize.w - drawW) * framing.posX;
+    const dy = (frameSize.h - drawH) * framing.posY;
+    return {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width: `${drawW}px`,
+      height: `${drawH}px`,
+      maxWidth: 'none',
+      maxHeight: 'none',
+      transform: `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`,
+      willChange: 'transform',
+    };
+  }, [naturalSize, frameSize, framing]);
+
+  const interactiveFrame = (className: string, borderRadius: string) => (
+    <div
+      ref={frameRef}
+      role="application"
+      aria-label="Drag to reposition photo, scroll or pinch to zoom"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      onDoubleClick={handleDoubleClick}
+      className={`relative overflow-hidden select-none ${
+        masterUrl ? (isInteracting ? 'cursor-grabbing' : 'cursor-grab') : ''
+      } ${className}`}
+      style={{
+        borderRadius,
+        backgroundColor: '#131318',
+        border: '1px solid #2A2A33',
+        touchAction: 'none',
+      }}
+    >
+      {masterUrl ? (
+        <>
+          <img
+            src={masterUrl}
+            alt="Hero portrait preview"
+            referrerPolicy="no-referrer"
+            onLoad={handleImgLoad}
+            style={imgPlacementStyle}
+            draggable={false}
+          />
+          {/* WhatsApp-style rule-of-thirds crop guides visible only while dragging/zooming */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${
+              isInteracting ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <span className="absolute top-0 bottom-0 left-1/3 w-px bg-white/35" />
+            <span className="absolute top-0 bottom-0 left-2/3 w-px bg-white/35" />
+            <span className="absolute left-0 right-0 top-1/3 h-px bg-white/35" />
+            <span className="absolute left-0 right-0 top-2/3 h-px bg-white/35" />
+            <span
+              className="absolute inset-0"
+              style={{
+                borderRadius,
+                boxShadow: 'inset 0 0 0 1.5px rgba(247, 247, 248, 0.72)',
+              }}
+            />
+          </div>
+        </>
+      ) : (
+        <div
+          className="w-full h-full flex items-center justify-center text-[11px] px-3 text-center"
+          style={{ color: '#A1A1AA' }}
+        >
+          Upload a photo
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div className="p-4 rounded-xl bg-bg-app border border-border-default space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <label className="block text-xs font-semibold text-text-primary">
-            Portfolio Photo &amp; Orientation
-          </label>
-          <p className="text-[11px] text-text-secondary">
-            Upload a high-res photo and frame it for Web or Phone right here (crop controls never show on your public page).
-          </p>
+      {/* Clean top toolbar: Upload + Web/Phone toggle + Reset (only when adjusted) */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <button
+            type="button"
+            disabled={processing}
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 text-text-primary cursor-pointer disabled:opacity-50"
+          >
+            {processing ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+            {masterUrl ? 'Change Photo' : 'Upload Photo'}
+          </button>
+
+          {hasCustomAdjustment && (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-text-secondary hover:text-text-primary bg-transparent border-0 cursor-pointer"
+            >
+              <RotateCcw size={11} /> Reset
+            </button>
+          )}
+
+          {syncState !== 'idle' && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-secondary">
+              {syncState === 'syncing' ? (
+                <>
+                  <Loader2 size={11} className="animate-spin" aria-hidden="true" />
+                  <span>Saving…</span>
+                </>
+              ) : (
+                <span>Saved live</span>
+              )}
+            </span>
+          )}
         </div>
+
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setPreviewMode('web')}
+            onClick={() => handleModeChange('web')}
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border-0 cursor-pointer ${
               previewMode === 'web'
                 ? 'bg-pill-active-bg text-pill-active-fg'
@@ -136,7 +564,7 @@ export const PortfolioHeroPhotoEditor: React.FC<PortfolioHeroPhotoEditorProps> =
           </button>
           <button
             type="button"
-            onClick={() => setPreviewMode('phone')}
+            onClick={() => handleModeChange('phone')}
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border-0 cursor-pointer ${
               previewMode === 'phone'
                 ? 'bg-pill-active-bg text-pill-active-fg'
@@ -148,278 +576,131 @@ export const PortfolioHeroPhotoEditor: React.FC<PortfolioHeroPhotoEditorProps> =
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-[180px_minmax(0,1fr)] gap-4 items-center">
+      {/* Direct-manipulation live portfolio preview (drag to move, scroll/pinch to zoom) */}
+      {previewMode === 'web' ? (
         <div
-          className={`relative overflow-hidden rounded-2xl bg-bg-surface-raised border border-border-default mx-auto sm:mx-0 ${
-            previewMode === 'phone' ? 'w-[180px] h-[140px]' : 'w-[160px] h-[178px]'
-          }`}
+          className="w-full rounded-2xl p-4 sm:p-5 space-y-4 overflow-hidden"
+          style={{
+            backgroundColor: '#0B0B0E',
+            border: '1px solid #2A2A33',
+          }}
         >
-          {sourceUrl ? (
-            <img
-              src={sourceUrl}
-              alt="Hero portrait preview"
-              referrerPolicy="no-referrer"
-              style={{
-                objectPosition: `${crop.x}% ${crop.y}%`,
-                transformOrigin: `${crop.x}% ${crop.y}%`,
-                transform: `scale(${crop.scale})`,
-              }}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-[11px] text-text-secondary px-3 text-center">
-              No photo selected
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-3 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <button
-              type="button"
-              disabled={processing}
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-bg-surface-raised hover:bg-btn-secondary-hover border-0 text-text-primary cursor-pointer disabled:opacity-50"
-            >
-              {processing ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
-              Upload High-Res Photo
-            </button>
-
-            <div className="flex items-center gap-1">
-              {(
-                [
-                  { label: 'Top', y: 12 },
-                  { label: 'Center', y: 50 },
-                  { label: 'Bottom', y: 88 },
-                ] as const
-              ).map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => {
-                    setApplied(false);
-                    setCrop((prev) => ({ ...prev, y: preset.y }));
-                  }}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium border-0 cursor-pointer ${
-                    Math.abs(crop.y - preset.y) < 12
-                      ? 'bg-pill-active-bg text-pill-active-fg'
-                      : 'bg-bg-surface-raised text-text-secondary hover:text-text-primary'
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              ))}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 max-w-[680px] mx-auto">
+            <div className="w-[148px] sm:w-[164px] shrink-0">
+              {interactiveFrame('h-[156px] sm:h-[172px] w-full', '20px')}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setApplied(false);
-                setCrop(DEFAULT_CROP);
-              }}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] text-text-secondary hover:text-text-primary bg-transparent border-0 cursor-pointer"
-            >
-              <RotateCcw size={11} /> Reset
-            </button>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <p
+                className="text-2xl sm:text-[32px] font-semibold leading-[1.06] truncate"
+                style={{ color: '#F7F7F8', fontFamily: '"Spectral", serif' }}
+              >
+                {name?.trim() || 'Your Name'}
+              </p>
+              {bio?.trim() ? (
+                <p className="text-xs leading-relaxed line-clamp-2" style={{ color: '#B4B4BE' }}>
+                  {bio.trim()}
+                </p>
+              ) : (
+                <p className="text-[11px] truncate" style={{ color: '#A1A1AA' }}>
+                  {[jobTitle?.trim() || 'Video Editor', location?.trim()].filter(Boolean).join(' · ')}
+                </p>
+              )}
+
+              {resolvedSocialPreview.length > 0 && (
+                <div className="flex items-center gap-1.5 pt-1">
+                  {resolvedSocialPreview.map((link) => (
+                    <span
+                      key={link.id}
+                      className="w-6 h-6 rounded-full overflow-hidden inline-flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor: link.bg || '#1B1B22',
+                        color: '#F7F7F8',
+                        boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.14)',
+                      }}
+                    >
+                      {link.src ? (
+                        <img
+                          src={link.src}
+                          alt=""
+                          className={link.fullBleed ? 'w-full h-full object-cover' : 'w-3.5 h-3.5 object-contain'}
+                        />
+                      ) : (
+                        <Globe size={11} aria-hidden="true" />
+                      )}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 text-[11px] text-text-secondary">
-            <label className="space-y-1">
-              <div className="flex justify-between tabular-nums">
-                <span>X</span>
-                <span>{Math.round(crop.x)}%</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={crop.x}
-                onChange={(e) => {
-                  setApplied(false);
-                  setCrop((p) => ({ ...p, x: Number(e.target.value) }));
-                }}
-                className="w-full"
-              />
-            </label>
-            <label className="space-y-1">
-              <div className="flex justify-between tabular-nums">
-                <span>Y</span>
-                <span>{Math.round(crop.y)}%</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={crop.y}
-                onChange={(e) => {
-                  setApplied(false);
-                  setCrop((p) => ({ ...p, y: Number(e.target.value) }));
-                }}
-                className="w-full"
-              />
-            </label>
-            <label className="space-y-1">
-              <div className="flex justify-between tabular-nums">
-                <span>Zoom</span>
-                <span>{crop.scale.toFixed(1)}x</span>
-              </div>
-              <input
-                type="range"
-                min={1}
-                max={2}
-                step={0.05}
-                value={crop.scale}
-                onChange={(e) => {
-                  setApplied(false);
-                  setCrop((p) => ({ ...p, scale: Number(e.target.value) }));
-                }}
-                className="w-full"
-              />
-            </label>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              disabled={!sourceUrl || processing}
-              onClick={() => void handleApplyCrop()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 cursor-pointer disabled:opacity-50"
-            >
-              {applied ? <Check size={13} /> : null}
-              {applied ? 'Framing Applied' : 'Apply Framing'}
-            </button>
-            {error && <span className="text-[11px] text-accent-critical">{error}</span>}
+          <div className="grid grid-cols-3 gap-2.5 pt-1">
+            <div className="h-10 rounded-xl" style={{ backgroundColor: '#131318', border: '1px solid #2A2A33' }} />
+            <div className="h-10 rounded-xl" style={{ backgroundColor: '#131318', border: '1px solid #2A2A33' }} />
+            <div className="h-10 rounded-xl" style={{ backgroundColor: '#F7F7F8' }} />
           </div>
         </div>
-      </div>
-
-      {/* Live in-context portfolio preview showing exactly how the photo renders on Web or Phone */}
-      <div className="space-y-2 pt-2 border-t border-border-default">
-        <span className="block text-[11px] font-semibold text-text-secondary">
-          Live {previewMode === 'phone' ? 'Phone' : 'Web'} Preview
-        </span>
-
-        {previewMode === 'web' ? (
+      ) : (
+        <div className="flex justify-center">
           <div
-            className="w-full rounded-2xl p-4 sm:p-5 grid grid-cols-[148px_minmax(0,1fr)] sm:grid-cols-[172px_minmax(0,1fr)] gap-4 sm:gap-5 items-stretch overflow-hidden"
+            className="w-[248px] rounded-[26px] p-3.5 space-y-3 overflow-hidden"
             style={{
               backgroundColor: '#0B0B0E',
               border: '1px solid #2A2A33',
             }}
           >
-            <div
-              className="relative overflow-hidden rounded-[18px] h-[164px] sm:h-[188px]"
-              style={{
-                backgroundColor: '#131318',
-                border: '1px solid #2A2A33',
-              }}
-            >
-              {sourceUrl ? (
-                <img
-                  src={sourceUrl}
-                  alt="Live web hero preview"
-                  referrerPolicy="no-referrer"
-                  style={{
-                    objectPosition: `${crop.x}% ${crop.y}%`,
-                    transformOrigin: `${crop.x}% ${crop.y}%`,
-                    transform: `scale(${crop.scale})`,
-                  }}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-[11px]" style={{ color: '#A1A1AA' }}>
-                  No photo
+            {interactiveFrame('w-full h-[165px]', '18px')}
+
+            <div className="space-y-1 min-w-0">
+              <p
+                className="text-lg font-semibold leading-tight truncate"
+                style={{ color: '#F7F7F8', fontFamily: '"Spectral", serif' }}
+              >
+                {name?.trim() || 'Your Name'}
+              </p>
+              <p className="text-[11px] truncate" style={{ color: '#A1A1AA' }}>
+                {[jobTitle?.trim() || 'Video Editor', location?.trim()].filter(Boolean).join(' · ')}
+              </p>
+              {bio?.trim() ? (
+                <p className="text-[11px] leading-snug line-clamp-2 pt-0.5" style={{ color: '#B4B4BE' }}>
+                  {bio.trim()}
+                </p>
+              ) : null}
+              {resolvedSocialPreview.length > 0 && (
+                <div className="flex items-center gap-1.5 pt-1">
+                  {resolvedSocialPreview.map((link) => (
+                    <span
+                      key={link.id}
+                      className="w-5 h-5 rounded-full overflow-hidden inline-flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor: link.bg || '#1B1B22',
+                        color: '#F7F7F8',
+                      }}
+                    >
+                      {link.src ? (
+                        <img
+                          src={link.src}
+                          alt=""
+                          className={link.fullBleed ? 'w-full h-full object-cover' : 'w-3 h-3 object-contain'}
+                        />
+                      ) : (
+                        <Globe size={10} aria-hidden="true" />
+                      )}
+                    </span>
+                  ))}
                 </div>
               )}
             </div>
-
-            <div className="min-w-0 flex flex-col justify-between py-1 gap-3">
-              <div className="space-y-1.5 min-w-0">
-                <p
-                  className="text-xl sm:text-2xl font-semibold leading-tight truncate"
-                  style={{ color: '#F7F7F8', fontFamily: '"Spectral", serif' }}
-                >
-                  {name?.trim() || 'Your Name'}
-                </p>
-                <p className="text-[11px] truncate" style={{ color: '#A1A1AA' }}>
-                  {[jobTitle?.trim() || 'Video Editor', location?.trim()].filter(Boolean).join(' · ')}
-                </p>
-                {bio?.trim() ? (
-                  <p className="text-xs leading-relaxed line-clamp-2 pt-0.5" style={{ color: '#B4B4BE' }}>
-                    {bio.trim()}
-                  </p>
-                ) : (
-                  <div className="h-2.5 w-3/4 rounded-full mt-2" style={{ backgroundColor: '#1B1B22' }} />
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="h-12 rounded-xl" style={{ backgroundColor: '#131318', border: '1px solid #2A2A33' }} />
-                <div className="h-12 rounded-xl" style={{ backgroundColor: '#131318', border: '1px solid #2A2A33' }} />
-              </div>
-            </div>
           </div>
-        ) : (
-          <div className="flex justify-center">
-            <div
-              className="w-[244px] rounded-[26px] p-3.5 space-y-3 overflow-hidden"
-              style={{
-                backgroundColor: '#0B0B0E',
-                border: '1px solid #2A2A33',
-              }}
-            >
-              <div
-                className="relative overflow-hidden rounded-[18px] w-full h-[176px]"
-                style={{
-                  backgroundColor: '#131318',
-                  border: '1px solid #2A2A33',
-                }}
-              >
-                {sourceUrl ? (
-                  <img
-                    src={sourceUrl}
-                    alt="Live phone hero preview"
-                    referrerPolicy="no-referrer"
-                    style={{
-                      objectPosition: `${crop.x}% ${crop.y}%`,
-                      transformOrigin: `${crop.x}% ${crop.y}%`,
-                      transform: `scale(${crop.scale})`,
-                    }}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-[11px]" style={{ color: '#A1A1AA' }}>
-                    No photo
-                  </div>
-                )}
-              </div>
+        </div>
+      )}
 
-              <div className="space-y-1 min-w-0">
-                <p
-                  className="text-lg font-semibold leading-tight truncate"
-                  style={{ color: '#F7F7F8', fontFamily: '"Spectral", serif' }}
-                >
-                  {name?.trim() || 'Your Name'}
-                </p>
-                <p className="text-[11px] truncate" style={{ color: '#A1A1AA' }}>
-                  {[jobTitle?.trim() || 'Video Editor', location?.trim()].filter(Boolean).join(' · ')}
-                </p>
-                {bio?.trim() ? (
-                  <p className="text-[11px] leading-snug line-clamp-2 pt-0.5" style={{ color: '#B4B4BE' }}>
-                    {bio.trim()}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[11px] text-text-secondary">
+          Drag the photo to move it · Scroll or pinch to zoom · Double-click to zoom in or reset.
+        </p>
+        {error && <p className="text-[11px] text-accent-critical">{error}</p>}
       </div>
     </div>
   );

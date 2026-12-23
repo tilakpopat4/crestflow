@@ -165,7 +165,7 @@ export function BubbleDockNav<T extends string>({
             className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 p-1 cf-bubble-g2-dock max-w-full"
           >
             <div
-              className="cf-bubble-noscroll min-w-0 max-md:overflow-x-auto md:overflow-visible cf-bubble-g2-pill"
+              className="cf-bubble-noscroll min-w-0 overflow-x-auto cf-bubble-g2-pill"
               onPointerLeave={() => setHoveredId(null)}
             >
               <div ref={trackRef} className="relative flex w-max items-center gap-1 p-0.5">

@@ -15,6 +15,7 @@ import {
   withAutoplay,
 } from '../portfolioMediaHelpers';
 import { crestEngine } from '../../../lib/crestEngine';
+import { isCustomUploadedPhoto } from '../../../shared/avatarUtils';
 import { IntroLoader, shouldShowIntro } from '../../../test-landing/IntroLoader';
 import '../../../test-landing/intro-loader.css';
 import { ProfileHoverCard } from '../../ui/profile-hover-card';
@@ -334,14 +335,14 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
       </div>
 
       <div className="relative z-10 w-full space-y-7 sm:space-y-9 lg:space-y-11">
-        {/* 1. Compact ProfileHoverCard (left) + Name / About / Skills / Staggered Clients & Hashtags Swiper (right) */}
-        <section aria-label="Profile and About">
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(280px,340px)_minmax(0,1fr)] gap-4 sm:gap-6 lg:gap-8 items-stretch">
+        {/* 1. Hero: Mobile stacked (unchanged) | Desktop balanced photo + centered text with full-width marquee below */}
+        <section aria-label="Profile and About" className="space-y-5 sm:space-y-6 lg:space-y-12">
+          <div className="flex flex-col lg:flex-row lg:items-center gap-4 sm:gap-6 lg:gap-12 xl:gap-14 lg:max-w-[1200px] lg:mx-auto lg:pt-8 lg:px-4">
             <motion.div
               initial={reduced ? { opacity: 1 } : { opacity: 0, y: 14, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-stretch"
+              className="flex items-stretch lg:w-[292px] xl:w-[312px] lg:shrink-0"
             >
               <ProfileHoverCard
                 name={profile.name}
@@ -349,7 +350,12 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
                 dark={isDark}
                 photoOnly
                 enableCrop={false}
-                className="h-[268px] sm:h-[360px] lg:h-full lg:min-h-[372px]"
+                initialCrop={
+                  isCustomUploadedPhoto(profileImage)
+                    ? { x: 50, y: 50, scale: 1 }
+                    : undefined
+                }
+                className="h-[268px] sm:h-[360px] lg:h-[302px] xl:h-[322px]"
               />
             </motion.div>
 
@@ -357,119 +363,118 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
               initial={reduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-              className="min-w-0 flex flex-col justify-between gap-4 py-0.5 sm:py-1"
+              className="min-w-0 flex-1 flex flex-col justify-center gap-3 sm:gap-3.5 lg:gap-4 py-0.5 sm:py-1"
             >
-              {/* Top group: Name, metadata, about, and skills stack tightly together */}
-              <div className="space-y-3 sm:space-y-3.5 min-w-0">
-                <div className="space-y-1 min-w-0">
-                  <h1 className="cf-vid-name text-[32px] sm:text-4xl lg:text-[46px] leading-[1.06]">
-                    {profile.name}
-                  </h1>
-                  <p
-                    className="text-xs sm:text-sm font-medium"
-                    style={{ color: 'var(--cf-vid-subtle)' }}
-                  >
-                    {[profile.jobTitle, profile.location, profile.responseTimeText]
-                      .filter(Boolean)
-                      .join('  ·  ')}
-                  </p>
-                </div>
-
-                {/* Bio section (replaces headline; shown directly above the skill icons) */}
-                {(profile.bio || profile.aboutText) && (
-                  <p className="cf-vid-sub text-[15px] sm:text-base leading-relaxed max-w-2xl whitespace-pre-line">
-                    {profile.bio || profile.aboutText}
-                  </p>
-                )}
-
-                {/* Skill set stack + compact official icon hyperlinks resolved via crestEngine */}
-                <div className="pt-0.5 flex flex-wrap items-center gap-3">
-                  <AvatarStack
-                    dark={isDark}
-                    items={resolvedSkills.map((skill) => ({
-                      id: skill.id,
-                      label: skill.label,
-                      src: skill.src,
-                      bg: skill.bg,
-                      fullBleed: skill.fullBleed,
-                    }))}
-                    max={5}
-                  />
-
-                  {resolvedSocialLinks.length > 0 && (
-                    <div
-                      className="inline-flex items-center gap-1.5"
-                      aria-label="Social and profile links"
-                    >
-                      {resolvedSocialLinks.map((link) => (
-                        <a
-                          key={link.id}
-                          href={link.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={link.label}
-                          title={link.label}
-                          style={{
-                            backgroundColor: link.bg || 'rgba(24, 24, 30, 0.72)',
-                            color: '#F7F7F8',
-                            boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.14)',
-                          }}
-                          className="w-8 h-8 rounded-full overflow-hidden inline-flex items-center justify-center shrink-0 touch-manipulation [-webkit-tap-highlight-color:transparent] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7F7F8]"
-                        >
-                          {link.src ? (
-                            <img
-                              src={link.src}
-                              alt=""
-                              className={
-                                link.fullBleed
-                                  ? 'w-full h-full object-cover'
-                                  : 'w-4 h-4 object-contain'
-                              }
-                            />
-                          ) : (
-                            <Globe size={14} aria-hidden="true" />
-                          )}
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
+              <div className="space-y-1 min-w-0">
+                <h1 className="cf-vid-name text-[32px] sm:text-4xl lg:text-[60px] xl:text-[68px] leading-[1.03]">
+                  {profile.name}
+                </h1>
+                {/* Keep metadata line on phone/tablet (unchanged); desktop stays clean like the reference */}
+                <p
+                  className="text-xs sm:text-sm font-medium lg:hidden"
+                  style={{ color: 'var(--cf-vid-subtle)' }}
+                >
+                  {[profile.jobTitle, profile.location, profile.responseTimeText]
+                    .filter(Boolean)
+                    .join('  ·  ')}
+                </p>
               </div>
 
-              {/* Lower area: previous clients & hashtags track when clients exist; expanded minimal quote fallback when none */}
-              {heroRight.mode === 'clients' ? (
-                <HeroClientsSwiper
-                  works={works}
-                  clients={heroRight.clients}
-                  hashtags={heroRight.hashtags}
-                  onWorkWithMe={scrollToHire}
-                  paused={introActive}
-                  className="mt-auto"
-                />
-              ) : (
-                <div className="cf-vid-inner-bubble mt-auto flex flex-col justify-between gap-4 px-5 py-5 sm:px-7 sm:py-6 min-h-[168px] sm:min-h-[196px]">
-                  <blockquote className="cf-vid-quote text-lg sm:text-2xl lg:text-[26px] leading-snug tracking-tight max-w-3xl">
-                    “{heroRight.quote}”
-                  </blockquote>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span
-                      className="text-xs sm:text-sm font-medium"
-                      style={{ color: 'var(--cf-vid-subtle)' }}
-                    >
-                      — {heroRight.author}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={scrollToHire}
-                      className="cf-vid-next-btn inline-flex items-center gap-2 h-[34px] px-4 rounded-full text-xs font-semibold cursor-pointer"
-                    >
-                      <span className="cf-vid-next-label">Work with me</span>
-                    </button>
-                  </div>
-                </div>
+              {/* Bio section (replaces headline; shown directly above the skill icons) */}
+              {(profile.bio || profile.aboutText) && (
+                <p className="cf-vid-sub text-[15px] sm:text-base lg:text-[17px] leading-relaxed max-w-2xl whitespace-pre-line">
+                  {profile.bio || profile.aboutText}
+                </p>
               )}
+
+              {/* Skill set stack + compact official icon hyperlinks resolved via crestEngine */}
+              <div className="pt-0.5 flex flex-wrap items-center gap-3">
+                <AvatarStack
+                  dark={isDark}
+                  items={resolvedSkills.map((skill) => ({
+                    id: skill.id,
+                    label: skill.label,
+                    src: skill.src,
+                    bg: skill.bg,
+                    fullBleed: skill.fullBleed,
+                  }))}
+                  max={5}
+                />
+
+                {resolvedSocialLinks.length > 0 && (
+                  <div
+                    className="inline-flex items-center gap-1.5"
+                    aria-label="Social and profile links"
+                  >
+                    {resolvedSocialLinks.map((link) => (
+                      <a
+                        key={link.id}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={link.label}
+                        title={link.label}
+                        style={{
+                          backgroundColor: link.bg || 'rgba(24, 24, 30, 0.72)',
+                          color: '#F7F7F8',
+                          boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.14)',
+                        }}
+                        className="w-8 h-8 rounded-full overflow-hidden inline-flex items-center justify-center shrink-0 touch-manipulation [-webkit-tap-highlight-color:transparent] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7F7F8]"
+                      >
+                        {link.src ? (
+                          <img
+                            src={link.src}
+                            alt=""
+                            className={
+                              link.fullBleed
+                                ? 'w-full h-full object-cover'
+                                : 'w-4 h-4 object-contain'
+                            }
+                          />
+                        ) : (
+                          <Globe size={14} aria-hidden="true" />
+                        )}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
             </motion.div>
           </div>
+
+          {/* Full-width lower area: continuous staggered GSAP clients & hashtags track (untouched engine) or quote fallback */}
+          {heroRight.mode === 'clients' ? (
+            <div className="lg:-mx-8">
+              <HeroClientsSwiper
+                works={works}
+                clients={heroRight.clients}
+                hashtags={heroRight.hashtags}
+                onWorkWithMe={scrollToHire}
+                paused={introActive}
+              />
+            </div>
+          ) : (
+            <div className="cf-vid-inner-bubble flex flex-col justify-between gap-4 px-5 py-5 sm:px-7 sm:py-6 min-h-[168px] sm:min-h-[196px] lg:max-w-[1200px] lg:mx-auto">
+              <blockquote className="cf-vid-quote text-lg sm:text-2xl lg:text-[26px] leading-snug tracking-tight max-w-3xl">
+                “{heroRight.quote}”
+              </blockquote>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span
+                  className="text-xs sm:text-sm font-medium"
+                  style={{ color: 'var(--cf-vid-subtle)' }}
+                >
+                  — {heroRight.author}
+                </span>
+                <button
+                  type="button"
+                  onClick={scrollToHire}
+                  className="cf-vid-next-btn inline-flex items-center gap-2 h-[34px] px-4 rounded-full text-xs font-semibold cursor-pointer"
+                >
+                  <span className="cf-vid-next-label">Work with me</span>
+                </button>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* 2. Swiper Video Coverflow (Videos) <-> EdgeBlurCarousel (Images) directly beneath hero */}

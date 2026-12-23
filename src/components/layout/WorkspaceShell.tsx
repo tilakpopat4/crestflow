@@ -91,35 +91,34 @@ export function WorkspaceShell({
         onCollapse={toggleSidebar}
       />
 
-      <GlobalHeader
-        user={user}
-        activeTab={activeNavTab}
-        setActiveTab={handleTabSelect}
-        onSearchSelect={(type, id, query) => {
-          if (query !== undefined) setGlobalSearchQuery(query);
-          if (type === 'client') {
-            setSelectedClientIdFromSearch(id);
-            navigate('clients', { id });
-          } else if (type === 'work') {
-            navigate('work');
-          } else if (type === 'invoice') {
-            navigate('invoices');
-          }
-        }}
-        globalQuery={globalSearchQuery}
-        setGlobalQuery={setGlobalSearchQuery}
-        profile={profile}
-        onEditProfile={() => navigate('profile')}
-        onOpenAnniversaryModal={openAnniversaryModal}
-        onLogout={handleLogout}
-        subscriptionState={subscriptionState}
-        onOpenSubscriptionModal={openUpgrade}
-        onNavigateToPricing={() => navigate('pricing')}
-        isSidebarCollapsed={isSidebarCollapsed}
-        onToggleSidebar={toggleSidebar}
-      />
-
       <main data-scroll-root="true" className="flex-1 flex flex-col min-w-0 min-h-0 overflow-y-auto overflow-x-hidden relative bg-bg-app">
+        <GlobalHeader
+          user={user}
+          activeTab={activeNavTab}
+          setActiveTab={handleTabSelect}
+          onSearchSelect={(type, id, query) => {
+            if (query !== undefined) setGlobalSearchQuery(query);
+            if (type === 'client') {
+              setSelectedClientIdFromSearch(id);
+              navigate('clients', { id });
+            } else if (type === 'work') {
+              navigate('work');
+            } else if (type === 'invoice') {
+              navigate('invoices');
+            }
+          }}
+          globalQuery={globalSearchQuery}
+          setGlobalQuery={setGlobalSearchQuery}
+          profile={profile}
+          onEditProfile={() => navigate('profile')}
+          onOpenAnniversaryModal={openAnniversaryModal}
+          onLogout={handleLogout}
+          subscriptionState={subscriptionState}
+          onOpenSubscriptionModal={openUpgrade}
+          onNavigateToPricing={() => navigate('pricing')}
+          isSidebarCollapsed={isSidebarCollapsed}
+          onToggleSidebar={toggleSidebar}
+        />
         <MembershipBanner
           subscriptionState={subscriptionState}
           profile={profile}

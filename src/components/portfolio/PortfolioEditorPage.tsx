@@ -102,7 +102,8 @@ export default function PortfolioEditorPage({
           );
         }
         if (res.profile) {
-          const latestPhoto = resolveUserAvatarUrl(profile?.photoURL, res.profile.photoURL || user.photoURL) || '';
+          const latestPhoto =
+            res.profile.photoURL || resolveUserAvatarUrl(profile?.photoURL, user.photoURL) || '';
           const rawHandle = res.handle || res.profile.username || suggestedHandle;
           const handleCheck = validatePortfolioUsername(rawHandle);
           const editableHandle = handleCheck.valid ? handleCheck.handle : (normalizePortfolioUsername(rawHandle) || suggestedHandle);
@@ -138,8 +139,9 @@ export default function PortfolioEditorPage({
   }, [suggestedHandle, user, isPaidSubscriber]);
 
   useEffect(() => {
-    const latestPhoto = resolveUserAvatarUrl(profile?.photoURL, user.photoURL) || '';
-    setForm((prev) => (prev.photoURL === latestPhoto ? prev : { ...prev, photoURL: latestPhoto }));
+    const fallbackPhoto = resolveUserAvatarUrl(profile?.photoURL, user.photoURL) || '';
+    if (!fallbackPhoto) return;
+    setForm((prev) => (prev.photoURL ? prev : { ...prev, photoURL: fallbackPhoto }));
   }, [profile?.photoURL, user.photoURL]);
 
   const { accent } = resolveAccessibleAccent('#E1002D', 'studio_dark');
