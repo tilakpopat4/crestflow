@@ -30,7 +30,7 @@ export const FeedbackAuthPrompt: React.FC<FeedbackAuthPromptProps> = ({
         </div>
 
         <div className="p-4 bg-bg-surface rounded-xl border border-border-default text-left flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-accent-critical shrink-0 mt-0.5" />
+          <ShieldCheck className="w-5 h-5 text-text-primary shrink-0 mt-0.5" />
           <div className="text-xs text-text-secondary space-y-1">
             <p className="font-semibold text-text-primary">Verified Client Guarantee</p>
             <p>1 account can rate and review this profile only once.</p>
@@ -41,7 +41,7 @@ export const FeedbackAuthPrompt: React.FC<FeedbackAuthPromptProps> = ({
           type="button"
           onClick={onSignIn}
           disabled={isAuthenticating}
-          className="w-full py-3 px-4 bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
+          className="w-full py-3 px-4 bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer border-0 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg"
         >
           <LogIn size={16} />
           <span>{isAuthenticating ? 'Signing in with Google...' : 'Sign In with Google to Continue'}</span>

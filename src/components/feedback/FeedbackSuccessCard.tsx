@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Star } from 'lucide-react';
+import { CheckCircle2, Coffee } from 'lucide-react';
 import Logo from '../Logo';
 
 interface FeedbackSuccessCardProps {
@@ -22,7 +22,7 @@ export const FeedbackSuccessCard: React.FC<FeedbackSuccessCardProps> = ({
   return (
     <div className="min-h-screen bg-bg-surface flex items-center justify-center p-4 font-sans text-text-primary transition-colors duration-150">
       <div className="max-w-md w-full bg-bg-surface rounded-xl border border-border-default p-8 text-center space-y-6 relative overflow-hidden animate-in fade-in zoom-in-95 duration-300">
-        <div className="w-14 h-14 bg-bg-surface-raised text-accent-critical-critical border border-border-default rounded-xl flex items-center justify-center mx-auto">
+        <div className="w-14 h-14 bg-bg-surface-raised text-text-primary border border-border-default rounded-xl flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-9 h-9" />
         </div>
 
@@ -50,13 +50,14 @@ export const FeedbackSuccessCard: React.FC<FeedbackSuccessCardProps> = ({
         <div className="bg-bg-surface border border-border-default rounded-xl p-5 text-left space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Your Review</span>
-            <div className="flex gap-0.5">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star
-                  key={star}
+            <div className="flex gap-1">
+              {[1, 2, 3, 4, 5].map((cup) => (
+                <Coffee
+                  key={cup}
                   className={`w-4 h-4 ${
-                    star <= rating ? 'text-[#F59E0B] fill-[#F59E0B]' : 'text-[#F59E0B]/35 fill-none'
+                    cup <= rating ? 'text-text-primary' : 'text-text-secondary/35'
                   }`}
+                  strokeWidth={cup <= rating ? 2.1 : 1.6}
                 />
               ))}
             </div>

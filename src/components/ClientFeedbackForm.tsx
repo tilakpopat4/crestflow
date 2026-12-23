@@ -125,8 +125,12 @@ export default function ClientFeedbackForm() {
       setError('Please enter your name or company.');
       return;
     }
+    if (!projectName.trim()) {
+      setError('Please enter the project name.');
+      return;
+    }
     if (rating === 0) {
-      setError('Please select a star rating (1 to 5).');
+      setError('Please select a coffee mug rating (1 to 5).');
       return;
     }
     if (!feedbackText.trim()) {
@@ -168,7 +172,7 @@ export default function ClientFeedbackForm() {
   if (authLoading) {
     return (
       <div className="min-h-screen bg-bg-surface flex items-center justify-center p-4">
-        <Loader2 className="w-8 h-8 animate-spin text-accent-critical" />
+        <Loader2 className="w-8 h-8 animate-spin text-text-primary" />
       </div>
     );
   }
@@ -218,7 +222,7 @@ export default function ClientFeedbackForm() {
             <Logo className="w-9 h-9" />
             <div className="flex flex-col">
               <BrandWordmark className="h-[20px]" />
-              <span className="text-[9px] text-accent-critical font-bold uppercase tracking-wider mt-1">Client Feedback Portal</span>
+              <span className="text-[9px] text-text-secondary font-bold uppercase tracking-wider mt-1">Client Feedback Portal</span>
             </div>
           </div>
           <span className="text-xs text-text-secondary font-medium">Leave Review</span>
@@ -237,8 +241,8 @@ export default function ClientFeedbackForm() {
           </div>
 
           {error && (
-            <div className="bg-bg-app border border-input-border-error text-accent-critical-critical p-4 rounded-xl text-xs font-semibold flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-accent-critical-critical flex-shrink-0 mt-0.5" />
+            <div className="bg-bg-app border border-border-strong text-text-primary p-4 rounded-xl text-xs font-semibold flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-text-primary flex-shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
@@ -266,8 +270,8 @@ export default function ClientFeedbackForm() {
           <div className="pt-2">
             <button
               type="submit"
-              disabled={isSubmitting || rating === 0 || !feedbackText.trim() || !clientName.trim()}
-              className="w-full py-3 px-4 bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors duration-120 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg cursor-pointer border-0"
+              disabled={isSubmitting || rating === 0 || !feedbackText.trim() || !clientName.trim() || !projectName.trim()}
+              className="w-full py-3 px-4 bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors duration-120 disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg cursor-pointer border-0"
             >
               {isSubmitting ? (
                 <>
