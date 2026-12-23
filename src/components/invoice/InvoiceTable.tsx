@@ -1,9 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Mail,
-  Printer,
-  FileText,
+  Download,
   Edit2,
   Trash2,
   Search,
@@ -22,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatInvoiceNumber } from '../../lib/invoiceUtils';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
+import PrintChoiceModal from './PrintChoiceModal';
 import '../dashboard/dashboard-hero-kpi.css';
 
 function resolveInvoiceItemSummary(inv: Invoice, workItems: WorkItem[] = []) {
@@ -115,6 +115,7 @@ export function InvoiceTable({
   onConfirmPaymentClaim,
 }: InvoiceTableProps) {
   const reduced = useReducedMotion();
+  const [printTarget, setPrintTarget] = useState<Invoice | null>(null);
   const filteredInvoices = invoices.filter((inv) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase().trim();
@@ -317,24 +318,21 @@ export function InvoiceTable({
 
                         <button
                           type="button"
-                          onClick={() => (onPrintInvoice ? onPrintInvoice(inv) : onRedownloadPdf(inv))}
+                          onClick={() => {
+                            if (onPrintDeliverables && onPrintInvoice) {
+                              setPrintTarget(inv);
+                            } else if (onPrintInvoice) {
+                              onPrintInvoice(inv);
+                            } else {
+                              onRedownloadPdf(inv);
+                            }
+                          }}
                           disabled={downloadingPdfId === inv.id}
-                          title="Print Invoice"
+                          title="Download PDF (Invoice or Deliverables)"
                           className="cf-dash-action-pill h-7 w-7 inline-flex items-center justify-center cursor-pointer disabled:opacity-50"
                         >
-                          {downloadingPdfId === inv.id ? <Loader2 size={13} className="animate-spin text-text-secondary" /> : <Printer size={13} />}
+                          {downloadingPdfId === inv.id ? <Loader2 size={13} className="animate-spin text-text-secondary" /> : <Download size={13} />}
                         </button>
-                        {onPrintDeliverables && (
-                          <button
-                            type="button"
-                            onClick={() => onPrintDeliverables(inv)}
-                            disabled={downloadingPdfId === inv.id}
-                            title="Print Deliverables List"
-                            className="cf-dash-action-pill h-7 w-7 inline-flex items-center justify-center cursor-pointer disabled:opacity-50"
-                          >
-                            <FileText size={13} />
-                          </button>
-                        )}
                         <button
                           type="button"
                           onClick={() => onEditInvoice(inv)}
@@ -363,6 +361,13 @@ export function InvoiceTable({
           </tbody>
         </table>
       </div>
+      <PrintChoiceModal
+        invoice={printTarget}
+        allInvoices={allInvoices}
+        onClose={() => setPrintTarget(null)}
+        onChooseInvoice={(inv) => (onPrintInvoice ? onPrintInvoice(inv) : onRedownloadPdf(inv))}
+        onChooseDeliverables={(inv) => onPrintDeliverables?.(inv)}
+      />
     </div>
   );
 }

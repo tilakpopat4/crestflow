@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Invoice, Client, UserProfile, WorkItem } from '../types';
-import { generateOffscreenPdfBlob, printInvoiceInBrowser } from '../lib/invoiceRenderer';
+import { generateOffscreenPdfBlob } from '../lib/invoiceRenderer';
 import { sendEmailWithPdfAttachment } from '../lib/gmailService';
 import { formatInvoiceNumber } from '../lib/invoiceUtils';
 import { resolveConfiguredUpiId, UPI_REQUIRED_MESSAGE, UpiNotConfiguredError } from '../lib/upiQr';
@@ -35,12 +35,14 @@ export function useInvoicePdfOperations({
   const [downloadingPdfId, setDownloadingPdfId] = useState<string | null>(null);
   const [isSendingGmail, setIsSendingGmail] = useState(false);
 
-  const handleRedownloadPdf = async (inv: Invoice) => {
-    const configuredUpi = resolveConfiguredUpiId(profile, customUpiId);
-    if (!configuredUpi) {
-      onUpiMissing?.(UPI_REQUIRED_MESSAGE);
-      showToast(UPI_REQUIRED_MESSAGE, 'warning');
-      return;
+  const handleDownloadDocument = async (inv: Invoice, hideFinance: boolean) => {
+    if (!hideFinance) {
+      const configuredUpi = resolveConfiguredUpiId(profile, customUpiId);
+      if (!configuredUpi) {
+        onUpiMissing?.(UPI_REQUIRED_MESSAGE);
+        showToast(UPI_REQUIRED_MESSAGE, 'warning');
+        return;
+      }
     }
 
     const clientObj = clients.find((c) => c.id === inv.clientId) || {
@@ -57,13 +59,16 @@ export function useInvoicePdfOperations({
         invoice: inv,
         client: clientObj,
         profile,
+        workItems,
         customUpiId,
+        hideFinance,
         deliverables: inv.deliverables,
       });
       const url = URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
+      const prefix = hideFinance ? 'Deliverables' : 'Invoice';
       a.href = url;
-      a.download = `${formatInvoiceNumber(inv, invoices)}_${inv.clientName.replace(/\s+/g, '_')}.pdf`;
+      a.download = `${prefix}_${formatInvoiceNumber(inv, invoices)}_${inv.clientName.replace(/\s+/g, '_')}.pdf`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -74,56 +79,15 @@ export function useInvoicePdfOperations({
         showToast(e.message, 'warning');
       } else {
         console.error(e);
-        showToast('Failed to generate PDF download.', 'error');
+        showToast(hideFinance ? 'Failed to download deliverables PDF.' : 'Failed to download invoice PDF.', 'error');
       }
     } finally {
       setDownloadingPdfId(null);
     }
   };
 
-  const handlePrintDocument = async (inv: Invoice, hideFinance: boolean) => {
-    if (!hideFinance) {
-      const configuredUpi = resolveConfiguredUpiId(profile, customUpiId);
-      if (!configuredUpi) {
-        onUpiMissing?.(UPI_REQUIRED_MESSAGE);
-        showToast(UPI_REQUIRED_MESSAGE, 'warning');
-        return;
-      }
-    }
-    const clientObj = clients.find((c) => c.id === inv.clientId) || {
-      id: inv.clientId,
-      name: inv.clientName,
-      email: '',
-      phone: '',
-      defaultRate: 0,
-      createdAt: 0,
-    };
-    setDownloadingPdfId(inv.id);
-    try {
-      await printInvoiceInBrowser({
-        invoice: inv,
-        client: clientObj,
-        profile,
-        workItems,
-        customUpiId,
-        hideFinance,
-        deliverables: inv.deliverables,
-      });
-    } catch (e) {
-      if (e instanceof UpiNotConfiguredError) {
-        onUpiMissing?.(e.message);
-        showToast(e.message, 'warning');
-      } else {
-        console.error(e);
-        showToast(hideFinance ? 'Failed to open deliverables print dialog.' : 'Failed to open invoice print dialog.', 'error');
-      }
-    } finally {
-      setDownloadingPdfId(null);
-    }
-  };
-
-  const handlePrintInvoice = (inv: Invoice) => handlePrintDocument(inv, false);
-  const handlePrintDeliverables = (inv: Invoice) => handlePrintDocument(inv, true);
+  const handleRedownloadPdf = (inv: Invoice) => handleDownloadDocument(inv, false);
+  const handleDownloadDeliverables = (inv: Invoice) => handleDownloadDocument(inv, true);
 
   const handleSendGmailManual = async () => {
     if (!emailModalData?.clientEmail?.trim()) {
@@ -156,8 +120,7 @@ export function useInvoicePdfOperations({
     downloadingPdfId,
     isSendingGmail,
     handleRedownloadPdf,
-    handlePrintInvoice,
-    handlePrintDeliverables,
+    handleDownloadDeliverables,
     handleSendGmailManual,
   };
 }

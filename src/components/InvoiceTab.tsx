@@ -115,8 +115,7 @@ export default function InvoiceTab({
     handleEditInvoice,
     handleGenerateInvoice,
     handleRedownloadPdf,
-    handlePrintInvoice,
-    handlePrintDeliverables,
+    handleDownloadDeliverables,
     handleSendGmailManual,
   } = useInvoiceTab({
     user,
@@ -279,8 +278,8 @@ export default function InvoiceTab({
           shareLoadingId={shareLoadingId}
           onToggleStatus={toggleInvoiceStatus}
           onRedownloadPdf={handleRedownloadPdf}
-          onPrintInvoice={handlePrintInvoice}
-          onPrintDeliverables={handlePrintDeliverables}
+          onPrintInvoice={handleRedownloadPdf}
+          onPrintDeliverables={handleDownloadDeliverables}
           onEditInvoice={handleEditInvoice}
           onDeleteInvoice={handleDeleteInvoice}
           onPreviewInvoice={(inv) => setPreviewInvoice(inv)}
@@ -328,8 +327,8 @@ export default function InvoiceTab({
         workItems={workItems}
         onClose={() => setPreviewInvoice(null)}
         onDownloadPdf={handleRedownloadPdf}
-        onPrintInvoice={handlePrintInvoice}
-        onPrintDeliverables={handlePrintDeliverables}
+        onPrintInvoice={handleRedownloadPdf}
+        onPrintDeliverables={handleDownloadDeliverables}
       />
     </div>
     </>

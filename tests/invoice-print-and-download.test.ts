@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildUpiPaymentUri, isValidUpiId } from '../src/lib/upiQr';
 import { renderDocumentHtml } from '../src/lib/invoiceRenderer';
+import { createInvoiceDigitalSignature, verifyInvoiceDigitalSignature } from '../src/lib/invoiceDigitalSignature';
 
 describe('Invoice Printing & Offscreen PDF Generation Suite', () => {
   const invoiceRendererSource = fs.readFileSync(
@@ -235,5 +236,63 @@ describe('Invoice Printing & Offscreen PDF Generation Suite', () => {
     assert.ok(html.includes('Grand Total:'), 'Normal template must show Grand Total');
     assert.ok(!html.includes('GST %'), 'Normal template must not show GST % column');
     assert.ok(!html.includes('Deduction/Additional Cost'), 'Discount row must be omitted when no discount/extra cost');
+    assert.ok(html.includes('data-crestflow-signature-id='), 'Normal invoice must embed hidden digital signature metadata');
+    assert.ok(!html.includes('Digitally Signed by'), 'Digital signature must not be visibly printed on the invoice');
+    assert.ok(html.includes('N/A'), 'Items without a link must print N/A');
+  });
+
+  test('10. Resolves work log links onto invoice items and prints N/A when missing', () => {
+    const html = renderDocumentHtml({
+      invoice: {
+        id: 'inv-work-links',
+        invoiceNumber: 'CF-00100',
+        date: Date.now(),
+        clientId: 'c1',
+        clientName: 'Client Co',
+        linkedWorkItemIds: ['w1', 'w2'],
+        reels: [
+          { id: 'r1', title: 'Reel With Link', quantity: 1, rate: 2000 },
+          { id: 'r2', title: 'Reel Without Link', quantity: 1, rate: 2000 },
+        ],
+        totalAmount: 4000,
+        status: 'Pending',
+        invoiceType: 'per_reel',
+      },
+      workItems: [
+        { id: 'w1', clientId: 'c1', clientName: 'Client Co', description: 'Reel With Link', quantity: 1, rate: 2000, videoUrl: 'https://drive.google.com/file/d/abc', date: Date.now(), status: 'Invoiced' },
+        { id: 'w2', clientId: 'c1', clientName: 'Client Co', description: 'Reel Without Link', quantity: 1, rate: 2000, videoUrl: '', date: Date.now(), status: 'Invoiced' },
+      ],
+      profile: { name: 'Tilak', gstRegistrationType: 'unregistered', upiId: 'creator@okaxis' } as any,
+    });
+    assert.ok(html.includes('https://drive.google.com/file/d/abc'), 'Work log link must be clickable in printed invoice');
+    assert.ok(html.includes('N/A'), 'Item without work log link must render N/A');
+  });
+
+  test('9. Digital signature seals invoice payload and detects tampering', async () => {
+    const invoice: any = {
+      id: 'inv-sig-1',
+      invoiceNumber: 'CF-00099',
+      date: 1766400000000,
+      clientId: 'c1',
+      clientName: 'Client Co',
+      payeeName: 'Tilak Popat',
+      payeeUpiId: 'creator@okaxis',
+      reels: [{ id: 'r1', title: 'Edit #1', quantity: 1, rate: 5000 }],
+      totalAmount: 5000,
+      status: 'Pending',
+      invoiceType: 'per_reel',
+    };
+    const sig = await createInvoiceDigitalSignature(invoice, 'Tilak Popat');
+    invoice.digitalSignature = sig;
+    assert.ok(sig.signatureId.startsWith('CF-SIG-'), 'Signature ID must use CF-SIG- prefix');
+    assert.strictEqual(sig.algorithm, 'SHA-256');
+    assert.strictEqual(sig.digestHex.length, 64);
+
+    const validCheck = await verifyInvoiceDigitalSignature(invoice);
+    assert.strictEqual(validCheck.valid, true, 'Untampered invoice signature must verify as valid');
+
+    const tampered = { ...invoice, totalAmount: 100 };
+    const tamperedCheck = await verifyInvoiceDigitalSignature(tampered);
+    assert.strictEqual(tamperedCheck.valid, false, 'Tampered invoice amount must fail signature verification');
   });
 });

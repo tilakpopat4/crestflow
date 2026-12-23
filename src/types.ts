@@ -174,6 +174,13 @@ export interface Invoice {
     lines: Reel[];
     gstRegistrationType: GstRegistrationType;
   };
+  digitalSignature?: {
+    signatureId: string;
+    algorithm: 'SHA-256';
+    digestHex: string;
+    signedAt: number;
+    signedBy: string;
+  };
 }
 
 import type { SubscriptionStatus, SubscriptionPlan } from './types/billing';

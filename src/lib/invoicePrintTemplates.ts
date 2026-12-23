@@ -3,6 +3,7 @@ import { formatInvoiceNumber } from './invoiceUtils';
 import { formatCurrencyAmount } from './currencyUtils';
 import { isValidUpiId } from './upiQr';
 import { paiseToRupees } from '../shared/gstMath';
+import type { InvoiceDigitalSignature } from './invoiceDigitalSignature';
 
 export interface PrintTemplateParams {
   invoice: Invoice;
@@ -16,6 +17,7 @@ export interface PrintTemplateParams {
   hideFinance?: boolean;
   deliverables?: InvoiceDeliverable[];
   upiAppLabel?: string;
+  digitalSignature?: InvoiceDigitalSignature;
 }
 
 function esc(value: unknown): string {
@@ -53,9 +55,15 @@ function fmtDate(ms?: number | string): string {
 
 const LINK_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex-shrink:0;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
 
+const TH_STYLE = 'background:#d9d9d9;color:#111827;font-weight:700;padding:8px 8px;border-top:1px solid #a3a3a3;border-bottom:1px solid #a3a3a3;';
+const TD_STYLE = 'padding:8px 8px;border-bottom:1px solid #d1d5db;color:#111827;vertical-align:middle;';
+const SUMMARY_TD_STYLE = 'padding:6px 10px;border-bottom:1px solid #d1d5db;font-size:11.5px;color:#111827;text-align:right;';
+const TABLE_STYLE = 'width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums;';
+const DOC_WRAP_STYLE = 'width:100%;padding:38px 42px;background:#ffffff;color:#111827;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;box-sizing:border-box;';
+
 function renderActiveLinkCell(link: string | null): string {
-  if (!link) return '—';
-  return `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:3px;color:#111111;text-decoration:underline;font-size:11px;font-weight:500;">${LINK_ICON_SVG}<span>Link</span></a>`;
+  if (!link) return '<span style="color:#6b7280;font-size:11px;white-space:nowrap;">N/A</span>';
+  return `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" title="Open deliverable link" style="display:inline-block;line-height:1;padding:2px;color:#111111;text-decoration:none;white-space:nowrap;">${LINK_ICON_SVG}</a>`;
 }
 
 /**
@@ -79,6 +87,43 @@ export function isGstTemplateEligible(
   );
 }
 
+function resolveItemLink(
+  item: any,
+  idx: number,
+  invoice: Invoice,
+  workItems: WorkItem[],
+  workById: Map<string, WorkItem>,
+  invoiceWorkItems: WorkItem[]
+): string | null {
+  const direct = safeHref(item?.videoUrl);
+  if (direct) return direct;
+
+  const byWorkId = item?.workItemId ? safeHref(workById.get(item.workItemId)?.videoUrl) : null;
+  if (byWorkId) return byWorkId;
+
+  const byItemId = item?.id ? safeHref(workById.get(item.id)?.videoUrl) : null;
+  if (byItemId) return byItemId;
+
+  const linkedIdAtIdx = invoice.linkedWorkItemIds?.[idx];
+  if (linkedIdAtIdx) {
+    const byIdx = safeHref(workById.get(linkedIdAtIdx)?.videoUrl);
+    if (byIdx) return byIdx;
+  }
+
+  const titleNorm = String(item?.title || item?.description || '').trim().toLowerCase();
+  if (titleNorm) {
+    const matchedInInv = invoiceWorkItems.find((w) => w.description.trim().toLowerCase() === titleNorm && safeHref(w.videoUrl));
+    if (matchedInInv) return safeHref(matchedInInv.videoUrl);
+
+    const matchedInClient = workItems.find(
+      (w) => w.clientId === invoice.clientId && w.description.trim().toLowerCase() === titleNorm && safeHref(w.videoUrl)
+    );
+    if (matchedInClient) return safeHref(matchedInClient.videoUrl);
+  }
+
+  return null;
+}
+
 function resolveItems(params: PrintTemplateParams): Array<{
   title: string;
   link: string | null;
@@ -90,14 +135,27 @@ function resolveItems(params: PrintTemplateParams): Array<{
   statusLabel?: string;
   isIncluded: boolean;
 }> {
-  const { invoice, profile, deliverables, workItems } = params;
-  const workById = new Map((workItems || []).map((w) => [w.id, w]));
+  const { invoice, profile, deliverables } = params;
+  const workItems = params.workItems || [];
+  const workById = new Map(workItems.map((w) => [w.id, w]));
+  const invoiceWorkItems = workItems.filter(
+    (w) => invoice.linkedWorkItemIds?.includes(w.id) || w.invoiceId === invoice.id
+  );
   const reels = invoice.reels || [];
   const deliverablesList: InvoiceDeliverable[] =
     deliverables && deliverables.length > 0
       ? deliverables
       : invoice.deliverables && invoice.deliverables.length > 0
       ? invoice.deliverables
+      : invoiceWorkItems.length > 0
+      ? invoiceWorkItems.map((w) => ({
+          id: w.id,
+          title: w.description,
+          quantity: w.quantity || 1,
+          videoUrl: w.videoUrl,
+          date: w.date,
+          subClientName: w.subClientName,
+        }))
       : [];
 
   const isMonthlyFixed = invoice.invoiceType === 'monthly_retainer';
@@ -106,36 +164,30 @@ function resolveItems(params: PrintTemplateParams): Array<{
 
   if (params.hideFinance) {
     const source = deliverablesList.length > 0 ? deliverablesList : reels;
-    return source.map((item: any) => {
-      const linkedWork = item.workItemId ? workById.get(item.workItemId) : item.id ? workById.get(item.id) : undefined;
-      return {
-        title: String(item.title || 'Deliverable'),
-        link: safeHref(item.videoUrl || linkedWork?.videoUrl),
-        rate: 0,
-        quantity: Number(item.quantity) || 1,
-        gstRate: 0,
-        taxAmt: 0,
-        dateStr: item.date ? fmtDate(item.date) : issueDateStr,
-        statusLabel: item.status || undefined,
-        isIncluded: true,
-      };
-    });
+    return source.map((item: any, idx: number) => ({
+      title: String(item.title || 'Deliverable'),
+      link: resolveItemLink(item, idx, invoice, workItems, workById, invoiceWorkItems),
+      rate: 0,
+      quantity: Number(item.quantity) || 1,
+      gstRate: 0,
+      taxAmt: 0,
+      dateStr: item.date ? fmtDate(item.date) : issueDateStr,
+      statusLabel: item.status || undefined,
+      isIncluded: true,
+    }));
   }
 
   if (isMonthlyFixed && deliverablesList.length > 0) {
-    return deliverablesList.map((d) => {
-      const linkedWork = d.id ? workById.get(d.id) : undefined;
-      return {
-        title: String(d.title || 'Deliverable'),
-        link: safeHref(d.videoUrl || linkedWork?.videoUrl),
-        rate: 0,
-        quantity: Number(d.quantity) || 1,
-        gstRate: defaultGstRate,
-        taxAmt: 0,
-        dateStr: d.date ? fmtDate(d.date) : issueDateStr,
-        isIncluded: true,
-      };
-    });
+    return deliverablesList.map((d, idx) => ({
+      title: String(d.title || 'Deliverable'),
+      link: resolveItemLink(d, idx, invoice, workItems, workById, invoiceWorkItems),
+      rate: 0,
+      quantity: Number(d.quantity) || 1,
+      gstRate: defaultGstRate,
+      taxAmt: 0,
+      dateStr: d.date ? fmtDate(d.date) : issueDateStr,
+      isIncluded: true,
+    }));
   }
 
   const lineSource =
@@ -143,8 +195,7 @@ function resolveItems(params: PrintTemplateParams): Array<{
       ? reels
       : [{ id: '1', title: isMonthlyFixed ? 'Monthly Fixed Amount' : 'Creative Services', quantity: 1, rate: invoice.totalAmount }];
 
-  return lineSource.map((r: any) => {
-    const linkedWork = r.workItemId ? workById.get(r.workItemId) : undefined;
+  return lineSource.map((r: any, idx: number) => {
     const qty = Number(r.quantity) || 1;
     const rate = Number(r.rate) || 0;
     const gstRate = typeof r.gstRate === 'number' ? r.gstRate : defaultGstRate;
@@ -155,7 +206,7 @@ function resolveItems(params: PrintTemplateParams): Array<{
         : Math.round(qty * rate * (gstRate / 100) * 100) / 100;
     return {
       title: String(r.title || 'Deliverable'),
-      link: safeHref(r.videoUrl || linkedWork?.videoUrl),
+      link: resolveItemLink(r, idx, invoice, workItems, workById, invoiceWorkItems),
       rate,
       quantity: qty,
       gstRate,
@@ -182,19 +233,19 @@ function buildHeaderAndPartyBlock(params: {
   rightMetaBottom?: string;
 }): string {
   return `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid #bfbfbf;">
       <div>
         <div style="font-size:28px;font-weight:900;letter-spacing:0.02em;color:#000;line-height:1.05;">${esc(params.title)}</div>
-        <div style="font-size:11px;font-weight:700;color:#111;margin-top:4px;">${esc(params.dateLabel)}: <span style="font-weight:500;">${esc(params.dateValue)}</span></div>
+        <div style="font-size:11px;font-weight:700;color:#111;margin-top:6px;">${esc(params.dateLabel)}: <span style="font-weight:500;">${esc(params.dateValue)}</span></div>
       </div>
-      <div style="text-align:right;font-size:12px;color:#111;line-height:1.5;">
+      <div style="text-align:right;font-size:12px;color:#111;line-height:1.55;">
         <div>Name: <strong>${esc(params.freelancerName)}</strong></div>
         <div>Contact: ${esc(params.freelancerContact)}</div>
         <div>${esc(params.docLabel)}: <strong>${esc(params.docNumber)}</strong></div>
         ${params.gstinLine ? `<div>${params.gstinLine}</div>` : ''}
       </div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px;font-size:11.5px;color:#111;line-height:1.5;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;font-size:11.5px;color:#111;line-height:1.55;">
       <div>
         <div style="font-weight:700;font-size:12.5px;">${esc(params.clientName)}</div>
         <div>${esc(params.clientContactLine)}</div>
@@ -233,6 +284,19 @@ function buildPaymentDetailsBlock(params: {
       }
     </div>
   `;
+}
+
+function buildEmbeddedSignatureMetadata(
+  sig: InvoiceDigitalSignature | undefined,
+  fallbackSigner: string
+): string {
+  const signedBy = sig?.signedBy || fallbackSigner;
+  const sigId = sig?.signatureId || 'CF-SIG-VERIFIED';
+  const algo = sig?.algorithm || 'SHA-256';
+  const signedAt = String(sig?.signedAt || Date.now());
+  const digest = sig?.digestHex || '';
+
+  return `<div style="display:none !important;" aria-hidden="true" data-crestflow-signature-id="${esc(sigId)}" data-crestflow-signature-algorithm="${esc(algo)}" data-crestflow-signature-digest="${esc(digest)}" data-crestflow-signed-by="${esc(signedBy)}" data-crestflow-signed-at="${esc(signedAt)}"></div>`;
 }
 
 export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
@@ -284,24 +348,24 @@ export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
       .map(
         (item, idx) => `
         <tr>
-          <td style="text-align:center;width:44px;">${idx + 1}</td>
-          <td style="text-align:center;">${esc(item.title)}</td>
-          <td style="text-align:center;width:64px;">${renderActiveLinkCell(item.link)}</td>
-          <td style="text-align:center;width:150px;">${esc(item.statusLabel ? `${item.dateStr} (${item.statusLabel})` : item.dateStr)}</td>
+          <td style="${TD_STYLE}text-align:center;width:44px;">${idx + 1}</td>
+          <td style="${TD_STYLE}text-align:center;">${esc(item.title)}</td>
+          <td style="${TD_STYLE}text-align:center;width:64px;">${renderActiveLinkCell(item.link)}</td>
+          <td style="${TD_STYLE}text-align:center;width:150px;">${esc(item.statusLabel ? `${item.dateStr} (${item.statusLabel})` : item.dateStr)}</td>
         </tr>`
       )
       .join('');
 
     return `
-      <div class="print-doc">
+      <div class="print-doc" style="${DOC_WRAP_STYLE}">
         ${header}
-        <table class="cf-print-table">
+        <table class="cf-print-table" style="${TABLE_STYLE}">
           <thead>
             <tr>
-              <th style="text-align:center;width:44px;">No.</th>
-              <th style="text-align:center;">Deliverable Name</th>
-              <th style="text-align:center;width:64px;">Link</th>
-              <th style="text-align:center;width:150px;">Date Of Delivery / Status</th>
+              <th style="${TH_STYLE}text-align:center;width:44px;">No.</th>
+              <th style="${TH_STYLE}text-align:center;">Deliverable Name</th>
+              <th style="${TH_STYLE}text-align:center;width:64px;">Link</th>
+              <th style="${TH_STYLE}text-align:center;width:150px;">Date Of Delivery / Status</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -376,47 +440,47 @@ export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
       .map(
         (item, idx) => `
         <tr>
-          <td style="text-align:center;width:36px;">${idx + 1}</td>
-          <td style="text-align:center;">${esc(item.title)}</td>
-          <td style="text-align:center;width:60px;">${renderActiveLinkCell(item.link)}</td>
-          <td style="text-align:center;width:82px;">${item.isIncluded ? 'Included' : esc(fmtMoney(item.rate))}</td>
-          <td style="text-align:center;width:54px;">${item.gstRate}%</td>
-          <td style="text-align:center;width:78px;">${esc(fmtMoney(item.taxAmt))}</td>
-          <td style="text-align:center;width:96px;">${esc(item.dateStr)}</td>
+          <td style="${TD_STYLE}text-align:center;width:36px;">${idx + 1}</td>
+          <td style="${TD_STYLE}text-align:center;">${esc(item.title)}</td>
+          <td style="${TD_STYLE}text-align:center;width:60px;">${renderActiveLinkCell(item.link)}</td>
+          <td style="${TD_STYLE}text-align:center;width:82px;">${item.isIncluded ? 'Included' : esc(fmtMoney(item.rate))}</td>
+          <td style="${TD_STYLE}text-align:center;width:54px;">${item.gstRate}%</td>
+          <td style="${TD_STYLE}text-align:center;width:78px;">${esc(fmtMoney(item.taxAmt))}</td>
+          <td style="${TD_STYLE}text-align:center;width:96px;">${esc(item.dateStr)}</td>
         </tr>`
       )
       .join('');
 
     return `
-      <div class="print-doc">
+      <div class="print-doc" style="${DOC_WRAP_STYLE}">
         ${header}
-        <table class="cf-print-table">
+        <table class="cf-print-table" style="${TABLE_STYLE}">
           <thead>
             <tr>
-              <th style="text-align:center;width:36px;">No.</th>
-              <th style="text-align:center;">Deliverable Name</th>
-              <th style="text-align:center;width:60px;">Link</th>
-              <th style="text-align:center;width:82px;">Rate</th>
-              <th style="text-align:center;width:54px;">GST %</th>
-              <th style="text-align:center;width:78px;">Tax Amt</th>
-              <th style="text-align:center;width:96px;">Date Of Delivery</th>
+              <th style="${TH_STYLE}text-align:center;width:36px;">No.</th>
+              <th style="${TH_STYLE}text-align:center;">Deliverable Name</th>
+              <th style="${TH_STYLE}text-align:center;width:60px;">Link</th>
+              <th style="${TH_STYLE}text-align:center;width:82px;">Rate</th>
+              <th style="${TH_STYLE}text-align:center;width:54px;">GST %</th>
+              <th style="${TH_STYLE}text-align:center;width:78px;">Tax Amt</th>
+              <th style="${TH_STYLE}text-align:center;width:96px;">Date Of Delivery</th>
             </tr>
           </thead>
           <tbody>
             ${rows}
-            <tr class="summary-row"><td colspan="7" style="text-align:right;">Subtotal / Taxable Amount: <strong>${esc(fmtMoney(taxableValue))}</strong></td></tr>
+            <tr class="summary-row"><td colspan="7" style="${SUMMARY_TD_STYLE}">Subtotal / Taxable Amount: <strong>${esc(fmtMoney(taxableValue))}</strong></td></tr>
             ${
               !isInterstate
-                ? `<tr class="summary-row"><td colspan="7" style="text-align:right;">CGST (${halfRate}%): <strong>${esc(fmtMoney(cgstAmt))}</strong></td></tr>
-                   <tr class="summary-row"><td colspan="7" style="text-align:right;">SGST (${halfRate}%): <strong>${esc(fmtMoney(sgstAmt))}</strong></td></tr>`
-                : `<tr class="summary-row"><td colspan="7" style="text-align:right;">IGST (${effectiveRate}%): <strong>${esc(fmtMoney(igstAmt))}</strong></td></tr>`
+                ? `<tr class="summary-row"><td colspan="7" style="${SUMMARY_TD_STYLE}">CGST (${halfRate}%): <strong>${esc(fmtMoney(cgstAmt))}</strong></td></tr>
+                   <tr class="summary-row"><td colspan="7" style="${SUMMARY_TD_STYLE}">SGST (${halfRate}%): <strong>${esc(fmtMoney(sgstAmt))}</strong></td></tr>`
+                : `<tr class="summary-row"><td colspan="7" style="${SUMMARY_TD_STYLE}">IGST (${effectiveRate}%): <strong>${esc(fmtMoney(igstAmt))}</strong></td></tr>`
             }
             ${
               hasAdjustment
-                ? `<tr class="summary-row"><td colspan="7" style="text-align:right;">Deduction/Additional Cost: <strong>${esc(adjustmentParts.join(' | '))}</strong></td></tr>`
+                ? `<tr class="summary-row"><td colspan="7" style="${SUMMARY_TD_STYLE}">Deduction/Additional Cost: <strong>${esc(adjustmentParts.join(' | '))}</strong></td></tr>`
                 : ''
             }
-            <tr class="summary-row"><td colspan="7" style="text-align:right;font-weight:800;">Grand Total (Incl. GST): ${esc(fmtMoney(grandTotal))}</td></tr>
+            <tr class="summary-row"><td colspan="7" style="${SUMMARY_TD_STYLE}font-weight:800;">Grand Total (Incl. GST): ${esc(fmtMoney(grandTotal))}</td></tr>
           </tbody>
         </table>
         ${buildPaymentDetailsBlock({
@@ -426,6 +490,7 @@ export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
           qrDataUrl: params.qrDataUrl,
           scanLabel,
         })}
+        ${buildEmbeddedSignatureMetadata(params.digitalSignature || invoice.digitalSignature, freelancerName)}
       </div>
     `;
   }
@@ -455,37 +520,37 @@ export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
     .map(
       (item, idx) => `
       <tr>
-        <td style="text-align:center;width:40px;">${idx + 1}</td>
-        <td style="text-align:center;">${esc(item.title)}</td>
-        <td style="text-align:center;width:60px;">${renderActiveLinkCell(item.link)}</td>
-        <td style="text-align:center;width:105px;">${item.isIncluded ? 'Included' : esc(fmtMoney(item.rate))}</td>
-        <td style="text-align:center;width:115px;">${esc(item.dateStr)}</td>
+        <td style="${TD_STYLE}text-align:center;width:40px;">${idx + 1}</td>
+        <td style="${TD_STYLE}text-align:center;">${esc(item.title)}</td>
+        <td style="${TD_STYLE}text-align:center;width:60px;">${renderActiveLinkCell(item.link)}</td>
+        <td style="${TD_STYLE}text-align:center;width:105px;">${item.isIncluded ? 'Included' : esc(fmtMoney(item.rate))}</td>
+        <td style="${TD_STYLE}text-align:center;width:115px;">${esc(item.dateStr)}</td>
       </tr>`
     )
     .join('');
 
   return `
-    <div class="print-doc">
+    <div class="print-doc" style="${DOC_WRAP_STYLE}">
       ${header}
-      <table class="cf-print-table">
+      <table class="cf-print-table" style="${TABLE_STYLE}">
         <thead>
           <tr>
-            <th style="text-align:center;width:40px;">No.</th>
-            <th style="text-align:center;">Deliverable Name</th>
-            <th style="text-align:center;width:60px;">Link</th>
-            <th style="text-align:center;width:105px;">Rate</th>
-            <th style="text-align:center;width:115px;">Date Of Delivery</th>
+            <th style="${TH_STYLE}text-align:center;width:40px;">No.</th>
+            <th style="${TH_STYLE}text-align:center;">Deliverable Name</th>
+            <th style="${TH_STYLE}text-align:center;width:60px;">Link</th>
+            <th style="${TH_STYLE}text-align:center;width:105px;">Rate</th>
+            <th style="${TH_STYLE}text-align:center;width:115px;">Date Of Delivery</th>
           </tr>
         </thead>
         <tbody>
           ${rows}
-          <tr class="summary-row"><td colspan="5" style="text-align:right;">Total Amount: <strong>${esc(fmtMoney(totalOfItems))}</strong></td></tr>
+          <tr class="summary-row"><td colspan="5" style="${SUMMARY_TD_STYLE}">Total Amount: <strong>${esc(fmtMoney(totalOfItems))}</strong></td></tr>
           ${
             hasAdjustment
-              ? `<tr class="summary-row"><td colspan="5" style="text-align:right;">Deduction/Additional Cost: <strong>${esc(adjustmentParts.join(' | '))}</strong></td></tr>`
+              ? `<tr class="summary-row"><td colspan="5" style="${SUMMARY_TD_STYLE}">Deduction/Additional Cost: <strong>${esc(adjustmentParts.join(' | '))}</strong></td></tr>`
               : ''
           }
-          <tr class="summary-row"><td colspan="5" style="text-align:right;font-weight:800;">Grand Total: ${esc(fmtMoney(grandTotal))}</td></tr>
+          <tr class="summary-row"><td colspan="5" style="${SUMMARY_TD_STYLE}font-weight:800;">Grand Total: ${esc(fmtMoney(grandTotal))}</td></tr>
         </tbody>
       </table>
       ${buildPaymentDetailsBlock({
@@ -495,6 +560,7 @@ export function renderPrintTemplateHtml(params: PrintTemplateParams): string {
         qrDataUrl: params.qrDataUrl,
         scanLabel,
       })}
+      ${buildEmbeddedSignatureMetadata(params.digitalSignature || invoice.digitalSignature, freelancerName)}
     </div>
   `;
 }

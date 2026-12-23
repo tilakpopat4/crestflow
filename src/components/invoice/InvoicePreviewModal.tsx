@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
-import { X, CheckCircle2, Clock, Eye, Printer, FileText } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, CheckCircle2, Clock, Eye, Download, ShieldCheck } from 'lucide-react';
 import type { Client, Invoice, WorkItem } from '../../types';
 import { formatInvoiceNumber } from '../../lib/invoiceUtils';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
 import { parseSafePublicUrl } from '../../shared/linkPreview';
+import { verifyInvoiceDigitalSignature, type InvoiceDigitalSignature } from '../../lib/invoiceDigitalSignature';
 import LinkPreviewCard from '../LinkPreviewCard';
 import MediaEmbedModal from '../MediaEmbedModal';
+import PrintChoiceModal from './PrintChoiceModal';
 
 interface InvoicePreviewModalProps {
   invoice: Invoice | null;
@@ -32,6 +34,22 @@ export function InvoicePreviewModal({
   onPrintDeliverables,
 }: InvoicePreviewModalProps) {
   const [embedTarget, setEmbedTarget] = useState<{ url: string; title: string } | null>(null);
+  const [showPrintChoice, setShowPrintChoice] = useState(false);
+  const [sigInfo, setSigInfo] = useState<{ valid: boolean; signature: InvoiceDigitalSignature } | null>(null);
+
+  useEffect(() => {
+    if (!invoice) {
+      setSigInfo(null);
+      return;
+    }
+    let active = true;
+    void verifyInvoiceDigitalSignature(invoice).then((res) => {
+      if (active) setSigInfo(res);
+    });
+    return () => {
+      active = false;
+    };
+  }, [invoice]);
 
   if (!invoice) return null;
 
@@ -90,23 +108,21 @@ export function InvoicePreviewModal({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              {onPrintDeliverables && (
-                <button
-                  type="button"
-                  onClick={() => onPrintDeliverables(invoice)}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-bg-surface-raised hover:bg-pill-hover-bg text-text-primary text-xs font-medium border border-border-default cursor-pointer"
-                >
-                  <FileText size={13} />
-                  <span>Deliverables</span>
-                </button>
-              )}
               <button
                 type="button"
-                onClick={() => (onPrintInvoice ? onPrintInvoice(invoice) : onDownloadPdf(invoice))}
+                onClick={() => {
+                  if (onPrintDeliverables && onPrintInvoice) {
+                    setShowPrintChoice(true);
+                  } else if (onPrintInvoice) {
+                    onPrintInvoice(invoice);
+                  } else {
+                    onDownloadPdf(invoice);
+                  }
+                }}
                 className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-bg-surface-raised hover:bg-pill-hover-bg text-text-primary text-xs font-medium border border-border-default cursor-pointer"
               >
-                <Printer size={13} />
-                <span>Print</span>
+                <Download size={13} />
+                <span>Download PDF</span>
               </button>
               <button
                 type="button"
@@ -206,9 +222,30 @@ export function InvoicePreviewModal({
                 </div>
               </div>
             )}
+            {sigInfo && (
+              <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-bg-surface border border-border-default text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <ShieldCheck size={15} className="text-[#2DD4A0] shrink-0" />
+                  <span className="font-medium text-text-primary truncate">
+                    Digitally Signed by {sigInfo.signature.signedBy}
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] text-text-secondary shrink-0">
+                  {sigInfo.signature.signatureId}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>
+
+      <PrintChoiceModal
+        invoice={showPrintChoice ? invoice : null}
+        allInvoices={allInvoices}
+        onClose={() => setShowPrintChoice(false)}
+        onChooseInvoice={(inv) => (onPrintInvoice ? onPrintInvoice(inv) : onDownloadPdf(inv))}
+        onChooseDeliverables={(inv) => onPrintDeliverables?.(inv)}
+      />
 
       <MediaEmbedModal
         isOpen={Boolean(embedTarget)}

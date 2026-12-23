@@ -9,6 +9,7 @@ import {
 import { preprocessElementStylesForPdf, replaceUnsupportedColorsWithRgb } from './pdfColorEngine';
 import { formatInvoiceNumber } from './invoiceUtils';
 import { renderPrintTemplateHtml } from './invoicePrintTemplates';
+import { resolveInvoiceDigitalSignature, type InvoiceDigitalSignature } from './invoiceDigitalSignature';
 
 function escapeHtml(value: unknown): string {
   return String(value ?? '')
@@ -31,6 +32,7 @@ export function renderDocumentHtml(params: {
   hideFinance?: boolean;
   deliverables?: InvoiceDeliverable[];
   upiAppLabel?: string;
+  digitalSignature?: InvoiceDigitalSignature;
 }): string {
   return renderPrintTemplateHtml(params);
 }
@@ -50,11 +52,13 @@ export async function printInvoiceInBrowser(params: {
   const isDeliverablesOnly = Boolean(params.hideFinance);
   let upiId = '';
   let qrDataUrl = '';
+  let digitalSignature: InvoiceDigitalSignature | undefined;
   if (!isDeliverablesOnly) {
     upiId = assertInvoiceUpiConfigured(params.profile, params.customUpiId);
     const senderName = (params.profile as (UserProfile & Partial<UserProfilePrivate>) | null)?.legalName || params.profile?.name || params.invoice.payeeName || 'Freelancer';
     const grandTotal = Math.max(0, params.invoice.totalAmount);
     const invNo = formatInvoiceNumber(params.invoice);
+    digitalSignature = await resolveInvoiceDigitalSignature(params.invoice, senderName);
     try {
       const res = await generateUpiQrCodeDataUrl(upiId, senderName, grandTotal, `Payment for Invoice ${invNo}`);
       if (res?.pngDataUrl) qrDataUrl = res.pngDataUrl;
@@ -63,9 +67,19 @@ export async function printInvoiceInBrowser(params: {
     }
   }
 
-  const rawHtml = renderDocumentHtml({ ...params, qrDataUrl });
+  const rawHtml = renderDocumentHtml({ ...params, qrDataUrl, digitalSignature });
   const sanitized = DOMPurify.sanitize(rawHtml, {
-    ADD_ATTR: ['style', 'target', 'rel', 'colspan'],
+    ADD_ATTR: [
+      'style',
+      'target',
+      'rel',
+      'colspan',
+      'data-crestflow-signature-id',
+      'data-crestflow-signature-algorithm',
+      'data-crestflow-signature-digest',
+      'data-crestflow-signed-by',
+      'data-crestflow-signed-at',
+    ],
   });
   const docTitle = isDeliverablesOnly
     ? `Deliverables_${formatInvoiceNumber(params.invoice)}_${params.invoice.clientName || 'Client'}`
@@ -73,6 +87,7 @@ export async function printInvoiceInBrowser(params: {
 
   printDocumentHtml(sanitized, docTitle, isDeliverablesOnly ? undefined : upiId, {
     allowWithoutUpi: isDeliverablesOnly,
+    digitalSignature,
   });
 }
 
@@ -80,7 +95,7 @@ export function printDocumentHtml(
   htmlContent: string,
   documentTitle: string = 'Invoice',
   configuredUpiId?: string | null,
-  options?: { allowWithoutUpi?: boolean }
+  options?: { allowWithoutUpi?: boolean; digitalSignature?: InvoiceDigitalSignature }
 ) {
   const allowWithoutUpi = Boolean(options?.allowWithoutUpi);
   if (!allowWithoutUpi) {
@@ -115,6 +130,15 @@ export function printDocumentHtml(
       <head>
         <title>${escapeHtml(documentTitle)}</title>
         <meta charset="utf-8" />
+        ${
+          options?.digitalSignature
+            ? `<meta name="crestflow-signature-id" content="${escapeHtml(options.digitalSignature.signatureId)}" />
+               <meta name="crestflow-signature-algorithm" content="${escapeHtml(options.digitalSignature.algorithm)}" />
+               <meta name="crestflow-signature-digest" content="${escapeHtml(options.digitalSignature.digestHex)}" />
+               <meta name="crestflow-signed-by" content="${escapeHtml(options.digitalSignature.signedBy)}" />
+               <meta name="crestflow-signed-at" content="${escapeHtml(options.digitalSignature.signedAt)}" />`
+            : ''
+        }
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -236,6 +260,7 @@ export async function generateOffscreenPdfBlob(params: {
   invoice: Invoice;
   client?: Client;
   profile: UserProfile | null;
+  workItems?: WorkItem[];
   dateFrom?: string;
   dateTo?: string;
   qrCodeUrl?: string;
@@ -243,8 +268,8 @@ export async function generateOffscreenPdfBlob(params: {
   hideFinance?: boolean;
   deliverables?: InvoiceDeliverable[];
 }): Promise<Blob> {
-  // Strict rule: block all invoice PDF generation/printing unless a valid UPI ID is configured.
-  const upiId = assertInvoiceUpiConfigured(params.profile, params.customUpiId);
+  const isDeliverablesOnly = Boolean(params.hideFinance);
+  const upiId = isDeliverablesOnly ? '' : assertInvoiceUpiConfigured(params.profile, params.customUpiId);
 
   const container = document.createElement('div');
   container.setAttribute('data-offscreen-pdf-container', 'true');
@@ -262,30 +287,45 @@ export async function generateOffscreenPdfBlob(params: {
   container.style.visibility = 'visible';
   container.style.pointerEvents = 'none';
 
-  const senderName = params.profile?.name || 'Tilak Popat';
+  const senderName = (params.profile as (UserProfile & Partial<UserProfilePrivate>) | null)?.legalName || params.profile?.name || params.invoice.payeeName || 'Freelancer';
 
   const grandTotal = Math.max(0, params.invoice.totalAmount);
   const invNo = formatInvoiceNumber(params.invoice);
   const transactionNote = `Payment for Invoice ${invNo}`;
 
   let qrDataUrl = '';
-  if (upiId && !params.hideFinance) {
-    try {
-      const res = await generateUpiQrCodeDataUrl(upiId, senderName, grandTotal, transactionNote);
-      if (res && res.pngDataUrl) {
-        qrDataUrl = res.pngDataUrl;
+  let digitalSignature: InvoiceDigitalSignature | undefined;
+  if (!isDeliverablesOnly) {
+    digitalSignature = await resolveInvoiceDigitalSignature(params.invoice, senderName);
+    if (upiId) {
+      try {
+        const res = await generateUpiQrCodeDataUrl(upiId, senderName, grandTotal, transactionNote);
+        if (res && res.pngDataUrl) {
+          qrDataUrl = res.pngDataUrl;
+        }
+      } catch (e) {
+        console.warn('QR DataURL generation for offscreen PDF failed:', e);
       }
-    } catch (e) {
-      console.warn('QR DataURL generation for offscreen PDF failed:', e);
     }
   }
 
   const rawHtml = renderDocumentHtml({
     ...params,
-    qrDataUrl
+    qrDataUrl,
+    digitalSignature,
   });
   container.innerHTML = DOMPurify.sanitize(rawHtml, {
-    ADD_ATTR: ['style', 'target', 'rel'],
+    ADD_ATTR: [
+      'style',
+      'target',
+      'rel',
+      'colspan',
+      'data-crestflow-signature-id',
+      'data-crestflow-signature-algorithm',
+      'data-crestflow-signature-digest',
+      'data-crestflow-signed-by',
+      'data-crestflow-signed-at',
+    ],
   });
 
   document.body.appendChild(container);
@@ -397,24 +437,32 @@ export async function generateOffscreenPdfBlob(params: {
       compress: true
     });
 
+    if (digitalSignature) {
+      pdf.setProperties({
+        title: `${invNo} - ${params.invoice.clientName}`,
+        subject: 'Digitally Signed CrestFlow Invoice',
+        author: digitalSignature.signedBy,
+        keywords: `SignatureID=${digitalSignature.signatureId};Algorithm=${digitalSignature.algorithm};Digest=${digitalSignature.digestHex}`,
+        creator: 'CrestFlow',
+      });
+    }
+
     const pdfWidth = pdf.internal.pageSize.getWidth(); // 210 mm
     const pdfHeight = pdf.internal.pageSize.getHeight(); // 297 mm
+    const a4HeightPx = 1123;
 
     for (let i = 0; i < elementsToRender.length; i++) {
-      if (i > 0) {
-        pdf.addPage();
-      }
       const el = elementsToRender[i];
+      const fullHeightPx = Math.max(a4HeightPx, el.scrollHeight || a4HeightPx);
       const canvas = await html2canvas(el, {
         scale: 2,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
         width: 794,
-        height: 1123,
+        height: fullHeightPx,
         logging: false,
         onclone: (clonedDoc: Document, clonedElement: HTMLElement) => {
-          // Normalize position within the cloned document to guarantee zero coordinate clipping
           const clonedContainer = (clonedElement.closest('[data-offscreen-pdf-container]') as HTMLElement) || clonedElement.parentElement;
           if (clonedContainer) {
             clonedContainer.style.position = 'static';
@@ -430,31 +478,61 @@ export async function generateOffscreenPdfBlob(params: {
         }
       });
 
-      const imgData = canvas.toDataURL('image/jpeg', 0.98);
-      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+      const elRect = el.getBoundingClientRect();
+      const scaleX = pdfWidth / (el.offsetWidth || 794);
+      const scaleY = pdfHeight / a4HeightPx;
+      const linkElements = Array.from(el.querySelectorAll<HTMLAnchorElement>('a[href]'));
+      const totalSlices = Math.max(1, Math.ceil(fullHeightPx / a4HeightPx));
 
-      // Add interactive clickable hyperlinks for all <a> tags on this page
-      try {
-        const elRect = el.getBoundingClientRect();
-        const scaleX = pdfWidth / (el.offsetWidth || 794);
-        const scaleY = pdfHeight / (el.offsetHeight || 1123);
-        const linkElements = Array.from(el.querySelectorAll<HTMLAnchorElement>('a[href]'));
-
-        for (const a of linkElements) {
-          const href = a.getAttribute('href');
-          if (!href || href === '#' || href.startsWith('javascript:')) continue;
-          const rect = a.getBoundingClientRect();
-          const x = (rect.left - elRect.left) * scaleX;
-          const y = (rect.top - elRect.top) * scaleY;
-          const w = rect.width * scaleX;
-          const h = rect.height * scaleY;
-
-          if (w > 0 && h > 0 && typeof (pdf as any).link === 'function') {
-            (pdf as any).link(x, y, w, h, { url: href });
-          }
+      for (let sliceIdx = 0; sliceIdx < totalSlices; sliceIdx++) {
+        if (i > 0 || sliceIdx > 0) {
+          pdf.addPage();
         }
-      } catch (linkErr) {
-        console.warn('Could not attach PDF hyperlinks:', linkErr);
+        const sliceTopPx = sliceIdx * a4HeightPx;
+        const sliceHeightPx = Math.min(a4HeightPx, fullHeightPx - sliceTopPx);
+
+        const sliceCanvas = document.createElement('canvas');
+        sliceCanvas.width = canvas.width;
+        sliceCanvas.height = Math.round(a4HeightPx * 2);
+        const ctx = sliceCanvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+          ctx.drawImage(
+            canvas,
+            0,
+            Math.round(sliceTopPx * 2),
+            canvas.width,
+            Math.round(sliceHeightPx * 2),
+            0,
+            0,
+            canvas.width,
+            Math.round(sliceHeightPx * 2)
+          );
+        }
+
+        const imgData = sliceCanvas.toDataURL('image/jpeg', 0.98);
+        pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+
+        try {
+          for (const a of linkElements) {
+            const href = a.getAttribute('href');
+            if (!href || href === '#' || href.startsWith('javascript:')) continue;
+            const rect = a.getBoundingClientRect();
+            const relTop = rect.top - elRect.top;
+            if (relTop + rect.height < sliceTopPx || relTop > sliceTopPx + a4HeightPx) continue;
+            const x = (rect.left - elRect.left) * scaleX;
+            const y = (relTop - sliceTopPx) * scaleY;
+            const w = rect.width * scaleX;
+            const h = rect.height * scaleY;
+
+            if (w > 0 && h > 0 && typeof (pdf as any).link === 'function') {
+              (pdf as any).link(x, y, w, h, { url: href });
+            }
+          }
+        } catch (linkErr) {
+          console.warn('Could not attach PDF hyperlinks:', linkErr);
+        }
       }
     }
 

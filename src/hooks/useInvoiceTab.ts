@@ -9,7 +9,8 @@ import { generateUUID } from '../lib/utils';
 import { resolveConfiguredUpiId, UPI_REQUIRED_MESSAGE, UpiNotConfiguredError } from '../lib/upiQr';
 import { formatInvoiceNumber, getNextInvoiceNumber } from '../lib/invoiceUtils';
 import { generateInvoiceEmailDetails } from '../lib/paymentUtils';
-import { generateOffscreenPdfBlob, printInvoiceInBrowser } from '../lib/invoiceRenderer';
+import { generateOffscreenPdfBlob } from '../lib/invoiceRenderer';
+import { createInvoiceDigitalSignature } from '../lib/invoiceDigitalSignature';
 import { SubscriptionState } from './useSubscription';
 import { useInvoicePdfOperations } from './useInvoicePdfOperations';
 import { useInvoiceFormState } from './useInvoiceFormState';
@@ -81,7 +82,7 @@ export function useInvoiceTab({
   const payeeName = profile?.name || user?.displayName || 'Creator';
   const activeUpi = resolveConfiguredUpiId(profile, formState.customUpiId);
 
-  const { downloadingPdfId, isSendingGmail, handleRedownloadPdf, handlePrintInvoice, handlePrintDeliverables, handleSendGmailManual } = useInvoicePdfOperations({
+  const { downloadingPdfId, isSendingGmail, handleRedownloadPdf, handleDownloadDeliverables, handleSendGmailManual } = useInvoicePdfOperations({
     profile,
     customUpiId: formState.customUpiId,
     invoices,
@@ -247,10 +248,14 @@ export function useInvoiceTab({
         ...(formState.discount > 0 ? { discountAmount: formState.discount, discountDescription: formState.discountDescription.trim() || 'Discount' } : {}),
         ...(formState.extraCost > 0 ? { extraCostAmount: formState.extraCost, extraCostDescription: formState.extraCostDescription.trim() || 'Extra Expenses' } : {}),
       };
+      newInvoice.digitalSignature = await createInvoiceDigitalSignature(
+        newInvoice,
+        payeeName || profile?.name || 'Freelancer'
+      );
 
       const filename = `Invoice_${formState.selectedClient.name.replace(/\s+/g, '_')}_${new Date().toLocaleDateString('en-IN').replace(/\//g, '-')}.pdf`;
       const deliverablesArg = formState.invoiceBillingMode === 'monthly_retainer' ? deliverablesSnapshot : undefined;
-      await printInvoiceInBrowser({
+      const pdfBlob = await generateOffscreenPdfBlob({
         invoice: newInvoice,
         client: formState.selectedClient,
         profile,
@@ -260,15 +265,14 @@ export function useInvoiceTab({
         customUpiId: formState.customUpiId,
         deliverables: deliverablesArg,
       });
-      const pdfBlob = await generateOffscreenPdfBlob({
-        invoice: newInvoice,
-        client: formState.selectedClient,
-        profile,
-        dateFrom: formState.dateFrom,
-        dateTo: formState.dateTo,
-        customUpiId: formState.customUpiId,
-        deliverables: deliverablesArg,
-      });
+      const downloadUrl = URL.createObjectURL(pdfBlob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(downloadUrl);
 
       await addInvoice(newInvoice);
       for (const wId of resolvedLinkedIds) {
@@ -355,8 +359,7 @@ export function useInvoiceTab({
     handleEditInvoice,
     handleGenerateInvoice,
     handleRedownloadPdf,
-    handlePrintInvoice,
-    handlePrintDeliverables,
+    handleDownloadDeliverables,
     handleSendGmailManual: handleGatedSendGmail,
   };
 }
