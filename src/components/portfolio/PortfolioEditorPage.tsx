@@ -186,6 +186,7 @@ export default function PortfolioEditorPage({
           instagram: sanitizeExternalHttpsUrl(form.socialLinks.instagram || '') || '',
           youtube: sanitizeExternalHttpsUrl(form.socialLinks.youtube || '') || '',
           linkedin: sanitizeExternalHttpsUrl(form.socialLinks.linkedin || '') || '',
+          x: sanitizeExternalHttpsUrl(form.socialLinks.x || '') || '',
           website: sanitizeExternalHttpsUrl(form.socialLinks.website || '') || '',
         },
         updatedAt: Date.now(),

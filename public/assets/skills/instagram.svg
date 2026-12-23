@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Instagram">
+  <defs>
+    <radialGradient id="ig-grad" cx="30%" cy="107%" r="150%">
+      <stop offset="0%" stop-color="#FDF497"/>
+      <stop offset="5%" stop-color="#FDF497"/>
+      <stop offset="45%" stop-color="#FD5949"/>
+      <stop offset="60%" stop-color="#D6249F"/>
+      <stop offset="90%" stop-color="#285AEB"/>
+    </radialGradient>
+  </defs>
+  <rect width="24" height="24" fill="url(#ig-grad)"/>
+  <path fill="#FFFFFF" d="M12 7.35a4.65 4.65 0 1 0 0 9.3 4.65 4.65 0 0 0 0-9.3Zm0 7.67a3.02 3.02 0 1 1 0-6.04 3.02 3.02 0 0 1 0 6.04Zm5.92-7.86a1.09 1.09 0 1 1-2.18 0 1.09 1.09 0 0 1 2.18 0Z"/>
+  <path fill="#FFFFFF" d="M16.12 4H7.88A3.88 3.88 0 0 0 4 7.88v8.24A3.88 3.88 0 0 0 7.88 20h8.24A3.88 3.88 0 0 0 20 16.12V7.88A3.88 3.88 0 0 0 16.12 4Zm2.25 12.12a2.25 2.25 0 0 1-2.25 2.25H7.88a2.25 2.25 0 0 1-2.25-2.25V7.88a2.25 2.25 0 0 1 2.25-2.25h8.24a2.25 2.25 0 0 1 2.25 2.25v8.24Z"/>
+</svg>

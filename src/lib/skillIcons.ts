@@ -264,6 +264,26 @@ export const SKILL_ICON_REGISTRY: SkillIconDefinition[] = [
     bg: '#FFFFFF',
     aliases: ['stripe'],
   },
+
+  // Social & Links
+  {
+    src: '/assets/skills/instagram.svg?v=1',
+    fullBleed: true,
+    bg: '#18181B',
+    aliases: ['instagram', 'ig', 'insta'],
+  },
+  {
+    src: '/assets/skills/linkedin.svg?v=1',
+    fullBleed: true,
+    bg: '#0A66C2',
+    aliases: ['linkedin', 'in'],
+  },
+  {
+    src: '/assets/skills/x.svg?v=1',
+    fullBleed: true,
+    bg: '#000000',
+    aliases: ['x', 'twitter', 'x.com'],
+  },
 ];
 
 /**

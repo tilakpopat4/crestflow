@@ -8,6 +8,7 @@ import type { Client } from '../types';
 import type {
   PortfolioCategorySlug,
   PortfolioClientEntry,
+  PortfolioSocialLinks,
   PortfolioWorkItem,
   PublicPortfolioProfile,
 } from '../types/portfolio';
@@ -284,12 +285,90 @@ export function resolveOptimizedWorkPoster(
   return resolveCardThumbnailCandidates(rawUrl, preferSharp);
 }
 
+export interface ResolvedEngineSocialLink {
+  id: string;
+  label: string;
+  url: string;
+  src?: string;
+  bg?: string;
+  fullBleed?: boolean;
+}
+
+const HOST_TO_PLATFORM: Array<{ match: RegExp; key: string; label: string }> = [
+  { match: /(?:^|\.)instagram\.com$/i, key: 'instagram', label: 'Instagram' },
+  { match: /(?:^|\.)(?:youtube\.com|youtu\.be)$/i, key: 'youtube', label: 'YouTube' },
+  { match: /(?:^|\.)linkedin\.com$/i, key: 'linkedin', label: 'LinkedIn' },
+  { match: /(?:^|\.)(?:x\.com|twitter\.com)$/i, key: 'x', label: 'X' },
+  { match: /(?:^|\.)github\.com$/i, key: 'github', label: 'GitHub' },
+  { match: /(?:^|\.)vimeo\.com$/i, key: 'vimeo', label: 'Vimeo' },
+  { match: /(?:^|\.)figma\.com$/i, key: 'figma', label: 'Figma' },
+  { match: /(?:^|\.)framer\.com$/i, key: 'framer', label: 'Framer' },
+  { match: /(?:^|\.)webflow\.com$/i, key: 'webflow', label: 'Webflow' },
+  { match: /(?:^|\.)notion\.(?:so|site)$/i, key: 'notion', label: 'Notion' },
+];
+
+/**
+ * Resolves a profile's socialLinks into compact hyperlink entries with official
+ * local SVG icons resolved by crestEngine from the URL hostname (or slot key).
+ */
+export function resolveEngineSocialLinks(
+  socialLinks?: PortfolioSocialLinks | null,
+): ResolvedEngineSocialLink[] {
+  if (!socialLinks) return [];
+  const entries: Array<[string, string | undefined]> = [
+    ['instagram', socialLinks.instagram],
+    ['youtube', socialLinks.youtube],
+    ['linkedin', socialLinks.linkedin],
+    ['x', socialLinks.x],
+    ['website', socialLinks.website],
+  ];
+
+  const out: ResolvedEngineSocialLink[] = [];
+  const seenUrls = new Set<string>();
+
+  for (const [slotKey, rawUrl] of entries) {
+    const trimmed = (rawUrl || '').trim();
+    if (!trimmed) continue;
+    let parsed: URL;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
+      continue;
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') continue;
+    const normalizedUrl = parsed.toString();
+    if (seenUrls.has(normalizedUrl)) continue;
+    seenUrls.add(normalizedUrl);
+
+    const detected = HOST_TO_PLATFORM.find((p) => p.match.test(parsed.hostname));
+    const lookupKey = detected?.key || (slotKey !== 'website' ? slotKey : '');
+    const iconDef = lookupKey ? resolveSkillIcon(lookupKey) : null;
+    const label =
+      detected?.label ||
+      (slotKey === 'website'
+        ? parsed.hostname.replace(/^www\./i, '')
+        : titleCaseSkill(slotKey));
+
+    out.push({
+      id: `${slotKey}-${out.length}`,
+      label,
+      url: normalizedUrl,
+      src: iconDef?.src,
+      bg: iconDef?.bg,
+      fullBleed: iconDef?.fullBleed,
+    });
+  }
+
+  return out;
+}
+
 /**
  * Unified export namespace for crestEngine.
  */
 export const crestEngine = {
   resolveSkills: resolveEngineSkills,
   searchSkills: searchSkillCatalog,
+  resolveSocialLinks: resolveEngineSocialLinks,
   resolveHeroRightMode,
   mapBoardClients: mapBoardClientsToPortfolioClients,
   resolveLayout: resolveCrestEngineLayout,

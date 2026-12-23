@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
+  Globe,
   Play,
   X,
 } from 'lucide-react';
@@ -117,6 +118,11 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
   const resolvedSkills = useMemo(
     () => crestEngine.resolveSkills(profile.skills, extra.stackOrTools),
     [profile.skills, extra.stackOrTools],
+  );
+
+  const resolvedSocialLinks = useMemo(
+    () => crestEngine.resolveSocialLinks(profile.socialLinks),
+    [profile.socialLinks],
   );
 
   const heroRight = useMemo(
@@ -376,8 +382,8 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
                   </p>
                 )}
 
-                {/* Skill set stack resolved automatically via crestEngine (glincker/thesvg + skill-icons backup) */}
-                <div className="pt-0.5">
+                {/* Skill set stack + compact official icon hyperlinks resolved via crestEngine */}
+                <div className="pt-0.5 flex flex-wrap items-center gap-3">
                   <AvatarStack
                     dark={isDark}
                     items={resolvedSkills.map((skill) => ({
@@ -389,6 +395,44 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
                     }))}
                     max={5}
                   />
+
+                  {resolvedSocialLinks.length > 0 && (
+                    <div
+                      className="inline-flex items-center gap-1.5"
+                      aria-label="Social and profile links"
+                    >
+                      {resolvedSocialLinks.map((link) => (
+                        <a
+                          key={link.id}
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={link.label}
+                          title={link.label}
+                          style={{
+                            backgroundColor: link.bg || 'rgba(24, 24, 30, 0.72)',
+                            color: '#F7F7F8',
+                            boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.14)',
+                          }}
+                          className="w-8 h-8 rounded-full overflow-hidden inline-flex items-center justify-center shrink-0 touch-manipulation [-webkit-tap-highlight-color:transparent] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7F7F8]"
+                        >
+                          {link.src ? (
+                            <img
+                              src={link.src}
+                              alt=""
+                              className={
+                                link.fullBleed
+                                  ? 'w-full h-full object-cover'
+                                  : 'w-4 h-4 object-contain'
+                              }
+                            />
+                          ) : (
+                            <Globe size={14} aria-hidden="true" />
+                          )}
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 

@@ -84,6 +84,7 @@ export function sanitizePortfolioSocialLinks(raw: unknown): PortfolioSocialLinks
     instagram: sanitizeExternalHttpsUrl(String(src.instagram || '')) || '',
     youtube: sanitizeExternalHttpsUrl(String(src.youtube || '')) || '',
     linkedin: sanitizeExternalHttpsUrl(String(src.linkedin || '')) || '',
+    x: sanitizeExternalHttpsUrl(String(src.x || '')) || '',
     website: sanitizeExternalHttpsUrl(String(src.website || '')) || '',
   };
 }

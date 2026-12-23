@@ -4,6 +4,10 @@ import { processPortfolioImage } from '../../lib/imageUpload';
 
 interface PortfolioHeroPhotoEditorProps {
   currentPhotoUrl?: string;
+  name?: string;
+  jobTitle?: string;
+  location?: string;
+  bio?: string;
   onApplyPhoto: (dataUrl: string) => void;
 }
 
@@ -17,6 +21,10 @@ const DEFAULT_CROP = { x: 50, y: 24, scale: 1 };
  */
 export const PortfolioHeroPhotoEditor: React.FC<PortfolioHeroPhotoEditorProps> = ({
   currentPhotoUrl,
+  name,
+  jobTitle,
+  location,
+  bio,
   onApplyPhoto,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -290,6 +298,128 @@ export const PortfolioHeroPhotoEditor: React.FC<PortfolioHeroPhotoEditorProps> =
             {error && <span className="text-[11px] text-accent-critical">{error}</span>}
           </div>
         </div>
+      </div>
+
+      {/* Live in-context portfolio preview showing exactly how the photo renders on Web or Phone */}
+      <div className="space-y-2 pt-2 border-t border-border-default">
+        <span className="block text-[11px] font-semibold text-text-secondary">
+          Live {previewMode === 'phone' ? 'Phone' : 'Web'} Preview
+        </span>
+
+        {previewMode === 'web' ? (
+          <div
+            className="w-full rounded-2xl p-4 sm:p-5 grid grid-cols-[148px_minmax(0,1fr)] sm:grid-cols-[172px_minmax(0,1fr)] gap-4 sm:gap-5 items-stretch overflow-hidden"
+            style={{
+              backgroundColor: '#0B0B0E',
+              border: '1px solid #2A2A33',
+            }}
+          >
+            <div
+              className="relative overflow-hidden rounded-[18px] h-[164px] sm:h-[188px]"
+              style={{
+                backgroundColor: '#131318',
+                border: '1px solid #2A2A33',
+              }}
+            >
+              {sourceUrl ? (
+                <img
+                  src={sourceUrl}
+                  alt="Live web hero preview"
+                  referrerPolicy="no-referrer"
+                  style={{
+                    objectPosition: `${crop.x}% ${crop.y}%`,
+                    transformOrigin: `${crop.x}% ${crop.y}%`,
+                    transform: `scale(${crop.scale})`,
+                  }}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-[11px]" style={{ color: '#A1A1AA' }}>
+                  No photo
+                </div>
+              )}
+            </div>
+
+            <div className="min-w-0 flex flex-col justify-between py-1 gap-3">
+              <div className="space-y-1.5 min-w-0">
+                <p
+                  className="text-xl sm:text-2xl font-semibold leading-tight truncate"
+                  style={{ color: '#F7F7F8', fontFamily: '"Spectral", serif' }}
+                >
+                  {name?.trim() || 'Your Name'}
+                </p>
+                <p className="text-[11px] truncate" style={{ color: '#A1A1AA' }}>
+                  {[jobTitle?.trim() || 'Video Editor', location?.trim()].filter(Boolean).join(' · ')}
+                </p>
+                {bio?.trim() ? (
+                  <p className="text-xs leading-relaxed line-clamp-2 pt-0.5" style={{ color: '#B4B4BE' }}>
+                    {bio.trim()}
+                  </p>
+                ) : (
+                  <div className="h-2.5 w-3/4 rounded-full mt-2" style={{ backgroundColor: '#1B1B22' }} />
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="h-12 rounded-xl" style={{ backgroundColor: '#131318', border: '1px solid #2A2A33' }} />
+                <div className="h-12 rounded-xl" style={{ backgroundColor: '#131318', border: '1px solid #2A2A33' }} />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="flex justify-center">
+            <div
+              className="w-[244px] rounded-[26px] p-3.5 space-y-3 overflow-hidden"
+              style={{
+                backgroundColor: '#0B0B0E',
+                border: '1px solid #2A2A33',
+              }}
+            >
+              <div
+                className="relative overflow-hidden rounded-[18px] w-full h-[176px]"
+                style={{
+                  backgroundColor: '#131318',
+                  border: '1px solid #2A2A33',
+                }}
+              >
+                {sourceUrl ? (
+                  <img
+                    src={sourceUrl}
+                    alt="Live phone hero preview"
+                    referrerPolicy="no-referrer"
+                    style={{
+                      objectPosition: `${crop.x}% ${crop.y}%`,
+                      transformOrigin: `${crop.x}% ${crop.y}%`,
+                      transform: `scale(${crop.scale})`,
+                    }}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-[11px]" style={{ color: '#A1A1AA' }}>
+                    No photo
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-1 min-w-0">
+                <p
+                  className="text-lg font-semibold leading-tight truncate"
+                  style={{ color: '#F7F7F8', fontFamily: '"Spectral", serif' }}
+                >
+                  {name?.trim() || 'Your Name'}
+                </p>
+                <p className="text-[11px] truncate" style={{ color: '#A1A1AA' }}>
+                  {[jobTitle?.trim() || 'Video Editor', location?.trim()].filter(Boolean).join(' · ')}
+                </p>
+                {bio?.trim() ? (
+                  <p className="text-[11px] leading-snug line-clamp-2 pt-0.5" style={{ color: '#B4B4BE' }}>
+                    {bio.trim()}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

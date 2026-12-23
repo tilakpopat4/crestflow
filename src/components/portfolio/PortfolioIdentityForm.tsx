@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import { Plus, Users, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Globe, Plus, Users, X } from 'lucide-react';
 import { Client } from '../../types';
 import {
   PortfolioAvailability,
   PortfolioCategorySlug,
   PortfolioClientEntry,
   PortfolioCtaLabel,
+  PortfolioSocialLinks,
   PublicPortfolioProfile,
 } from '../../types/portfolio';
 import { ALLOWED_CTA_LABELS, sanitizePlainText } from '../../shared/portfolioValidation';
@@ -49,6 +50,22 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
   const [clientWork, setClientWork] = useState('');
 
   const featuredClients = form.featuredClients || [];
+  const socialLinks: PortfolioSocialLinks = form.socialLinks || {};
+
+  const resolvedSocialPreview = useMemo(
+    () => crestEngine.resolveSocialLinks(socialLinks),
+    [socialLinks.instagram, socialLinks.youtube, socialLinks.linkedin, socialLinks.x, socialLinks.website],
+  );
+
+  const updateSocialLink = (key: keyof PortfolioSocialLinks, value: string) => {
+    setForm({
+      ...form,
+      socialLinks: {
+        ...socialLinks,
+        [key]: value,
+      },
+    });
+  };
 
   const addClientEntry = () => {
     const cleanName = sanitizePlainText(clientName, 80);
@@ -86,6 +103,10 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
       />
       <PortfolioHeroPhotoEditor
         currentPhotoUrl={form.photoURL}
+        name={form.name}
+        jobTitle={form.jobTitle}
+        location={form.location}
+        bio={form.bio}
         onApplyPhoto={(dataUrl) => setForm((prev) => ({ ...prev, photoURL: dataUrl }))}
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -263,6 +284,79 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
             value={form.heroQuoteAuthor || ''}
             onChange={(e) => setForm({ ...form, heroQuoteAuthor: e.target.value })}
             className={inputCls}
+          />
+        </div>
+      </div>
+
+      {/* Social & Profile Links (auto-matched to official SVGs via crestEngine) */}
+      <div className="p-4 rounded-xl bg-bg-app border border-border-default space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <label className="block text-xs font-semibold text-text-primary">
+              Social &amp; Profile Links
+            </label>
+            <p className="text-[11px] text-text-secondary">
+              Add Instagram or any link — crestEngine matches the official icon and displays small clickable icons in your hero.
+            </p>
+          </div>
+          {resolvedSocialPreview.length > 0 && (
+            <div className="flex items-center gap-1.5">
+              {resolvedSocialPreview.map((link) => (
+                <span
+                  key={link.id}
+                  title={link.label}
+                  className="w-6 h-6 rounded-full overflow-hidden inline-flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: link.bg || '#1B1B22', color: '#F7F7F8' }}
+                >
+                  {link.src ? (
+                    <img
+                      src={link.src}
+                      alt={link.label}
+                      className={link.fullBleed ? 'w-full h-full object-cover' : 'w-3.5 h-3.5 object-contain'}
+                    />
+                  ) : (
+                    <Globe size={12} aria-hidden="true" />
+                  )}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input
+            type="url"
+            placeholder="Instagram URL (https://instagram.com/...)"
+            value={socialLinks.instagram || ''}
+            onChange={(e) => updateSocialLink('instagram', e.target.value)}
+            className={inputCls}
+          />
+          <input
+            type="url"
+            placeholder="YouTube URL (https://youtube.com/...)"
+            value={socialLinks.youtube || ''}
+            onChange={(e) => updateSocialLink('youtube', e.target.value)}
+            className={inputCls}
+          />
+          <input
+            type="url"
+            placeholder="LinkedIn URL (https://linkedin.com/in/...)"
+            value={socialLinks.linkedin || ''}
+            onChange={(e) => updateSocialLink('linkedin', e.target.value)}
+            className={inputCls}
+          />
+          <input
+            type="url"
+            placeholder="X / Other link (https://x.com/...)"
+            value={socialLinks.x || ''}
+            onChange={(e) => updateSocialLink('x', e.target.value)}
+            className={inputCls}
+          />
+          <input
+            type="url"
+            placeholder="Website or any other link (auto-detects icon)"
+            value={socialLinks.website || ''}
+            onChange={(e) => updateSocialLink('website', e.target.value)}
+            className={`${inputCls} sm:col-span-2`}
           />
         </div>
       </div>
