@@ -324,17 +324,34 @@ export async function handlePortfolioRoutes(
     const handle = extractInstagramHandle(url.searchParams.get('handle') || '');
     if (!handle) return jsonResponse({ error: 'Invalid Instagram handle' }, 400, request, env);
     try {
-      const pageRes = await fetch(`https://www.instagram.com/${encodeURIComponent(handle)}/`, {
-        headers: { 'User-Agent': 'Mozilla/5.0' },
-      });
-      if (!pageRes.ok) return new Response(null, { status: 404 });
-      const html = await pageRes.text();
-      const ogImg = extractInstagramOgImageUrl(html);
-      if (!ogImg) return new Response(null, { status: 404 });
+      let ogImg: string | undefined;
+      let lastPageStatus = 0;
+      for (const ua of ['facebookexternalhit/1.1', 'WhatsApp/2.23.20.0', 'Mozilla/5.0']) {
+        const pageRes = await fetch(`https://www.instagram.com/${encodeURIComponent(handle)}/`, {
+          headers: { 'User-Agent': ua },
+          redirect: 'follow',
+        });
+        lastPageStatus = pageRes.status;
+        if (!pageRes.ok) continue;
+        const html = await pageRes.text();
+        ogImg = extractInstagramOgImageUrl(html);
+        if (ogImg) break;
+      }
+      if (!ogImg) {
+        return new Response(null, {
+          status: 404,
+          headers: { 'X-Avatar-Status': `no-og:${lastPageStatus}` },
+        });
+      }
       const imgRes = await fetch(ogImg, {
-        headers: { 'User-Agent': 'Mozilla/5.0' },
+        headers: { 'User-Agent': 'facebookexternalhit/1.1' },
       });
-      if (!imgRes.ok) return new Response(null, { status: 404 });
+      if (!imgRes.ok) {
+        return new Response(null, {
+          status: 404,
+          headers: { 'X-Avatar-Status': `img-err:${imgRes.status}` },
+        });
+      }
       return new Response(imgRes.body, {
         status: 200,
         headers: {
@@ -345,7 +362,7 @@ export async function handlePortfolioRoutes(
         },
       });
     } catch {
-      return new Response(null, { status: 404 });
+      return new Response(null, { status: 404, headers: { 'X-Avatar-Status': 'exception' } });
     }
   }
   const avatarMatch = url.pathname.match(/^\/api\/public\/portfolio\/([a-zA-Z0-9_-]+)\/avatar$/);

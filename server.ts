@@ -301,21 +301,23 @@ async function startServer(): Promise<void> {
       return;
     }
     try {
-      const pageRes = await fetch(`https://www.instagram.com/${encodeURIComponent(handle)}/`, {
-        headers: { 'User-Agent': 'Mozilla/5.0' },
-      });
-      if (!pageRes.ok) {
-        res.status(404).end();
-        return;
+      let ogImg: string | undefined;
+      for (const ua of ['facebookexternalhit/1.1', 'WhatsApp/2.23.20.0', 'Mozilla/5.0']) {
+        const pageRes = await fetch(`https://www.instagram.com/${encodeURIComponent(handle)}/`, {
+          headers: { 'User-Agent': ua },
+          redirect: 'follow',
+        });
+        if (!pageRes.ok) continue;
+        const html = await pageRes.text();
+        ogImg = extractInstagramOgImageUrl(html);
+        if (ogImg) break;
       }
-      const html = await pageRes.text();
-      const ogImg = extractInstagramOgImageUrl(html);
       if (!ogImg) {
         res.status(404).end();
         return;
       }
       const imgRes = await fetch(ogImg, {
-        headers: { 'User-Agent': 'Mozilla/5.0' },
+        headers: { 'User-Agent': 'facebookexternalhit/1.1' },
       });
       if (!imgRes.ok) {
         res.status(404).end();
