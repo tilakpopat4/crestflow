@@ -18,6 +18,7 @@ const decodedUrlSet = new Set<string>();
 let activeWarmPromise: Promise<void> | null = null;
 
 const PORTFOLIO_CRITICAL_FONTS = [
+  '400 1em "DM Serif Display"',
   '600 1em "Spectral"',
   '400 1em "Allo"',
   '500 1em "Allo"',
@@ -202,17 +203,40 @@ function markSessionWarmed(): void {
   }
 }
 
+function injectHighPriorityImagePreload(url: string): void {
+  if (typeof document === 'undefined' || !url || decodedUrlSet.has(url)) return;
+  try {
+    const existing = document.head.querySelector(`link[rel="preload"][as="image"][href="${CSS.escape(url)}"]`);
+    if (existing) return;
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = url;
+    link.setAttribute('fetchpriority', 'high');
+    document.head.appendChild(link);
+  } catch {
+    // Ignore invalid CSS.escape / DOM errors.
+  }
+}
+
 /**
  * Full Video Portfolio warm-up pipeline executed while the MP4 IntroLoader plays as a buffer:
- * pre-warms fonts, studio backdrops, profile photo, embed origins, posters, and 3 frames/video.
+ * pre-warms fonts, studio backdrops, profile photo, client avatars, embed origins, posters, and 3 frames/video.
  */
 export function warmPortfolioVideoBuffers(
   works: PortfolioWorkItem[],
   profileImageUrl: string,
   maxWaitMs = 3200,
+  clientAvatarUrls: string[] = [],
 ): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve();
   if (activeWarmPromise) return activeWarmPromise;
+
+  const uniqueClientAvatars = Array.from(new Set(clientAvatarUrls.filter(Boolean)));
+  if (profileImageUrl) injectHighPriorityImagePreload(profileImageUrl);
+  for (const avatarUrl of uniqueClientAvatars) {
+    injectHighPriorityImagePreload(avatarUrl);
+  }
 
   const videoWorks = works.filter(
     (w) => w.mediaType !== 'image' && (w.mediaType as string) !== 'link',
@@ -231,9 +255,10 @@ export function warmPortfolioVideoBuffers(
     .filter(Boolean);
 
   const coreTasks: Promise<unknown>[] = [
+    ...(profileImageUrl ? [decodeAndTrack(profileImageUrl, perAssetTimeout)] : []),
+    ...uniqueClientAvatars.map((url) => decodeAndTrack(url, perAssetTimeout)),
     warmPortfolioFonts(maxWaitMs),
     ...STUDIO_BACKDROPS.map((url) => decodeAndTrack(url, perAssetTimeout)),
-    ...(profileImageUrl ? [decodeAndTrack(profileImageUrl, perAssetTimeout)] : []),
     ...posterUrls.map((url) => decodeAndTrack(url, perAssetTimeout)),
   ];
 

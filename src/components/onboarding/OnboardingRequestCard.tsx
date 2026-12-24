@@ -3,7 +3,7 @@ import { Phone, Mail, Instagram, Clock } from 'lucide-react';
 import { ServiceRequest } from '../../types';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/button';
-import { normalizeInstagramUrl, resolveEmailAvatarUrl } from '../../shared/avatarUtils';
+import { normalizeInstagramUrl, resolveClientAvatarUrl } from '../../shared/avatarUtils';
 
 interface OnboardingRequestCardProps {
   request: ServiceRequest;
@@ -25,7 +25,11 @@ export const OnboardingRequestCard: React.FC<OnboardingRequestCardProps> = ({
   onNavigateToClients,
 }) => {
   const [avatarFailed, setAvatarFailed] = React.useState(false);
-  const avatarSrc = resolveEmailAvatarUrl(request.contactEmail, request.clientPhotoUrl);
+  const avatarSrc = resolveClientAvatarUrl({
+    logoUrl: request.clientPhotoUrl,
+    instagram: request.instagram,
+    email: request.contactEmail,
+  });
   React.useEffect(() => { setAvatarFailed(false); }, [avatarSrc]);
 
   const formattedDate = new Date(request.createdAt).toLocaleDateString('en-IN', {

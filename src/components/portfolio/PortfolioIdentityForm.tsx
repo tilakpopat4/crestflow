@@ -11,7 +11,7 @@ import {
 } from '../../types/portfolio';
 import { ALLOWED_CTA_LABELS, sanitizePlainText } from '../../shared/portfolioValidation';
 import { sanitizeExternalHttpsUrl } from '../../shared/portfolioEmbeds';
-import { normalizeInstagramUrl } from '../../shared/avatarUtils';
+import { normalizeInstagramUrl, resolveInstagramAvatarUrl } from '../../shared/avatarUtils';
 import { crestEngine } from '../../lib/crestEngine';
 import { PortfolioUsernameField } from './PortfolioUsernameField';
 import { PortfolioSkillPicker } from './PortfolioSkillPicker';
@@ -83,6 +83,7 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
       subtitle: sanitizePlainText(clientSubtitle, 60) || undefined,
       workSummary: sanitizePlainText(clientWork, 120) || undefined,
       socialUrl: resolvedSocial,
+      avatarUrl: resolveInstagramAvatarUrl(resolvedSocial),
     };
     setForm({ ...form, featuredClients: [...featuredClients, entry].slice(0, 12) });
     setClientName('');
@@ -97,7 +98,13 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
     setForm({
       ...form,
       featuredClients: featuredClients.map((c) =>
-        c.id === clientId ? { ...c, socialUrl: resolved } : c,
+        c.id === clientId
+          ? {
+              ...c,
+              socialUrl: resolved,
+              avatarUrl: resolveInstagramAvatarUrl(resolved) || c.avatarUrl,
+            }
+          : c,
       ),
     });
     setEditingClientId(null);

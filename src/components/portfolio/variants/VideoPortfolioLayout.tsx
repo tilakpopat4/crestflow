@@ -138,10 +138,23 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
     shouldShowIntro('cf-vid-portfolio-intro-v1'),
   );
 
+  const clientAvatarUrls = useMemo(
+    () =>
+      heroRight.mode === 'clients'
+        ? heroRight.clients.map((c) => c.avatarUrl).filter((u): u is string => Boolean(u))
+        : [],
+    [heroRight],
+  );
+
   // Also kick off warm-up on mount if IntroLoader is skipped on repeat visits.
   useEffect(() => {
-    void crestEngine.warmBuffers(works, profile.photoURL || STOCK_PROFILE_IMAGE, 3200);
-  }, [works, profile.photoURL]);
+    void crestEngine.warmBuffers(
+      works,
+      profile.photoURL || STOCK_PROFILE_IMAGE,
+      3200,
+      clientAvatarUrls,
+    );
+  }, [works, profile.photoURL, clientAvatarUrls]);
 
   // GSAP ScrollTrigger choreography (following greensock/gsap-skills: scoped context, matchMedia, GPU-only props).
   useEffect(() => {
@@ -317,7 +330,7 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
       <IntroLoader
         cacheKey="cf-vid-portfolio-intro-v1"
         backdropColor="#FFFFFF"
-        warmAssets={(maxWaitMs) => crestEngine.warmBuffers(works, profileImage, maxWaitMs)}
+        warmAssets={(maxWaitMs) => crestEngine.warmBuffers(works, profileImage, maxWaitMs, clientAvatarUrls)}
         onPartStart={() => setIntroActive(false)}
         onComplete={() => setIntroActive(false)}
       />

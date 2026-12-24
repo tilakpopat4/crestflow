@@ -5,7 +5,7 @@ import { useAccess } from './useAccess';
 import { useToast } from '../context/ToastContext';
 import { generateUUID } from '../lib/utils';
 import { buildProjectFromServiceRequest } from '../lib/projectTemplates';
-import { normalizeInstagramUrl, resolveEmailAvatarUrl } from '../shared/avatarUtils';
+import { normalizeInstagramUrl, resolveClientAvatarUrl } from '../shared/avatarUtils';
 
 interface UsePortfolioRequestsOptions {
   userId: string;
@@ -47,7 +47,11 @@ export function usePortfolioRequests({
         name: request.clientName || request.contactName || 'New Client',
         phone: request.contactPhone || '',
         email: request.contactEmail || '',
-        logoUrl: resolveEmailAvatarUrl(request.contactEmail, request.clientPhotoUrl),
+        logoUrl: resolveClientAvatarUrl({
+          logoUrl: request.clientPhotoUrl,
+          instagram: request.instagram,
+          email: request.contactEmail,
+        }),
         defaultRate: request.proposedRate || 0,
         instagram: normalizeInstagramUrl(request.instagram) || request.instagram || '',
         paymentBasis: 'per_reel',

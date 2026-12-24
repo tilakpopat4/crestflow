@@ -7,9 +7,9 @@ const EMAIL_AVATAR_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const INSTAGRAM_HANDLE_RE = /^[A-Za-z0-9._]{1,30}$/;
 
 /**
- * Normalizes an Instagram handle (@username, username, or full URL) into a canonical https://www.instagram.com/<handle>/ URL.
+ * Extracts a clean Instagram handle from @username, username, or instagram.com URL.
  */
-export function normalizeInstagramUrl(raw?: string | null): string | undefined {
+export function extractInstagramHandle(raw?: string | null): string | undefined {
   const input = typeof raw === 'string' ? raw.trim() : '';
   if (!input) return undefined;
 
@@ -28,8 +28,55 @@ export function normalizeInstagramUrl(raw?: string | null): string | undefined {
     candidate = candidate.replace(/^@+/, '').split(/[/?#]/)[0].trim();
   }
 
-  if (!INSTAGRAM_HANDLE_RE.test(candidate)) return undefined;
-  return `https://www.instagram.com/${candidate}/`;
+  return INSTAGRAM_HANDLE_RE.test(candidate) ? candidate : undefined;
+}
+
+/**
+ * Normalizes an Instagram handle (@username, username, or full URL) into a canonical https://www.instagram.com/<handle>/ URL.
+ */
+export function normalizeInstagramUrl(raw?: string | null): string | undefined {
+  const handle = extractInstagramHandle(raw);
+  return handle ? `https://www.instagram.com/${handle}/` : undefined;
+}
+
+/**
+ * Resolves a high-quality Instagram profile picture URL via our same-origin proxy endpoint.
+ */
+export function resolveInstagramAvatarUrl(instagram?: string | null): string | undefined {
+  const handle = extractInstagramHandle(instagram);
+  if (!handle) return undefined;
+  return `/api/public/instagram-avatar?handle=${encodeURIComponent(handle)}`;
+}
+
+/**
+ * Extracts and decodes the og:image URL from an Instagram public profile HTML response.
+ */
+export function extractInstagramOgImageUrl(html: string): string | undefined {
+  if (!html) return undefined;
+  const match =
+    html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+    html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+  if (!match?.[1]) return undefined;
+  return match[1].replace(/&amp;/g, '&').trim() || undefined;
+}
+
+/**
+ * Unified client avatar resolver:
+ * 1. Explicit uploaded/custom logoUrl (upgraded to HD)
+ * 2. Instagram profile picture from handle/URL
+ * 3. Email profile picture fallback
+ */
+export function resolveClientAvatarUrl(params: {
+  logoUrl?: string | null;
+  instagram?: string | null;
+  email?: string | null;
+}): string | undefined {
+  const cleanLogo = upgradeAvatarQuality(params.logoUrl);
+  const igAvatar = resolveInstagramAvatarUrl(params.instagram);
+  if (cleanLogo && !/unavatar\.io/i.test(cleanLogo)) {
+    return cleanLogo;
+  }
+  return igAvatar || cleanLogo || resolveEmailAvatarUrl(params.email);
 }
 
 export interface ParsedImageDataUrl {
@@ -43,6 +90,10 @@ export interface ParsedImageDataUrl {
 export function upgradeAvatarQuality(url?: string | null): string | undefined {
   const clean = typeof url === 'string' ? url.trim() : '';
   if (!clean) return undefined;
+  const driveMatch = clean.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([A-Za-z0-9_-]+)/i);
+  if (driveMatch?.[1]) {
+    return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w800`;
+  }
   if (/googleusercontent\.com/i.test(clean)) {
     if (/=s\d+(-c)?/i.test(clean)) {
       return clean.replace(/=s\d+(-c)?/gi, '=s512-c');

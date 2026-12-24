@@ -566,7 +566,8 @@ function HeroClientAvatar({ name, initial, avatarUrl }: { name: string; initial:
       <img
         src={avatarUrl}
         alt={name}
-        loading="lazy"
+        loading="eager"
+        fetchPriority="high"
         decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}

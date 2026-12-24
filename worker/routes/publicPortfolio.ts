@@ -12,7 +12,7 @@ import { INACTIVE_REQUEST_PAUSE_DAYS } from '../../src/shared/pricing';
 import { parsePortfolioMediaUrl, sanitizeExternalHttpsUrl } from '../../src/shared/portfolioEmbeds';
 import { resolvePortfolioAccentColor } from '../../src/shared/portfolioSanitize';
 import { validatePortfolioUsername } from '../../src/shared/portfolioValidation';
-import { normalizeInstagramUrl, resolveEmailAvatarUrl } from '../../src/shared/avatarUtils';
+import { extractInstagramHandle, extractInstagramOgImageUrl, normalizeInstagramUrl, resolveClientAvatarUrl } from '../../src/shared/avatarUtils';
 import { PortfolioTestimonial, PortfolioWorkItem, PublicPortfolioProfile } from '../../src/types/portfolio';
 import { handlePublicPortfolioSubmit } from './publicPortfolioSubmit';
 import { handleGetOwnerPortfolio, handleSaveOwnerPortfolio, handleSaveOwnerWork, handleDeleteOwnerWork } from './portfolioOwner';
@@ -185,12 +185,13 @@ export async function handleGetPublicPortfolio(
       for (const [k, v] of Object.entries(row.document.fields)) item[k] = fromFirestoreValue(v);
       const name = typeof item.name === 'string' ? item.name.trim() : '';
       if (!name) continue;
-      const avatarUrl = resolveEmailAvatarUrl(
-        typeof item.email === 'string' ? item.email : undefined,
-        typeof item.logoUrl === 'string' ? item.logoUrl : undefined,
-      );
       const rawInsta = typeof item.instagram === 'string' ? item.instagram : undefined;
       const socialUrl = normalizeInstagramUrl(rawInsta) || sanitizeExternalHttpsUrl(rawInsta || '');
+      const avatarUrl = resolveClientAvatarUrl({
+        logoUrl: typeof item.logoUrl === 'string' ? item.logoUrl : undefined,
+        instagram: socialUrl || rawInsta,
+        email: typeof item.email === 'string' ? item.email : undefined,
+      });
       const normKey = name.toLowerCase().replace(/[^a-z0-9]+/g, '');
       if (normKey && avatarUrl && !clientAvatarByKey.has(normKey)) {
         clientAvatarByKey.set(normKey, avatarUrl);
@@ -212,13 +213,16 @@ export async function handleGetPublicPortfolio(
   if (Array.isArray(profile.featuredClients) && profile.featuredClients.length > 0) {
     profile.featuredClients = profile.featuredClients.map((fc: any) => {
       const normKey = typeof fc?.name === 'string' ? fc.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '') : '';
-      const resolvedAvatar =
-        (typeof fc?.avatarUrl === 'string' && fc.avatarUrl.trim()) ||
-        (typeof fc?.email === 'string' && resolveEmailAvatarUrl(fc.email)) ||
-        (normKey ? clientAvatarByKey.get(normKey) : undefined);
       const resolvedSocial =
         (typeof fc?.socialUrl === 'string' && (normalizeInstagramUrl(fc.socialUrl) || sanitizeExternalHttpsUrl(fc.socialUrl))) ||
         (normKey ? clientSocialByKey.get(normKey) : undefined);
+      const resolvedAvatar =
+        (typeof fc?.avatarUrl === 'string' && fc.avatarUrl.trim()) ||
+        resolveClientAvatarUrl({
+          instagram: resolvedSocial,
+          email: typeof fc?.email === 'string' ? fc.email : undefined,
+        }) ||
+        (normKey ? clientAvatarByKey.get(normKey) : undefined);
       return {
         ...fc,
         ...(resolvedAvatar ? { avatarUrl: resolvedAvatar } : {}),
@@ -316,6 +320,34 @@ export async function handlePortfolioRoutes(
   url: URL,
   ctx?: WorkerExecutionContext,
 ): Promise<Response | null> {
+  if (url.pathname === '/api/public/instagram-avatar' && request.method === 'GET') {
+    const handle = extractInstagramHandle(url.searchParams.get('handle') || '');
+    if (!handle) return jsonResponse({ error: 'Invalid Instagram handle' }, 400, request, env);
+    try {
+      const pageRes = await fetch(`https://www.instagram.com/${encodeURIComponent(handle)}/`, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+      });
+      if (!pageRes.ok) return new Response(null, { status: 404 });
+      const html = await pageRes.text();
+      const ogImg = extractInstagramOgImageUrl(html);
+      if (!ogImg) return new Response(null, { status: 404 });
+      const imgRes = await fetch(ogImg, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+      });
+      if (!imgRes.ok) return new Response(null, { status: 404 });
+      return new Response(imgRes.body, {
+        status: 200,
+        headers: {
+          'Content-Type': imgRes.headers.get('content-type') || 'image/jpeg',
+          'Cache-Control': 'public, max-age=86400',
+          'Access-Control-Allow-Origin': '*',
+          'Cross-Origin-Resource-Policy': 'cross-origin',
+        },
+      });
+    } catch {
+      return new Response(null, { status: 404 });
+    }
+  }
   const avatarMatch = url.pathname.match(/^\/api\/public\/portfolio\/([a-zA-Z0-9_-]+)\/avatar$/);
   if (avatarMatch && request.method === 'GET') return handleGetPublicPortfolioAvatar(request, env, avatarMatch[1]);
   const submitMatch = url.pathname.match(/^\/api\/public\/portfolio\/([a-zA-Z0-9_-]+)\/submit$/);

@@ -2,7 +2,7 @@ import React from 'react';
 import { Client, Invoice, WorkItem } from '../../types';
 import { Edit2, Trash2, Download, Archive, ArchiveRestore, ChevronRight, Bell, BellOff } from 'lucide-react';
 import { cn, getDriveDirectImageUrl } from '../../lib/utils';
-import { resolveEmailAvatarUrl, upgradeAvatarQuality } from '../../shared/avatarUtils';
+import { resolveClientAvatarUrl, upgradeAvatarQuality } from '../../shared/avatarUtils';
 import { exportClientCSV } from '../../lib/csvExport';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
 import StatusBadge from '../StatusBadge';
@@ -59,7 +59,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
   const [avatarFailed, setAvatarFailed] = React.useState(false);
   const avatarSrc = client.logoUrl
     ? getDriveDirectImageUrl(upgradeAvatarQuality(client.logoUrl) || client.logoUrl)
-    : resolveEmailAvatarUrl(client.email);
+    : resolveClientAvatarUrl({ instagram: client.instagram, email: client.email });
 
   React.useEffect(() => {
     setAvatarFailed(false);

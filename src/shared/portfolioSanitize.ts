@@ -9,7 +9,7 @@ import {
 import { resolveAccessibleAccent } from './portfolioContrast';
 import { parsePortfolioLinkUrl, parsePortfolioMediaUrl, sanitizeExternalHttpsUrl } from './portfolioEmbeds';
 import { sanitizePlainText } from './portfolioValidation';
-import { normalizeInstagramUrl, resolveEmailAvatarUrl } from './avatarUtils';
+import { normalizeInstagramUrl, resolveClientAvatarUrl } from './avatarUtils';
 
 export const DEFAULT_PORTFOLIO_ACCENT = '#E1002D';
 
@@ -44,11 +44,15 @@ export function sanitizePortfolioClients(clients: unknown): PortfolioClientEntry
     const workSummary = sanitizePlainText(item.workSummary || '', 120);
     const email = sanitizePlainText(item.email || '', 160).toLowerCase();
     const rawAvatar = typeof item.avatarUrl === 'string' ? item.avatarUrl.trim() : '';
-    const safeAvatar = isValidInlinePortfolioImage(rawAvatar)
-      ? rawAvatar
-      : sanitizeExternalHttpsUrl(rawAvatar) || resolveEmailAvatarUrl(email);
     const rawSocial = typeof item.socialUrl === 'string' ? item.socialUrl.trim() : '';
     const safeSocial = normalizeInstagramUrl(rawSocial) || sanitizeExternalHttpsUrl(rawSocial);
+    const safeAvatar = isValidInlinePortfolioImage(rawAvatar)
+      ? rawAvatar
+      : resolveClientAvatarUrl({
+          logoUrl: sanitizeExternalHttpsUrl(rawAvatar),
+          instagram: safeSocial,
+          email,
+        });
     if (subtitle) clean.subtitle = subtitle;
     if (workSummary) clean.workSummary = workSummary;
     if (email) clean.email = email;

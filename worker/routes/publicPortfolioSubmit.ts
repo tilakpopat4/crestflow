@@ -12,7 +12,7 @@ import { getEntitlementFromFirestore, resolveEffectiveStatus } from '../entitlem
 import { INACTIVE_REQUEST_PAUSE_DAYS } from '../../src/shared/pricing';
 import { sanitizePlainText, validatePortfolioUsername } from '../../src/shared/portfolioValidation';
 import { sanitizeExternalHttpsUrl } from '../../src/shared/portfolioEmbeds';
-import { normalizeInstagramUrl } from '../../src/shared/avatarUtils';
+import { extractInstagramHandle, normalizeInstagramUrl } from '../../src/shared/avatarUtils';
 import { EMAIL_REGEX } from './emailSchedule';
 import { enqueueEmailJob } from '../emailQueue';
 import { dispatchEmailJob } from '../emailDispatcher';
@@ -79,18 +79,22 @@ async function probeImageUrl(url: string, timeoutMs = 1800): Promise<string | nu
   }
 }
 
-async function resolveClientEmailAvatar(email: string): Promise<string | undefined> {
+async function resolveClientAvatar(email: string, instagram?: string): Promise<string | undefined> {
+  const igHandle = extractInstagramHandle(instagram);
+  if (igHandle) {
+    return `/api/public/instagram-avatar?handle=${encodeURIComponent(igHandle)}`;
+  }
   const clean = email.trim().toLowerCase();
-  if (!EMAIL_REGEX.test(clean)) return undefined;
-  const hash = await sha256Hex(clean);
-  const gravatarUrl = `https://www.gravatar.com/avatar/${hash}?s=512&d=404`;
-  const unavatarUrl = `https://unavatar.io/${encodeURIComponent(clean)}?fallback=false`;
+  const hasEmail = EMAIL_REGEX.test(clean);
+  const hash = hasEmail ? await sha256Hex(clean) : '';
+  const gravatarUrl = hasEmail ? `https://www.gravatar.com/avatar/${hash}?s=512&d=404` : null;
+  const unavatarUrl = hasEmail ? `https://unavatar.io/${encodeURIComponent(clean)}?fallback=false` : null;
 
   const [unavatarHit, gravatarHit] = await Promise.all([
-    probeImageUrl(unavatarUrl),
-    probeImageUrl(gravatarUrl),
+    unavatarUrl ? probeImageUrl(unavatarUrl) : Promise.resolve(null),
+    gravatarUrl ? probeImageUrl(gravatarUrl) : Promise.resolve(null),
   ]);
-  return unavatarHit || gravatarHit || unavatarUrl;
+  return unavatarHit || gravatarHit || unavatarUrl || undefined;
 }
 
 /**
@@ -221,7 +225,7 @@ export async function handlePublicPortfolioSubmit(
   }
 
   const requestId = crypto.randomUUID();
-  const clientPhotoUrl = await resolveClientEmailAvatar(contactEmail).catch(() => undefined);
+  const clientPhotoUrl = await resolveClientAvatar(contactEmail, instagram).catch(() => undefined);
   const docPayload: Record<string, any> = {
     id: requestId,
     userId: targetUid,

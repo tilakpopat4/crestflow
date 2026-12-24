@@ -19,7 +19,7 @@ import {
 } from './skillIcons';
 import { resolvePortfolioCategory } from '../components/portfolio/variants/portfolioCategoryResolver';
 import { buildPreviousClientsFromWorks, type HeroClientCard } from '../components/ui/hero-clients-swiper';
-import { normalizeInstagramUrl, resolveEmailAvatarUrl } from '../shared/avatarUtils';
+import { normalizeInstagramUrl, resolveClientAvatarUrl, resolveEmailAvatarUrl } from '../shared/avatarUtils';
 import { sanitizeExternalHttpsUrl } from '../shared/portfolioEmbeds';
 import { resolveCardThumbnailCandidates } from '../components/portfolio/portfolioMediaHelpers';
 import { warmPortfolioVideoBuffers } from '../components/portfolio/portfolioFrameCache';
@@ -157,14 +157,19 @@ function buildCardsFromClientEntries(
         idx === 0
           ? FIRST_CLIENT_HASHTAG
           : middleHashtags[(idx - 1) % middleHashtags.length] || '#Creator';
+      const socialUrl = normalizeInstagramUrl(entry.socialUrl) || sanitizeExternalHttpsUrl(entry.socialUrl || '') || undefined;
       return {
         id: entry.id || `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${idx}`,
         name,
         subtitle: entry.subtitle?.trim() || 'Client Project',
         workSummary: entry.workSummary?.trim() || 'Creative Production',
         initial: name.charAt(0).toUpperCase(),
-        avatarUrl: resolveEmailAvatarUrl(entry.email, entry.avatarUrl),
-        socialUrl: normalizeInstagramUrl(entry.socialUrl) || sanitizeExternalHttpsUrl(entry.socialUrl || '') || undefined,
+        avatarUrl: resolveClientAvatarUrl({
+          logoUrl: entry.avatarUrl,
+          instagram: socialUrl || entry.socialUrl,
+          email: entry.email,
+        }),
+        socialUrl,
         hashtag,
       };
     });
@@ -183,7 +188,7 @@ export function mapBoardClientsToPortfolioClients(boardClients: Client[]): Portf
       subtitle: c.clientFrom ? `Since ${c.clientFrom}` : 'Client',
       workSummary: c.workExperience?.trim() || 'Dashboard Client',
       email: c.email,
-      avatarUrl: resolveEmailAvatarUrl(c.email, c.logoUrl),
+      avatarUrl: resolveClientAvatarUrl({ logoUrl: c.logoUrl, instagram: c.instagram, email: c.email }),
       socialUrl: normalizeInstagramUrl(c.instagram) || sanitizeExternalHttpsUrl(c.instagram || '') || undefined,
     }));
 }
@@ -223,8 +228,11 @@ export function resolveHeroRightMode(params: {
   const enrichWithBoardAvatar = (cards: HeroClientCard[]): HeroClientCard[] =>
     cards.map((card) => {
       const key = card.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
-      const matchedAvatar = card.avatarUrl || boardAvatarByName.get(key);
       const matchedSocial = card.socialUrl || boardSocialByName.get(key);
+      const matchedAvatar = resolveClientAvatarUrl({
+        logoUrl: card.avatarUrl || boardAvatarByName.get(key),
+        instagram: matchedSocial,
+      });
       return {
         ...card,
         ...(matchedAvatar ? { avatarUrl: matchedAvatar } : {}),

@@ -32,6 +32,7 @@ import {
   buildOnboardingSystemInstruction,
   type OnboardingChatContext,
 } from './src/shared/onboardingChatPrompt.ts';
+import { extractInstagramHandle, extractInstagramOgImageUrl } from './src/shared/avatarUtils.ts';
 import {
   buildWorkersAiLoraPayload,
   invokeWorkersAiLoraRest,
@@ -293,6 +294,42 @@ async function startServer(): Promise<void> {
   app.use(express.json({ limit: '64kb' }));
   registerAuthOtpRoutes(app);
   app.post('/api/onboarding-chat', handleOnboardingChat);
+  app.get('/api/public/instagram-avatar', async (req, res) => {
+    const handle = extractInstagramHandle(String(req.query.handle || ''));
+    if (!handle) {
+      res.status(400).json({ error: 'Invalid Instagram handle.' });
+      return;
+    }
+    try {
+      const pageRes = await fetch(`https://www.instagram.com/${encodeURIComponent(handle)}/`, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+      });
+      if (!pageRes.ok) {
+        res.status(404).end();
+        return;
+      }
+      const html = await pageRes.text();
+      const ogImg = extractInstagramOgImageUrl(html);
+      if (!ogImg) {
+        res.status(404).end();
+        return;
+      }
+      const imgRes = await fetch(ogImg, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+      });
+      if (!imgRes.ok) {
+        res.status(404).end();
+        return;
+      }
+      const buf = Buffer.from(await imgRes.arrayBuffer());
+      res.setHeader('Content-Type', imgRes.headers.get('content-type') || 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.status(200).send(buf);
+    } catch {
+      res.status(404).end();
+    }
+  });
   app.get('/api/public/portfolio/:username', async (req, res) => {
     try {
       const upstream = await fetch(`https://crestflow.space/api/public/portfolio/${encodeURIComponent(req.params.username)}`);

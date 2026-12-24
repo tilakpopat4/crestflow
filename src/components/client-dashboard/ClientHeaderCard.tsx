@@ -4,7 +4,7 @@ import { Client, WorkItem, Invoice } from '../../types';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { getDriveDirectImageUrl } from '../../lib/utils';
-import { resolveEmailAvatarUrl, upgradeAvatarQuality } from '../../shared/avatarUtils';
+import { resolveClientAvatarUrl, upgradeAvatarQuality } from '../../shared/avatarUtils';
 import { exportClientCSV } from '../../lib/csvExport';
 import { generateWhatsAppReminder } from '../../lib/paymentUtils';
 
@@ -44,7 +44,7 @@ export function ClientHeaderCard({
   const [avatarFailed, setAvatarFailed] = React.useState(false);
   const avatarSrc = client.logoUrl
     ? getDriveDirectImageUrl(upgradeAvatarQuality(client.logoUrl) || client.logoUrl)
-    : resolveEmailAvatarUrl(client.email);
+    : resolveClientAvatarUrl({ instagram: client.instagram, email: client.email });
 
   React.useEffect(() => {
     setAvatarFailed(false);
