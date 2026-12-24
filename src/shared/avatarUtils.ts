@@ -61,6 +61,44 @@ export function extractInstagramOgImageUrl(html: string): string | undefined {
 }
 
 /**
+ * Browser-only helper: fetches an Instagram avatar via our same-origin proxy and
+ * compresses it into a compact 128x128 WebP data URL so it renders reliably on
+ * production even if edge datacenter IPs are rate-limited by Instagram.
+ */
+export async function cacheInstagramAvatarDataUrl(instagram?: string | null): Promise<string | undefined> {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return undefined;
+  const proxyUrl = resolveInstagramAvatarUrl(instagram);
+  if (!proxyUrl) return undefined;
+  try {
+    const res = await fetch(proxyUrl);
+    if (!res.ok) return undefined;
+    const blob = await res.blob();
+    const objUrl = URL.createObjectURL(blob);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = objUrl;
+      });
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return undefined;
+      ctx.drawImage(img, 0, 0, size, size);
+      const webp = canvas.toDataURL('image/webp', 0.86);
+      return /^data:image\/webp;base64,/i.test(webp) ? webp : canvas.toDataURL('image/jpeg', 0.86);
+    } finally {
+      URL.revokeObjectURL(objUrl);
+    }
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Unified client avatar resolver:
  * 1. Explicit uploaded/custom logoUrl (upgraded to HD)
  * 2. Instagram profile picture from handle/URL

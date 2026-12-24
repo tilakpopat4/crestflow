@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Globe, Plus, Users, X } from 'lucide-react';
 import { Client } from '../../types';
 import {
@@ -11,7 +11,7 @@ import {
 } from '../../types/portfolio';
 import { ALLOWED_CTA_LABELS, sanitizePlainText } from '../../shared/portfolioValidation';
 import { sanitizeExternalHttpsUrl } from '../../shared/portfolioEmbeds';
-import { normalizeInstagramUrl, resolveInstagramAvatarUrl } from '../../shared/avatarUtils';
+import { cacheInstagramAvatarDataUrl, normalizeInstagramUrl, resolveInstagramAvatarUrl } from '../../shared/avatarUtils';
 import { crestEngine } from '../../lib/crestEngine';
 import { PortfolioUsernameField } from './PortfolioUsernameField';
 import { PortfolioSkillPicker } from './PortfolioSkillPicker';
@@ -57,6 +57,34 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
   const featuredClients = form.featuredClients || [];
   const socialLinks: PortfolioSocialLinks = form.socialLinks || {};
 
+  // Auto-cache Instagram avatars as compact WebP data URLs so production edge doesn't hit IG 429 rate limits.
+  useEffect(() => {
+    const missing = featuredClients.filter(
+      (c) => c.socialUrl && (!c.avatarUrl || !c.avatarUrl.startsWith('data:image/')),
+    );
+    if (missing.length === 0) return;
+    let cancelled = false;
+    void Promise.all(
+      missing.map(async (c) => ({
+        id: c.id,
+        dataUrl: await cacheInstagramAvatarDataUrl(c.socialUrl),
+      })),
+    ).then((results) => {
+      if (cancelled) return;
+      const byId = new Map(results.filter((r) => r.dataUrl).map((r) => [r.id, r.dataUrl!]));
+      if (byId.size === 0) return;
+      setForm((prev) => ({
+        ...prev,
+        featuredClients: (prev.featuredClients || []).map((c) =>
+          byId.has(c.id) ? { ...c, avatarUrl: byId.get(c.id) } : c,
+        ),
+      }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [featuredClients.length]);
+
   const resolvedSocialPreview = useMemo(
     () => crestEngine.resolveSocialLinks(socialLinks),
     [socialLinks.instagram, socialLinks.youtube, socialLinks.linkedin, socialLinks.x, socialLinks.website],
@@ -77,8 +105,9 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
     if (!cleanName) return;
     const rawSocial = sanitizePlainText(clientSocial, 160);
     const resolvedSocial = normalizeInstagramUrl(rawSocial) || sanitizeExternalHttpsUrl(rawSocial) || undefined;
+    const entryId = crypto.randomUUID();
     const entry: PortfolioClientEntry = {
-      id: crypto.randomUUID(),
+      id: entryId,
       name: cleanName,
       subtitle: sanitizePlainText(clientSubtitle, 60) || undefined,
       workSummary: sanitizePlainText(clientWork, 120) || undefined,
@@ -86,6 +115,17 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
       avatarUrl: resolveInstagramAvatarUrl(resolvedSocial),
     };
     setForm({ ...form, featuredClients: [...featuredClients, entry].slice(0, 12) });
+    if (resolvedSocial) {
+      void cacheInstagramAvatarDataUrl(resolvedSocial).then((dataUrl) => {
+        if (!dataUrl) return;
+        setForm((prev) => ({
+          ...prev,
+          featuredClients: (prev.featuredClients || []).map((c) =>
+            c.id === entryId ? { ...c, avatarUrl: dataUrl } : c,
+          ),
+        }));
+      });
+    }
     setClientName('');
     setClientSubtitle('');
     setClientWork('');
@@ -107,6 +147,17 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
           : c,
       ),
     });
+    if (resolved) {
+      void cacheInstagramAvatarDataUrl(resolved).then((dataUrl) => {
+        if (!dataUrl) return;
+        setForm((prev) => ({
+          ...prev,
+          featuredClients: (prev.featuredClients || []).map((c) =>
+            c.id === clientId ? { ...c, avatarUrl: dataUrl } : c,
+          ),
+        }));
+      });
+    }
     setEditingClientId(null);
     setEditingClientSocial('');
   };
