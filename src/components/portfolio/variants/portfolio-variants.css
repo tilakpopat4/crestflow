@@ -326,12 +326,16 @@
 }
 
 .cf-vid-root .cf-vid-name {
-  font-family: "Spectral", serif;
-  font-weight: 600;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-weight: 400;
   font-style: normal;
   font-variation-settings: normal;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   color: var(--cf-vid-ink);
+}
+
+.cf-hero-pageflip .stf__block {
+  left: 0 !important;
 }
 
 .cf-vid-mono {

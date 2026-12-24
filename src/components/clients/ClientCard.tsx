@@ -2,6 +2,7 @@ import React from 'react';
 import { Client, Invoice, WorkItem } from '../../types';
 import { Edit2, Trash2, Download, Archive, ArchiveRestore, ChevronRight, Bell, BellOff } from 'lucide-react';
 import { cn, getDriveDirectImageUrl } from '../../lib/utils';
+import { resolveEmailAvatarUrl, upgradeAvatarQuality } from '../../shared/avatarUtils';
 import { exportClientCSV } from '../../lib/csvExport';
 import { formatCurrencyAmount } from '../../lib/currencyUtils';
 import StatusBadge from '../StatusBadge';
@@ -55,6 +56,14 @@ export const ClientCard: React.FC<ClientCardProps> = ({
 
   const isRetainer = client.paymentBasis === 'monthly_retainer';
   const pendingAmount = financials.totalPendingAmount ?? 0;
+  const [avatarFailed, setAvatarFailed] = React.useState(false);
+  const avatarSrc = client.logoUrl
+    ? getDriveDirectImageUrl(upgradeAvatarQuality(client.logoUrl) || client.logoUrl)
+    : resolveEmailAvatarUrl(client.email);
+
+  React.useEffect(() => {
+    setAvatarFailed(false);
+  }, [avatarSrc]);
 
   return (
     <div
@@ -68,18 +77,15 @@ export const ClientCard: React.FC<ClientCardProps> = ({
         <div className="flex items-start justify-between gap-3 min-w-0">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className="relative shrink-0">
-              {client.logoUrl ? (
+              {avatarSrc && !avatarFailed ? (
                 <img
-                  src={getDriveDirectImageUrl(client.logoUrl)}
+                  src={avatarSrc}
                   alt={client.name}
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-10 h-10 rounded-full object-cover bg-bg-surface-raised border border-border-default/80"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(client.name)}&background=282828&color=f1f1f1&size=128&rounded=true&bold=true`;
-                  }}
+                  onError={() => setAvatarFailed(true)}
                 />
               ) : (
                 <div className="cf-dash-allo-heading w-10 h-10 rounded-full bg-bg-surface-raised border border-border-default/80 text-text-primary flex items-center justify-center font-semibold text-sm tracking-tight">

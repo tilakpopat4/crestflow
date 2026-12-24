@@ -31,6 +31,16 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, 
     [profile.portfolioCategory, profile.jobTitle],
   );
 
+  useEffect(() => {
+    if (isPreview || typeof document === 'undefined') return;
+    document.documentElement.classList.add('cf-no-scrollbar');
+    document.body.classList.add('cf-no-scrollbar');
+    return () => {
+      document.documentElement.classList.remove('cf-no-scrollbar');
+      document.body.classList.remove('cf-no-scrollbar');
+    };
+  }, [isPreview]);
+
   // Route video portfolios through the crestEngine-powered dark studio-grain VideoPortfolioLayout.
   if (resolvedLayout === 'video') {
     const extra: VariantExtraData = {
@@ -41,6 +51,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ data, 
       <VideoPortfolioLayout
         data={data}
         extra={extra}
+        boardClients={data.boardClients}
         mockSubmit={isPreview}
       />
     );

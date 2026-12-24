@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, useReducedMotion, type Variants } from 'motion/react';
 import { Check, Crop, RotateCcw, UserCheck, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { BookmarkRibbon } from './bookmark-ribbon';
 
 export interface ProfileImageCrop {
   x: number;
@@ -23,6 +24,12 @@ export interface ProfileHoverCardProps {
   dark?: boolean;
   /** When true, displays only the high-resolution photo with no text, badges, or bottom scrim. */
   photoOnly?: boolean;
+  /** When true, flattens left corners and border so the card can sit flush against the left edge. */
+  flushLeft?: boolean;
+  /** When true, renders a GSAP-animated studio bookmark ribbon in the top-right corner. */
+  showBookmark?: boolean;
+  /** Controls when the bookmark ribbon GSAP entrance/follow-through plays. */
+  bookmarkActive?: boolean;
   /** When true, shows a minimal monochrome crop/position button so users can frame their photo. */
   enableCrop?: boolean;
   initialCrop?: ProfileImageCrop;
@@ -50,6 +57,9 @@ export function ProfileHoverCard({
   enableAnimations = true,
   dark = false,
   photoOnly = false,
+  flushLeft = false,
+  showBookmark = false,
+  bookmarkActive = true,
   enableCrop = false,
   initialCrop = DEFAULT_CROP,
   onCropChange,
@@ -146,9 +156,10 @@ export function ProfileHoverCard({
       variants={containerVariants}
       style={
         {
-          borderRadius: '30px',
+          borderRadius: flushLeft ? '0 30px 30px 0' : '30px',
           cornerShape: 'superellipse(2.05)',
           border: dark ? '1px solid #2A2A33' : '1px solid rgba(17, 17, 17, 0.08)',
+          ...(flushLeft ? { borderLeft: 'none' } : {}),
           boxShadow: dark
             ? '0 22px 44px -18px rgba(0, 0, 0, 0.72)'
             : '0 22px 44px -18px rgba(17, 17, 17, 0.24)',
@@ -196,6 +207,11 @@ export function ProfileHoverCard({
         >
           {initials}
         </div>
+      )}
+
+      {/* Optional GSAP-animated studio bookmark ribbon */}
+      {showBookmark && (
+        <BookmarkRibbon active={bookmarkActive} className="absolute top-0 right-5 sm:right-6 z-20" />
       )}
 
       {/* Optional monochrome crop trigger (top-right on hover or when open) */}

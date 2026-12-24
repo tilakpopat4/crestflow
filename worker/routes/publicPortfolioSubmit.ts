@@ -12,6 +12,7 @@ import { getEntitlementFromFirestore, resolveEffectiveStatus } from '../entitlem
 import { INACTIVE_REQUEST_PAUSE_DAYS } from '../../src/shared/pricing';
 import { sanitizePlainText, validatePortfolioUsername } from '../../src/shared/portfolioValidation';
 import { sanitizeExternalHttpsUrl } from '../../src/shared/portfolioEmbeds';
+import { normalizeInstagramUrl } from '../../src/shared/avatarUtils';
 import { EMAIL_REGEX } from './emailSchedule';
 import { enqueueEmailJob } from '../emailQueue';
 import { dispatchEmailJob } from '../emailDispatcher';
@@ -51,6 +52,45 @@ async function verifyTurnstile(secret: string | undefined, token: string, ip: st
   } catch {
     return false;
   }
+}
+
+async function sha256Hex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function probeImageUrl(url: string, timeoutMs = 1800): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: controller.signal });
+    if (res.ok) {
+      const ct = res.headers.get('content-type') || '';
+      if (!ct || ct.startsWith('image/')) return res.url || url;
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function resolveClientEmailAvatar(email: string): Promise<string | undefined> {
+  const clean = email.trim().toLowerCase();
+  if (!EMAIL_REGEX.test(clean)) return undefined;
+  const hash = await sha256Hex(clean);
+  const gravatarUrl = `https://www.gravatar.com/avatar/${hash}?s=512&d=404`;
+  const unavatarUrl = `https://unavatar.io/${encodeURIComponent(clean)}?fallback=false`;
+
+  const [unavatarHit, gravatarHit] = await Promise.all([
+    probeImageUrl(unavatarUrl),
+    probeImageUrl(gravatarUrl),
+  ]);
+  return unavatarHit || gravatarHit || unavatarUrl;
 }
 
 /**
@@ -95,6 +135,7 @@ export async function handlePublicPortfolioSubmit(
   const contactName = sanitizePlainText(body.contactName, 120);
   const contactEmail = sanitizePlainText(body.contactEmail, 160);
   const contactPhone = sanitizePlainText(body.contactPhone, 40);
+  const instagram = normalizeInstagramUrl(sanitizePlainText(body.instagram, 160)) || '';
   const serviceType = sanitizePlainText(body.serviceType, 120);
   const budgetRange = sanitizePlainText(body.budgetRange, 80);
   const timeline = sanitizePlainText(body.timeline, 80);
@@ -140,6 +181,7 @@ export async function handlePublicPortfolioSubmit(
 
   if (!contactName) return jsonResponse({ error: 'Your name is required.' }, 400, request, env);
   if (!EMAIL_REGEX.test(contactEmail)) return jsonResponse({ error: 'Valid email is required.' }, 400, request, env);
+  if (!instagram) return jsonResponse({ error: 'Valid Instagram ID is required (e.g. @username).' }, 400, request, env);
   if (!projectDetails) return jsonResponse({ error: 'Project description is required.' }, 400, request, env);
   if (body.consentGiven !== true) return jsonResponse({ error: 'Consent checkbox is required.' }, 400, request, env);
   if (referenceRaw && !referenceLinks) return jsonResponse({ error: 'Reference link must be a valid https:// URL.' }, 400, request, env);
@@ -179,6 +221,7 @@ export async function handlePublicPortfolioSubmit(
   }
 
   const requestId = crypto.randomUUID();
+  const clientPhotoUrl = await resolveClientEmailAvatar(contactEmail).catch(() => undefined);
   const docPayload: Record<string, any> = {
     id: requestId,
     userId: targetUid,
@@ -186,6 +229,8 @@ export async function handlePublicPortfolioSubmit(
     contactName,
     contactPhone,
     contactEmail,
+    instagram,
+    ...(clientPhotoUrl ? { clientPhotoUrl } : {}),
     serviceType,
     budgetRange,
     timeline,

@@ -9,9 +9,10 @@ import {
 } from '../firestore';
 import { getEntitlementFromFirestore, requirePaidSubscription, resolveEffectiveStatus } from '../entitlements';
 import { INACTIVE_REQUEST_PAUSE_DAYS } from '../../src/shared/pricing';
-import { parsePortfolioMediaUrl } from '../../src/shared/portfolioEmbeds';
+import { parsePortfolioMediaUrl, sanitizeExternalHttpsUrl } from '../../src/shared/portfolioEmbeds';
 import { resolvePortfolioAccentColor } from '../../src/shared/portfolioSanitize';
 import { validatePortfolioUsername } from '../../src/shared/portfolioValidation';
+import { normalizeInstagramUrl, resolveEmailAvatarUrl } from '../../src/shared/avatarUtils';
 import { PortfolioTestimonial, PortfolioWorkItem, PublicPortfolioProfile } from '../../src/types/portfolio';
 import { handlePublicPortfolioSubmit } from './publicPortfolioSubmit';
 import { handleGetOwnerPortfolio, handleSaveOwnerPortfolio, handleSaveOwnerWork, handleDeleteOwnerWork } from './portfolioOwner';
@@ -106,7 +107,7 @@ export async function handleGetPublicPortfolio(
   if (raw.isPublished !== true) return jsonResponse({ error: 'Portfolio is not published' }, 404, request, env);
 
   const profile = projectWhitelistedProfile(raw, handle);
-  const [worksRes, reviewsRes, ent] = await Promise.all([
+  const [worksRes, reviewsRes, clientsRes, ent] = await Promise.all([
     fetch(`${base}/publicProfiles/${encodeURIComponent(handle)}/works?pageSize=100`, { headers: { Authorization: `Bearer ${token}` } }),
     fetch(`${base}:runQuery`, {
       method: 'POST',
@@ -127,6 +128,19 @@ export async function handleGetPublicPortfolio(
         },
       }),
     }),
+    fetch(`${base}:runQuery`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: 'clients' }],
+          where: {
+            fieldFilter: { field: { fieldPath: 'userId' }, op: 'EQUAL', value: { stringValue: profile.userId } },
+          },
+          limit: 50,
+        },
+      }),
+    }).catch(() => null),
     getEntitlementFromFirestore(creds, profile.userId, databaseId).catch(() => null),
   ]);
 
@@ -160,6 +174,59 @@ export async function handleGetPublicPortfolio(
     }
   }
 
+  const boardClients: Array<{ id: string; name: string; subtitle?: string; workSummary?: string; avatarUrl?: string; socialUrl?: string }> = [];
+  const clientAvatarByKey = new Map<string, string>();
+  const clientSocialByKey = new Map<string, string>();
+  if (clientsRes?.ok) {
+    const cJson = (await clientsRes.json()) as Array<{ document?: { name: string; fields?: Record<string, any> } }>;
+    for (const row of cJson) {
+      if (!row.document?.fields) continue;
+      const item: Record<string, any> = {};
+      for (const [k, v] of Object.entries(row.document.fields)) item[k] = fromFirestoreValue(v);
+      const name = typeof item.name === 'string' ? item.name.trim() : '';
+      if (!name) continue;
+      const avatarUrl = resolveEmailAvatarUrl(
+        typeof item.email === 'string' ? item.email : undefined,
+        typeof item.logoUrl === 'string' ? item.logoUrl : undefined,
+      );
+      const rawInsta = typeof item.instagram === 'string' ? item.instagram : undefined;
+      const socialUrl = normalizeInstagramUrl(rawInsta) || sanitizeExternalHttpsUrl(rawInsta || '');
+      const normKey = name.toLowerCase().replace(/[^a-z0-9]+/g, '');
+      if (normKey && avatarUrl && !clientAvatarByKey.has(normKey)) {
+        clientAvatarByKey.set(normKey, avatarUrl);
+      }
+      if (normKey && socialUrl && !clientSocialByKey.has(normKey)) {
+        clientSocialByKey.set(normKey, socialUrl);
+      }
+      boardClients.push({
+        id: row.document.name.split('/').pop() || String(item.id || normKey),
+        name,
+        subtitle: typeof item.clientFrom === 'string' && item.clientFrom ? `Since ${item.clientFrom}` : 'Client',
+        workSummary: typeof item.workExperience === 'string' && item.workExperience.trim() ? item.workExperience.trim() : 'Dashboard Client',
+        ...(avatarUrl ? { avatarUrl } : {}),
+        ...(socialUrl ? { socialUrl } : {}),
+      });
+    }
+  }
+
+  if (Array.isArray(profile.featuredClients) && profile.featuredClients.length > 0) {
+    profile.featuredClients = profile.featuredClients.map((fc: any) => {
+      const normKey = typeof fc?.name === 'string' ? fc.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '') : '';
+      const resolvedAvatar =
+        (typeof fc?.avatarUrl === 'string' && fc.avatarUrl.trim()) ||
+        (typeof fc?.email === 'string' && resolveEmailAvatarUrl(fc.email)) ||
+        (normKey ? clientAvatarByKey.get(normKey) : undefined);
+      const resolvedSocial =
+        (typeof fc?.socialUrl === 'string' && (normalizeInstagramUrl(fc.socialUrl) || sanitizeExternalHttpsUrl(fc.socialUrl))) ||
+        (normKey ? clientSocialByKey.get(normKey) : undefined);
+      return {
+        ...fc,
+        ...(resolvedAvatar ? { avatarUrl: resolvedAvatar } : {}),
+        ...(resolvedSocial ? { socialUrl: resolvedSocial } : {}),
+      };
+    });
+  }
+
   let acceptingRequests = true;
   let expiryGraceActive = false;
   const effective = resolveEffectiveStatus(ent);
@@ -182,6 +249,7 @@ export async function handleGetPublicPortfolio(
       profile,
       works,
       testimonials,
+      ...(boardClients.length > 0 ? { boardClients } : {}),
       acceptingRequests,
       expiryGraceActive,
       turnstileSiteKey: (env.VITE_TURNSTILE_SITE_KEY || '').trim() || undefined,

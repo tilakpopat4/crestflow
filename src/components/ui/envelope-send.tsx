@@ -12,6 +12,7 @@ import { AlertCircle } from 'lucide-react';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { safeReadJson } from '@/lib/safeJson';
 import { FloatingLabel } from './floating-label';
+import { normalizeInstagramUrl } from '../../shared/avatarUtils';
 import { cn } from '@/lib/utils';
 
 type Phase = 'compose' | 'sending' | 'sent';
@@ -61,6 +62,13 @@ function validateEmail(value: string) {
  * Animated EnvelopeSend container powered by FloatingLabel inputs matching
  * PortfolioHireSection's exact submission payload so inquiries appear in the main Portfolio dashboard.
  */
+function validateInstagram(value: string) {
+  const clean = value.trim();
+  if (clean === '') return 'Enter your Instagram ID (e.g. @username).';
+  if (!normalizeInstagramUrl(clean)) return 'Enter a valid Instagram ID or URL.';
+  return null;
+}
+
 export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
   username,
   creatorName,
@@ -78,6 +86,7 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactPhone, setContactPhone] = useState('');
+  const [instagram, setInstagram] = useState('');
   const [serviceType] = useState(services[0]?.name || 'Reels & Shorts');
   const [budgetRange, setBudgetRange] = useState('');
   const [timeline, setTimeline] = useState('');
@@ -169,6 +178,11 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
       setErrorMsg(emailErr);
       return;
     }
+    const normalizedInstagram = normalizeInstagramUrl(instagram);
+    if (!normalizedInstagram) {
+      setErrorMsg('Enter a valid Instagram ID (e.g. @username).');
+      return;
+    }
     if (!projectDetails.trim()) {
       setErrorMsg('Please share a brief project description.');
       return;
@@ -187,6 +201,7 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
             contactName: contactName.trim(),
             contactEmail: contactEmail.trim(),
             contactPhone: contactPhone.trim(),
+            instagram: normalizedInstagram,
             serviceType,
             budgetRange: budgetRange.trim(),
             timeline: timeline.trim(),
@@ -375,6 +390,18 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
                 validate={validateEmail}
                 onValueChange={(v) => {
                   setContactEmail(v);
+                  if (errorMsg) setErrorMsg('');
+                }}
+              />
+              <FloatingLabel
+                label="Instagram ID * (e.g. @username)"
+                name="instagram"
+                required
+                dark={dark}
+                value={instagram}
+                validate={validateInstagram}
+                onValueChange={(v) => {
+                  setInstagram(v);
                   if (errorMsg) setErrorMsg('');
                 }}
               />

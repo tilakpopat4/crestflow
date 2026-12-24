@@ -305,6 +305,7 @@ export interface ServiceRequest {
   contactName: string;
   contactPhone: string;
   contactEmail: string;
+  clientPhotoUrl?: string;
   projectDetails: string;
   serviceType?: string;
   budgetRange?: string;

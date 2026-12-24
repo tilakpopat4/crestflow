@@ -19,6 +19,8 @@ import {
 } from './skillIcons';
 import { resolvePortfolioCategory } from '../components/portfolio/variants/portfolioCategoryResolver';
 import { buildPreviousClientsFromWorks, type HeroClientCard } from '../components/ui/hero-clients-swiper';
+import { normalizeInstagramUrl, resolveEmailAvatarUrl } from '../shared/avatarUtils';
+import { sanitizeExternalHttpsUrl } from '../shared/portfolioEmbeds';
 import { resolveCardThumbnailCandidates } from '../components/portfolio/portfolioMediaHelpers';
 import { warmPortfolioVideoBuffers } from '../components/portfolio/portfolioFrameCache';
 
@@ -161,6 +163,8 @@ function buildCardsFromClientEntries(
         subtitle: entry.subtitle?.trim() || 'Client Project',
         workSummary: entry.workSummary?.trim() || 'Creative Production',
         initial: name.charAt(0).toUpperCase(),
+        avatarUrl: resolveEmailAvatarUrl(entry.email, entry.avatarUrl),
+        socialUrl: normalizeInstagramUrl(entry.socialUrl) || sanitizeExternalHttpsUrl(entry.socialUrl || '') || undefined,
         hashtag,
       };
     });
@@ -178,6 +182,9 @@ export function mapBoardClientsToPortfolioClients(boardClients: Client[]): Portf
       name: c.name.trim(),
       subtitle: c.clientFrom ? `Since ${c.clientFrom}` : 'Client',
       workSummary: c.workExperience?.trim() || 'Dashboard Client',
+      email: c.email,
+      avatarUrl: resolveEmailAvatarUrl(c.email, c.logoUrl),
+      socialUrl: normalizeInstagramUrl(c.instagram) || sanitizeExternalHttpsUrl(c.instagram || '') || undefined,
     }));
 }
 
@@ -200,12 +207,37 @@ export function resolveHeroRightMode(params: {
     .filter(Boolean);
   const middleHashtags = customHashtags.length > 0 ? customHashtags : [...DEFAULT_HERO_HASHTAGS];
 
+  const boardAvatarByName = new Map<string, string>();
+  const boardSocialByName = new Map<string, string>();
+  for (const bc of boardClients) {
+    const key = bc.name?.trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const avatar = resolveEmailAvatarUrl(bc.email, bc.avatarUrl);
+    const social = normalizeInstagramUrl(bc.socialUrl) || sanitizeExternalHttpsUrl(bc.socialUrl || '');
+    if (key && avatar && !boardAvatarByName.has(key)) {
+      boardAvatarByName.set(key, avatar);
+    }
+    if (key && social && !boardSocialByName.has(key)) {
+      boardSocialByName.set(key, social);
+    }
+  }
+  const enrichWithBoardAvatar = (cards: HeroClientCard[]): HeroClientCard[] =>
+    cards.map((card) => {
+      const key = card.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+      const matchedAvatar = card.avatarUrl || boardAvatarByName.get(key);
+      const matchedSocial = card.socialUrl || boardSocialByName.get(key);
+      return {
+        ...card,
+        ...(matchedAvatar ? { avatarUrl: matchedAvatar } : {}),
+        ...(matchedSocial ? { socialUrl: matchedSocial } : {}),
+      };
+    });
+
   const customClients = (profile.featuredClients || []).filter((c) => c.name?.trim());
   if (customClients.length > 0) {
     return {
       mode: 'clients',
       source: 'custom',
-      clients: buildCardsFromClientEntries(customClients, middleHashtags),
+      clients: enrichWithBoardAvatar(buildCardsFromClientEntries(customClients, middleHashtags)),
       hashtags: middleHashtags,
     };
   }
@@ -215,7 +247,7 @@ export function resolveHeroRightMode(params: {
     return {
       mode: 'clients',
       source: 'works',
-      clients: workClients,
+      clients: enrichWithBoardAvatar(workClients),
       hashtags: middleHashtags,
     };
   }

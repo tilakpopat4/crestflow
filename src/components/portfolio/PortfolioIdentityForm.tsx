@@ -10,6 +10,8 @@ import {
   PublicPortfolioProfile,
 } from '../../types/portfolio';
 import { ALLOWED_CTA_LABELS, sanitizePlainText } from '../../shared/portfolioValidation';
+import { sanitizeExternalHttpsUrl } from '../../shared/portfolioEmbeds';
+import { normalizeInstagramUrl } from '../../shared/avatarUtils';
 import { crestEngine } from '../../lib/crestEngine';
 import { PortfolioUsernameField } from './PortfolioUsernameField';
 import { PortfolioSkillPicker } from './PortfolioSkillPicker';
@@ -48,6 +50,9 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
   const [clientName, setClientName] = useState('');
   const [clientSubtitle, setClientSubtitle] = useState('');
   const [clientWork, setClientWork] = useState('');
+  const [clientSocial, setClientSocial] = useState('');
+  const [editingClientId, setEditingClientId] = useState<string | null>(null);
+  const [editingClientSocial, setEditingClientSocial] = useState('');
 
   const featuredClients = form.featuredClients || [];
   const socialLinks: PortfolioSocialLinks = form.socialLinks || {};
@@ -70,16 +75,33 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
   const addClientEntry = () => {
     const cleanName = sanitizePlainText(clientName, 80);
     if (!cleanName) return;
+    const rawSocial = sanitizePlainText(clientSocial, 160);
+    const resolvedSocial = normalizeInstagramUrl(rawSocial) || sanitizeExternalHttpsUrl(rawSocial) || undefined;
     const entry: PortfolioClientEntry = {
       id: crypto.randomUUID(),
       name: cleanName,
       subtitle: sanitizePlainText(clientSubtitle, 60) || undefined,
       workSummary: sanitizePlainText(clientWork, 120) || undefined,
+      socialUrl: resolvedSocial,
     };
     setForm({ ...form, featuredClients: [...featuredClients, entry].slice(0, 12) });
     setClientName('');
     setClientSubtitle('');
     setClientWork('');
+    setClientSocial('');
+  };
+
+  const saveClientSocial = (clientId: string) => {
+    const raw = sanitizePlainText(editingClientSocial, 160);
+    const resolved = raw ? (normalizeInstagramUrl(raw) || sanitizeExternalHttpsUrl(raw) || undefined) : undefined;
+    setForm({
+      ...form,
+      featuredClients: featuredClients.map((c) =>
+        c.id === clientId ? { ...c, socialUrl: resolved } : c,
+      ),
+    });
+    setEditingClientId(null);
+    setEditingClientSocial('');
   };
 
   const importBoardClients = () => {
@@ -188,7 +210,7 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
             </button>
           )}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           <input
             type="text"
             placeholder="Client / brand name"
@@ -204,12 +226,20 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
             onChange={(e) => setClientSubtitle(e.target.value)}
             className={inputCls}
           />
+          <input
+            type="text"
+            placeholder="Project summary"
+            value={clientWork}
+            onChange={(e) => setClientWork(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addClientEntry(); } }}
+            className={inputCls}
+          />
           <div className="flex gap-2">
             <input
               type="text"
-              placeholder="Project summary"
-              value={clientWork}
-              onChange={(e) => setClientWork(e.target.value)}
+              placeholder="Instagram @id or URL"
+              value={clientSocial}
+              onChange={(e) => setClientSocial(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addClientEntry(); } }}
               className={inputCls}
             />
@@ -226,20 +256,60 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
         </div>
         {featuredClients.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            {featuredClients.map((c) => (
-              <span key={c.id} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface-raised text-xs text-text-primary">
-                <span className="font-semibold">{c.name}</span>
-                {c.subtitle ? <span className="text-text-secondary">· {c.subtitle}</span> : null}
-                <button
-                  type="button"
-                  aria-label={`Remove ${c.name}`}
-                  onClick={() => setForm({ ...form, featuredClients: featuredClients.filter((x) => x.id !== c.id) })}
-                  className="text-accent-critical bg-transparent border-0 cursor-pointer p-0"
-                >
-                  <X size={12} />
-                </button>
-              </span>
-            ))}
+            {featuredClients.map((c) => {
+              const igLabel = c.socialUrl
+                ? `@${c.socialUrl.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/+$/, '')}`
+                : null;
+              return (
+                <span key={c.id} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface-raised text-xs text-text-primary">
+                  <span className="font-semibold">{c.name}</span>
+                  {c.subtitle ? <span className="text-text-secondary">· {c.subtitle}</span> : null}
+                  {editingClientId === c.id ? (
+                    <span className="inline-flex items-center gap-1 ml-1">
+                      <input
+                        type="text"
+                        autoFocus
+                        placeholder="@username"
+                        value={editingClientSocial}
+                        onChange={(e) => setEditingClientSocial(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') { e.preventDefault(); saveClientSocial(c.id); }
+                          if (e.key === 'Escape') { setEditingClientId(null); setEditingClientSocial(''); }
+                        }}
+                        className="w-28 px-2 py-0.5 rounded bg-bg-surface border border-border-default text-[11px] text-text-primary outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => saveClientSocial(c.id)}
+                        className="text-[11px] font-semibold text-text-primary bg-transparent border-0 cursor-pointer px-1"
+                      >
+                        Save
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingClientId(c.id);
+                        setEditingClientSocial(igLabel || c.socialUrl || '');
+                      }}
+                      title={c.socialUrl ? `Edit social link (${c.socialUrl})` : 'Add Instagram handle'}
+                      className="text-[11px] text-text-secondary hover:text-text-primary bg-transparent border-0 cursor-pointer px-1 underline-offset-2 hover:underline"
+                    >
+                      {igLabel || '+ @ig'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={`Remove ${c.name}`}
+                    onClick={() => setForm({ ...form, featuredClients: featuredClients.filter((x) => x.id !== c.id) })}
+                    className="text-accent-critical bg-transparent border-0 cursor-pointer p-0"
+                  >
+                    <X size={12} />
+                  </button>
+                </span>
+              );
+            })}
           </div>
         )}
       </div>
@@ -325,10 +395,16 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input
-            type="url"
-            placeholder="Instagram URL (https://instagram.com/...)"
+            type="text"
+            placeholder="Instagram @id or URL (https://instagram.com/...)"
             value={socialLinks.instagram || ''}
             onChange={(e) => updateSocialLink('instagram', e.target.value)}
+            onBlur={(e) => {
+              const normalized = normalizeInstagramUrl(e.target.value);
+              if (normalized && normalized !== e.target.value) {
+                updateSocialLink('instagram', normalized);
+              }
+            }}
             className={inputCls}
           />
           <input

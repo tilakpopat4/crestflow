@@ -3,6 +3,7 @@ import { Phone, Mail, Instagram, Clock } from 'lucide-react';
 import { ServiceRequest } from '../../types';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/button';
+import { normalizeInstagramUrl, resolveEmailAvatarUrl } from '../../shared/avatarUtils';
 
 interface OnboardingRequestCardProps {
   request: ServiceRequest;
@@ -23,6 +24,10 @@ export const OnboardingRequestCard: React.FC<OnboardingRequestCardProps> = ({
   onRestore,
   onNavigateToClients,
 }) => {
+  const [avatarFailed, setAvatarFailed] = React.useState(false);
+  const avatarSrc = resolveEmailAvatarUrl(request.contactEmail, request.clientPhotoUrl);
+  React.useEffect(() => { setAvatarFailed(false); }, [avatarSrc]);
+
   const formattedDate = new Date(request.createdAt).toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
@@ -45,13 +50,30 @@ export const OnboardingRequestCard: React.FC<OnboardingRequestCardProps> = ({
     <Card className="p-4 sm:p-5 flex flex-col justify-between gap-4 bg-bg-surface-raised border-border-default">
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="text-base font-semibold text-text-primary tracking-tight">
-              {request.clientName}
-            </h3>
-            <p className="text-xs text-text-secondary mt-0.5">
-              {request.contactName}
-            </p>
+          <div className="flex items-center gap-2.5 min-w-0">
+            {avatarSrc && !avatarFailed ? (
+              <img
+                src={avatarSrc}
+                alt={request.clientName}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setAvatarFailed(true)}
+                className="w-9 h-9 rounded-full object-cover border border-border-default bg-bg-surface-raised shrink-0"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-bg-surface-raised border border-border-default text-text-primary flex items-center justify-center font-semibold text-xs shrink-0">
+                {(request.clientName || request.contactName || 'C').charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0">
+              <h3 className="text-base font-semibold text-text-primary tracking-tight truncate">
+                {request.clientName}
+              </h3>
+              <p className="text-xs text-text-secondary mt-0.5 truncate">
+                {request.contactName}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-col items-end gap-1 shrink-0">
@@ -97,9 +119,9 @@ export const OnboardingRequestCard: React.FC<OnboardingRequestCardProps> = ({
             </a>
           )}
 
-          {request.instagram && (
+          {normalizeInstagramUrl(request.instagram) && (
             <a
-              href={request.instagram}
+              href={normalizeInstagramUrl(request.instagram)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-text-secondary hover:text-text-primary transition-colors"

@@ -28,6 +28,9 @@ export interface PortfolioClientEntry {
   name: string;
   subtitle?: string;
   workSummary?: string;
+  email?: string;
+  avatarUrl?: string;
+  socialUrl?: string;
 }
 
 export type PortfolioCategorySlug = 'video' | 'design' | 'code' | 'studio' | 'unicorn';
@@ -104,6 +107,7 @@ export interface PublicPortfolioResponse {
   profile: PublicPortfolioProfile;
   works: PortfolioWorkItem[];
   testimonials: PortfolioTestimonial[];
+  boardClients?: PortfolioClientEntry[];
   acceptingRequests: boolean;
   expiryGraceActive?: boolean;
   turnstileSiteKey?: string;

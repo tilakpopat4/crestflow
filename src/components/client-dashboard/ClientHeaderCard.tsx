@@ -4,6 +4,7 @@ import { Client, WorkItem, Invoice } from '../../types';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { getDriveDirectImageUrl } from '../../lib/utils';
+import { resolveEmailAvatarUrl, upgradeAvatarQuality } from '../../shared/avatarUtils';
 import { exportClientCSV } from '../../lib/csvExport';
 import { generateWhatsAppReminder } from '../../lib/paymentUtils';
 
@@ -40,22 +41,28 @@ export function ClientHeaderCard({
     }
   };
 
+  const [avatarFailed, setAvatarFailed] = React.useState(false);
+  const avatarSrc = client.logoUrl
+    ? getDriveDirectImageUrl(upgradeAvatarQuality(client.logoUrl) || client.logoUrl)
+    : resolveEmailAvatarUrl(client.email);
+
+  React.useEffect(() => {
+    setAvatarFailed(false);
+  }, [avatarSrc]);
+
   return (
     <div className="bg-bg-surface-raised border border-border-default rounded-xl p-4 sm:p-6 relative overflow-hidden w-full min-w-0">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6 w-full min-w-0">
         <div className="flex items-start gap-3 sm:gap-4 min-w-0">
-          {client.logoUrl ? (
+          {avatarSrc && !avatarFailed ? (
             <img
-              src={getDriveDirectImageUrl(client.logoUrl)}
+              src={avatarSrc}
               alt={client.name}
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
               className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-border-default shrink-0 bg-bg-surface-raised"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(client.name)}&background=282828&color=ffffff&size=128&rounded=true&bold=true`;
-              }}
+              onError={() => setAvatarFailed(true)}
             />
           ) : (
             <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-bg-surface-raised border border-border-default text-text-primary flex items-center justify-center font-bold text-2xl shrink-0">

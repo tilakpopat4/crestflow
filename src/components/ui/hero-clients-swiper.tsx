@@ -12,6 +12,8 @@ export interface HeroClientCard {
   subtitle: string;
   workSummary: string;
   initial: string;
+  avatarUrl?: string;
+  socialUrl?: string;
   hashtag: string;
 }
 
@@ -465,14 +467,27 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
             >
               {slide.kind === 'client' ? (
                 <>
-                  <article className="cf-vid-client-card flex h-[106px] flex-col justify-between p-3.5">
+                  <article
+                    role={slide.client.socialUrl ? 'link' : undefined}
+                    tabIndex={slide.client.socialUrl ? 0 : undefined}
+                    title={slide.client.socialUrl ? `Visit ${slide.client.name} on Instagram` : undefined}
+                    onClick={() => {
+                      if (stateRef.current.captured || !slide.client.socialUrl) return;
+                      window.open(slide.client.socialUrl, '_blank', 'noopener,noreferrer');
+                    }}
+                    onKeyDown={(e) => {
+                      if ((e.key === 'Enter' || e.key === ' ') && slide.client.socialUrl) {
+                        e.preventDefault();
+                        window.open(slide.client.socialUrl, '_blank', 'noopener,noreferrer');
+                      }
+                    }}
+                    className={cn(
+                      'cf-vid-client-card flex h-[106px] flex-col justify-between p-3.5',
+                      slide.client.socialUrl && 'cursor-pointer transition-colors hover:border-[#F7F7F8]/35',
+                    )}
+                  >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        aria-hidden="true"
-                        className="cf-vid-client-avatar inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-                      >
-                        {slide.client.initial}
-                      </span>
+                      <HeroClientAvatar name={slide.client.name} initial={slide.client.initial} avatarUrl={slide.client.avatarUrl} />
                       <div className="min-w-0">
                         <p className="truncate text-[13.5px] font-bold leading-tight text-[#F7F7F8]">
                           {slide.client.name}
@@ -541,5 +556,32 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
     </div>
   );
 };
+
+function HeroClientAvatar({ name, initial, avatarUrl }: { name: string; initial: string; avatarUrl?: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [avatarUrl]);
+
+  if (avatarUrl && !failed) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={name}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="cf-vid-client-avatar h-8 w-8 shrink-0 rounded-full object-cover"
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="cf-vid-client-avatar inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+    >
+      {initial}
+    </span>
+  );
+}
 
 export default HeroClientsSwiper;
