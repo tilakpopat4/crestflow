@@ -12,7 +12,7 @@ import { getEntitlementFromFirestore, resolveEffectiveStatus } from '../entitlem
 import { INACTIVE_REQUEST_PAUSE_DAYS } from '../../src/shared/pricing';
 import { sanitizePlainText, validatePortfolioUsername } from '../../src/shared/portfolioValidation';
 import { sanitizeExternalHttpsUrl } from '../../src/shared/portfolioEmbeds';
-import { extractInstagramHandle, normalizeInstagramUrl } from '../../src/shared/avatarUtils';
+import { extractInstagramHandle, extractInstagramOgImageUrl, normalizeInstagramUrl } from '../../src/shared/avatarUtils';
 import { EMAIL_REGEX } from './emailSchedule';
 import { enqueueEmailJob } from '../emailQueue';
 import { dispatchEmailJob } from '../emailDispatcher';
@@ -79,10 +79,41 @@ async function probeImageUrl(url: string, timeoutMs = 1800): Promise<string | nu
   }
 }
 
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+async function fetchInstagramDataUrlOnce(handle: string): Promise<string | null> {
+  try {
+    let ogImg: string | undefined;
+    for (const ua of ['facebookexternalhit/1.1', 'WhatsApp/2.23.20.0', 'Mozilla/5.0']) {
+      const pageRes = await fetch(`https://www.instagram.com/${encodeURIComponent(handle)}/`, {
+        headers: { 'User-Agent': ua },
+        redirect: 'follow',
+      });
+      if (!pageRes.ok) continue;
+      ogImg = extractInstagramOgImageUrl(await pageRes.text());
+      if (ogImg) break;
+    }
+    if (!ogImg) return null;
+    const imgRes = await fetch(ogImg, { headers: { 'User-Agent': 'facebookexternalhit/1.1' } });
+    if (!imgRes.ok) return null;
+    const buf = new Uint8Array(await imgRes.arrayBuffer());
+    if (buf.length === 0 || buf.length > 150000) return null;
+    const mime = (imgRes.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
+    return `data:${mime};base64,${bytesToBase64(buf)}`;
+  } catch {
+    return null;
+  }
+}
+
 async function resolveClientAvatar(email: string, instagram?: string): Promise<string | undefined> {
   const igHandle = extractInstagramHandle(instagram);
   if (igHandle) {
-    return `/api/public/instagram-avatar?handle=${encodeURIComponent(igHandle)}`;
+    const permanentDataUrl = await fetchInstagramDataUrlOnce(igHandle);
+    return permanentDataUrl || `/api/public/instagram-avatar?handle=${encodeURIComponent(igHandle)}`;
   }
   const clean = email.trim().toLowerCase();
   const hasEmail = EMAIL_REGEX.test(clean);

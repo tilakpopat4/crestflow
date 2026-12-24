@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Globe, Plus, Users, X } from 'lucide-react';
 import { Client } from '../../types';
 import {
@@ -56,13 +56,26 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
 
   const featuredClients = form.featuredClients || [];
   const socialLinks: PortfolioSocialLinks = form.socialLinks || {};
+  const attemptedAvatarKeysRef = useRef<Set<string>>(new Set());
 
-  // Auto-cache Instagram avatars as compact WebP data URLs so production edge doesn't hit IG 429 rate limits.
+  const featuredClientsCacheKey = featuredClients
+    .map((c) => `${c.id}:${c.socialUrl || ''}:${c.avatarUrl?.startsWith('data:image/') ? '1' : '0'}`)
+    .join('|');
+
+  // Fetch & permanently store each client's Instagram avatar once as a WebP data URL
+  // inside its featuredClients container (until the client is removed).
   useEffect(() => {
-    const missing = featuredClients.filter(
-      (c) => c.socialUrl && (!c.avatarUrl || !c.avatarUrl.startsWith('data:image/')),
-    );
+    const missing = featuredClients.filter((c) => {
+      if (!c.socialUrl || c.avatarUrl?.startsWith('data:image/')) return false;
+      const attemptKey = `${c.id}:${c.socialUrl}`;
+      return !attemptedAvatarKeysRef.current.has(attemptKey);
+    });
     if (missing.length === 0) return;
+
+    for (const c of missing) {
+      attemptedAvatarKeysRef.current.add(`${c.id}:${c.socialUrl}`);
+    }
+
     let cancelled = false;
     void Promise.all(
       missing.map(async (c) => ({
@@ -83,7 +96,7 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [featuredClients.length]);
+  }, [featuredClientsCacheKey]);
 
   const resolvedSocialPreview = useMemo(
     () => crestEngine.resolveSocialLinks(socialLinks),
