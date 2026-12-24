@@ -313,14 +313,19 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
           </div>
         </div>
         {featuredClients.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {featuredClients.map((c) => {
-              const igLabel = c.socialUrl
-                ? `@${c.socialUrl.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/+$/, '')}`
-                : null;
-              return (
-                <span key={c.id} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface-raised text-xs text-text-primary">
-                  <span className="font-semibold">{c.name}</span>
+          <div className="space-y-2">
+            <div className="flex flex-wrap gap-2">
+              {featuredClients.map((c) => {
+                const igLabel = c.socialUrl
+                  ? `@${c.socialUrl.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/+$/, '')}`
+                  : null;
+                const isCached = Boolean(c.avatarUrl && c.avatarUrl.startsWith('data:image/'));
+                return (
+                  <span key={c.id} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface-raised text-xs text-text-primary">
+                    {isCached ? (
+                      <img src={c.avatarUrl} alt="" className="w-4 h-4 rounded-full object-cover shrink-0" />
+                    ) : null}
+                    <span className="font-semibold">{c.name}</span>
                   {c.subtitle ? <span className="text-text-secondary">· {c.subtitle}</span> : null}
                   {editingClientId === c.id ? (
                     <span className="inline-flex items-center gap-1 ml-1">
@@ -368,6 +373,10 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
                 </span>
               );
             })}
+            </div>
+            <p className="text-[11px] text-text-secondary">
+              {featuredClients.filter((c) => c.avatarUrl?.startsWith('data:image/')).length}/{featuredClients.length} client avatars cached for live site — click Save Portfolio to publish.
+            </p>
           </div>
         )}
       </div>
