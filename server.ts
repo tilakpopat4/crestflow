@@ -33,6 +33,7 @@ import {
   type OnboardingChatContext,
 } from './src/shared/onboardingChatPrompt.ts';
 import { extractInstagramHandle, extractInstagramOgImageUrl } from './src/shared/avatarUtils.ts';
+import { createIgAvatarPipeline } from './server/ig-avatar-pipeline/index.ts';
 import {
   buildWorkersAiLoraPayload,
   invokeWorkersAiLoraRest,
@@ -341,6 +342,9 @@ async function startServer(): Promise<void> {
       res.status(500).json({ error: 'Failed to proxy public portfolio from upstream.' });
     }
   });
+  const igPipeline = createIgAvatarPipeline();
+  await igPipeline.start();
+  app.use(igPipeline.router);
   app.get('/dev-console', (_req, res) => { res.status(200).type('html').send(renderDevConsoleHtml()); });
   app.use('/api', (_req, res) => { res.status(404).json({ error: 'API endpoint not found on local preview server.' }); });
 
