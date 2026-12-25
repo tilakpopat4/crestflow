@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Globe, Plus, Users, X } from 'lucide-react';
+import { Globe, Lock, Plus, Users, X } from 'lucide-react';
 import { Client } from '../../types';
 import {
   PortfolioAvailability,
@@ -396,19 +396,35 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
 
       {/* Hero Hashtags & Quote Fallback */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="sm:col-span-2 space-y-1">
+        <div className="sm:col-span-2 space-y-1.5">
           <label className="block text-xs font-semibold text-text-secondary">
-            Hero Hashtags (comma-separated, optional)
+            Hero Hashtags (middle tags, comma-separated, optional)
           </label>
-          <input
-            type="text"
-            placeholder="Innovator, Storyteller, Filmmaker, VisualCraft, Editor"
-            value={hashtagsText}
-            onChange={(e) => setHashtagsText(e.target.value)}
-            className={inputCls}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className="inline-flex items-center gap-1 rounded-[8px] border border-border-default bg-bg-surface-raised px-2 py-1 text-[11px] font-semibold text-text-primary select-none"
+              title="Default first hashtag — locked"
+            >
+              <Lock size={11} className="text-text-secondary" aria-hidden="true" />
+              #PreviousWork
+            </span>
+            <input
+              type="text"
+              placeholder="Innovator, Storyteller, Filmmaker, VisualCraft, Editor"
+              value={hashtagsText}
+              onChange={(e) => setHashtagsText(e.target.value)}
+              className={`${inputCls} min-w-[200px] flex-1`}
+            />
+            <span
+              className="inline-flex items-center gap-1 rounded-[8px] border border-border-default bg-bg-surface-raised px-2 py-1 text-[11px] font-semibold text-text-primary select-none"
+              title="Default final hashtag — locked"
+            >
+              <Lock size={11} className="text-text-secondary" aria-hidden="true" />
+              #YouAreNext
+            </span>
+          </div>
           <p className="text-[11px] text-text-secondary">
-            #PreviousWork and #YouAreNext are added automatically to the first and final cards.
+            #PreviousWork (first) and #YouAreNext (final) are locked defaults and cannot be changed or removed.
           </p>
         </div>
         <div className="space-y-1">
@@ -434,6 +450,52 @@ export const PortfolioIdentityForm: React.FC<PortfolioIdentityFormProps> = ({
             placeholder="e.g. Christopher Nolan"
             value={form.heroQuoteAuthor || ''}
             onChange={(e) => setForm({ ...form, heroQuoteAuthor: e.target.value })}
+            className={inputCls}
+          />
+        </div>
+      </div>
+
+      {/* Showcase Headings (Video & Image section title + tagline) */}
+      <div className="p-4 rounded-xl bg-bg-app border border-border-default space-y-3">
+        <div>
+          <label className="block text-xs font-semibold text-text-primary">
+            Showcase Headings
+          </label>
+          <p className="text-[11px] text-text-secondary">
+            Customize the title and short line shown above your Video Showcase and Image Showcase slides.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input
+            type="text"
+            maxLength={60}
+            placeholder="Video title (default: Video Showcase)"
+            value={form.videoShowcaseTitle || ''}
+            onChange={(e) => setForm({ ...form, videoShowcaseTitle: e.target.value })}
+            className={inputCls}
+          />
+          <input
+            type="text"
+            maxLength={140}
+            placeholder="Video line (e.g. Selected reels & long-form cuts)"
+            value={form.videoShowcaseSubtitle || ''}
+            onChange={(e) => setForm({ ...form, videoShowcaseSubtitle: e.target.value })}
+            className={inputCls}
+          />
+          <input
+            type="text"
+            maxLength={60}
+            placeholder="Image title (default: Image Showcase)"
+            value={form.imageShowcaseTitle || ''}
+            onChange={(e) => setForm({ ...form, imageShowcaseTitle: e.target.value })}
+            className={inputCls}
+          />
+          <input
+            type="text"
+            maxLength={140}
+            placeholder="Image line (e.g. Posters, keyframes & visual studies)"
+            value={form.imageShowcaseSubtitle || ''}
+            onChange={(e) => setForm({ ...form, imageShowcaseSubtitle: e.target.value })}
             className={inputCls}
           />
         </div>

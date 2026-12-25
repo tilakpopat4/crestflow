@@ -64,6 +64,7 @@ export interface SkillCatalogSuggestion {
 }
 
 const FIRST_CLIENT_HASHTAG = '#PreviousWork';
+const LOCKED_BOOKEND_TAGS = new Set(['previouswork', 'youarenext']);
 const SKILL_ICONS_BACKUP_FILES = new Set(['ableton.svg']);
 
 function inferIconSource(def: SkillIconDefinition): 'thesvg' | 'skill-icons' {
@@ -209,7 +210,10 @@ export function resolveHeroRightMode(params: {
   const { profile, works, boardClients = [] } = params;
   const customHashtags = (profile.hashtags || [])
     .map((tag) => tag.trim())
-    .filter(Boolean);
+    .filter((tag) => {
+      const normalized = tag.replace(/^#+/, '').toLowerCase();
+      return Boolean(normalized) && !LOCKED_BOOKEND_TAGS.has(normalized);
+    });
   const middleHashtags = customHashtags.length > 0 ? customHashtags : [...DEFAULT_HERO_HASHTAGS];
 
   const boardAvatarByName = new Map<string, string>();

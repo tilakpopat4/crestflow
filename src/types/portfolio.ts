@@ -50,6 +50,10 @@ export interface PublicPortfolioProfile {
   aboutText: string;
   heroQuote?: string;
   heroQuoteAuthor?: string;
+  videoShowcaseTitle?: string;
+  videoShowcaseSubtitle?: string;
+  imageShowcaseTitle?: string;
+  imageShowcaseSubtitle?: string;
   availability: PortfolioAvailability;
   responseTimeText: string;
   location?: string;

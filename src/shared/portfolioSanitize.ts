@@ -149,6 +149,10 @@ export function buildCanonicalPortfolioDoc(
     aboutText: sanitizePlainText(profile.aboutText || '', 5000),
     heroQuote: sanitizePlainText(profile.heroQuote || '', 240),
     heroQuoteAuthor: sanitizePlainText(profile.heroQuoteAuthor || '', 80),
+    videoShowcaseTitle: sanitizePlainText(profile.videoShowcaseTitle || '', 60),
+    videoShowcaseSubtitle: sanitizePlainText(profile.videoShowcaseSubtitle || '', 140),
+    imageShowcaseTitle: sanitizePlainText(profile.imageShowcaseTitle || '', 60),
+    imageShowcaseSubtitle: sanitizePlainText(profile.imageShowcaseSubtitle || '', 140),
     availability:
       profile.availability === 'limited' || profile.availability === 'closed'
         ? profile.availability
@@ -173,7 +177,10 @@ export function buildCanonicalPortfolioDoc(
       .slice(0, 8),
     hashtags: (Array.isArray(profile.hashtags) ? profile.hashtags : [])
       .map((s) => sanitizePlainText(s, 36).replace(/^#*/, ''))
-      .filter(Boolean)
+      .filter((s) => {
+        const lower = s.toLowerCase();
+        return Boolean(lower) && lower !== 'previouswork' && lower !== 'youarenext';
+      })
       .map((s) => `#${s}`)
       .slice(0, 10),
     featuredClients: sanitizePortfolioClients(profile.featuredClients),

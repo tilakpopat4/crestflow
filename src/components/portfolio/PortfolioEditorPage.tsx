@@ -113,7 +113,15 @@ export default function PortfolioEditorPage({
           setForm(merged);
           setSkillsText((res.profile.skills || []).join(', '));
           setHighlightsText((res.profile.highlights || []).join('\n'));
-          setHashtagsText((res.profile.hashtags || []).map((h) => h.replace(/^#/, '')).join(', '));
+          setHashtagsText(
+            (res.profile.hashtags || [])
+              .map((h) => h.replace(/^#*/, ''))
+              .filter((h) => {
+                const lower = h.toLowerCase();
+                return Boolean(lower) && lower !== 'previouswork' && lower !== 'youarenext';
+              })
+              .join(', '),
+          );
           if (handleCheck.valid) {
             setViewMode('summary');
           } else {
@@ -174,6 +182,10 @@ export default function PortfolioEditorPage({
         ...form, ...overrides, userId: user.uid, username: uCheck.handle, accentColor: accent,
         name: sanitizePlainText(form.name, 120), jobTitle: sanitizePlainText(form.jobTitle, 120),
         headline: sanitizePlainText(form.headline, 80), bio: sanitizePlainText(form.bio, 2000),
+        videoShowcaseTitle: sanitizePlainText(form.videoShowcaseTitle || '', 60),
+        videoShowcaseSubtitle: sanitizePlainText(form.videoShowcaseSubtitle || '', 140),
+        imageShowcaseTitle: sanitizePlainText(form.imageShowcaseTitle || '', 60),
+        imageShowcaseSubtitle: sanitizePlainText(form.imageShowcaseSubtitle || '', 140),
         aboutText: sanitizePlainText(form.aboutText, 5000), location: sanitizePlainText(form.location, 100),
         responseTimeText: sanitizePlainText(form.responseTimeText, 80) || 'within 24 hours',
         skills: skillsText.split(',').map((s) => sanitizePlainText(s, 40)).filter(Boolean).slice(0, 20),
@@ -181,7 +193,10 @@ export default function PortfolioEditorPage({
         hashtags: hashtagsText
           .split(',')
           .map((s) => sanitizePlainText(s, 36).replace(/^#*/, ''))
-          .filter(Boolean)
+          .filter((s) => {
+            const lower = s.toLowerCase();
+            return Boolean(lower) && lower !== 'previouswork' && lower !== 'youarenext';
+          })
           .map((s) => `#${s}`)
           .slice(0, 10),
         socialLinks: {

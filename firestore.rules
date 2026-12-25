@@ -120,7 +120,7 @@ service cloud.firestore {
     }
 
     function isValidPublicPortfolio(data) {
-      return data.keys().hasOnly(['userId', 'username', 'isPublished', 'searchIndexable', 'themePreset', 'accentColor', 'name', 'jobTitle', 'headline', 'bio', 'aboutText', 'availability', 'responseTimeText', 'location', 'freelanceStartDate', 'coverImageUrl', 'photoURL', 'ctaLabel', 'showContactButton', 'publicContactEmail', 'publicWhatsApp', 'services', 'skills', 'highlights', 'socialLinks', 'sectionOrder', 'showWorks', 'showTestimonials', 'featuredClients', 'heroQuote', 'heroQuoteAuthor', 'hashtags', 'portfolioCategory', 'updatedAt'])
+      return data.keys().hasOnly(['userId', 'username', 'isPublished', 'searchIndexable', 'themePreset', 'accentColor', 'name', 'jobTitle', 'headline', 'bio', 'aboutText', 'availability', 'responseTimeText', 'location', 'freelanceStartDate', 'coverImageUrl', 'photoURL', 'ctaLabel', 'showContactButton', 'publicContactEmail', 'publicWhatsApp', 'services', 'skills', 'highlights', 'socialLinks', 'sectionOrder', 'showWorks', 'showTestimonials', 'featuredClients', 'heroQuote', 'heroQuoteAuthor', 'hashtags', 'portfolioCategory', 'videoShowcaseTitle', 'videoShowcaseSubtitle', 'imageShowcaseTitle', 'imageShowcaseSubtitle', 'updatedAt'])
         && data.userId is string && data.userId == request.auth.uid && isValidPortfolioUsername(data.username)
         && data.isPublished is bool && data.searchIndexable is bool
         && data.themePreset in ['studio_dark', 'editorial_light', 'bold_color'] && data.accentColor is string && data.accentColor.matches('^#[0-9A-Fa-f]{6}$')
@@ -133,7 +133,11 @@ service cloud.firestore {
         && (!('heroQuote' in data) || (data.heroQuote is string && data.heroQuote.size() <= 240))
         && (!('heroQuoteAuthor' in data) || (data.heroQuoteAuthor is string && data.heroQuoteAuthor.size() <= 80))
         && (!('hashtags' in data) || (data.hashtags is list && data.hashtags.size() <= 10))
-        && (!('portfolioCategory' in data) || data.portfolioCategory in ['', 'video', 'design', 'code', 'studio', 'unicorn']);
+        && (!('portfolioCategory' in data) || data.portfolioCategory in ['', 'video', 'design', 'code', 'studio', 'unicorn'])
+        && (!('videoShowcaseTitle' in data) || (data.videoShowcaseTitle is string && data.videoShowcaseTitle.size() <= 60))
+        && (!('videoShowcaseSubtitle' in data) || (data.videoShowcaseSubtitle is string && data.videoShowcaseSubtitle.size() <= 140))
+        && (!('imageShowcaseTitle' in data) || (data.imageShowcaseTitle is string && data.imageShowcaseTitle.size() <= 60))
+        && (!('imageShowcaseSubtitle' in data) || (data.imageShowcaseSubtitle is string && data.imageShowcaseSubtitle.size() <= 140));
     }
 
     function isValidPortfolioWork(data) {
