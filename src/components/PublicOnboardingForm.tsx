@@ -2,7 +2,6 @@ import React from 'react';
 import { UserProfile } from '../types';
 import { auth } from '../firebase';
 import { Loader2 } from 'lucide-react';
-import { TurnstileWidget } from './ui/TurnstileWidget';
 
 interface PublicOnboardingFormProps {
   profile: UserProfile;
@@ -52,12 +51,7 @@ export default function PublicOnboardingForm({
   isSubmitting,
   onSubmit,
   onClear,
-  onTurnstileToken,
-  turnstileError,
-  turnstileSiteKey,
-  turnstileResetNonce = 0,
 }: PublicOnboardingFormProps) {
-  const siteKey = (turnstileSiteKey || (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || '').trim();
   return (
     <div className="bg-bg-surface border-0 rounded-xl p-6 md:p-8 flex-1 flex flex-col justify-between">
       <h2 className="text-xl md:text-2xl font-bold text-text-primary tracking-tight">
@@ -168,20 +162,6 @@ export default function PublicOnboardingForm({
             />
           </div>
         </div>
-
-        {siteKey && (
-          <div>
-            <TurnstileWidget
-              siteKey={siteKey}
-              theme="auto"
-              resetNonce={turnstileResetNonce}
-              onTokenChange={(tok) => onTurnstileToken?.(tok)}
-            />
-            {turnstileError && (
-              <p className="text-xs text-accent-critical mt-1">{turnstileError}</p>
-            )}
-          </div>
-        )}
 
         <div className="pt-3 flex items-center justify-between gap-4 mt-auto">
           <button

@@ -12,7 +12,7 @@ import { dispatchEmailJob } from '../emailDispatcher';
 import { SupportedEventType } from '../emailTemplates';
 import { jsonResponse } from './subscription';
 import { EMAIL_REGEX } from './emailSchedule';
-import { checkRateLimit, verifyContactTurnstile } from './notifications';
+import { checkRateLimit } from './notifications';
 
 const FREELANCER_ID_REGEX = /^[A-Za-z0-9_-]{1,128}$/;
 
@@ -37,14 +37,6 @@ export async function handleNotifyNewClientRequest(request: Request, env: Env): 
   } catch {
     return jsonResponse({ error: 'Invalid JSON payload' }, 400);
   }
-
-  const turnstileStatus = await verifyContactTurnstile(
-    env.TURNSTILE_SECRET_KEY,
-    typeof body?.turnstileToken === 'string' ? body.turnstileToken.trim() : '',
-    clientIp
-  );
-  if (turnstileStatus === 'missing') return jsonResponse({ error: 'Verification token is required.' }, 400);
-  if (turnstileStatus === 'invalid') return jsonResponse({ error: 'Human verification failed.' }, 403);
 
   const { freelancerId, clientName, contactName, contactEmail, contactPhone, instagram, proposedRate, projectDetails, requestId } = body || {};
 

@@ -165,12 +165,6 @@ export async function handlePublicPortfolioSubmit(
     return jsonResponse({ success: true, requestId: 'accepted' }, 200, request, env);
   }
 
-  const turnstileToken = typeof body.turnstileToken === 'string' ? body.turnstileToken.trim() : '';
-  const turnstileOk = await verifyTurnstile(env.TURNSTILE_SECRET_KEY, turnstileToken, ip);
-  if (!turnstileOk) {
-    return jsonResponse({ error: 'Verification failed. Please complete the human check.' }, 400, request, env);
-  }
-
   const contactName = sanitizePlainText(body.contactName, 120);
   const contactEmail = sanitizePlainText(body.contactEmail, 160);
   const contactPhone = sanitizePlainText(body.contactPhone, 40);
