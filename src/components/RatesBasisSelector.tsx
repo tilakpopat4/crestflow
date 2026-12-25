@@ -24,21 +24,21 @@ export const RatesBasisSelector: React.FC<RatesBasisSelectorProps> = ({
       <label className="block text-xs font-semibold text-text-secondary">
         Payment Basis / Billing Type *
       </label>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-bg-surface p-1 rounded-xl">
+      <div className="cf-client-form-track grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-1.5">
         <motion.button
           type="button"
           onClick={() => onChange('per_reel')}
           whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-          className={`relative p-3 rounded-lg text-left cursor-pointer border-0 select-none transition-colors duration-120 ${
+          className={`relative p-3 rounded-[14px] text-left cursor-pointer border-0 bg-transparent select-none transition-colors duration-150 ${
             paymentBasis === 'per_reel'
               ? 'text-text-primary'
-              : 'text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised active:bg-bg-surface-raised'
+              : 'text-text-secondary hover:text-text-primary'
           }`}
         >
           {paymentBasis === 'per_reel' && (
             <motion.div
               layoutId="activePaymentBasisIndicator"
-              className="absolute inset-0 bg-bg-surface-raised rounded-lg z-0"
+              className="cf-client-form-segment-active absolute inset-0 z-0"
               transition={
                 shouldReduceMotion
                   ? { duration: 0 }
@@ -47,8 +47,8 @@ export const RatesBasisSelector: React.FC<RatesBasisSelectorProps> = ({
             />
           )}
           <div className="relative z-10">
-            <div className="text-xs font-bold">{craftConfig.perUnitTitle}</div>
-            <div className="text-[11px] mt-0.5">{craftConfig.perUnitSubtitle}</div>
+            <div className="text-xs font-semibold">{craftConfig.perUnitTitle}</div>
+            <div className="text-[11px] mt-0.5 text-text-secondary">{craftConfig.perUnitSubtitle}</div>
           </div>
         </motion.button>
 
@@ -56,16 +56,16 @@ export const RatesBasisSelector: React.FC<RatesBasisSelectorProps> = ({
           type="button"
           onClick={() => onChange('monthly_retainer')}
           whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-          className={`relative p-3 rounded-lg text-left cursor-pointer border-0 select-none transition-colors duration-120 ${
+          className={`relative p-3 rounded-[14px] text-left cursor-pointer border-0 bg-transparent select-none transition-colors duration-150 ${
             paymentBasis === 'monthly_retainer'
               ? 'text-text-primary'
-              : 'text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised active:bg-bg-surface-raised'
+              : 'text-text-secondary hover:text-text-primary'
           }`}
         >
           {paymentBasis === 'monthly_retainer' && (
             <motion.div
               layoutId="activePaymentBasisIndicator"
-              className="absolute inset-0 bg-bg-surface-raised rounded-lg z-0"
+              className="cf-client-form-segment-active absolute inset-0 z-0"
               transition={
                 shouldReduceMotion
                   ? { duration: 0 }
@@ -74,8 +74,8 @@ export const RatesBasisSelector: React.FC<RatesBasisSelectorProps> = ({
             />
           )}
           <div className="relative z-10">
-            <div className="text-xs font-bold">Monthly Fixed Amount</div>
-            <div className="text-[11px] mt-0.5">Fixed monthly fee</div>
+            <div className="text-xs font-semibold">Monthly Fixed Amount</div>
+            <div className="text-[11px] mt-0.5 text-text-secondary">Fixed monthly fee</div>
           </div>
         </motion.button>
       </div>

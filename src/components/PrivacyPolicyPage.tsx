@@ -171,6 +171,22 @@ export default function PrivacyPolicyPage({
           Please avoid entering sensitive passwords, payment secrets, or government ID numbers into support chat or
           screenshots.
         </p>
+        <p>
+          <strong className={t.strong}>Bot &amp; Abuse Protection (Cloudflare Turnstile):</strong> We use{' '}
+          <strong className={t.strong}>Cloudflare Turnstile</strong> on authentication and contact forms to distinguish
+          human visitors from automated bots without displaying intrusive ads or tracking you across websites. Turnstile
+          evaluates browser and request signals directly with Cloudflare to issue a one-time verification token. Its data
+          handling is governed by the{' '}
+          <a
+            href="https://www.cloudflare.com/turnstile-privacy-policy/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            Cloudflare Turnstile Privacy Addendum
+          </a>
+          .
+        </p>
       </LegalSection>
 
       <LegalSection index="06" title="Data Retention, Deletion & Revoking Access" dark={dark}>

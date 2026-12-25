@@ -21,7 +21,7 @@ export const RatesCurrencySelector: React.FC<RatesCurrencySelectorProps> = ({
       <label className="block text-xs font-semibold text-text-secondary">
         Payment Currency *
       </label>
-      <div className="grid grid-cols-4 gap-1.5 bg-bg-surface p-1 rounded-xl">
+      <div className="cf-client-form-track grid grid-cols-4 gap-1.5 p-1.5">
         {FREELANCE_CURRENCIES.map((c) => {
           const isSelected = currency === c.code;
           return (
@@ -30,16 +30,16 @@ export const RatesCurrencySelector: React.FC<RatesCurrencySelectorProps> = ({
               type="button"
               onClick={() => onChange(c.code)}
               whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-              className={`relative py-2 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer border-0 select-none transition-colors duration-120 ${
+              className={`relative py-2 px-2 rounded-[14px] text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer border-0 bg-transparent select-none transition-colors duration-150 ${
                 isSelected
                   ? 'text-text-primary'
-                  : 'text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised active:bg-bg-surface-raised'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               {isSelected && (
                 <motion.div
                   layoutId="activeCurrencyIndicator"
-                  className="absolute inset-0 bg-bg-surface-raised rounded-lg z-0"
+                  className="cf-client-form-segment-active absolute inset-0 z-0"
                   transition={
                     shouldReduceMotion
                       ? { duration: 0 }
@@ -47,7 +47,7 @@ export const RatesCurrencySelector: React.FC<RatesCurrencySelectorProps> = ({
                   }
                 />
               )}
-              <span className="relative z-10 font-mono text-sm">{c.symbol}</span>
+              <span className="relative z-10 text-sm tabular-nums">{c.symbol}</span>
               <span className="relative z-10">{c.code}</span>
             </motion.button>
           );

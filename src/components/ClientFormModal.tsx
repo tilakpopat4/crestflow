@@ -7,6 +7,7 @@ import { RatesBasisSelector } from './RatesBasisSelector';
 import { ClientGstFields } from './clients/ClientGstFields';
 import { GstAddress } from '../types';
 import { FreelancerCraftConfig, getFreelancerCraftConfig } from '../lib/freelancerCraft';
+import './clients/client-card-g2.css';
 
 export interface ClientFormData {
   name: string;
@@ -42,7 +43,7 @@ interface ClientFormModalProps {
 }
 
 const inputCls =
-  'w-full border border-border-default rounded-lg px-3.5 py-2 text-xs bg-bg-surface text-text-primary placeholder:text-text-secondary outline-none transition-colors focus:border-border-default';
+  'cf-client-form-input w-full px-3.5 py-2.5 text-xs placeholder:text-text-secondary outline-none';
 
 export const ClientFormModal: React.FC<ClientFormModalProps> = ({
   isOpen,
@@ -66,22 +67,23 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-bg-app flex items-center justify-center p-3 sm:p-4 overflow-y-auto cursor-pointer select-none"
+      className="fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4 overflow-y-auto cursor-pointer select-none"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-bg-surface-raised rounded-xl border border-border-default text-text-primary max-w-2xl w-full p-5 sm:p-6 space-y-5 animate-in fade-in zoom-in-95 cursor-default max-h-[92vh] overflow-y-auto"
+        className="cf-client-form-dialog max-w-2xl w-full p-5 sm:p-6 space-y-5 animate-in fade-in zoom-in-95 cursor-default max-h-[92vh] overflow-y-auto"
       >
-        <div className="flex justify-between items-center border-b border-border-default pb-3">
-          <h3 className="text-base sm:text-lg font-bold text-text-primary">
+        <div className="flex justify-between items-center border-b border-border-default/60 pb-3.5">
+          <h3 className="text-base sm:text-lg font-bold tracking-[-0.02em] text-text-primary">
             {isEditing ? 'Edit Client Profile' : 'Add New Client Profile'}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="text-text-secondary hover:text-text-primary p-1 rounded-lg cursor-pointer border-0 bg-transparent transition-colors"
+            aria-label="Close client form"
+            className="cf-client-action-bubble p-2 cursor-pointer"
           >
-            <X size={20} />
+            <X size={16} />
           </button>
         </div>
 
@@ -144,12 +146,12 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
           </div>
 
           {formData.paymentBasis === 'monthly_retainer' ? (
-            <div className="space-y-1.5 md:col-span-2 p-3.5 bg-bg-surface rounded-xl">
+            <div className="cf-client-form-section space-y-1.5 md:col-span-2 p-4">
               <label className="block text-xs font-semibold text-text-primary">
                 Fixed Monthly Amount ({currencySymbol}) *
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-text-secondary">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary">
                   {currencySymbol}
                 </span>
                 <input
@@ -164,7 +166,7 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
                       defaultRate: e.target.value,
                     }))
                   }
-                  className="w-full border border-border-default rounded-lg pl-8 pr-3.5 py-2 text-xs bg-bg-surface text-text-primary outline-none focus:border-border-default font-mono tabular-nums"
+                  className={`${inputCls} pl-8 tabular-nums !bg-bg-surface`}
                   placeholder="25000"
                 />
               </div>
@@ -234,13 +236,15 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
             </div>
           </div>
 
-          <div className="md:col-span-2 p-3 bg-bg-surface border border-border-default rounded-lg flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Mail size={18} className="text-accent-critical shrink-0" />
-              <div>
+          <div className="cf-client-form-section md:col-span-2 p-3.5 sm:p-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="cf-client-action-bubble h-9 w-9 inline-flex items-center justify-center shrink-0 text-text-primary">
+                <Mail size={16} />
+              </span>
+              <div className="min-w-0">
                 <label
                   htmlFor="emailRemindersModalToggle"
-                  className="text-xs font-bold text-text-primary cursor-pointer"
+                  className="text-xs font-semibold text-text-primary cursor-pointer block"
                 >
                   Enable Overdue Payment Email Reminders
                 </label>
@@ -254,7 +258,7 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
               type="checkbox"
               checked={formData.emailRemindersEnabled}
               onChange={(e) => update('emailRemindersEnabled', e.target.checked)}
-              className="w-4 h-4 accent-accent rounded cursor-pointer shrink-0"
+              className="w-4 h-4 accent-text-primary rounded cursor-pointer shrink-0"
             />
           </div>
 
@@ -271,17 +275,17 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
             setBillingAddress={(v) => update('billingAddress', v)}
           />
 
-          <div className="md:col-span-2 flex justify-end gap-2.5 pt-3 border-t border-border-default">
+          <div className="md:col-span-2 flex justify-end gap-2.5 pt-3.5 border-t border-border-default/60">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-surface-raised text-xs font-semibold transition-colors cursor-pointer border-0 bg-transparent"
+              className="cf-client-action-bubble px-4 py-2 text-xs font-semibold cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg px-5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer border-0"
+              className="cf-client-form-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
             >
               {isEditing ? 'Save Changes' : 'Save Client Profile'}
             </button>

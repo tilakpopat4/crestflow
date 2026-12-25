@@ -18,7 +18,7 @@ interface ClientGstFieldsProps {
 }
 
 const inputCls =
-  'w-full px-3 py-2 bg-bg-surface border border-border-default rounded-lg text-xs text-text-primary placeholder:text-text-secondary focus:border-border-default outline-none';
+  'cf-client-form-input w-full px-3.5 py-2.5 text-xs placeholder:text-text-secondary outline-none';
 
 /**
  * Optional client GSTIN, legal name, state, and billing address fields for ClientFormModal.
@@ -55,7 +55,7 @@ export const ClientGstFields: React.FC<ClientGstFieldsProps> = ({
   };
 
   return (
-    <div className="md:col-span-2 pt-3 border-t border-border-default space-y-3">
+    <div className="md:col-span-2 pt-3.5 border-t border-border-default/60 space-y-3">
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-semibold text-text-primary">GST &amp; billing details (optional)</span>
         <SelectDropdown
@@ -63,7 +63,7 @@ export const ClientGstFields: React.FC<ClientGstFieldsProps> = ({
           onChange={(val) => setClientType(val as 'business' | 'individual')}
           showPlaceholderOption={false}
           ariaLabel="Client type"
-          className="!w-auto min-w-[140px] py-1.5"
+          className="cf-client-form-input !w-auto min-w-[146px] py-2"
           options={[
             { value: 'business', label: 'Business (B2B)' },
             { value: 'individual', label: 'Individual (B2C)' },
@@ -80,7 +80,7 @@ export const ClientGstFields: React.FC<ClientGstFieldsProps> = ({
             onChange={(e) => handleGstinChange(e.target.value)}
             placeholder="Client GSTIN (optional)"
             aria-label="Client GSTIN"
-            className={`${inputCls} font-mono uppercase`}
+            className={`${inputCls} uppercase tabular-nums`}
           />
           {gstinError && <p className="mt-1 text-[11px] text-accent-critical-status">{gstinError}</p>}
         </div>
@@ -90,6 +90,7 @@ export const ClientGstFields: React.FC<ClientGstFieldsProps> = ({
           onChange={setStateCode}
           placeholder="Billing state (for GST)"
           ariaLabel="Client billing state"
+          className="cf-client-form-input py-2.5"
           options={GST_STATES.map((s) => ({
             value: s.code,
             label: `${s.code} — ${s.name}`,
@@ -132,7 +133,7 @@ export const ClientGstFields: React.FC<ClientGstFieldsProps> = ({
           }
           placeholder="Billing pincode"
           aria-label="Billing pincode"
-          className={`${inputCls} font-mono`}
+          className={`${inputCls} tabular-nums`}
         />
       </div>
     </div>
