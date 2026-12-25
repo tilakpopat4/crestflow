@@ -459,9 +459,8 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
               ref={(el) => {
                 slotRefs.current[idx] = el;
               }}
-              style={{ width: SLOT_WIDTH_DESKTOP }}
               className={cn(
-                'cf-vid-client-slot flex flex-col gap-1.5 px-1.5',
+                'cf-vid-client-slot w-[224px] sm:w-[248px] flex flex-col gap-1.5 px-1.5',
                 isOdd && 'flex-col-reverse',
               )}
             >

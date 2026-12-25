@@ -334,6 +334,16 @@
   color: var(--cf-vid-ink);
 }
 
+.cf-hero-pageflip {
+  border-radius: 24px;
+}
+
+@media (min-width: 1024px) {
+  .cf-hero-pageflip {
+    border-radius: 0 30px 30px 0;
+  }
+}
+
 .cf-hero-pageflip .stf__block {
   left: 0 !important;
 }

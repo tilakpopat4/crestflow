@@ -66,15 +66,14 @@ export const HeroPageFlip: React.FC<HeroPageFlipProps> = ({
 
   return (
     <div
-      className={`cf-hero-pageflip relative w-full overflow-hidden rounded-r-[30px] ${className}`}
-      style={{ borderRadius: '0 30px 30px 0' }}
+      className={`cf-hero-pageflip relative w-full overflow-hidden ${className}`}
     >
       <HTMLFlipBook
         ref={bookRef}
         width={472}
         height={560}
         size="stretch"
-        minWidth={280}
+        minWidth={240}
         maxWidth={520}
         minHeight={320}
         maxHeight={620}
@@ -93,7 +92,7 @@ export const HeroPageFlip: React.FC<HeroPageFlipProps> = ({
         disableFlipByClick={false}
         startPage={reduced ? 1 : 0}
         className="w-full h-full"
-        style={{ borderRadius: '0 30px 30px 0' }}
+        style={{}}
         onInit={() => setInitialized(true)}
         onFlip={(e: { data?: number }) => {
           if (e?.data === 1) {

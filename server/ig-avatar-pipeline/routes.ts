@@ -34,7 +34,7 @@ const VALID_STATUS_FILTER = new Set<string>([
 
 export function createPipelineRouter(deps: PipelineRouterDeps): Router {
   const router = express.Router();
-  router.use(express.json({ limit: '2mb' }));
+  router.use('/api', express.json({ limit: '2mb' }));
 
   const applyRateLimit = async (req: Request, res: Response, next: NextFunction) => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
@@ -63,7 +63,7 @@ export function createPipelineRouter(deps: PipelineRouterDeps): Router {
     next();
   };
 
-  router.use(applyRateLimit);
+  router.use('/api', applyRateLimit);
 
   // Public health check
   router.get('/api/health', async (_req: Request, res: Response) => {

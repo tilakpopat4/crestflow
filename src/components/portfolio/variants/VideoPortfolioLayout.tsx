@@ -351,16 +351,16 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
         {/* 1. Full-viewport hero: Portrait (left) + DM Serif Display Name / About / Skills / Clients Swiper (right) */}
         <section
           aria-label="Profile and About"
-          className="min-h-[calc(100svh-2.5rem)] sm:min-h-[calc(100svh-3rem)] flex items-center py-2 sm:py-4"
+          className="lg:min-h-[calc(100svh-3rem)] lg:flex lg:items-center py-2 sm:py-4"
         >
-          <div className="w-full grid grid-cols-1 lg:grid-cols-[minmax(320px,38%)_minmax(0,1fr)] xl:grid-cols-[minmax(360px,440px)_minmax(0,1fr)] gap-6 sm:gap-8 lg:gap-12 items-stretch">
-            <div className="flex items-stretch -ml-4 sm:-ml-6 lg:-ml-8">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-[minmax(320px,38%)_minmax(0,1fr)] xl:grid-cols-[minmax(360px,440px)_minmax(0,1fr)] gap-5 sm:gap-7 lg:gap-12 items-stretch">
+            <div className="flex items-stretch justify-center lg:justify-start lg:-ml-8">
               <HeroPageFlip
                 name={profile.name}
                 image={profileImage}
                 dark={isDark}
                 active={!introActive}
-                className="h-[320px] sm:h-[420px] lg:h-[min(74svh,560px)] lg:min-h-[480px]"
+                className="max-w-[300px] sm:max-w-[360px] lg:max-w-none h-[370px] sm:h-[440px] lg:h-[min(74svh,560px)] lg:min-h-[480px]"
               />
             </div>
 
@@ -373,7 +373,7 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
               {/* Top group: Name, metadata, about, and skills */}
               <div className="space-y-4 sm:space-y-5 min-w-0">
                 <div className="space-y-1.5 min-w-0">
-                  <h1 className="cf-vid-name text-[42px] sm:text-6xl lg:text-[64px] xl:text-[74px] leading-[1.03]">
+                  <h1 className="cf-vid-name text-[38px] sm:text-5xl md:text-6xl lg:text-[64px] xl:text-[74px] leading-[1.03]">
                     {profile.name}
                   </h1>
                   <p
@@ -618,6 +618,7 @@ export const VideoPortfolioLayout: React.FC<VideoPortfolioLayoutProps> = ({
               replyWindow={profile.responseTimeText || 'within 4 hours'}
               services={profile.services}
               dark={isDark}
+              turnstileSiteKey={data.turnstileSiteKey}
               mockSubmit={mockSubmit}
               className="flex-1"
             />

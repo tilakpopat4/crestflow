@@ -12,6 +12,7 @@ import { AlertCircle } from 'lucide-react';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { safeReadJson } from '@/lib/safeJson';
 import { FloatingLabel } from './floating-label';
+import { TurnstileWidget } from './TurnstileWidget';
 import { normalizeInstagramUrl } from '../../shared/avatarUtils';
 import { cn } from '@/lib/utils';
 
@@ -46,6 +47,7 @@ export interface EnvelopeHireFormProps {
   replyWindow?: string;
   services?: Array<{ id: string; name: string }>;
   dark?: boolean;
+  turnstileSiteKey?: string;
   /** When true (local dev sandbox), simulates a successful submission without hitting Firestore */
   mockSubmit?: boolean;
   className?: string;
@@ -75,11 +77,13 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
   replyWindow = 'within 4 hours',
   services = [],
   dark = false,
+  turnstileSiteKey,
   mockSubmit = false,
   className,
 }) => {
   const reduceMotion = useReducedMotion();
   const svgId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const siteKey = (turnstileSiteKey || (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || '').trim();
 
   const [phase, setPhase] = useState<Phase>('compose');
   const [sentOn, setSentOn] = useState('');
@@ -93,6 +97,8 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
   const [projectDetails, setProjectDetails] = useState('');
   const [referenceLinks, setReferenceLinks] = useState('');
   const [websiteTrap, setWebsiteTrap] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetNonce, setTurnstileResetNonce] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
 
   const paperRef = useRef<HTMLDivElement>(null);
@@ -187,6 +193,10 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
       setErrorMsg('Please share a brief project description.');
       return;
     }
+    if (!mockSubmit && siteKey && !turnstileToken) {
+      setErrorMsg('Please complete the human verification check.');
+      return;
+    }
 
     setPhase('sending');
     const now = new Date();
@@ -209,11 +219,14 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
             referenceLinks: referenceLinks.trim(),
             consentGiven: true,
             websiteTrap,
+            turnstileToken,
           }),
         });
         const json = await safeReadJson<{ success?: boolean; error?: string }>(res);
         if (!res.ok || !json?.success) {
           setPhase('compose');
+          setTurnstileToken('');
+          setTurnstileResetNonce((n) => n + 1);
           setErrorMsg(json?.error || 'Could not submit your request. Please check your details.');
           return;
         }
@@ -229,6 +242,8 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
 
   const writeAnother = () => {
     setProjectDetails('');
+    setTurnstileToken('');
+    setTurnstileResetNonce((n) => n + 1);
     setPhase('compose');
     noteScale.jump(1);
     noteY.jump(0);
@@ -457,6 +472,20 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
               }}
               className="w-full flex-1 min-h-[92px] px-3.5 py-2.5 text-base sm:text-sm resize-none outline-none focus:ring-1 focus:ring-current"
             />
+
+            {!mockSubmit && siteKey && (
+              <motion.div style={{ opacity: chrome }}>
+                <TurnstileWidget
+                  siteKey={siteKey}
+                  theme={dark ? 'dark' : 'light'}
+                  resetNonce={turnstileResetNonce}
+                  onTokenChange={(tok) => {
+                    setTurnstileToken(tok);
+                    if (tok) setErrorMsg('');
+                  }}
+                />
+              </motion.div>
+            )}
 
             <motion.div
               className={cn(
