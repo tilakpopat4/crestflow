@@ -124,6 +124,16 @@ d:\crestflow\
 
 ---
 
+## ChatGPT MCP Connector
+
+CrestFlow exposes a read-only remote MCP endpoint at `/api/mcp`. It supports OAuth authorization-code flow with PKCE and dynamically registered clients. The connector provides `list_clients`, `list_work_items`, and `list_invoices`; every Firestore query is scoped to the authenticated Firebase user, and response fields omit private notes, media links, tax details, and payment claims.
+
+Set `MCP_PUBLIC_URL` to the canonical HTTPS origin for the server, and provide the existing `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, and optional `VITE_FIREBASE_DATABASE_ID` values to the server process. The Firebase project's Google sign-in provider must be enabled. Then add `https://<your-origin>/api/mcp` as a custom MCP connector in ChatGPT and complete the CrestFlow sign-in prompt.
+
+The connector is read-only. ChatGPT receives connector-scoped opaque OAuth tokens; Firebase ID and refresh tokens stay server-side and are only used to read data under Firestore Security Rules. OAuth client registrations and sessions are held in the Node server's memory, so this initial deployment supports a single server process; restarting it requires users to reconnect. Disconnecting in ChatGPT revokes the connector session.
+
+---
+
 ## 🚀 Getting Started
 
 ### Prerequisites
