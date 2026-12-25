@@ -116,12 +116,12 @@ export function buildOtpEmailPayload(
     subject,
     `<h1 style="${EMAIL_STYLES.h1}">Verify Your Email</h1>
      <p style="${EMAIL_STYLES.p}">Enter the 6-digit code below to finish ${escapeOtpHtml(actionLabel)}.</p>
-     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5F5F7;border-radius:20px;margin:0 0 22px 0;">
+     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5F5F7;border:1px solid #EBEBEF;border-radius:20px;margin:0 0 22px 0;">
        <tr>
-         <td align="center" style="padding:20px 16px;font-size:32px;font-weight:700;letter-spacing:0.28em;color:#111111;font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;">${escapeOtpHtml(code)}</td>
+         <td align="center" style="padding:22px 16px 22px 28px;font-size:36px;font-weight:700;letter-spacing:0.32em;color:#111111;font-variant-numeric:tabular-nums;font-family:'Allo','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-variation-settings:'ROND' 88;">${escapeOtpHtml(code)}</td>
        </tr>
      </table>
-     <p style="font-size:12px;line-height:1.6;color:#8E8E93;margin:0;">This code expires in 10 minutes. Never share this code with anyone.</p>`,
+     <p style="font-size:12px;line-height:1.6;color:#8E8E93;margin:0 0 18px 0;">This code expires in 10 minutes. Never share this code with anyone.</p>`,
     { headerBadge: 'Verification', headerBadgeTone: 'neutral' },
   );
 
