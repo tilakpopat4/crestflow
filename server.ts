@@ -34,6 +34,7 @@ import {
 } from './src/shared/onboardingChatPrompt.ts';
 import { extractInstagramHandle, extractInstagramOgImageUrl } from './src/shared/avatarUtils.ts';
 import { createIgAvatarPipeline } from './server/ig-avatar-pipeline/index.ts';
+import { createMcpConnectorRouter } from './server/mcpConnector.ts';
 import {
   buildWorkersAiLoraPayload,
   invokeWorkersAiLoraRest,
@@ -293,6 +294,15 @@ async function startServer(): Promise<void> {
   });
   app.post('/api/chat', express.json({ limit: '2mb' }), handleGuideChatRequest);
   app.use(express.json({ limit: '64kb' }));
+  app.use(
+    createMcpConnectorRouter({
+      publicUrl: process.env.MCP_PUBLIC_URL || '',
+      firebaseApiKey: process.env.VITE_FIREBASE_API_KEY || '',
+      firebaseAuthDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN || '',
+      firebaseProjectId: process.env.VITE_FIREBASE_PROJECT_ID || '',
+      firebaseDatabaseId: process.env.VITE_FIREBASE_DATABASE_ID || '(default)',
+    })
+  );
   registerAuthOtpRoutes(app);
   app.post('/api/onboarding-chat', handleOnboardingChat);
   app.get('/api/public/instagram-avatar', async (req, res) => {
