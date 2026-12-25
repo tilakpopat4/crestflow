@@ -5,7 +5,7 @@ import { A11y } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/a11y';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import type {
   PortfolioClientEntry,
   PortfolioTestimonial,
@@ -63,6 +63,7 @@ export interface VideoPortfolioSwiperStageProps {
 const EASE_OUT_CSS = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const EASE_OUT_MOTION: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const SCENE_DURATION_MS = 960;
+const HERO_IDLE_AUTO_SCROLL_MS = 9000;
 
 /**
  * Full-viewport (100dvh/100svh) multi-scene Swiper.js stage:
@@ -108,6 +109,8 @@ export const VideoPortfolioSwiperStage: React.FC<VideoPortfolioSwiperStageProps>
   const lastNavAtRef = useRef(0);
   const lastTransformedIdxRef = useRef<number | null>(null);
   const settleTimerRef = useRef<number | null>(null);
+  const userEngagedHeroRef = useRef(false);
+  const autoScrolledHeroRef = useRef(false);
   const touchStartRef = useRef<{ x: number; y: number; inCarousel: boolean } | null>(null);
   const heroClientsControlRef = useRef<HeroClientScrollHandle | null>(null);
   const videoControlRef = useRef<VideoCoverflowScrollHandle | null>(null);
@@ -504,6 +507,85 @@ export const VideoPortfolioSwiperStage: React.FC<VideoPortfolioSwiperStageProps>
   // Scene 1 mounts cleanly once the intro loader finishes (or immediately under reduced motion).
   const heroReady = !introActive || Boolean(reduced);
 
+  // Gently auto-advance from Scene 1 to Scene 2 only if the visitor stays completely idle.
+  // Any wheel/touch/click/key permanently cancels auto-scroll; mouse movement resets the timer.
+  useEffect(() => {
+    if (
+      activeSceneId !== 'hero' ||
+      !heroReady ||
+      modalOpen ||
+      reduced ||
+      scenes.length < 2 ||
+      userEngagedHeroRef.current ||
+      autoScrolledHeroRef.current
+    ) {
+      return;
+    }
+
+    let timer = 0;
+
+    const clearTimer = () => {
+      if (timer) {
+        window.clearTimeout(timer);
+        timer = 0;
+      }
+    };
+
+    const armTimer = () => {
+      clearTimer();
+      if (
+        userEngagedHeroRef.current ||
+        autoScrolledHeroRef.current ||
+        document.hidden ||
+        activeSceneIdRef.current !== 'hero' ||
+        modalOpenRef.current
+      ) {
+        return;
+      }
+      timer = window.setTimeout(() => {
+        if (
+          userEngagedHeroRef.current ||
+          autoScrolledHeroRef.current ||
+          document.hidden ||
+          activeSceneIdRef.current !== 'hero' ||
+          modalOpenRef.current
+        ) {
+          return;
+        }
+        autoScrolledHeroRef.current = true;
+        goNextScene(false);
+      }, HERO_IDLE_AUTO_SCROLL_MS);
+    };
+
+    const markActive = () => {
+      userEngagedHeroRef.current = true;
+      clearTimer();
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) clearTimer();
+      else armTimer();
+    };
+
+    armTimer();
+    window.addEventListener('wheel', markActive, { passive: true });
+    window.addEventListener('touchstart', markActive, { passive: true });
+    window.addEventListener('pointerdown', markActive, { passive: true });
+    window.addEventListener('keydown', markActive);
+    window.addEventListener('pointermove', armTimer, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      clearTimer();
+      window.removeEventListener('wheel', markActive);
+      window.removeEventListener('touchstart', markActive);
+      window.removeEventListener('pointerdown', markActive);
+      window.removeEventListener('keydown', markActive);
+      window.removeEventListener('pointermove', armTimer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [activeSceneId, heroReady, modalOpen, reduced, scenes.length, goNextScene]);
+
   return (
     <div
       ref={stageContainerRef}
@@ -564,7 +646,7 @@ export const VideoPortfolioSwiperStage: React.FC<VideoPortfolioSwiperStageProps>
               {scene.id === 'hero' && (
                 <section
                   aria-label="Profile and About"
-                  className="cf-vid-main-pad h-full w-full px-4 sm:px-6 lg:px-8 pt-5 pb-4 sm:pt-6 sm:pb-6 flex items-center overflow-y-auto md:overflow-hidden"
+                  className="cf-vid-main-pad relative h-full w-full px-4 sm:px-6 lg:px-8 pt-5 pb-14 sm:pt-6 sm:pb-14 flex items-center overflow-y-auto md:overflow-hidden"
                 >
                   <div className="w-full grid grid-cols-1 lg:grid-cols-[minmax(320px,38%)_minmax(0,1fr)] xl:grid-cols-[minmax(360px,440px)_minmax(0,1fr)] gap-5 sm:gap-8 lg:gap-12 items-stretch my-auto">
                     {/* FigJam image 1: HeroPageFlip enters left -> right (ease-out) */}
@@ -700,6 +782,51 @@ export const VideoPortfolioSwiperStage: React.FC<VideoPortfolioSwiperStageProps>
                       </motion.div>
                     </div>
                   </div>
+
+                  {/* Subtle center-bottom scroll cue (clicking jumps smoothly to Scene 2) */}
+                  {scenes.length > 1 && (
+                    <motion.div
+                      initial={
+                        reduced
+                          ? { opacity: 1 }
+                          : { opacity: 0, transform: 'translate3d(-50%, 8px, 0)' }
+                      }
+                      animate={
+                        heroReady && activeSceneId === 'hero'
+                          ? { opacity: 1, transform: 'translate3d(-50%, 0, 0)' }
+                          : { opacity: 0, transform: 'translate3d(-50%, 8px, 0)' }
+                      }
+                      transition={{
+                        duration: reduced ? 0.12 : 0.45,
+                        delay: reduced ? 0 : 0.65,
+                        ease: EASE_OUT_MOTION,
+                      }}
+                      className="pointer-events-none absolute bottom-4 sm:bottom-5 left-1/2 z-30"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          userEngagedHeroRef.current = true;
+                          goNextScene(false);
+                        }}
+                        className="cf-scroll-cue pointer-events-auto inline-flex items-center gap-2 rounded-full border border-transparent px-3.5 py-1.5 text-[11px] font-medium tracking-[0.06em] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7F7F8]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="relative inline-flex h-[18px] w-[11px] items-start justify-center rounded-full border border-current/45 pt-[3px]"
+                        >
+                          <span className="cf-scroll-cue-dot h-[3.5px] w-[2px] rounded-full bg-current" />
+                        </span>
+                        <span>Scroll to see more</span>
+                        <ChevronDown
+                          size={12}
+                          strokeWidth={2}
+                          aria-hidden="true"
+                          className="cf-scroll-cue-chevron -ml-0.5"
+                        />
+                      </button>
+                    </motion.div>
+                  )}
                 </section>
               )}
 
