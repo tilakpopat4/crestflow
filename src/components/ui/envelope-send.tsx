@@ -194,7 +194,7 @@ export const EnvelopeHireForm: React.FC<EnvelopeHireFormProps> = ({
       return;
     }
     if (!mockSubmit && siteKey && !turnstileToken) {
-      setErrorMsg('Please complete the human verification check.');
+      setErrorMsg('Please wait for the human check to finish verifying.');
       return;
     }
 

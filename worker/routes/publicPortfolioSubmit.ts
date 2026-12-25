@@ -39,10 +39,14 @@ async function verifyTurnstile(secret: string | undefined, token: string, ip: st
   const cleanToken = token.trim();
   if (!cleanToken) return false;
   try {
+    const form = new URLSearchParams({ secret, response: cleanToken });
+    if (ip && ip !== 'local') {
+      form.set('remoteip', ip);
+    }
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ secret, response: cleanToken, remoteip: ip }),
+      body: form,
     });
     const data = (await res.json()) as { success?: boolean; 'error-codes'?: string[] };
     if (data.success !== true) {

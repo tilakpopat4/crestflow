@@ -5,7 +5,7 @@ import { User } from "firebase/auth";
 import { useFirestore } from "../hooks/useFirestore";
 import { Client, WorkItem, Invoice, UserProfile } from "../types";
 import { Tab } from "../App";
-import { calculateWorkJourney } from "../lib/anniversary";
+import { calculateStreakAndAccountStats, calculateWorkJourney } from "../lib/anniversary";
 import { SubscriptionState } from "../hooks/useSubscription";
 import { useAccess } from "../hooks/useAccess";
 import { SAMPLE_CLIENTS, SAMPLE_INVOICES, SAMPLE_WORK_ITEMS } from "../data/sampleWorkspaceData";
@@ -72,6 +72,32 @@ export default function GlobalHeader({
   const workItems = isExploring ? SAMPLE_WORK_ITEMS : fsWorkItems;
   const invoices = isExploring ? SAMPLE_INVOICES : fsInvoices;
 
+  const streakStats = React.useMemo(() => {
+    const candidateDates = [
+      user?.metadata?.creationTime,
+      profile?.createdAt ? new Date(profile.createdAt).toISOString() : undefined,
+      profile?.freelanceStartDate,
+    ].filter((v): v is string => Boolean(v));
+
+    const earliestCreatedAt = candidateDates.reduce<string | undefined>((earliest, cur) => {
+      const curMs = Date.parse(cur);
+      if (Number.isNaN(curMs)) return earliest;
+      if (!earliest) return cur;
+      const earliestMs = Date.parse(earliest);
+      return Number.isNaN(earliestMs) || curMs < earliestMs ? cur : earliest;
+    }, undefined);
+
+    return calculateStreakAndAccountStats({
+      userId: liveUid || user?.uid,
+      accountCreatedAt: earliestCreatedAt,
+      workDates: workItems.map((w) =>
+        typeof w.date === 'number'
+          ? new Date(w.date).toISOString()
+          : w.date || (w.createdAt ? new Date(w.createdAt).toISOString() : undefined),
+      ),
+    });
+  }, [liveUid, user?.uid, user?.metadata?.creationTime, profile?.createdAt, profile?.freelanceStartDate, workItems]);
+
   const search = useGlobalHeaderSearch({
     clients,
     workItems,
@@ -124,6 +150,7 @@ export default function GlobalHeader({
       <JourneyStatusPopover
         key="streak"
         journey={journey}
+        streakStats={streakStats}
         isOpen={search.showJourneyMenu}
         onToggle={() => search.setShowJourneyMenu((v) => !v)}
         onClose={() => search.setShowJourneyMenu(false)}

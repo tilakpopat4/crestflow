@@ -199,3 +199,214 @@ export function dismissAnniversary(userId: string, milestoneId: string): void {
     console.error(err);
   }
 }
+
+export type StreakStatus = 'not_started' | 'active' | 'expired';
+
+export interface AccountAchievement {
+  id: string;
+  badge: string;
+  title: string;
+  unlocked: boolean;
+}
+
+export interface StreakAndAccountStats {
+  streakDays: number;
+  streakStatus: StreakStatus;
+  inactivityDays: number;
+  lastActiveDate: string | null;
+  accountAgeDays: number;
+  accountCreatedFormatted: string | null;
+  accountDuration: string;
+  achievements: AccountAchievement[];
+}
+
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+function toLocalDayKey(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseDayKey(raw?: string | null): Date | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  const ymd = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (ymd) {
+    const dt = new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+  const parsed = new Date(trimmed);
+  if (isNaN(parsed.getTime())) return null;
+  return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+}
+
+function diffCalendarDays(later: Date, earlier: Date): number {
+  const a = new Date(later.getFullYear(), later.getMonth(), later.getDate()).getTime();
+  const b = new Date(earlier.getFullYear(), earlier.getMonth(), earlier.getDate()).getTime();
+  return Math.round((a - b) / MS_PER_DAY);
+}
+
+const ACHIEVEMENT_THRESHOLDS: { id: string; badge: string; title: string; months: number }[] = [
+  { id: '1_month', badge: '1 Month', title: 'Active 1 Month', months: 1 },
+  { id: '3_months', badge: '3 Months', title: 'Active 3 Months', months: 3 },
+  { id: '6_months', badge: '6 Months', title: 'Active 6 Months', months: 6 },
+  { id: '9_months', badge: '9 Months', title: 'Active 9 Months', months: 9 },
+  { id: '1_year', badge: '1 Year', title: 'Active 1 Year', months: 12 },
+  { id: '2_years', badge: '2 Years', title: 'Active 2 Years', months: 24 },
+];
+
+/**
+ * Computes activity streak rules, account age in days, and milestone achievements:
+ * - Streak requires at least 1 logged work item to start.
+ * - Activity includes logging work or opening the app.
+ * - More than 5 inactive days (> 5 days, i.e. >= 6th day) expires the streak until work is logged again.
+ */
+export function calculateStreakAndAccountStats(params: {
+  userId?: string | null;
+  accountCreatedAt?: string | null;
+  workDates?: Array<string | undefined | null>;
+  now?: Date;
+  persistVisit?: boolean;
+}): StreakAndAccountStats {
+  const now = params.now || new Date();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayKey = toLocalDayKey(todayMidnight);
+
+  // 1. Account age calculation
+  const createdDate = parseDayKey(params.accountCreatedAt);
+  const accountAgeDays = createdDate ? Math.max(0, diffCalendarDays(todayMidnight, createdDate)) : 0;
+  const accountCreatedFormatted = createdDate
+    ? createdDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+    : null;
+  const accountDuration = createdDate ? formatDurationBreakdown(accountAgeDays) : 'Just joined';
+
+  // Achievements based on account age (approx calendar months via 30.4375 days/month)
+  const accountMonths = accountAgeDays / 30.4375;
+  const achievements: AccountAchievement[] = ACHIEVEMENT_THRESHOLDS.map((t) => ({
+    id: t.id,
+    badge: t.badge,
+    title: t.title,
+    unlocked: createdDate ? accountMonths >= t.months : false,
+  }));
+
+  // 2. Parse logged work dates (required to start or restart streak)
+  const validWorkDays = (params.workDates || [])
+    .map((d) => parseDayKey(d))
+    .filter((d): d is Date => Boolean(d) && diffCalendarDays(todayMidnight, d) >= 0)
+    .sort((a, b) => a.getTime() - b.getTime());
+
+  const hasLoggedWork = validWorkDays.length > 0;
+  const firstWorkDate = hasLoggedWork ? validWorkDays[0] : null;
+  const latestWorkDate = hasLoggedWork ? validWorkDays[validWorkDays.length - 1] : null;
+
+  const storageAvailable = typeof window !== 'undefined' && Boolean(window.localStorage);
+  const uid = params.userId || 'anon';
+  const lastVisitKey = `crestflow_streak_last_visit_${uid}`;
+  const anchorKey = `crestflow_streak_anchor_${uid}`;
+  const expiredAtKey = `crestflow_streak_expired_at_${uid}`;
+
+  let storedLastVisit: Date | null = null;
+  let storedAnchor: Date | null = null;
+  let storedExpiredAt: Date | null = null;
+
+  if (storageAvailable) {
+    try {
+      storedLastVisit = parseDayKey(localStorage.getItem(lastVisitKey));
+      storedAnchor = parseDayKey(localStorage.getItem(anchorKey));
+      storedExpiredAt = parseDayKey(localStorage.getItem(expiredAtKey));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  if (!hasLoggedWork || !firstWorkDate || !latestWorkDate) {
+    if (storageAvailable && params.persistVisit !== false) {
+      try {
+        localStorage.setItem(lastVisitKey, todayKey);
+      } catch {
+        // ignore
+      }
+    }
+    return {
+      streakDays: 0,
+      streakStatus: 'not_started',
+      inactivityDays: 0,
+      lastActiveDate: null,
+      accountAgeDays,
+      accountCreatedFormatted,
+      accountDuration,
+      achievements,
+    };
+  }
+
+  // Last activity BEFORE today's visit = max(latestWorkDate, storedLastVisit)
+  let lastActiveBeforeToday = latestWorkDate;
+  if (storedLastVisit && storedLastVisit.getTime() > lastActiveBeforeToday.getTime()) {
+    lastActiveBeforeToday = storedLastVisit;
+  }
+
+  const inactivityDays = Math.max(0, diffCalendarDays(todayMidnight, lastActiveBeforeToday));
+  const expiredByInactivity = inactivityDays >= 6; // > 5 days inactive -> expires on 6th day
+
+  let streakStatus: StreakStatus = 'active';
+  let anchorDate = storedAnchor && storedAnchor.getTime() >= firstWorkDate.getTime() ? storedAnchor : firstWorkDate;
+
+  if (expiredByInactivity) {
+    streakStatus = 'expired';
+    storedExpiredAt = todayMidnight;
+    if (storageAvailable && params.persistVisit !== false) {
+      try {
+        localStorage.setItem(expiredAtKey, todayKey);
+      } catch {
+        // ignore
+      }
+    }
+  } else if (storedExpiredAt) {
+    // Previously expired: only logging work ON OR AFTER the expiry date restarts the streak
+    if (latestWorkDate.getTime() >= storedExpiredAt.getTime()) {
+      anchorDate = latestWorkDate;
+      streakStatus = 'active';
+      if (storageAvailable && params.persistVisit !== false) {
+        try {
+          localStorage.removeItem(expiredAtKey);
+          localStorage.setItem(anchorKey, toLocalDayKey(anchorDate));
+        } catch {
+          // ignore
+        }
+      }
+    } else {
+      streakStatus = 'expired';
+    }
+  } else if (storageAvailable && params.persistVisit !== false && !storedAnchor) {
+    try {
+      localStorage.setItem(anchorKey, toLocalDayKey(anchorDate));
+    } catch {
+      // ignore
+    }
+  }
+
+  // Record today's visit after evaluating gap
+  if (storageAvailable && params.persistVisit !== false) {
+    try {
+      localStorage.setItem(lastVisitKey, todayKey);
+    } catch {
+      // ignore
+    }
+  }
+
+  const streakDays =
+    streakStatus === 'active' ? Math.max(1, diffCalendarDays(todayMidnight, anchorDate) + 1) : 0;
+
+  return {
+    streakDays,
+    streakStatus,
+    inactivityDays,
+    lastActiveDate: toLocalDayKey(lastActiveBeforeToday),
+    accountAgeDays,
+    accountCreatedFormatted,
+    accountDuration,
+    achievements,
+  };
+}

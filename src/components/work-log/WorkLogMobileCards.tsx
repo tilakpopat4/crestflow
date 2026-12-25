@@ -162,7 +162,7 @@ export function WorkLogMobileCards({
                   <Edit2 size={13} />
                 </Button>
                 <Button
-                  variant="destructive"
+                  variant="ghost"
                   size="icon"
                   onClick={() => onDeleteWork(work)}
                   title="Delete Work Log"

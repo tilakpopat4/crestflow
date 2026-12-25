@@ -142,8 +142,8 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
           <button onClick={handleRefreshAll} className="p-2 text-text-secondary hover:text-text-primary rounded-lg hover:bg-bg-surface transition-colors duration-120 border-0 cursor-pointer" title="Refresh platform data">
             <RefreshCw className={`w-4 h-4 ${loadingUnified ? 'animate-spin' : ''}`} />
           </button>
-          <button onClick={handleSignOut} className="bg-btn-critical-bg hover:bg-btn-critical-bg text-text-primary px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-120 cursor-pointer border-0 inline-flex items-center gap-1.5" title="Sign out of admin account">
-            <LogOut className="w-4 h-4 text-text-primary" /><span>Sign Out</span>
+          <button onClick={handleSignOut} className="bg-btn-secondary-bg hover:bg-btn-secondary-hover text-btn-secondary-fg border border-btn-secondary-border px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-120 cursor-pointer inline-flex items-center gap-1.5" title="Sign out of admin account">
+            <LogOut className="w-4 h-4" /><span>Sign Out</span>
           </button>
         </div>
       </div>
@@ -165,34 +165,6 @@ export default function AdminTab({ user: propUser, onNavigateBack }: AdminTabPro
             transition={{ duration: 0.16, ease: [0.25, 1, 0.5, 1] }}
             className="space-y-6"
           >
-            {/* Platform Feature Controls */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* Subscription Feature Toggle */}
-              <div className="bg-bg-surface rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4 border border-border-default">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2.5">
-                    <span className={`w-2.5 h-2.5 rounded-full ${isSubscriptionEnabled ? 'admin-indicator-active' : 'admin-indicator-inactive'}`} />
-                    <h2 className="text-base font-bold text-text-primary">Subscriptions: {isSubscriptionEnabled ? 'ACTIVE (ON)' : 'DISABLED (OFF)'}</h2>
-                  </div>
-                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                    {isSubscriptionEnabled
-                      ? 'Subscriptions are active across the platform. Non-whitelisted freelancers are prompted for membership.'
-                      : 'Subscriptions are turned OFF. All membership banners, upgrade buttons, and paywalls are removed.'}
-                  </p>
-                </div>
-                <div className="flex items-center justify-between pt-2 border-t border-border-default">
-                  <span className="text-xs sm:text-sm font-medium text-text-primary">{isSubscriptionEnabled ? 'Subscriptions ON' : 'Subscriptions OFF'}</span>
-                  <button
-                    type="button" role="switch" aria-checked={isSubscriptionEnabled} aria-label="Toggle Platform Subscription System"
-                    onClick={() => handleToggleSubscription(!isSubscriptionEnabled)} disabled={togglingSubscription}
-                    className={`admin-toggle-switch relative inline-flex items-center rounded-full transition-colors duration-150 cursor-pointer border-0 ${isSubscriptionEnabled ? 'admin-toggle-active' : 'admin-toggle-inactive'}`}
-                  >
-                    <span className={`admin-toggle-knob inline-block h-4 w-4 transform rounded-full transition-transform duration-150 ${isSubscriptionEnabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                  </button>
-                </div>
-              </div>
-            </div>
-
             {/* Metrics Row */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-bg-surface rounded-xl p-4 sm:p-5 space-y-1.5 border border-border-default">

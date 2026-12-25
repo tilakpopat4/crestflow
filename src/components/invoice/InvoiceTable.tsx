@@ -69,6 +69,8 @@ interface InvoiceTableProps {
   setShowClosed: React.Dispatch<React.SetStateAction<boolean>>;
   closedCount: number;
   downloadingPdfId: string | null;
+  deletingInvoiceId?: string | null;
+  confirmingClaimId?: string | null;
   canWrite?: boolean;
   sharedLinks?: Record<string, string>;
   shareLoadingId?: string | null;
@@ -99,6 +101,8 @@ export function InvoiceTable({
   setShowClosed,
   closedCount,
   downloadingPdfId,
+  deletingInvoiceId = null,
+  confirmingClaimId = null,
   canWrite = true,
   sharedLinks = {},
   shareLoadingId,
@@ -249,12 +253,13 @@ export function InvoiceTable({
                         {inv.status === 'Pending' && inv.paymentClaim && (
                           <button
                             type="button"
+                            disabled={confirmingClaimId === inv.id}
                             onClick={() => onConfirmPaymentClaim?.(inv)}
-                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-text-primary hover:text-text-primary bg-bg-surface-raised px-[9px] py-[3px] rounded-full cursor-pointer border-0"
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-text-primary hover:text-text-primary bg-bg-surface-raised px-[9px] py-[3px] rounded-full cursor-pointer border-0 disabled:opacity-50"
                             title="Client notified payment. Click to confirm Paid."
                           >
                             <CheckCircle2 size={10} />
-                            <span>Confirm claim</span>
+                            <span>{confirmingClaimId === inv.id ? 'Confirming...' : 'Confirm claim'}</span>
                           </button>
                         )}
                       </div>
@@ -346,10 +351,10 @@ export function InvoiceTable({
                           type="button"
                           onClick={() => onDeleteInvoice(inv.id)}
                           title={inv.lifecycleStatus === 'issued' ? 'Cancel Invoice' : 'Delete Invoice'}
-                          disabled={inv.lifecycleStatus === 'cancelled'}
-                          className="h-7 w-7 rounded-full [corner-shape:superellipse(1.5)] bg-btn-critical-bg text-btn-critical-fg inline-flex items-center justify-center border-0 cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed"
+                          disabled={inv.lifecycleStatus === 'cancelled' || deletingInvoiceId === inv.id}
+                          className="cf-dash-action-pill h-7 w-7 inline-flex items-center justify-center cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                         >
-                          {!canWrite ? <Lock size={12} /> : <Trash2 size={13} />}
+                          {deletingInvoiceId === inv.id ? <Loader2 size={12} className="animate-spin" /> : !canWrite ? <Lock size={12} /> : <Trash2 size={13} />}
                         </button>
                       </div>
                     </td>
