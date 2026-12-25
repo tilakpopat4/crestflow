@@ -3,6 +3,8 @@
  * Gmail OTP email builder, and timing helpers.
  */
 
+import { EMAIL_STYLES, wrapEmailHtml } from '../emailWrapper';
+
 export type AuthOtpMode = 'signup' | 'signin';
 
 export interface AuthOtpEmailMessage {
@@ -19,7 +21,7 @@ export function secondsRemaining(untilMs: number, nowMs: number): number {
   return Math.max(1, Math.ceil((untilMs - nowMs) / 1000));
 }
 
-function escapeHtml(text: string): string {
+function escapeOtpHtml(text: string): string {
   return text.replace(/[&<>"']/g, (ch) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] || ch),
   );
@@ -110,18 +112,18 @@ export function buildOtpEmailPayload(
     'This code expires in 10 minutes. If you did not request it, you can safely ignore this email.',
   ].join('\n');
 
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#F7F7F8;padding:24px;color:#111111;">
-  <div style="max-width:460px;margin:0 auto;background:#FFFFFF;border-radius:16px;padding:28px;border:1px solid #E4E4E7;">
-    <div style="font-size:16px;font-weight:700;letter-spacing:-0.02em;margin-bottom:16px;">CrestFlow</div>
-    <h1 style="font-size:20px;margin:0 0 8px 0;">Verify Your Email</h1>
-    <p style="font-size:14px;color:#52525B;margin:0 0 20px 0;">Enter the 6-digit code below to finish ${escapeHtml(actionLabel)}:</p>
-    <div style="font-size:32px;font-weight:700;letter-spacing:0.28em;text-align:center;background:#F3F4F6;border-radius:12px;padding:16px;color:#111111;font-family:monospace;">${escapeHtml(code)}</div>
-    <p style="font-size:12px;color:#71717A;margin:20px 0 0 0;">This code expires in 10 minutes. Never share this code with anyone.</p>
-  </div>
-</body>
-</html>`;
+  const html = wrapEmailHtml(
+    subject,
+    `<h1 style="${EMAIL_STYLES.h1}">Verify Your Email</h1>
+     <p style="${EMAIL_STYLES.p}">Enter the 6-digit code below to finish ${escapeOtpHtml(actionLabel)}.</p>
+     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5F5F7;border-radius:20px;margin:0 0 22px 0;">
+       <tr>
+         <td align="center" style="padding:20px 16px;font-size:32px;font-weight:700;letter-spacing:0.28em;color:#111111;font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;">${escapeOtpHtml(code)}</td>
+       </tr>
+     </table>
+     <p style="font-size:12px;line-height:1.6;color:#8E8E93;margin:0;">This code expires in 10 minutes. Never share this code with anyone.</p>`,
+    { headerBadge: 'Verification', headerBadgeTone: 'neutral' },
+  );
 
   return { to: email, subject, text, html };
 }

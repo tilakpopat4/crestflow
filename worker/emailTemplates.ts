@@ -1,18 +1,18 @@
 /**
  * CrestFlow Server-Side Email Template Registry
- * Strict schemas, zero emojis, and restrained styling conforming to GEMINI.md.
+ * Strict schemas, zero emojis, 100% inline-styled monochrome studio layout.
  */
 
 import {
+  EMAIL_STYLES,
   escapeHtml,
+  renderEmailButton,
+  renderEmailDetailCard,
   wrapEmailHtml,
 } from './emailWrapper';
 import { SERVER_PLAN_CATALOG } from '../src/shared/pricing';
 
-export {
-  escapeHtml,
-  wrapEmailHtml,
-};
+export { escapeHtml, wrapEmailHtml };
 
 export interface EmailTemplateRenderResult {
   subject: string;
@@ -32,6 +32,8 @@ export type SupportedEventType =
   | 'promotional_campaign'
   | 'trial_ending_soon';
 
+const DEFAULT_BASE_URL = 'https://crestflow.space';
+
 /**
  * 1. Contact Form Submission (Sent to CrestFlow Support)
  */
@@ -50,15 +52,16 @@ export function renderContactSubmissionTemplate(data: {
   const text = `Contact Inquiry from ${data.senderName} (${data.senderEmail})\n\nSubject: ${data.subject}\n\nMessage:\n${data.message}\n\n— CrestFlow System`;
   const html = wrapEmailHtml(
     emailSubject,
-    `<h1>New Contact Form Submission</h1>
-     <p>A new message has been submitted through the CrestFlow contact form:</p>
-     <table class="table-wrap">
-       <tr><td class="label">Sender Name</td><td>${name}</td></tr>
-       <tr><td class="label">Email Address</td><td><a href="mailto:${email}">${email}</a></td></tr>
-       <tr><td class="label">Subject</td><td>${subj}</td></tr>
-     </table>
-     <p><strong>Message:</strong></p>
-     <p style="background: #F8FAFC; padding: 14px; border: 1px solid #E2E8F0; border-radius: 6px; white-space: pre-wrap;">${msg}</p>`
+    `<h1 style="${EMAIL_STYLES.h1}">New Contact Form Submission</h1>
+     <p style="${EMAIL_STYLES.p}">A new message has been submitted through the CrestFlow contact form.</p>
+     ${renderEmailDetailCard([
+       { label: 'Sender Name', valueHtml: name },
+       { label: 'Email Address', valueHtml: `<a href="mailto:${email}" style="${EMAIL_STYLES.link}">${email}</a>` },
+       { label: 'Subject', valueHtml: subj },
+     ])}
+     <div style="${EMAIL_STYLES.mutedLabel}">Message</div>
+     <div style="${EMAIL_STYLES.noteBox}white-space:pre-wrap;">${msg}</div>`,
+    { headerBadge: 'Support Inquiry', headerBadgeTone: 'neutral' },
   );
 
   return { subject: emailSubject, html, text };
@@ -81,16 +84,20 @@ export function renderContactAutoReplyTemplate(data: {
 
   const html = wrapEmailHtml(
     emailSubject,
-    `<h1>We Received Your Message</h1>
-     <p>Hi ${name},</p>
-     <p>Thank you for reaching out to CrestFlow. We have received your inquiry regarding <strong>${subj}</strong>.</p>
-     <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; margin: 16px 0;">
-       <p style="font-size: 14px; font-weight: 600; color: #0F172A; margin: 0 0 6px 0;">Our Team Will Contact You Within 48 Hours</p>
-       <p style="font-size: 13px; color: #64748B; margin: 0;">A member of our support team is reviewing your message and will get back to you shortly.</p>
+    `<h1 style="${EMAIL_STYLES.h1}">We Received Your Message</h1>
+     <p style="${EMAIL_STYLES.p}">Hi ${name}, thank you for reaching out to CrestFlow regarding <strong style="color:#111111;">${subj}</strong>.</p>
+     <div style="${EMAIL_STYLES.noteBox}">
+       <div style="font-size:14px;font-weight:600;color:#111111;margin:0 0 4px 0;">Our team will reply within 48 hours</div>
+       <div style="font-size:13px;color:#616161;">A member of our support team is reviewing your message and will follow up shortly.</div>
      </div>
-     ${msg ? `<p style="font-size: 12px; color: #64748B; margin-bottom: 4px;"><strong>Summary of your message:</strong></p>
-     <p style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px; font-size: 13px; color: #334155; white-space: pre-wrap;">${msg}</p>` : ''}
-     <p>If you have any further questions or attachments in the meantime, reply directly to this email at <a href="mailto:support.crestflow@gmail.com" style="color: #4F46E5;">support.crestflow@gmail.com</a>.</p>`
+     ${
+       msg
+         ? `<div style="${EMAIL_STYLES.mutedLabel}">Summary of your message</div>
+            <div style="${EMAIL_STYLES.noteBox}background-color:#FFFFFF;border:1px solid #ECECEF;white-space:pre-wrap;">${msg}</div>`
+         : ''
+     }
+     <p style="${EMAIL_STYLES.p}margin-bottom:0;">Need to add anything in the meantime? Reply directly to <a href="mailto:support.crestflow@gmail.com" style="${EMAIL_STYLES.link}">support.crestflow@gmail.com</a>.</p>`,
+    { headerBadge: 'Received', headerBadgeTone: 'neutral' },
   );
 
   return { subject: emailSubject, html, text };
@@ -104,23 +111,22 @@ export function renderWelcomeFreelancerTemplate(data: {
   workspaceUrl?: string;
 }): EmailTemplateRenderResult {
   const greeting = data.name ? `Hi ${escapeHtml(data.name)},` : 'Hello,';
-  const url = escapeHtml(data.workspaceUrl || 'https://crestflow.app/profile');
+  const rawUrl = data.workspaceUrl || `${DEFAULT_BASE_URL}/profile`;
 
   const emailSubject = "Congrats You've Started Your Journey | CrestFlow";
-  const text = `${data.name ? `Hi ${data.name},` : 'Hello,'}\n\nCongrats! You've started your journey with CrestFlow — your independent client manager and invoicing workspace.\n\nHere are 3 quick steps to get fully set up:\n1. Configure your UPI ID in Profile Settings for zero-touch invoice QR generation.\n2. Share your public client intake link with prospective clients.\n3. Log your first active deliverable or client contract.\n\nOpen Workspace: ${data.workspaceUrl || 'https://crestflow.app/profile'}\n\nIf you have any questions, our support team is available at support.crestflow@gmail.com.\n\n— The CrestFlow Team`;
+  const text = `${data.name ? `Hi ${data.name},` : 'Hello,'}\n\nCongrats! You've started your journey with CrestFlow — your independent client manager and invoicing workspace.\n\nHere are 3 quick steps to get fully set up:\n1. Configure your UPI ID in Profile Settings for zero-touch invoice QR generation.\n2. Share your public client intake link with prospective clients.\n3. Log your first active deliverable or client contract.\n\nOpen Workspace: ${rawUrl}\n\nIf you have any questions, our support team is available at support.crestflow@gmail.com.\n\n— The CrestFlow Team`;
 
   const html = wrapEmailHtml(
     emailSubject,
-    `<h1>Congrats You've Started Your Journey</h1>
-     <p>${greeting}</p>
-     <p>Congratulations on taking the leap into independent freelancing. CrestFlow is built to keep your deliverables, client relationships, and direct UPI invoicing organized in one place.</p>
-     <p>Here are three quick steps to get started:</p>
-     <ol style="font-size: 14px; color: #475569; padding-left: 20px; line-height: 1.8;">
-       <li><strong>Configure your UPI ID:</strong> Add your payment handle in Profile Settings to enable instant QR code invoices.</li>
-       <li><strong>Share your intake link:</strong> Send your public onboarding link to prospective clients to capture new leads automatically.</li>
-       <li><strong>Log your first project:</strong> Track your deliverables and client billing cycles with ease.</li>
-     </ol>
-     <p><a href="${url}" class="btn">Open Your Workspace</a></p>`
+    `<h1 style="${EMAIL_STYLES.h1}">Congrats You've Started Your Journey</h1>
+     <p style="${EMAIL_STYLES.p}">${greeting} CrestFlow keeps your deliverables, client relationships, and direct UPI invoicing organized in one calm workspace.</p>
+     ${renderEmailDetailCard([
+       { label: 'Step 1', valueHtml: 'Configure your UPI ID in Profile Settings' },
+       { label: 'Step 2', valueHtml: 'Share your public intake or portfolio link' },
+       { label: 'Step 3', valueHtml: 'Log your first deliverable or client' },
+     ])}
+     ${renderEmailButton(rawUrl, 'Open Your Workspace')}`,
+    { headerBadge: 'Welcome', headerBadgeTone: 'neutral' },
   );
 
   return { subject: emailSubject, html, text };
@@ -151,17 +157,32 @@ export function renderPaymentChargedTemplate(data: {
 
   const html = wrapEmailHtml(
     emailSubject,
-    `<h1>Payment Confirmed</h1>
-     <p>${greeting}</p>
-     <p>Thank you for your payment. Your recurring subscription has renewed successfully.</p>
-     <table class="table-wrap">
-       <tr><td class="label">Plan</td><td>CrestFlow ${plan}</td></tr>
-       <tr><td class="label">Amount Paid</td><td><strong>${amount}</strong></td></tr>
-       <tr><td class="label">Coverage Period</td><td>${pStart} – ${pEnd}</td></tr>
-       <tr><td class="label">Next Billing Date</td><td>${nextDate}</td></tr>
-       <tr><td class="label">Reference ID</td><td><code>${inv}</code></td></tr>
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
+       <tr>
+         <td>
+           <div style="${EMAIL_STYLES.mutedLabel}">Amount Paid</div>
+           <div style="font-size:30px;font-weight:700;letter-spacing:-0.03em;color:#111111;font-variant-numeric:tabular-nums;">${amount}</div>
+         </td>
+         <td align="right" valign="bottom" style="font-size:12px;color:#616161;font-variant-numeric:tabular-nums;">
+           <div>CrestFlow ${plan}</div>
+         </td>
+       </tr>
      </table>
-     <p><a href="https://crestflow.app/profile" class="btn">View Subscription</a></p>`
+     <h1 style="${EMAIL_STYLES.h1}">Payment Confirmed</h1>
+     <p style="${EMAIL_STYLES.p}">${greeting} Thank you for your payment. Your subscription is active and uninterrupted.</p>
+     ${renderEmailDetailCard([
+       { label: 'Plan', valueHtml: `CrestFlow ${plan}` },
+       { label: 'Amount Paid', valueHtml: amount },
+       { label: 'Coverage Period', valueHtml: `${pStart} &ndash; ${pEnd}` },
+       { label: 'Next Billing Date', valueHtml: nextDate },
+       { label: 'Reference ID', valueHtml: inv },
+     ])}
+     ${renderEmailButton(`${DEFAULT_BASE_URL}/profile`, 'View Subscription')}`,
+    {
+      headerRef: data.invoiceId ? `#${data.invoiceId}` : undefined,
+      headerBadge: 'Paid',
+      headerBadgeTone: 'neutral',
+    },
   );
 
   return { subject: emailSubject, html, text };
@@ -186,15 +207,15 @@ export function renderWorkMilestoneTemplate(data: {
 
   const html = wrapEmailHtml(
     emailSubject,
-    `<h1>Milestone Reached</h1>
-     <p>${greeting}</p>
-     <p>Congratulations on reaching an inspiring milestone in your freelancing journey:</p>
-     <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 20px; margin: 16px 0; text-align: center;">
-       <div style="font-size: 18px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">${title}</div>
-       <div style="font-size: 13px; color: #64748B;">${days} active days of freelancing &bull; ${duration}</div>
+    `<h1 style="${EMAIL_STYLES.h1}">Milestone Reached</h1>
+     <p style="${EMAIL_STYLES.p}">${greeting} Congratulations on reaching a new milestone in your freelancing journey.</p>
+     <div style="${EMAIL_STYLES.noteBox}text-align:center;padding:24px 20px;">
+       <div style="font-size:20px;font-weight:700;letter-spacing:-0.02em;color:#111111;margin-bottom:6px;">${title}</div>
+       <div style="font-size:13px;color:#616161;font-variant-numeric:tabular-nums;">${days} active days of freelancing &middot; ${duration}</div>
      </div>
-     <p>Every logged deliverable, client invoice, and completed project reflects your mastery as an independent professional. We are proud to support your workflow.</p>
-     <p><a href="https://crestflow.app/dashboard" class="btn">View Dashboard</a></p>`
+     <p style="${EMAIL_STYLES.p}">Every logged deliverable, invoice, and completed project reflects your consistency as an independent professional.</p>
+     ${renderEmailButton(`${DEFAULT_BASE_URL}/dashboard`, 'View Dashboard')}`,
+    { headerBadge: 'Milestone', headerBadgeTone: 'neutral' },
   );
 
   return { subject: emailSubject, html, text };
@@ -218,25 +239,40 @@ export function renderPaymentDueTodayTemplate(data: {
   const basis = escapeHtml(data.paymentBasis || 'Monthly Fixed Amount');
   const dueDate = escapeHtml(data.dueDateFormatted);
   const inv = data.invoiceId ? escapeHtml(data.invoiceId) : 'Scheduled Cycle';
-  const url = escapeHtml(data.workspaceUrl || 'https://crestflow.app/invoices');
+  const rawUrl = data.workspaceUrl || `${DEFAULT_BASE_URL}/invoices`;
 
   const emailSubject = `Payment Due Today: ${data.clientName} (${data.amountDueFormatted})`;
-  const text = `${data.freelancerName ? `Hi ${data.freelancerName},` : 'Hello,'}\n\nThis is an automated notification that your client ${data.clientName} has a payment due today (${data.dueDateFormatted}).\n\nPayment Details:\n- Client: ${data.clientName}\n- Amount Due: ${data.amountDueFormatted}\n- Billing Basis: ${data.paymentBasis || 'Monthly Fixed Amount'}\n- Due Date: ${data.dueDateFormatted}\n- Reference: ${data.invoiceId || 'Scheduled Cycle'}\n\nYou can review this invoice or send a friendly reminder directly from your CrestFlow workspace: ${data.workspaceUrl || 'https://crestflow.app/invoices'}\n\n— The CrestFlow Team`;
+  const text = `${data.freelancerName ? `Hi ${data.freelancerName},` : 'Hello,'}\n\nThis is an automated notification that your client ${data.clientName} has a payment due today (${data.dueDateFormatted}).\n\nPayment Details:\n- Client: ${data.clientName}\n- Amount Due: ${data.amountDueFormatted}\n- Billing Basis: ${data.paymentBasis || 'Monthly Fixed Amount'}\n- Due Date: ${data.dueDateFormatted}\n- Reference: ${data.invoiceId || 'Scheduled Cycle'}\n\nYou can review this invoice or send a friendly reminder directly from your CrestFlow workspace: ${rawUrl}\n\n— The CrestFlow Team`;
 
   const html = wrapEmailHtml(
     emailSubject,
-    `<h1>Payment Due Today</h1>
-     <p>${greeting}</p>
-     <p>This is a reminder that <strong>${client}</strong> has a payment due today (${dueDate}).</p>
-     <table class="table-wrap">
-       <tr><td class="label">Client</td><td><strong>${client}</strong></td></tr>
-       <tr><td class="label">Amount Due</td><td><strong>${amount}</strong></td></tr>
-       <tr><td class="label">Billing Basis</td><td>${basis}</td></tr>
-       <tr><td class="label">Due Date</td><td>${dueDate}</td></tr>
-       <tr><td class="label">Reference</td><td><code>${inv}</code></td></tr>
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
+       <tr>
+         <td>
+           <div style="${EMAIL_STYLES.mutedLabel}">Amount Due</div>
+           <div style="font-size:30px;font-weight:700;letter-spacing:-0.03em;color:#111111;font-variant-numeric:tabular-nums;">${amount}</div>
+         </td>
+         <td align="right" valign="bottom" style="font-size:12px;color:#616161;line-height:1.5;font-variant-numeric:tabular-nums;">
+           <div>${inv}</div>
+           <div style="color:#E1002D;font-weight:600;">Due ${dueDate}</div>
+         </td>
+       </tr>
      </table>
-     <p>You can follow up with your client or share their UPI invoice QR code directly from your dashboard.</p>
-     <p><a href="${url}" class="btn">View Invoice in CrestFlow</a></p>`
+     <h1 style="${EMAIL_STYLES.h1}">Payment Due Today</h1>
+     <p style="${EMAIL_STYLES.p}">${greeting} Your client <strong style="color:#111111;">${client}</strong> has a payment due today. Review the details or send a reminder from your workspace.</p>
+     ${renderEmailDetailCard([
+       { label: 'Client', valueHtml: client },
+       { label: 'Billing Basis', valueHtml: basis },
+       { label: 'Due Date', valueHtml: dueDate },
+       { label: 'Reference', valueHtml: inv },
+       { label: 'Total Due', valueHtml: amount },
+     ])}
+     ${renderEmailButton(rawUrl, 'View Invoice in CrestFlow')}`,
+    {
+      headerRef: data.invoiceId ? `#${data.invoiceId}` : undefined,
+      headerBadge: 'Due Today',
+      headerBadgeTone: 'critical',
+    },
   );
 
   return { subject: emailSubject, html, text };
@@ -262,29 +298,29 @@ export function renderNewClientRequestTemplate(data: {
   const email = escapeHtml(data.contactEmail);
   const phone = escapeHtml(data.contactPhone);
   const ig = data.instagram ? escapeHtml(data.instagram) : 'N/A';
-  const rate = data.proposedRate ? `₹${data.proposedRate}` : 'Not specified';
+  const rate = data.proposedRate ? `&#8377;${data.proposedRate}` : 'Not specified';
   const details = escapeHtml(data.projectDetails).replace(/\n/g, '<br>');
-  const reviewUrl = escapeHtml(data.reviewUrl || 'https://crestflow.app/clients');
+  const rawReviewUrl = data.reviewUrl || `${DEFAULT_BASE_URL}/clients`;
 
   const emailSubject = `New Client Request: ${data.clientName}`;
-  const text = `${data.freelancerName ? `Hi ${data.freelancerName},` : 'Hello,'}\n\nA prospective client just submitted an onboarding request through your CrestFlow portfolio link.\n\nClient Details:\n- Client: ${data.clientName}\n- Contact: ${data.contactName} (${data.contactPhone}, ${data.contactEmail})\n- Instagram: ${data.instagram || 'N/A'}\n- Proposed Rate: ${data.proposedRate ? `₹${data.proposedRate}` : 'Not specified'}\n\nProject Scope:\n${data.projectDetails}\n\nReview Request: ${data.reviewUrl || 'https://crestflow.app/clients'}\n\n— The CrestFlow Team`;
+  const text = `${data.freelancerName ? `Hi ${data.freelancerName},` : 'Hello,'}\n\nA prospective client just submitted an onboarding request through your CrestFlow portfolio link.\n\nClient Details:\n- Client: ${data.clientName}\n- Contact: ${data.contactName} (${data.contactPhone}, ${data.contactEmail})\n- Instagram: ${data.instagram || 'N/A'}\n- Proposed Rate: ${data.proposedRate ? `₹${data.proposedRate}` : 'Not specified'}\n\nProject Scope:\n${data.projectDetails}\n\nReview Request: ${rawReviewUrl}\n\n— The CrestFlow Team`;
 
   const html = wrapEmailHtml(
     emailSubject,
-    `<h1>New Client Request Received</h1>
-     <p>${greeting}</p>
-     <p>A new prospective client has submitted an onboarding request through your CrestFlow link:</p>
-     <table class="table-wrap">
-       <tr><td class="label">Client / Brand</td><td><strong>${cName}</strong></td></tr>
-       <tr><td class="label">Contact Person</td><td>${contact}</td></tr>
-       <tr><td class="label">Contact Phone</td><td>${phone}</td></tr>
-       <tr><td class="label">Contact Email</td><td><a href="mailto:${email}">${email}</a></td></tr>
-       <tr><td class="label">Instagram</td><td>${ig}</td></tr>
-       <tr><td class="label">Proposed Rate</td><td>${rate}</td></tr>
-     </table>
-     <p><strong>Project Scope &amp; Details:</strong></p>
-     <p style="background: #F8FAFC; padding: 14px; border: 1px solid #E2E8F0; border-radius: 6px; white-space: pre-wrap;">${details}</p>
-     <p><a href="${reviewUrl}" class="btn">Review in CrestFlow</a></p>`
+    `<h1 style="${EMAIL_STYLES.h1}">New Client Request Received</h1>
+     <p style="${EMAIL_STYLES.p}">${greeting} A prospective client submitted an inquiry through your CrestFlow link.</p>
+     ${renderEmailDetailCard([
+       { label: 'Client / Brand', valueHtml: cName },
+       { label: 'Contact Person', valueHtml: contact },
+       { label: 'Phone', valueHtml: phone },
+       { label: 'Email', valueHtml: `<a href="mailto:${email}" style="${EMAIL_STYLES.link}">${email}</a>` },
+       { label: 'Instagram', valueHtml: ig },
+       { label: 'Proposed Rate', valueHtml: rate },
+     ])}
+     <div style="${EMAIL_STYLES.mutedLabel}">Project Scope &amp; Details</div>
+     <div style="${EMAIL_STYLES.noteBox}white-space:pre-wrap;">${details}</div>
+     ${renderEmailButton(rawReviewUrl, 'Review in CrestFlow')}`,
+    { headerBadge: 'New Inquiry', headerBadgeTone: 'neutral' },
   );
 
   return { subject: emailSubject, html, text };
@@ -301,18 +337,19 @@ export function renderScheduledReminderTemplate(data: {
 }): EmailTemplateRenderResult {
   const title = escapeHtml(data.title);
   const msg = escapeHtml(data.message).replace(/\n/g, '<br>');
-  const url = data.actionUrl ? escapeHtml(data.actionUrl) : undefined;
-  const label = escapeHtml(data.actionLabel || 'View in CrestFlow');
 
   const emailSubject = data.title;
   const text = `${data.title}\n\n${data.message}\n\n${data.actionUrl ? `Link: ${data.actionUrl}\n\n` : ''}— The CrestFlow Team`;
 
-  const buttonHtml = url ? `<p><a href="${url}" class="btn">${label}</a></p>` : '';
+  const buttonHtml = data.actionUrl
+    ? renderEmailButton(data.actionUrl, data.actionLabel || 'View in CrestFlow')
+    : '';
   const html = wrapEmailHtml(
     emailSubject,
-    `<h1>${title}</h1>
-     <p style="white-space: pre-wrap;">${msg}</p>
-     ${buttonHtml}`
+    `<h1 style="${EMAIL_STYLES.h1}">${title}</h1>
+     <p style="${EMAIL_STYLES.p}white-space:pre-wrap;">${msg}</p>
+     ${buttonHtml}`,
+    { headerBadge: 'Reminder', headerBadgeTone: 'neutral' },
   );
 
   return { subject: emailSubject, html, text };
@@ -335,13 +372,14 @@ export function renderPromotionalCampaignTemplate(data: {
   const headline = escapeHtml(data.headline);
   const msg = escapeHtml(data.message).replace(/\n/g, '<br>');
   const banner = data.bannerText
-    ? `<div style="display: inline-block; padding: 4px 10px; background: #e0e7ff; color: #4338ca; font-size: 11px; font-weight: 600; border-radius: 4px; margin-bottom: 12px; letter-spacing: 0.5px; text-transform: uppercase;">${escapeHtml(data.bannerText)}</div>`
+    ? `<div style="display:inline-block;padding:4px 10px;background-color:#ECECEF;color:#212121;font-size:11px;font-weight:600;border-radius:9999px;margin-bottom:12px;letter-spacing:0.06em;text-transform:uppercase;">${escapeHtml(data.bannerText)}</div>`
     : '';
-  const buttonHtml = data.actionUrl && data.actionLabel
-    ? `<p style="margin-top: 24px;"><a href="${escapeHtml(data.actionUrl)}" class="btn">${escapeHtml(data.actionLabel)}</a></p>`
-    : '';
+  const buttonHtml =
+    data.actionUrl && data.actionLabel
+      ? renderEmailButton(data.actionUrl, data.actionLabel)
+      : '';
   const footerNote = data.footerNote
-    ? `<p style="font-size: 12px; color: #64748b; margin-top: 24px;">${escapeHtml(data.footerNote)}</p>`
+    ? `<p style="font-size:12px;color:#8E8E93;margin:0 0 18px 0;">${escapeHtml(data.footerNote)}</p>`
     : '';
 
   const emailSubject = data.subject;
@@ -350,13 +388,14 @@ export function renderPromotionalCampaignTemplate(data: {
   const html = wrapEmailHtml(
     emailSubject,
     `${banner}
-     <h1>${headline}</h1>
-     <p>Hi ${name},</p>
-     <div style="font-size: 14px; line-height: 1.6; color: #334155; margin: 16px 0;">
+     <h1 style="${EMAIL_STYLES.h1}">${headline}</h1>
+     <p style="${EMAIL_STYLES.p}">Hi ${name},</p>
+     <div style="font-size:14px;line-height:1.6;color:#212121;margin:0 0 22px 0;">
        ${msg}
      </div>
      ${buttonHtml}
-     ${footerNote}`
+     ${footerNote}`,
+    data.bannerText ? { headerBadge: data.bannerText, headerBadgeTone: 'neutral' } : undefined,
   );
 
   return { subject: emailSubject, html, text };
@@ -373,13 +412,12 @@ export function renderTrialEndingSoonTemplate(data: {
   const safeName = data.name ? escapeHtml(data.name) : '';
   const greetingHtml = safeName ? `Hi ${safeName},` : 'Hello,';
   const greetingText = data.name ? `Hi ${data.name},` : 'Hello,';
-  const pricingUrl = data.pricingUrl || 'https://crestflow.space/pricing';
-  const safePricingUrl = escapeHtml(pricingUrl);
+  const pricingUrl = data.pricingUrl || `${DEFAULT_BASE_URL}/pricing`;
   const endDateSentence = data.validUntilFormatted
     ? ` (ends ${data.validUntilFormatted})`
     : '';
   const safeEndDateHtml = data.validUntilFormatted
-    ? ` (ends <strong>${escapeHtml(data.validUntilFormatted)}</strong>)`
+    ? ` (ends <strong style="color:#111111;">${escapeHtml(data.validUntilFormatted)}</strong>)`
     : '';
 
   const mPrice = SERVER_PLAN_CATALOG.monthly.priceInr;
@@ -389,12 +427,16 @@ export function renderTrialEndingSoonTemplate(data: {
   const text = `${greetingText}\n\nYou have 1 day remaining on your 7-day free trial${endDateSentence}.\n\nReminder: 7-day free trial, no card needed, no automatic charge. Your clients, deliverables, and invoices stay safe when the trial ends.\n\nTo keep creating invoices and managing client portals without interruption, pick Monthly (₹${mPrice} 1st month, ₹109/mo regular), Quarterly (₹${qPrice}), or Yearly (₹${yPrice}) at ${pricingUrl}\n\n— The CrestFlow Team`;
   const html = wrapEmailHtml(
     subject,
-    `<h1>1 day left on your CrestFlow trial</h1>
-     <p>${greetingHtml}</p>
-     <p>You have <strong>1 day remaining</strong> on your 7-day free trial${safeEndDateHtml}.</p>
-     <p>No card is stored and there is no automatic charge. All of your existing clients, deliverables, and invoices stay safe when the trial ends.</p>
-     <p>Choose Monthly (&#8377;${mPrice} 1st month, &#8377;109/mo regular), Quarterly (&#8377;${qPrice}), or Yearly (&#8377;${yPrice}) anytime to continue without interruption:</p>
-     <p><a href="${safePricingUrl}" class="btn">View Pro Plans</a></p>`
+    `<h1 style="${EMAIL_STYLES.h1}">1 day left on your CrestFlow trial</h1>
+     <p style="${EMAIL_STYLES.p}">${greetingHtml} You have <strong style="color:#111111;">1 day remaining</strong> on your 7-day free trial${safeEndDateHtml}.</p>
+     <div style="${EMAIL_STYLES.noteBox}">No card is stored and there is no automatic charge. All of your existing clients, deliverables, and invoices stay safe when the trial ends.</div>
+     ${renderEmailDetailCard([
+       { label: 'Monthly', valueHtml: `&#8377;${mPrice} 1st mo (&#8377;109/mo regular)` },
+       { label: 'Quarterly', valueHtml: `&#8377;${qPrice} / 3 months` },
+       { label: 'Yearly', valueHtml: `&#8377;${yPrice} / year` },
+     ])}
+     ${renderEmailButton(pricingUrl, 'View Pro Plans')}`,
+    { headerBadge: '1 Day Left', headerBadgeTone: 'neutral' },
   );
 
   return { subject, html, text };
