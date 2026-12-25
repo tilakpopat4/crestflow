@@ -34,6 +34,9 @@ export default function DevPortfolioTestBench({
     () => resolveVariantFromSlug(initialSlug).slug,
   );
   const [viewportMode, setViewportMode] = useState<'desktop' | 'mobile'>('desktop');
+  const isEmbed =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('embed') === '1';
   const activeMeta = resolveVariantFromSlug(activeSlug);
   const isDark = activeMeta.categoryId === 'video';
   const bundle = DEV_PORTFOLIO_BUNDLES[activeMeta.categoryId];
@@ -83,14 +86,33 @@ export default function DevPortfolioTestBench({
     }
   };
 
+  const lockBenchHeight = activeMeta.categoryId === 'video';
+
+  if (isEmbed) {
+    return (
+      <div
+        className={`cf-port-root min-h-screen ${isDark ? 'cf-port-bench-dark' : ''}`}
+        style={!isDark && activeMeta.categoryId === 'video' ? { backgroundColor: '#FFFFFF' } : undefined}
+      >
+        {renderVariant()}
+      </div>
+    );
+  }
+
+  const embedSrc = (() => {
+    const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+    params.set('embed', '1');
+    return `/dev-portfolio/${activeMeta.slug}?${params.toString()}`;
+  })();
+
   return (
     <div
-      className={`cf-port-root min-h-screen flex flex-col ${isDark ? 'cf-port-bench-dark' : ''}`}
+      className={`cf-port-root flex flex-col ${lockBenchHeight ? 'min-h-screen lg:h-[100dvh] lg:overflow-hidden' : 'min-h-screen'} ${isDark ? 'cf-port-bench-dark' : ''}`}
       style={!isDark && activeMeta.categoryId === 'video' ? { backgroundColor: '#FFFFFF' } : undefined}
     >
       {/* Sticky local test-bench switcher — single horizontal scroll row on phone */}
       <div
-        className="sticky top-0 z-40 px-3 sm:px-6 lg:px-8 pb-2 pointer-events-none"
+        className={`${lockBenchHeight ? 'sticky top-0 lg:relative shrink-0' : 'sticky top-0'} z-40 px-3 sm:px-6 lg:px-8 pb-2 pointer-events-none`}
         style={{ paddingTop: 'max(10px, env(safe-area-inset-top, 0px))' }}
       >
         <div
@@ -181,17 +203,28 @@ export default function DevPortfolioTestBench({
         </div>
       </div>
 
-      {/* Active portfolio variant stage — starts directly at the first outer bubble */}
-      <div className="flex-1 flex justify-center">
-        <div
-          className={
-            viewportMode === 'mobile'
-              ? 'w-[390px] max-w-full my-4 rounded-[38px] overflow-hidden shadow-[0_24px_60px_-14px_rgba(17,17,17,0.22)] ring-1 ring-[#111111]/10'
-              : 'w-full'
-          }
-        >
-          {renderVariant()}
-        </div>
+      {/* Active portfolio variant stage — fits remaining viewport cleanly for locked desktop video stage */}
+      <div className={`flex-1 flex justify-center items-center ${lockBenchHeight ? 'min-h-0 lg:overflow-hidden' : ''}`}>
+        {viewportMode === 'mobile' ? (
+          <div className="w-[390px] max-w-full h-[min(812px,82dvh)] my-3 rounded-[38px] overflow-hidden border border-[#2A2A33] bg-[#0B0B0E] shadow-[0_24px_60px_-14px_rgba(0,0,0,0.65)]">
+            <iframe
+              key={embedSrc}
+              src={embedSrc}
+              title={`${activeMeta.label} phone preview`}
+              className="w-full h-full border-0 block"
+            />
+          </div>
+        ) : (
+          <div
+            className={
+              lockBenchHeight
+                ? 'w-full h-full min-h-0 [--cf-vid-stage-h:100%]'
+                : 'w-full'
+            }
+          >
+            {renderVariant()}
+          </div>
+        )}
       </div>
     </div>
   );

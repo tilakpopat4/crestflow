@@ -127,7 +127,7 @@ export const AvatarStack: React.FC<AvatarStackProps> = ({
                 WebkitFontSmoothing: 'antialiased',
               }}
               className={cn(
-                'relative inline-flex shrink-0 items-center justify-center overflow-visible rounded-full border-0 p-0 text-[11px] font-bold tracking-tight select-none cursor-pointer touch-manipulation [-webkit-tap-highlight-color:transparent] before:content-[""] before:absolute before:-inset-[2px] before:rounded-full transition-[margin,transform,opacity] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-offset-2',
+                'relative inline-flex shrink-0 items-center justify-center overflow-visible rounded-full border-0 p-0 text-[11px] font-bold tracking-tight select-none cursor-pointer touch-manipulation [-webkit-tap-highlight-color:transparent] before:content-[""] before:absolute before:-inset-[2px] before:rounded-full transition-[margin,transform,opacity] duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-offset-2',
                 dark ? 'focus-visible:outline-[#F7F7F8]' : 'focus-visible:outline-[#111111]',
                 idx > 0 && '[@media(hover:hover)_and_(pointer:fine)]:group-hover/stack:!ml-1.5 group-focus-within/stack:!ml-1.5',
                 '[@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:scale-[1.06] hover:!z-30',
@@ -193,9 +193,17 @@ export const AvatarStack: React.FC<AvatarStackProps> = ({
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={`${activeItem.id}-${safeIndex}`}
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              initial={
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, transform: 'translate3d(0, 6px, 0)' }
+              }
+              animate={{ opacity: 1, transform: 'translate3d(0, 0, 0)' }}
+              exit={
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, transform: 'translate3d(0, -6px, 0)' }
+              }
               transition={
                 reduceMotion
                   ? { duration: 0.01 }

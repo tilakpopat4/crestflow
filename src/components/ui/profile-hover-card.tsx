@@ -30,6 +30,8 @@ export interface ProfileHoverCardProps {
   showBookmark?: boolean;
   /** Controls when the bookmark ribbon GSAP entrance/follow-through plays. */
   bookmarkActive?: boolean;
+  /** Pauses the bookmark ribbon idle sway when the hero scene is offscreen/hidden. */
+  bookmarkSwayActive?: boolean;
   /** When true, shows a minimal monochrome crop/position button so users can frame their photo. */
   enableCrop?: boolean;
   initialCrop?: ProfileImageCrop;
@@ -60,6 +62,7 @@ export function ProfileHoverCard({
   flushLeft = false,
   showBookmark = false,
   bookmarkActive = true,
+  bookmarkSwayActive = true,
   enableCrop = false,
   initialCrop = DEFAULT_CROP,
   onCropChange,
@@ -92,20 +95,22 @@ export function ProfileHoverCard({
     .join('');
 
   const containerVariants: Variants = {
-    rest: { scale: 1, y: 0 },
+    rest: { transform: 'translate3d(0, 0, 0) scale(1)' },
     hover:
-      shouldAnimate && !cropOpen
+      shouldAnimate && !cropOpen && !photoOnly
         ? {
-            scale: 1.015,
-            y: -3,
+            transform: 'translate3d(0, -3px, 0) scale(1.015)',
             transition: { type: 'spring', stiffness: 400, damping: 28, mass: 0.6 },
           }
         : {},
   };
 
   const imageVariants: Variants = {
-    rest: { scale: crop.scale },
-    hover: shouldAnimate && !cropOpen ? { scale: Math.min(2, crop.scale + 0.04) } : { scale: crop.scale },
+    rest: { transform: `scale(${crop.scale})` },
+    hover:
+      shouldAnimate && !cropOpen
+        ? { transform: `scale(${Math.min(2, crop.scale + 0.035)})` }
+        : { transform: `scale(${crop.scale})` },
   };
 
   const contentVariants: Variants = {
@@ -211,7 +216,11 @@ export function ProfileHoverCard({
 
       {/* Optional GSAP-animated studio bookmark ribbon */}
       {showBookmark && (
-        <BookmarkRibbon active={bookmarkActive} className="absolute top-0 right-5 sm:right-6 z-20" />
+        <BookmarkRibbon
+          active={bookmarkActive}
+          swayActive={bookmarkSwayActive}
+          className="absolute top-0 right-5 sm:right-6 z-20"
+        />
       )}
 
       {/* Optional monochrome crop trigger (top-right on hover or when open) */}

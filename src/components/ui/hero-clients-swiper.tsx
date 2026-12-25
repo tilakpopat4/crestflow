@@ -17,6 +17,12 @@ export interface HeroClientCard {
   hashtag: string;
 }
 
+export interface HeroClientScrollHandle {
+  consumeWheel: (delta: number) => 'consumed' | 'next' | 'prev';
+  canExit: (dir: 'next' | 'prev') => boolean;
+  step: (dir: 1 | -1) => void;
+}
+
 export interface HeroClientsSwiperProps {
   works: PortfolioWorkItem[];
   /** Optional pre-resolved client cards from crestEngine (custom / works / dashboard board). */
@@ -25,6 +31,12 @@ export interface HeroClientsSwiperProps {
   onWorkWithMe: () => void;
   /** Pauses the ticker cleanly while a full-screen buffer/loader overlay is visible. */
   paused?: boolean;
+  /** Pauses the ticker while the parent full-viewport scene is offscreen. */
+  activeScene?: boolean;
+  /** Fired (with cooldown) when the user scrolls/drags/arrows past #YouAreNext. */
+  onAdvancePastCta?: () => void;
+  /** Optional imperative handle so the parent stage can route ALL wheel/key/swipe events through this strip. */
+  controlRef?: React.MutableRefObject<HeroClientScrollHandle | null>;
   className?: string;
 }
 
@@ -40,7 +52,6 @@ const MIDDLE_HASHTAGS = [
 
 const SLOT_WIDTH_DESKTOP = 248;
 const SLOT_WIDTH_MOBILE = 224;
-const AUTO_SPEED_PX_PER_SEC = 38; // Smooth continuous left-to-right drift
 const DRAG_THRESHOLD_PX = 6;
 
 /** Normalizes brand labels so duplicates like "Tilak Popat Films (TPF)" merge cleanly. */
@@ -133,9 +144,9 @@ export function buildPreviousClientsFromWorks(
 }
 
 /**
- * Infinite GPU-composited GSAP marquee strip for previous clients & hashtags.
- * Continuously glides left-to-right via gsap.ticker; smoothly decelerates to a halt
- * on hover/focus and becomes directly scrollable via wheel or 1:1 drag (zero React re-renders/frame).
+ * Finite, scroll-only GPU-composited GSAP strip for previous clients & hashtags.
+ * Glides smoothly left-to-right from #PreviousWork through every client to #YouAreNext
+ * via sleep-on-settle gsap.ticker, wheel input, or 1:1 pointer drag (zero idle CPU, zero auto-drift).
  */
 export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
   works,
@@ -143,6 +154,9 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
   hashtags,
   onWorkWithMe,
   paused = false,
+  activeScene = true,
+  onAdvancePastCta,
+  controlRef,
   className,
 }) => {
   const reduced = useReducedMotion();
@@ -153,6 +167,23 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
   const stageWidthRef = useRef(836);
   const activeInView = useActiveInViewport(stageRef, '120px');
   const [isDragging, setIsDragging] = useState(false);
+  const ctaWheelAccumRef = useRef(0);
+  const ctaResetTimerRef = useRef(0);
+  const lastAdvanceAtRef = useRef(0);
+  const wakeTickerRef = useRef<(() => void) | null>(null);
+  const hasControlRef = Boolean(controlRef);
+  const onAdvancePastCtaRef = useRef(onAdvancePastCta);
+  onAdvancePastCtaRef.current = onAdvancePastCta;
+
+  const tryAdvancePastCta = () => {
+    const cb = onAdvancePastCtaRef.current;
+    if (!cb) return;
+    const now = performance.now();
+    if (now - lastAdvanceAtRef.current < 520) return;
+    lastAdvanceAtRef.current = now;
+    ctaWheelAccumRef.current = 0;
+    cb();
+  };
 
   const clients = useMemo(
     () =>
@@ -162,8 +193,7 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
     [clientsProp, works, hashtags],
   );
 
-  // Build ordered slots: all client cards followed by the "You can be next" CTA card.
-  // Two seamless cycles guarantee zero visible wrap gaps even on ultrawide monitors.
+  // Finite single-pass ordered strip: #PreviousWork clients -> "You can be next" CTA card (no looping duplicates).
   const baseSlides = useMemo(
     () => [
       ...clients.map((client) => ({ kind: 'client' as const, client })),
@@ -172,20 +202,13 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
     [clients],
   );
 
-  const renderedSlides = useMemo(
-    () => [...baseSlides, ...baseSlides],
-    [baseSlides],
-  );
-
+  const renderedSlides = baseSlides;
   const totalCount = renderedSlides.length;
 
   const stateRef = useRef({
     offset: 0,
-    autoVel: 0,
-    impulseVel: 0,
-    hovered: false,
-    focused: false,
-    touchPaused: false,
+    targetOffset: 0,
+    minOffset: 0,
     dragging: false,
     pointerId: -1,
     captured: false,
@@ -193,7 +216,6 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
     lastX: 0,
     lastTime: 0,
     dragVel: 0,
-    resumeTimer: 0,
     slotWidth: SLOT_WIDTH_DESKTOP,
   });
 
@@ -202,43 +224,48 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
     if (!stage || totalCount === 0) return;
 
     const st = stateRef.current;
-    const baseSpeed = reduced ? 0 : AUTO_SPEED_PX_PER_SEC;
-    st.autoVel = baseSpeed;
-    const syncSlotWidth = (w: number) => {
+    const syncMetrics = (w: number) => {
       st.slotWidth = w < 640 ? SLOT_WIDTH_MOBILE : SLOT_WIDTH_DESKTOP;
+      const trackWidth = totalCount * st.slotWidth;
+      const rightPad = w < 640 ? 28 : 44;
+      st.minOffset = Math.min(0, w - trackWidth - rightPad);
+      st.offset = gsap.utils.clamp(st.minOffset, 0, st.offset);
+      st.targetOffset = gsap.utils.clamp(st.minOffset, 0, st.targetOffset);
     };
     stageWidthRef.current = stage.clientWidth || 836;
-    syncSlotWidth(stageWidthRef.current);
+    syncMetrics(stageWidthRef.current);
     lastXRef.current = [];
 
     const applyPositions = (force = false) => {
       const stageWidth = stageWidthRef.current;
       const slotW = st.slotWidth;
-      const totalWidth = totalCount * slotW;
-      const wrapMin = -slotW * 1.1;
-      const wrapMax = wrapMin + totalWidth;
-      const wrap = gsap.utils.wrap(wrapMin, wrapMax);
-      const highlightPad = stageWidth < 640 ? 34 : 88;
+      const highlightPad = stageWidth < 640 ? 18 : 36;
 
+      let anyCtaVisible = false;
       for (let i = 0; i < totalCount; i++) {
         const el = slotRefs.current[i];
         if (!el) continue;
         if (force) {
           el.style.width = `${slotW}px`;
         }
-        const x = wrap(i * slotW + st.offset);
+        const x = i * slotW + st.offset;
         if (!force && lastXRef.current[i] !== undefined && Math.abs(x - lastXRef.current[i]) < 0.08) {
+          if (renderedSlides[i]?.kind === 'cta') {
+            const center = x + slotW * 0.5;
+            if (center > highlightPad && center < stageWidth - highlightPad) anyCtaVisible = true;
+          }
           continue;
         }
         lastXRef.current[i] = x;
         el.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
 
-        // Highlight the "You can be next" card smoothly while clearly visible inside the viewport.
+        // Highlight the "You can be next" card once scrolled into view at the end of the strip.
         if (renderedSlides[i]?.kind === 'cta') {
           const cardEl = nextCardRefs.current[i];
+          const center = x + slotW * 0.5;
+          const visible = center > highlightPad && center < stageWidth - highlightPad;
+          if (visible) anyCtaVisible = true;
           if (cardEl) {
-            const center = x + slotW * 0.5;
-            const visible = center > highlightPad && center < stageWidth - highlightPad;
             const flag = visible ? 'true' : 'false';
             if (cardEl.getAttribute('data-highlighted') !== flag) {
               cardEl.setAttribute('data-highlighted', flag);
@@ -246,95 +273,156 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
           }
         }
       }
+      ctaWheelAccumRef.current = anyCtaVisible ? ctaWheelAccumRef.current : 0;
+    };
+
+    const isAtEnd = () =>
+      st.minOffset === 0 || (st.targetOffset <= st.minOffset + 6 && st.offset <= st.minOffset + 34);
+
+    const isAtStart = () =>
+      st.minOffset === 0 || (st.targetOffset >= -6 && st.offset >= -34);
+
+    let ticking = false;
+
+    const stopTicker = () => {
+      if (!ticking) return;
+      ticking = false;
+      gsap.ticker.remove(tick);
     };
 
     const tick = (_time: number, deltaMs: number) => {
-      // Sleep completely while scrolled offscreen, tab hidden, or buffer loader is covering the viewport.
-      if (!activeInView || paused) return;
-
-      const dt = Math.min(deltaMs / 1000, 0.05);
-      const stopped = st.hovered || st.focused || st.touchPaused || st.dragging;
-      const targetAuto = stopped ? 0 : baseSpeed;
-
-      // Smooth exponential ease-out deceleration on hover/touch and gentle ramp-up on leave.
-      const autoBlend = 1 - Math.exp(-(stopped ? 10 : 4.2) * dt);
-      st.autoVel += (targetAuto - st.autoVel) * autoBlend;
-      if (Math.abs(st.autoVel) < 0.05 && stopped) st.autoVel = 0;
-
-      if (!st.dragging) {
-        const totalVel = st.autoVel + st.impulseVel;
-        if (Math.abs(totalVel) < 0.05) {
-          st.impulseVel = 0;
-          return;
-        }
-        st.offset += totalVel * dt;
-        // Exponential friction for silky wheel/drag inertia.
-        st.impulseVel *= Math.exp(-5.0 * dt);
-        if (Math.abs(st.impulseVel) < 0.5) st.impulseVel = 0;
+      if (!activeInView || paused || !activeScene || st.dragging) {
+        stopTicker();
+        return;
       }
 
+      const diff = st.targetOffset - st.offset;
+      if (Math.abs(diff) < 0.15) {
+        if (diff !== 0) {
+          st.offset = st.targetOffset;
+          applyPositions();
+        }
+        stopTicker();
+        return;
+      }
+      const dt = Math.min(deltaMs / 1000, 0.05);
+      // Smooth ease-out glide as the viewer scrolls left -> right through clients.
+      const blend = reduced ? 1 : 1 - Math.exp(-5.4 * dt);
+      st.offset += diff * blend;
       applyPositions();
     };
 
-    // Place every card immediately before the first frame paints.
-    applyPositions(true);
-    const tickerActive = activeInView && !paused;
-    if (tickerActive) {
+    const wakeTicker = () => {
+      if (!activeInView || paused || !activeScene || st.dragging || ticking) return;
+      ticking = true;
       gsap.ticker.add(tick);
+    };
+    wakeTickerRef.current = wakeTicker;
+
+    const resetCtaAccumSoon = () => {
+      if (ctaResetTimerRef.current) window.clearTimeout(ctaResetTimerRef.current);
+      ctaResetTimerRef.current = window.setTimeout(() => {
+        ctaWheelAccumRef.current = 0;
+        ctaResetTimerRef.current = 0;
+      }, 260);
+    };
+
+    const consumeWheel = (rawDelta: number): 'consumed' | 'next' | 'prev' => {
+      if (Math.abs(rawDelta) < 0.5) return 'consumed';
+      const clampedDelta = Math.max(-180, Math.min(180, rawDelta));
+
+      if (clampedDelta > 0 && isAtEnd()) {
+        ctaWheelAccumRef.current += clampedDelta;
+        resetCtaAccumSoon();
+        if (ctaWheelAccumRef.current >= 64) {
+          ctaWheelAccumRef.current = 0;
+          return 'next';
+        }
+        return 'consumed';
+      }
+
+      if (clampedDelta < 0 && isAtStart()) {
+        ctaWheelAccumRef.current = 0;
+        return 'prev';
+      }
+
+      if (clampedDelta < 0) ctaWheelAccumRef.current = 0;
+      // Smooth, measured scroll progression strictly within [minOffset, 0] (left -> right).
+      st.targetOffset = gsap.utils.clamp(st.minOffset, 0, st.targetOffset - clampedDelta * 1.15);
+      wakeTicker();
+      return 'consumed';
+    };
+
+    if (controlRef) {
+      controlRef.current = {
+        consumeWheel,
+        canExit: (dir) => (dir === 'next' ? isAtEnd() : isAtStart()),
+        step: (dir) => {
+          st.targetOffset = gsap.utils.clamp(st.minOffset, 0, st.targetOffset - dir * st.slotWidth);
+          wakeTicker();
+        },
+      };
+    }
+
+    // Place every card cleanly from left edge before first paint.
+    applyPositions(true);
+    if (Math.abs(st.targetOffset - st.offset) >= 0.15) {
+      wakeTicker();
     }
 
     const onWheel = (e: WheelEvent) => {
       const absX = Math.abs(e.deltaX);
       const absY = Math.abs(e.deltaY);
       if (absX < 0.5 && absY < 0.5) return;
-      // Only hijack vertical wheel while hovered/focused over the strip.
       e.preventDefault();
+      e.stopPropagation();
       const rawDelta = absX > absY ? e.deltaX : e.deltaY;
-      // Scroll down/right advances naturally along the strip with smooth momentum.
-      st.impulseVel = gsap.utils.clamp(-1400, 1400, st.impulseVel - rawDelta * 6.5);
+      const result = consumeWheel(rawDelta);
+      if (result === 'next' && onAdvancePastCtaRef.current) {
+        tryAdvancePastCta();
+      }
     };
 
-    stage.addEventListener('wheel', onWheel, { passive: false });
+    if (!hasControlRef) {
+      stage.addEventListener('wheel', onWheel, { passive: false });
+    }
 
     const ro = new ResizeObserver((entries) => {
       const w = entries[0]?.contentRect.width;
       if (w && w > 0) {
         stageWidthRef.current = w;
-        syncSlotWidth(w);
+        syncMetrics(w);
         applyPositions(true);
       }
     });
     ro.observe(stage);
 
     return () => {
-      if (tickerActive) {
-        gsap.ticker.remove(tick);
-      }
-      stage.removeEventListener('wheel', onWheel);
+      stopTicker();
+      wakeTickerRef.current = null;
+      if (controlRef) controlRef.current = null;
+      if (!hasControlRef) stage.removeEventListener('wheel', onWheel);
       ro.disconnect();
-      if (st.resumeTimer) window.clearTimeout(st.resumeTimer);
+      if (ctaResetTimerRef.current) window.clearTimeout(ctaResetTimerRef.current);
     };
-  }, [totalCount, renderedSlides, reduced, activeInView, paused]);
+  }, [totalCount, renderedSlides, reduced, activeInView, paused, activeScene, controlRef, hasControlRef]);
 
-  const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse') return;
+  const resetDrag = () => {
     const st = stateRef.current;
-    if (st.resumeTimer) {
-      window.clearTimeout(st.resumeTimer);
-      st.resumeTimer = 0;
-    }
-    st.hovered = true;
+    st.dragging = false;
+    st.captured = false;
+    st.pointerId = -1;
+    setIsDragging(false);
   };
 
-  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const st = stateRef.current;
-    if (st.resumeTimer) window.clearTimeout(st.resumeTimer);
-    st.resumeTimer = window.setTimeout(() => {
-      st.hovered = false;
-      st.resumeTimer = 0;
-    }, 160);
-  };
+  useEffect(() => {
+    if (!activeScene || paused) resetDrag();
+  }, [activeScene, paused]);
+
+  useEffect(() => {
+    window.addEventListener('blur', resetDrag);
+    return () => window.removeEventListener('blur', resetDrag);
+  }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     // Let clicks on the "Work with me" button fire cleanly without drag interference.
@@ -342,10 +430,6 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
     const st = stateRef.current;
-    if (e.pointerType !== 'mouse') {
-      if (st.resumeTimer) window.clearTimeout(st.resumeTimer);
-      st.touchPaused = true;
-    }
     st.dragging = true;
     st.captured = false;
     st.pointerId = e.pointerId;
@@ -353,7 +437,7 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
     st.lastX = e.clientX;
     st.lastTime = performance.now();
     st.dragVel = 0;
-    st.impulseVel = 0;
+    st.targetOffset = st.offset;
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -374,7 +458,22 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
     const now = performance.now();
     const dt = Math.max((now - st.lastTime) / 1000, 0.008);
     const dx = e.clientX - st.lastX;
-    st.offset += dx;
+    st.offset = gsap.utils.clamp(st.minOffset, 0, st.offset + dx);
+    st.targetOffset = st.offset;
+    for (let i = 0; i < totalCount; i++) {
+      const el = slotRefs.current[i];
+      if (!el) continue;
+      const x = i * st.slotWidth + st.offset;
+      lastXRef.current[i] = x;
+      el.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      if (renderedSlides[i]?.kind === 'cta') {
+        const cardEl = nextCardRefs.current[i];
+        const center = x + st.slotWidth * 0.5;
+        const pad = stageWidthRef.current < 640 ? 18 : 36;
+        const vis = center > pad && center < stageWidthRef.current - pad;
+        cardEl?.setAttribute('data-highlighted', vis ? 'true' : 'false');
+      }
+    }
     st.dragVel = st.dragVel * 0.45 + (dx / dt) * 0.55;
     st.lastX = e.clientX;
     st.lastTime = now;
@@ -387,30 +486,39 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
     if (st.captured) {
       st.captured = false;
       setIsDragging(false);
-      st.impulseVel = gsap.utils.clamp(-1400, 1400, st.dragVel);
+      const projected = st.offset + st.dragVel * 0.22;
+      st.targetOffset = gsap.utils.clamp(st.minOffset, 0, projected);
+      wakeTickerRef.current?.();
+      if (st.offset <= st.minOffset + 34 && st.dragVel < -380 && onAdvancePastCtaRef.current) {
+        tryAdvancePastCta();
+      }
       try {
-        e.currentTarget.releasePointerCapture(e.pointerId);
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
       } catch {
         // Ignore release errors.
       }
-    }
-    if (e.pointerType !== 'mouse') {
-      if (st.resumeTimer) window.clearTimeout(st.resumeTimer);
-      st.resumeTimer = window.setTimeout(() => {
-        st.touchPaused = false;
-        st.resumeTimer = 0;
-      }, 1500);
     }
     st.pointerId = -1;
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const st = stateRef.current;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      stateRef.current.impulseVel = -620;
+      if (st.minOffset === 0 || st.offset <= st.minOffset + 24) {
+        if (onAdvancePastCtaRef.current) {
+          tryAdvancePastCta();
+          return;
+        }
+      }
+      st.targetOffset = gsap.utils.clamp(st.minOffset, 0, st.targetOffset - st.slotWidth);
+      wakeTickerRef.current?.();
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      stateRef.current.impulseVel = 620;
+      st.targetOffset = gsap.utils.clamp(st.minOffset, 0, st.targetOffset + st.slotWidth);
+      wakeTickerRef.current?.();
     }
   };
 
@@ -426,23 +534,11 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
         aria-roledescription="carousel"
         aria-label="Previous clients — hover to pause and scroll horizontally"
         data-dragging={isDragging ? 'true' : 'false'}
-        onPointerEnter={handlePointerEnter}
-        onPointerLeave={handlePointerLeave}
-        onFocusCapture={(e) => {
-          const target = e.target as HTMLElement;
-          if (target.matches(':focus-visible')) {
-            stateRef.current.focused = true;
-          }
-        }}
-        onBlurCapture={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-            stateRef.current.focused = false;
-          }
-        }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
+        onLostPointerCapture={resetDrag}
         onKeyDown={handleKeyDown}
         className="cf-vid-clients-stage cf-vid-clients-mask relative w-full overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7F7F8]"
       >
@@ -482,7 +578,7 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
                     }}
                     className={cn(
                       'cf-vid-client-card flex h-[106px] flex-col justify-between p-3.5',
-                      slide.client.socialUrl && 'cursor-pointer transition-colors hover:border-[#F7F7F8]/35',
+                      slide.client.socialUrl && 'cursor-pointer transition-[border-color,transform] duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#F7F7F8]/35 active:scale-[0.98]',
                     )}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -502,10 +598,18 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
                     </p>
                   </article>
 
-                  <div className="cf-vid-hashtag-tile flex h-[68px] items-center justify-center px-3">
+                  <div
+                    className="cf-vid-hashtag-tile flex h-[68px] items-center justify-center px-3"
+                    data-bookend={idx === 0 ? 'true' : undefined}
+                  >
                     <span className="cf-vid-hashtag-grid" aria-hidden="true" />
-                    <span className="relative z-10 text-[16px] font-bold tracking-[-0.025em] text-[#A1A1AA]">
-                      {slide.client.hashtag}
+                    <span
+                      className={cn(
+                        'relative z-10 text-[16px] font-bold tracking-[-0.025em]',
+                        idx === 0 ? 'cf-vid-hashtag-glow' : 'text-[#A1A1AA]',
+                      )}
+                    >
+                      {idx === 0 ? FIRST_HASHTAG : slide.client.hashtag}
                     </span>
                   </div>
                 </>
@@ -540,10 +644,13 @@ export const HeroClientsSwiper: React.FC<HeroClientsSwiperProps> = ({
                     </button>
                   </article>
 
-                  <div className="cf-vid-hashtag-tile flex h-[68px] items-center justify-center px-3">
+                  <div
+                    className="cf-vid-hashtag-tile flex h-[68px] items-center justify-center px-3"
+                    data-bookend="true"
+                  >
                     <span className="cf-vid-hashtag-grid" aria-hidden="true" />
-                    <span className="relative z-10 text-[16px] font-bold tracking-[-0.025em] text-[#F7F7F8]">
-                      {slide.hashtag}
+                    <span className="cf-vid-hashtag-glow relative z-10 text-[16px] font-bold tracking-[-0.025em]">
+                      {LAST_HASHTAG}
                     </span>
                   </div>
                 </>

@@ -214,7 +214,8 @@
   transition: background-color 220ms cubic-bezier(0.23, 1, 0.32, 1), color 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.cf-vid-root.cf-vid-dark {
+.cf-vid-root.cf-vid-dark,
+.cf-vid-modal-scope {
   --cf-vid-canvas: #050506;
   --cf-vid-outer: rgba(16, 16, 20, 0.62);
   --cf-vid-inner: rgba(20, 20, 25, 0.56);
@@ -290,8 +291,7 @@
   background-size: 180px 180px;
 }
 
-.cf-vid-dark .cf-vid-inner-bubble,
-.cf-vid-dark .cf-vid-outer-bubble {
+.cf-vid-dark .cf-vid-inner-bubble {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -344,25 +344,27 @@
   }
 }
 
+.cf-hero-pageflip .stf__parent,
+.cf-hero-pageflip .stf__wrapper {
+  height: 100% !important;
+  padding-bottom: 0 !important;
+}
+
 .cf-hero-pageflip .stf__block {
   left: 0 !important;
+}
+
+.cf-hero-pageflip .stf__parent,
+.cf-hero-pageflip .stf__wrapper,
+.cf-hero-pageflip .stf__block,
+.cf-hero-pageflip .stf__item {
+  border-radius: inherit;
 }
 
 .cf-vid-mono {
   font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
   font-variation-settings: "ROND" 88;
   font-variant-numeric: tabular-nums;
-}
-
-.cf-vid-outer-bubble {
-  border: 0;
-  border-radius: 40px;
-  corner-shape: superellipse(1.5);
-  corner-shape: superellipse(2.05);
-  background-color: var(--cf-vid-outer);
-  color: var(--cf-vid-ink);
-  box-shadow: var(--cf-vid-shadow-outer);
-  transition: background-color 220ms ease, box-shadow 220ms ease;
 }
 
 .cf-vid-inner-bubble {
@@ -396,8 +398,10 @@
   isolation: isolate;
 }
 
-.cf-vid-showcase-card:hover {
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  .cf-vid-showcase-card:hover {
+    transform: translateY(-4px);
+  }
 }
 
 .cf-vid-showcase-card:focus-visible {
@@ -412,8 +416,10 @@
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
 }
 
-.cf-vid-showcase-card:hover .cf-vid-showcase-backdrop {
-  transform: scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .cf-vid-showcase-card:hover .cf-vid-showcase-backdrop {
+    transform: scale(1.06);
+  }
 }
 
 .cf-vid-showcase-sheen {
@@ -430,8 +436,10 @@
   transition: opacity 260ms ease;
 }
 
-.cf-vid-showcase-card:hover .cf-vid-showcase-sheen {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .cf-vid-showcase-card:hover .cf-vid-showcase-sheen {
+    opacity: 1;
+  }
 }
 
 .cf-vid-preview-progress {
@@ -440,9 +448,11 @@
   transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cf-vid-showcase-card:hover .cf-vid-preview-progress,
-.cf-vid-reel-card:hover .cf-vid-preview-progress {
-  transform: scaleX(0.86);
+@media (hover: hover) and (pointer: fine) {
+  .cf-vid-showcase-card:hover .cf-vid-preview-progress,
+  .cf-vid-reel-card:hover .cf-vid-preview-progress {
+    transform: scaleX(0.86);
+  }
 }
 
 .cf-vid-pill {
@@ -475,18 +485,6 @@
   outline-offset: 2px;
 }
 
-.cf-vid-pill-active {
-  background-color: var(--cf-vid-accent);
-  color: var(--cf-vid-accent-fg);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cf-vid-pill-active:hover {
-    background-color: var(--cf-vid-accent-hover);
-    color: var(--cf-vid-accent-fg);
-  }
-}
-
 .cf-vid-btn-brand {
   border: 0;
   border-radius: 9999px;
@@ -507,7 +505,8 @@
     transform: translateY(-1px);
   }
 
-  .cf-vid-dark .cf-vid-btn-brand:hover {
+  .cf-vid-dark .cf-vid-btn-brand:hover,
+  .cf-vid-modal-scope .cf-vid-btn-brand:hover {
     box-shadow: 0 8px 20px -8px rgba(255, 255, 255, 0.18);
   }
 }
@@ -519,27 +518,6 @@
 .cf-vid-btn-brand:focus-visible {
   outline: 2px solid var(--cf-vid-cta-hover);
   outline-offset: 2px;
-}
-
-.cf-vid-input {
-  border: 0;
-  border-radius: 16px;
-  corner-shape: superellipse(1.5);
-  corner-shape: superellipse(2.05);
-  background-color: var(--cf-vid-inner);
-  color: var(--cf-vid-ink);
-  box-shadow: var(--cf-vid-input-shadow);
-  outline: none;
-  font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
-  transition: box-shadow 180ms ease, background-color 180ms ease;
-}
-
-.cf-vid-input::placeholder {
-  color: var(--cf-vid-subtle);
-}
-
-.cf-vid-input:focus {
-  box-shadow: 0 0 0 2px var(--cf-vid-cta-hover);
 }
 
 .cf-vid-scroll-strip {
@@ -591,7 +569,7 @@
 }
 
 /* ==========================================================================
-   Hero Infinite Clients & Hashtags GSAP Track (GPU transform-only, zero blur jank)
+   Hero Finite Clients & Hashtags GSAP Track (GPU transform-only, sleep-on-settle)
    ========================================================================== */
 
 .cf-vid-clients-shell {
@@ -611,14 +589,14 @@
 }
 
 .cf-vid-clients-mask {
-  mask-image: linear-gradient(to right, transparent 0px, black 64px, black calc(100% - 64px), transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0px, black 64px, black calc(100% - 64px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0px, black 16px, black calc(100% - 28px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0px, black 16px, black calc(100% - 28px), transparent 100%);
 }
 
 @media (min-width: 1024px) {
   .cf-vid-clients-mask {
-    mask-image: linear-gradient(to right, transparent 0px, black 96px, black calc(100% - 96px), transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, transparent 0px, black 96px, black calc(100% - 96px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0px, black 20px, black calc(100% - 40px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0px, black 20px, black calc(100% - 40px), transparent 100%);
   }
 }
 
@@ -640,15 +618,21 @@
   transform: translate3d(0, 0, 0);
 }
 
-/* Frosted glass matching the reviews card (rgba(20,20,25,0.56) + blur(10px)) */
+/* Frosted glass on desktop; denser translucent obsidian fill on mobile to avoid stacked backdrop-filter jank */
 .cf-vid-client-card {
   border-radius: 18px;
   corner-shape: superellipse(1.5);
   corner-shape: superellipse(2.05);
-  background-color: var(--cf-vid-inner);
+  background-color: rgba(20, 20, 25, 0.84);
   box-shadow: var(--cf-vid-shadow-inner);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+}
+
+@media (min-width: 768px) {
+  .cf-vid-client-card {
+    background-color: var(--cf-vid-inner);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
 }
 
 .cf-vid-client-avatar {
@@ -689,6 +673,39 @@
     repeating-linear-gradient(to right, black 0px, black 3px, transparent 3px, transparent 7px),
     repeating-linear-gradient(to bottom, black 0px, black 3px, transparent 3px, transparent 7px);
   -webkit-mask-composite: source-in;
+}
+
+/* Locked bookend hashtags (#PreviousWork & #YouAreNext) — luminous monochrome studio glow */
+.cf-vid-hashtag-tile[data-bookend='true'] .cf-vid-hashtag-grid {
+  opacity: 0.46;
+}
+
+.cf-vid-hashtag-tile[data-bookend='true']::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 64% 72% at 50% 50%,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.06) 46%,
+    transparent 76%
+  );
+  animation: cf-vid-bookend-pulse 3.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes cf-vid-bookend-pulse {
+  0%, 100% { opacity: 0.68; }
+  50% { opacity: 1; }
+}
+
+.cf-vid-hashtag-glow {
+  color: #FFFFFF;
+  text-shadow:
+    0 0 8px rgba(255, 255, 255, 0.64),
+    0 0 20px rgba(255, 255, 255, 0.34),
+    0 0 36px rgba(255, 255, 255, 0.16);
 }
 
 /* Inverted monochrome CTA card: composite-only transform + opacity glow (no box-shadow repaint) */
@@ -771,12 +788,168 @@
    ========================================================================== */
 
 @media (max-width: 767px) {
-  .cf-vid-root {
+  .cf-vid-root:not(.cf-vid-locked) {
     min-height: 100svh;
+  }
+
+  .cf-vid-main-pad {
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
-    padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
   }
+}
+
+/* ==========================================================================
+   Full-Viewport Swiper Stage & Scene Progress Rail
+   ========================================================================== */
+
+.cf-vid-locked {
+  overscroll-behavior: none;
+}
+
+.cf-vid-stage {
+  height: var(--cf-vid-stage-h, 100dvh);
+}
+
+@media (max-width: 767px) {
+  .cf-vid-stage {
+    height: var(--cf-vid-stage-h, 100svh);
+  }
+}
+
+.cf-vid-master-swiper,
+.cf-vid-master-swiper > .swiper-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: none !important;
+}
+
+.cf-vid-master-slide {
+  backface-visibility: hidden;
+}
+
+/* ==========================================================================
+   Torn-Paper Editorial Footer (Static ash slate #43413F + backdrop grain)
+   ========================================================================== */
+
+.cf-torn-footer {
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.cf-torn-edge-wrap {
+  line-height: 0;
+  overflow: hidden;
+}
+
+.cf-torn-sheet {
+  position: relative;
+  background-color: #43413F;
+  color: #F7F7F8;
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  overflow-x: clip;
+}
+
+/* Seamless 1:1 photographic grain tile matching the studio backdrop image */
+.cf-torn-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.52;
+  mix-blend-mode: overlay;
+  contain: strict;
+  background-image: url('/assets/portfolio/studio-grain-tile.png');
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+.cf-torn-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #F7F7F8;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cf-torn-link:visited {
+  color: #F7F7F8;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cf-torn-link:hover {
+    opacity: 0.72;
+    font-weight: 600;
+    transform: translateY(-1px);
+  }
+}
+
+.cf-torn-link:active {
+  transform: scale(0.97);
+}
+
+.cf-torn-link:focus-visible {
+  outline: 2px solid #F7F7F8;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.cf-torn-meta {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ECEAE5;
+}
+
+/* Balanced monumental solid light-matte editorial wordmark on ash slate #43413F */
+.cf-torn-wordmark {
+  margin: 0;
+  font-family: "Allo", "Inter", system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  font-variation-settings: "ROND" 28;
+  font-size: clamp(2.65rem, 7.6vw, 7.2rem);
+  line-height: 0.88;
+  letter-spacing: -0.042em;
+  color: rgba(247, 247, 248, 0.90);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.24);
+}
+
+@media (max-width: 639px) {
+  .cf-torn-wordmark {
+    font-size: clamp(2.4rem, 12vw, 4rem);
+    line-height: 0.92;
+  }
+}
+
+/* Ripped-hole "WORK WITH ME" paper cutout button + anti-aliased SVG curled flap */
+.cf-torn-cta {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cf-torn-cta-shimmer {
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.18) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  will-change: transform, opacity;
+}
+
+.cf-torn-flap-wrap {
+  transform-origin: right center;
+  will-change: transform;
 }
 
 .cf-mob-swiper {
@@ -855,7 +1028,10 @@
   .cf-vid-next-card::after,
   .cf-vid-next-btn,
   .cf-vid-next-arrow,
-  .cf-mob-pagination .swiper-pagination-bullet {
+  .cf-vid-hashtag-tile[data-bookend='true']::before,
+  .cf-mob-pagination .swiper-pagination-bullet,
+  .cf-torn-link,
+  .cf-torn-link:active {
     transition: none;
     animation: none;
     transform: none;

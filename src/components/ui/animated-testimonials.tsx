@@ -13,6 +13,8 @@ export interface AnimatedTestimonialsProps {
   testimonials: AnimatedTestimonialItem[];
   autoplay?: boolean;
   dark?: boolean;
+  /** 'paper' adapts ink contrast for the matte warm-stone torn-paper footer. */
+  tone?: 'auto' | 'paper';
   className?: string;
 }
 
@@ -32,6 +34,7 @@ export const AnimatedTestimonials: React.FC<AnimatedTestimonialsProps> = ({
   testimonials,
   autoplay = false,
   dark = false,
+  tone = 'auto',
   className,
 }) => {
   const reduced = useReducedMotion();
@@ -52,35 +55,46 @@ export const AnimatedTestimonials: React.FC<AnimatedTestimonialsProps> = ({
     setActive((prev) => (prev - 1 + count) % count);
   }, [count]);
 
-  // Cycle continuously while hovered (or when autoplay is explicitly enabled).
+  // Cycle continuously while hovered (or when autoplay is explicitly enabled), pausing in hidden tabs.
   useEffect(() => {
     if (count <= 1 || reduced) return;
     if (!isHovered && !autoplay) return;
     const delay = isHovered ? 2400 : 5000;
-    const interval = window.setInterval(handleNext, delay);
+    const interval = window.setInterval(() => {
+      if (document.hidden) return;
+      handleNext();
+    }, delay);
     return () => window.clearInterval(interval);
   }, [autoplay, isHovered, count, reduced, handleNext]);
 
+  const isPaper = tone === 'paper';
   const current = testimonials[safeActive];
-  const ink = dark ? '#F7F7F8' : '#111111';
-  const muted = dark ? '#A1A1AA' : '#52525B';
-  const subtle = '#71717A';
-  const fallbackBg = dark ? '#1B1B22' : '#E4E4E7';
+  const ink = isPaper ? '#F7F7F8' : dark ? '#F7F7F8' : '#111111';
+  const muted = isPaper ? '#F0EEEB' : dark ? '#A1A1AA' : '#52525B';
+  const subtle = isPaper ? '#EBE9E5' : '#71717A';
+  const fallbackBg = isPaper ? '#121215' : dark ? '#1B1B22' : '#E4E4E7';
+  const cardShadow = isPaper
+    ? '0 14px 28px rgba(11, 11, 14, 0.36)'
+    : dark
+      ? '0 10px 26px rgba(0,0,0,0.42)'
+      : '0 10px 24px rgba(17,17,17,0.12)';
 
   if (count === 0 || !current) {
     return (
       <div
         className={cn(
-          'flex h-full min-h-[72px] sm:min-h-[240px] items-center justify-center px-2 py-4 sm:px-4',
+          isPaper
+            ? 'flex h-full min-h-[72px] sm:min-h-[120px] items-center justify-start py-2'
+            : 'flex h-full min-h-[72px] sm:min-h-[240px] items-center justify-center px-2 py-4 sm:px-4',
           className,
         )}
         style={{ fontFamily: '"Allo", "Inter", system-ui, sans-serif' }}
       >
         <p
-          className="text-xs font-medium"
+          className={isPaper ? 'text-xs font-medium tracking-[0.02em]' : 'text-xs font-medium'}
           style={{
-            color: dark ? '#F7F7F8' : subtle,
-            textShadow: dark ? '0 1px 12px rgba(0, 0, 0, 0.72)' : undefined,
+            color: isPaper ? '#F0EEEB' : dark ? '#F7F7F8' : subtle,
+            textShadow: !isPaper && dark ? '0 1px 12px rgba(0, 0, 0, 0.72)' : undefined,
           }}
         >
           No client reviews yet.
@@ -113,7 +127,9 @@ export const AnimatedTestimonials: React.FC<AnimatedTestimonialsProps> = ({
       }}
       onMouseLeave={() => setIsHovered(false)}
       className={cn(
-        'flex h-full flex-col justify-center rounded-[22px] px-2 py-4 sm:px-4 touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7F7F8]',
+        isPaper
+          ? 'flex h-full flex-col justify-center rounded-[22px] py-2 touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7F7F8]'
+          : 'flex h-full flex-col justify-center rounded-[22px] px-2 py-4 sm:px-4 touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7F7F8]',
         count > 1 && 'cursor-pointer',
         className,
       )}
@@ -145,31 +161,38 @@ export const AnimatedTestimonials: React.FC<AnimatedTestimonialsProps> = ({
                   initial={
                     reduced
                       ? { opacity: 0 }
-                      : { opacity: 0, scale: 0.92, rotate: angle }
+                      : {
+                          opacity: 0,
+                          transform: `translate3d(0, 0, 0) scale(0.92) rotate(${angle}deg)`,
+                        }
                   }
                   animate={{
                     opacity: isActive ? 1 : 0.65,
-                    scale: isActive ? 1 : 0.93,
-                    rotate: isActive ? 0 : angle,
                     zIndex: isActive ? count + 2 : count - index,
-                    y: !reduced && isActive ? [0, -14, 0] : 0,
+                    transform: isActive
+                      ? 'translate3d(0, 0, 0) scale(1) rotate(0deg)'
+                      : `translate3d(0, 0, 0) scale(0.93) rotate(${angle}deg)`,
                   }}
                   exit={
                     reduced
                       ? { opacity: 0 }
-                      : { opacity: 0, scale: 0.92, rotate: angle }
+                      : {
+                          opacity: 0,
+                          transform: `translate3d(0, 0, 0) scale(0.92) rotate(${angle}deg)`,
+                        }
                   }
                   transition={
                     reduced
                       ? { duration: 0.12 }
-                      : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+                      : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
                   }
-                  className="absolute inset-0 origin-bottom overflow-hidden rounded-[18px] sm:rounded-[22px] will-change-transform"
+                  className={cn(
+                    'absolute inset-0 origin-bottom overflow-hidden rounded-[18px] sm:rounded-[22px]',
+                    isActive && 'will-change-transform',
+                  )}
                   style={{
                     backgroundColor: fallbackBg,
-                    boxShadow: dark
-                      ? '0 10px 26px rgba(0,0,0,0.42)'
-                      : '0 10px 24px rgba(17,17,17,0.12)',
+                    boxShadow: cardShadow,
                   }}
                 >
                   {hasValidPhoto ? (
@@ -206,9 +229,17 @@ export const AnimatedTestimonials: React.FC<AnimatedTestimonialsProps> = ({
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={`${current.name}-${safeActive}`}
-              initial={reduced ? { opacity: 0 } : { y: 6, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={reduced ? { opacity: 0 } : { y: -6, opacity: 0 }}
+              initial={
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, transform: 'translate3d(0, 6px, 0)' }
+              }
+              animate={{ opacity: 1, transform: 'translate3d(0, 0, 0)' }}
+              exit={
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, transform: 'translate3d(0, -6px, 0)' }
+              }
               transition={
                 reduced
                   ? { duration: 0.1 }

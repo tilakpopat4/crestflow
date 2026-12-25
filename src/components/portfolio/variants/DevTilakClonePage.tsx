@@ -18,8 +18,8 @@ export default function DevTilakClonePage({ onOpenVariants }: DevTilakClonePageP
   }, []);
 
   return (
-    <div className="cf-port-root min-h-screen flex flex-col">
-      <div className="sticky top-0 z-40 px-4 sm:px-6 pt-3 pb-2">
+    <div className="cf-port-root min-h-screen lg:h-[100dvh] lg:overflow-hidden flex flex-col">
+      <div className="sticky top-0 lg:relative shrink-0 z-40 px-4 sm:px-6 pt-3 pb-2">
         <div className="max-w-5xl mx-auto cf-port-card px-4 py-2.5 rounded-[24px] flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {onOpenVariants && (
@@ -42,7 +42,9 @@ export default function DevTilakClonePage({ onOpenVariants }: DevTilakClonePageP
         </div>
       </div>
 
-      <PublicPortfolioPage data={TILAK_CLONE_RESPONSE} isPreview />
+      <div className="flex-1 min-h-0 lg:overflow-hidden lg:[--cf-vid-stage-h:100%]">
+        <PublicPortfolioPage data={TILAK_CLONE_RESPONSE} isPreview />
+      </div>
     </div>
   );
 }
