@@ -96,6 +96,8 @@ export default function InvoiceTab({
     editingInvoiceId,
     setEditingInvoiceId,
     downloadingPdfId,
+    deletingInvoiceId,
+    confirmingClaimId,
     isGenerating,
     isSendingGmail,
     emailModalData,
@@ -112,11 +114,13 @@ export default function InvoiceTab({
     handleDeleteInvoice,
     toggleInvoiceStatus,
     handleConfirmPaymentDate,
+    handleConfirmClaim,
     handleEditInvoice,
     handleGenerateInvoice,
     handleRedownloadPdf,
     handleDownloadDeliverables,
     handleSendGmailManual,
+    resetForm,
   } = useInvoiceTab({
     user,
     profile,
@@ -229,7 +233,7 @@ export default function InvoiceTab({
         onRoundFigures={handleRoundFigures}
         setCustomUpiId={setCustomUpiId}
         onGenerateInvoice={handleGenerateInvoice}
-        onCancelEdit={() => setEditingInvoiceId(null)}
+        onCancelEdit={() => resetForm(true)}
       />
 
       {/* Empty State when zero invoices exist */}
@@ -244,7 +248,17 @@ export default function InvoiceTab({
               Select a client above to generate your first invoice.
             </p>
           </div>
-          <div className="pt-2">
+          <div className="pt-2 flex items-center justify-center gap-2 flex-wrap">
+            {invoices.length > 0 && closedCount > 0 && !showClosed && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setShowClosed(true)}
+              >
+                Show Closed ({closedCount})
+              </Button>
+            )}
             <Button
               type="button"
               variant="primary"
@@ -273,6 +287,8 @@ export default function InvoiceTab({
           setShowClosed={setShowClosed}
           closedCount={closedCount}
           downloadingPdfId={downloadingPdfId}
+          deletingInvoiceId={deletingInvoiceId}
+          confirmingClaimId={confirmingClaimId}
           canWrite={canWrite}
           sharedLinks={sharedLinks}
           shareLoadingId={shareLoadingId}
@@ -286,7 +302,7 @@ export default function InvoiceTab({
           onCreateShareLink={handleCreateShareLink}
           onRevokeShareLink={handleRevokeShareLink}
           onConfirmPaymentClaim={(inv) => {
-            void handleConfirmPaymentDate(inv.id, Date.now());
+            void handleConfirmClaim(inv).catch(() => {});
           }}
           onOpenEmailModal={(inv) => {
             if (!access.requireAccess('send_invoice', 'Send this invoice with an offline UPI QR directly via Gmail.')) return;
@@ -314,9 +330,21 @@ export default function InvoiceTab({
 
       <GstReportsPage invoices={invoices} />
 
-      {paymentModalState.isOpen && (
-        <PaymentDateModal isOpen={paymentModalState.isOpen} onClose={() => setPaymentModalState({ invoiceId: null, isOpen: false })} invoiceId={paymentModalState.invoiceId || ''} onConfirmPayment={handleConfirmPaymentDate} />
-      )}
+      {paymentModalState.isOpen && (() => {
+        const paymentInv = paymentModalState.invoiceId ? invoices.find((i) => i.id === paymentModalState.invoiceId) : undefined;
+        return (
+          <PaymentDateModal
+            isOpen={paymentModalState.isOpen}
+            onClose={() => setPaymentModalState({ invoiceId: null, isOpen: false })}
+            invoiceId={paymentModalState.invoiceId || ''}
+            onConfirmPayment={handleConfirmPaymentDate}
+            isAlreadyPaid={paymentInv?.status === 'Paid'}
+            defaultDate={paymentInv?.lastPaymentDate}
+            invoiceNumber={paymentInv ? formatInvoiceNumber(paymentInv, invoices) : undefined}
+            onUnmark={() => handleConfirmPaymentDate(paymentModalState.invoiceId!, null)}
+          />
+        );
+      })()}
       {emailModalData && (
         <InvoiceEmailModal data={emailModalData} onClose={() => setEmailModalData(null)} onSendGmail={handleSendGmailManual} isSendingGmail={isSendingGmail} />
       )}
@@ -329,6 +357,7 @@ export default function InvoiceTab({
         onDownloadPdf={handleRedownloadPdf}
         onPrintInvoice={handleRedownloadPdf}
         onPrintDeliverables={handleDownloadDeliverables}
+        isDownloading={Boolean(previewInvoice && downloadingPdfId === previewInvoice.id)}
       />
     </div>
     </>

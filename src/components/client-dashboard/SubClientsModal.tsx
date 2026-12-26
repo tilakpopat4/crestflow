@@ -63,11 +63,15 @@ export function SubClientsModal({
 
   const handleDeleteClick = async (subId: string, subName: string) => {
     if (window.confirm(`Delete sub-client "${subName}"? Work items assigned to this sub-client will remain recorded.`)) {
-      const updatedSubs = (client.subClients || []).filter((sc) => sc.id !== subId);
-      await onUpdateClient({ ...client, subClients: updatedSubs });
-      if (editingSubClientId === subId) {
-        setEditingSubClientId(null);
-        setForm(initialForm);
+      try {
+        const updatedSubs = (client.subClients || []).filter((sc) => sc.id !== subId);
+        await onUpdateClient({ ...client, subClients: updatedSubs });
+        if (editingSubClientId === subId) {
+          setEditingSubClientId(null);
+          setForm(initialForm);
+        }
+      } catch (err: any) {
+        alert('Failed to delete sub-client: ' + (err?.message || String(err)));
       }
     }
   };

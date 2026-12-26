@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Mail, Copy } from 'lucide-react';
 import { Client, Invoice } from '../../types';
+import { useAccess } from '../../hooks/useAccess';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatInvoiceNumber } from '../../lib/invoiceUtils';
@@ -26,12 +27,24 @@ export function ClientInvoicesTab({
   onUpdateInvoice,
   onUpdateClient,
 }: ClientInvoicesTabProps) {
+  const access = useAccess();
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+
   const handleToggleStatus = async (inv: Invoice) => {
-    const newStatus = inv.status === 'Paid' ? 'Pending' : 'Paid';
-    await onUpdateInvoice({ ...inv, status: newStatus });
-    if (newStatus === 'Paid') {
-      const pDate = inv.date || Date.now();
-      await onUpdateClient({ ...client, lastPaymentDate: pDate });
+    if (updatingId === inv.id) return;
+    if (!access.requireAccess('create_invoice', 'Update invoice payment status.')) return;
+    setUpdatingId(inv.id);
+    try {
+      const newStatus = inv.status === 'Paid' ? 'Pending' : 'Paid';
+      await onUpdateInvoice({ ...inv, status: newStatus });
+      if (newStatus === 'Paid') {
+        const pDate = inv.date || Date.now();
+        await onUpdateClient({ ...client, lastPaymentDate: pDate });
+      }
+    } catch (err: any) {
+      alert('Failed to update invoice status: ' + (err?.message || String(err)));
+    } finally {
+      setUpdatingId(null);
     }
   };
 
@@ -123,11 +136,15 @@ export function ClientInvoicesTab({
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => {
-                            navigator.clipboard.writeText(
-                              `Subject: ${emailData.subject}\n\n${emailData.body}`
-                            );
-                            alert(`Invoice email details for ${client.name} copied to clipboard!`);
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(
+                                `Subject: ${emailData.subject}\n\n${emailData.body}`
+                              );
+                              alert(`Invoice email details for ${client.name} copied to clipboard!`);
+                            } catch {
+                              alert('Could not copy to clipboard. Please copy manually.');
+                            }
                           }}
                           title="Copy Email Text to Clipboard"
                         >

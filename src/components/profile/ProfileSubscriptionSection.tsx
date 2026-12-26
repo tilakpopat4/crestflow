@@ -33,6 +33,7 @@ export const ProfileSubscriptionSection: React.FC<ProfileSubscriptionSectionProp
   );
 
   const handleCancel = async () => {
+    if (cancelling) return;
     const formattedDate = access.validUntil
       ? new Date(access.validUntil).toLocaleDateString('en-IN', {
           day: 'numeric',
@@ -55,7 +56,7 @@ export const ProfileSubscriptionSection: React.FC<ProfileSubscriptionSectionProp
       await access.cancelSubscription();
       setCancelMessage(`Auto-renewal cancelled. Pro access continues until ${formattedDate}.`);
     } catch (err: any) {
-      alert(`Error cancelling subscription: ${err.message || err}`);
+      setCancelMessage(`Error cancelling subscription: ${err?.message || err}`);
     } finally {
       setCancelling(false);
     }

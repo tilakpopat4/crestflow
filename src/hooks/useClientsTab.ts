@@ -12,6 +12,7 @@ import {
 } from '../data/sampleWorkspaceData';
 import { generateUUID } from '../lib/utils';
 import { buildProjectFromServiceRequest } from '../lib/projectTemplates';
+import { normalizeInstagramUrl, resolveEmailAvatarUrl } from '../shared/avatarUtils';
 import { getPaymentStatusInfo, calculateClientFinancials } from '../lib/paymentUtils';
 import { ClientFormData } from '../components/ClientFormModal';
 import { getGstStateByCode } from '../config/gstConfig';
@@ -74,8 +75,10 @@ export function useClientsTab(
   const clientsLoading = isExploring ? false : fsClientsLoading;
 
   const [selectedClientId, setSelectedClientId] = useState<string | null>(initialSelectedClientId);
-  const [isEditing, setIsEditing] = useState<string | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [processingRequestId, setProcessingRequestId] = useState<string | null>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [filterType, setFilterType] = useState<'all' | 'due' | 'uptodate' | 'closed'>('all');
@@ -136,8 +139,12 @@ export function useClientsTab(
   const handleDeleteClient = async (id: string, name: string) => {
     if (!access.requireAccess('edit_client', 'Modify or delete client profiles.')) return;
     if (confirm(`Are you sure you want to delete client "${name}"?`)) {
-      await deleteClientFromDb(id);
-      if (selectedClientId === id) setSelectedClientId(null);
+      try {
+        await deleteClientFromDb(id);
+        if (selectedClientId === id) setSelectedClientId(null);
+      } catch (err: any) {
+        alert('Failed to delete client: ' + (err?.message || String(err)));
+      }
     }
   };
 
@@ -179,8 +186,8 @@ export function useClientsTab(
         phone: formData.phone,
         email: formData.email,
         currency: formData.currency || 'INR',
-        logoUrl: formData.logoUrl?.trim() || undefined,
-        instagram: formData.instagram,
+        logoUrl: formData.logoUrl?.trim() || resolveEmailAvatarUrl(formData.email) || undefined,
+        instagram: normalizeInstagramUrl(formData.instagram) || formData.instagram,
         clientFrom: formData.clientFrom,
         workExperience: formData.workExperience,
         paymentBasis: formData.paymentBasis,
@@ -219,7 +226,8 @@ export function useClientsTab(
       const initialProject = buildProjectFromServiceRequest(request);
       await saveClient({
         id: generateUUID(), name: request.clientName, phone: request.contactPhone, email: request.contactEmail,
-        defaultRate: request.proposedRate || 1500, createdAt: Date.now(), instagram: request.instagram,
+        logoUrl: resolveEmailAvatarUrl(request.contactEmail, request.clientPhotoUrl),
+        defaultRate: request.proposedRate || 1500, createdAt: Date.now(), instagram: normalizeInstagramUrl(request.instagram) || request.instagram,
         notes: `Client onboarding request submitted on ${new Date(request.createdAt).toLocaleDateString()}:\n${request.projectDetails}`,
         ...(initialProject ? { projects: [initialProject] } : {}),
       });
@@ -249,6 +257,7 @@ export function useClientsTab(
   return {
     access, isExploring, clients, invoices, workItems, serviceRequests, clientsLoading, craftConfig,
     selectedClientId, setSelectedClientId, isEditing, isFormOpen, isImportModalOpen, setIsImportModalOpen,
+    isSubmitting, processingRequestId,
     searchQuery, setSearchQuery, filterType, setFilterType, formData, setFormData,
     filteredClients, selectedClient: clients.find((c) => c.id === selectedClientId),
     handleOpenAddClient, handleEditClient, handleDeleteClient, handleCloseClient, handleReopenClient, handleToggleMuteClient,

@@ -36,6 +36,7 @@ export function useClientDashboard(client: Client, user: User | null) {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [isWorkFormOpen, setIsWorkFormOpen] = useState(false);
   const [editingWorkId, setEditingWorkId] = useState<string | null>(null);
+  const [isSavingWork, setIsSavingWork] = useState(false);
   const [embedModalData, setEmbedModalData] = useState<{ isOpen: boolean; url: string; title: string; clientName?: string } | null>(null);
   const [activeTab, setActiveTab] = useState<'work' | 'projects' | 'invoices' | 'settings'>(
     craftConfig.defaultClientTab,
@@ -145,7 +146,9 @@ export function useClientDashboard(client: Client, user: User | null) {
 
   const handleSaveWorkLog = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingWork) return;
     if (!access.requireAccess('log_work', 'Log deliverables and sync invoiced line items.')) return;
+    setIsSavingWork(true);
     try {
       const isMonthlyClient = client.paymentBasis === 'monthly_retainer';
       const selectedRate = isMonthlyClient ? 0 : (Number(workFormData.rate) || client.defaultRate);
@@ -209,6 +212,8 @@ export function useClientDashboard(client: Client, user: User | null) {
     } catch (err: any) {
       console.error(err);
       alert('Error saving work item: ' + (err?.message || String(err)));
+    } finally {
+      setIsSavingWork(false);
     }
   };
 
@@ -313,6 +318,7 @@ export function useClientDashboard(client: Client, user: User | null) {
     isWorkFormOpen,
     setIsWorkFormOpen,
     editingWorkId,
+    isSavingWork,
     setEditingWorkId,
     workFormData,
     setWorkFormData,

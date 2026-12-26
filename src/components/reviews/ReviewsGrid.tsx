@@ -27,6 +27,16 @@ export const ReviewsGrid: React.FC<ReviewsGridProps> = ({
   pendingApprovalId = null,
 }) => {
   const [reviewToDelete, setReviewToDelete] = useState<string | null>(null);
+  const [isDeletingReview, setIsDeletingReview] = useState(false);
+
+  React.useEffect(() => {
+    if (!reviewToDelete) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isDeletingReview) setReviewToDelete(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [reviewToDelete, isDeletingReview]);
 
   return (
     <>
@@ -133,7 +143,10 @@ export const ReviewsGrid: React.FC<ReviewsGridProps> = ({
 
       {reviewToDelete && (
         <div
-          onClick={() => setReviewToDelete(null)}
+          onClick={() => { if (!isDeletingReview) setReviewToDelete(null); }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Delete review?"
           className="fixed inset-0 bg-bg-app z-50 flex items-center justify-center p-4 cursor-pointer select-none"
         >
           <div
@@ -150,6 +163,7 @@ export const ReviewsGrid: React.FC<ReviewsGridProps> = ({
               <Button
                 variant="secondary"
                 size="sm"
+                disabled={isDeletingReview}
                 onClick={() => setReviewToDelete(null)}
                 className="text-xs border-0"
               >
@@ -158,15 +172,22 @@ export const ReviewsGrid: React.FC<ReviewsGridProps> = ({
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() => {
-                  if (reviewToDelete) {
-                    onDeleteReview(reviewToDelete);
+                disabled={isDeletingReview}
+                onClick={async () => {
+                  if (!reviewToDelete || isDeletingReview) return;
+                  setIsDeletingReview(true);
+                  try {
+                    await onDeleteReview(reviewToDelete);
                     setReviewToDelete(null);
+                  } catch {
+                    setReviewToDelete(null);
+                  } finally {
+                    setIsDeletingReview(false);
                   }
                 }}
                 className="text-xs border-0"
               >
-                Delete
+                {isDeletingReview ? 'Deleting...' : 'Delete'}
               </Button>
             </div>
           </div>

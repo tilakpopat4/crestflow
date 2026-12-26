@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, Check, AlertCircle, Calendar, Hash, FileText, 
   Building2, Link as LinkIcon, Info, IndianRupee, Layers
@@ -79,9 +79,24 @@ export default function BulkEditWorkModal({
       return;
     }
 
-    if (updateQuantity && (quantityValue === '' || isNaN(Number(quantityValue)) || Number(quantityValue) < 1)) {
-      setErrorMsg("Please enter a valid quantity of 1 or more.");
+    if (updateQuantity && (quantityValue === '' || isNaN(Number(quantityValue)) || Number(quantityValue) < 1 || !Number.isInteger(Number(quantityValue)))) {
+      setErrorMsg("Please enter a valid whole-number quantity of 1 or more.");
       return;
+    }
+
+    if (updateVideoUrl && videoUrlMode === 'set') {
+      const trimmedUrl = videoUrlText.trim();
+      if (!trimmedUrl) {
+        setErrorMsg("Please enter a valid link URL or select 'Clear existing links'.");
+        return;
+      }
+      try {
+        const parsed = new URL(/^https?:\/\//i.test(trimmedUrl) ? trimmedUrl : `https://${trimmedUrl}`);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('Invalid protocol');
+      } catch {
+        setErrorMsg("Please enter a valid HTTP/HTTPS link URL.");
+        return;
+      }
     }
 
     if (updateDescription && !descriptionText.trim()) {
@@ -91,6 +106,11 @@ export default function BulkEditWorkModal({
 
     if (updateClient && !selectedClientId) {
       setErrorMsg("Please select a target client or uncheck the client toggle.");
+      return;
+    }
+
+    if (updateClient && selectedItems.some((i) => i.status === 'Invoiced')) {
+      setErrorMsg("Cannot reassign client on invoiced work items. Uncheck client reassignment or deselect invoiced items.");
       return;
     }
 
@@ -167,6 +187,7 @@ export default function BulkEditWorkModal({
         const updatedWorkItem: WorkItem = {
           ...item,
           clientId: currentClientId,
+          ...(updateClient && clientObj ? { clientEmail: clientObj.email?.toLowerCase().trim() || undefined } : {}),
           subClientId: currentSubClientId,
           subClientName: currentSubClientName,
           rate,
@@ -180,11 +201,6 @@ export default function BulkEditWorkModal({
         // If this work item is already invoiced, update the corresponding invoice reel/deliverable & totals!
         if (item.status === 'Invoiced' && item.invoiceId && invoiceMap.has(item.invoiceId)) {
           const inv = invoiceMap.get(item.invoiceId)!;
-
-          if (updateClient && clientObj) {
-            inv.clientId = clientObj.id;
-            inv.clientName = clientObj.name;
-          }
 
           const isMonthlyInvoice = inv.invoiceType === 'monthly_retainer';
 
@@ -253,11 +269,34 @@ export default function BulkEditWorkModal({
     }
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmitting) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.documentElement.style.overflow = prevOverflow;
+    };
+  }, [isOpen, isSubmitting, onClose]);
+
   const selectedClientObj = clients.find(c => c.id === selectedClientId);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-app overflow-y-auto animate-fadeIn select-none">
-      <div className="bg-bg-surface-raised text-text-primary rounded-xl border border-border-default w-full max-w-2xl my-8 overflow-hidden transition-all">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-app overflow-y-auto animate-fadeIn select-none"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Bulk Edit Work Logs"
+      onClick={() => { if (!isSubmitting) onClose(); }}
+    >
+      <div
+        className="bg-bg-surface-raised text-text-primary rounded-xl border border-border-default w-full max-w-2xl my-8 overflow-hidden transition-all"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="px-6 py-5 border-b border-border-default flex items-center justify-between bg-bg-surface-raised">
           <div className="flex items-center gap-3">
@@ -303,7 +342,7 @@ export default function BulkEditWorkModal({
         )}
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[68vh] overflow-y-auto">
+        <form id="bulk-edit-work-form" onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[68vh] overflow-y-auto">
           {/* Rate Section */}
           <div className={`p-4 rounded-xl border transition-colors ${updateRate ? 'border-border-default bg-bg-surface-raised' : 'border-border-default bg-bg-surface'}`}>
             <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-text-primary select-none">
@@ -494,7 +533,7 @@ export default function BulkEditWorkModal({
                     ariaLabel="Target Client"
                     className="py-2"
                     onChange={setSelectedClientId}
-                    options={clients.map((c) => ({ value: c.id, label: c.name }))}
+                    options={clients.filter((c) => !c.isClosed).map((c) => ({ value: c.id, label: c.name }))}
                   />
                 </div>
               </div>
@@ -576,8 +615,8 @@ export default function BulkEditWorkModal({
               Cancel
             </button>
             <button
-              type="button"
-              onClick={handleSubmit}
+              type="submit"
+              form="bulk-edit-work-form"
               disabled={isSubmitting || !anyFieldEnabled}
               className="px-4 py-2 text-xs font-semibold bg-btn-critical-bg hover:bg-btn-critical-bg disabled:bg-btn-disabled-bg disabled:text-btn-disabled-fg disabled:cursor-not-allowed text-text-primary rounded-lg transition-all flex items-center gap-1.5 cursor-pointer border-0"
             >

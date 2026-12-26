@@ -38,8 +38,8 @@ export default function ClientFeedbackForm() {
     const unsub = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
       setAuthLoading(false);
-      if (user && !clientName) {
-        setClientName(user.displayName || user.email || '');
+      if (user) {
+        setClientName((prev) => prev || user.displayName || user.email || '');
       }
     });
     return () => unsub();
@@ -75,9 +75,11 @@ export default function ClientFeedbackForm() {
       return;
     }
 
+    let active = true;
     const reviewDocId = `${currentUser.uid}_${freelancerUid}`;
     getDoc(doc(db, 'reviews', reviewDocId))
       .then((snap) => {
+        if (!active) return;
         if (snap.exists()) {
           const data = snap.data();
           setExistingReview({
@@ -89,7 +91,10 @@ export default function ClientFeedbackForm() {
           setExistingReview(null);
         }
       })
-      .catch((err) => console.warn('Could not check existing review:', err));
+      .catch((err) => {
+        if (active) console.warn('Could not check existing review:', err);
+      });
+    return () => { active = false; };
   }, [currentUser?.uid, freelancerUid]);
 
   const handleSignIn = async () => {
@@ -108,6 +113,7 @@ export default function ClientFeedbackForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     if (!currentUser) {
       setError('You must sign in with Google to leave a review.');

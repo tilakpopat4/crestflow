@@ -71,6 +71,9 @@ export function useInvoiceShareActions(user: User | null) {
         return next;
       });
       showToast('Invoice payment link revoked.', 'info');
+    } catch (err) {
+      console.error('Failed to revoke share link:', err);
+      showToast('Network error revoking invoice link.', 'error');
     } finally {
       setShareLoadingId(null);
     }

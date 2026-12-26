@@ -80,9 +80,18 @@ export function ClientProjectModal({
     }
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !saving) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, saving, onClose]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim() || saving) return;
     setSaving(true);
     try {
       const parsedBudget = Math.max(0, Number(totalBudget) || 0);
@@ -120,6 +129,9 @@ export function ClientProjectModal({
         await onSave(created);
       }
       onClose();
+    } catch (err: any) {
+      console.error(err);
+      alert('Failed to save project: ' + (err?.message || String(err)));
     } finally {
       setSaving(false);
     }
@@ -127,7 +139,10 @@ export function ClientProjectModal({
 
   return (
     <div
-      onClick={onClose}
+      onClick={() => { if (!saving) onClose(); }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={editingProject ? 'Edit Project' : 'New One-Off Project'}
       className="fixed inset-0 z-50 bg-bg-app/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
     >
       <div

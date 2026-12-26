@@ -2,15 +2,18 @@ import React from 'react';
 import { ServiceRequest } from '../../types';
 import { Briefcase, Phone, Mail, Instagram } from 'lucide-react';
 import { Button } from '../ui/button';
+import { normalizeInstagramUrl, resolveEmailAvatarUrl } from '../../shared/avatarUtils';
 
 interface ClientLeadsSectionProps {
   serviceRequests: ServiceRequest[];
+  processingRequestId?: string | null;
   onAccept: (req: ServiceRequest) => void;
   onDecline: (req: ServiceRequest) => void;
 }
 
 export const ClientLeadsSection: React.FC<ClientLeadsSectionProps> = ({
   serviceRequests,
+  processingRequestId,
   onAccept,
   onDecline,
 }) => {
@@ -34,9 +37,16 @@ export const ClientLeadsSection: React.FC<ClientLeadsSectionProps> = ({
           >
             <div className="space-y-2">
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h4 className="font-semibold text-text-primary text-sm">{req.clientName}</h4>
-                  <p className="text-xs text-text-secondary">Contact: {req.contactName}</p>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <ClientLeadAvatar
+                    name={req.clientName || req.contactName}
+                    email={req.contactEmail}
+                    photoUrl={req.clientPhotoUrl}
+                  />
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-text-primary text-sm truncate">{req.clientName}</h4>
+                    <p className="text-xs text-text-secondary truncate">Contact: {req.contactName}</p>
+                  </div>
                 </div>
                 {req.proposedRate ? (
                   <span className="text-xs font-mono tabular-nums text-text-secondary">
@@ -56,9 +66,9 @@ export const ClientLeadsSection: React.FC<ClientLeadsSectionProps> = ({
                 <span className="flex items-center gap-1">
                   <Mail size={12} /> {req.contactEmail}
                 </span>
-                {req.instagram && (
+                {normalizeInstagramUrl(req.instagram) && (
                   <a
-                    href={req.instagram}
+                    href={normalizeInstagramUrl(req.instagram)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1 text-text-secondary hover:text-text-primary hover:underline"
@@ -73,6 +83,7 @@ export const ClientLeadsSection: React.FC<ClientLeadsSectionProps> = ({
               <Button
                 variant="ghost"
                 size="sm"
+                disabled={processingRequestId === req.id}
                 onClick={() => onDecline(req)}
               >
                 Decline
@@ -80,9 +91,10 @@ export const ClientLeadsSection: React.FC<ClientLeadsSectionProps> = ({
               <Button
                 variant="primary"
                 size="sm"
+                disabled={processingRequestId === req.id}
                 onClick={() => onAccept(req)}
               >
-                Accept & Create Client
+                {processingRequestId === req.id ? 'Processing...' : 'Accept & Create Client'}
               </Button>
             </div>
           </div>
@@ -91,5 +103,30 @@ export const ClientLeadsSection: React.FC<ClientLeadsSectionProps> = ({
     </div>
   );
 };
+
+function ClientLeadAvatar({ name, email, photoUrl }: { name: string; email?: string; photoUrl?: string }) {
+  const [failed, setFailed] = React.useState(false);
+  const src = resolveEmailAvatarUrl(email, photoUrl);
+  React.useEffect(() => { setFailed(false); }, [src]);
+
+  if (src && !failed) {
+    return (
+      <img
+        src={src}
+        alt={name}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="w-8 h-8 rounded-full object-cover border border-border-default bg-bg-surface-raised shrink-0"
+      />
+    );
+  }
+  return (
+    <div className="w-8 h-8 rounded-full bg-bg-surface-raised border border-border-default text-text-primary flex items-center justify-center font-semibold text-xs shrink-0">
+      {(name || 'C').charAt(0).toUpperCase()}
+    </div>
+  );
+}
 
 export default ClientLeadsSection;

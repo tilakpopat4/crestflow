@@ -39,9 +39,8 @@ export function useInvoiceFormState({ clients, workItems }: UseInvoiceFormStateP
       const monthStr = dateFrom
         ? new Date(dateFrom).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
         : new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-      const desc = monthlyServiceDescription.trim() || `Monthly Video Editing Retainer (${monthStr})`;
-      const validReels = reels.filter((r) => r.title.trim());
-      return validReels.length > 0 ? validReels : [{ id: reels[0]?.id || 'monthly-retainer-item', title: desc, quantity: 1, rate: fixedRate }];
+      const desc = monthlyServiceDescription.trim() || `Monthly Fixed Amount (${monthStr})`;
+      return [{ id: reels[0]?.id || 'monthly-retainer-item', title: desc, quantity: 1, rate: fixedRate }];
     }
     return reels;
   }, [invoiceBillingMode, monthlyRetainerInput, monthlyServiceDescription, dateFrom, reels]);
@@ -71,8 +70,48 @@ export function useInvoiceFormState({ clients, workItems }: UseInvoiceFormStateP
   const extraCost = Number(extraCostAmount) || 0;
   const grandTotal = Math.max(0, total - discount + extraCost);
 
+  const resetForm = (preserveClient = true) => {
+    const clientObj = preserveClient ? clients.find((c) => c.id === selectedClientId) : undefined;
+    const isRetainer = clientObj
+      ? clientObj.paymentBasis === 'monthly_retainer' || (!!clientObj.monthlyRetainerAmount && clientObj.monthlyRetainerAmount > 0)
+      : false;
+    setEditingInvoiceId(null);
+    setLinkedWorkItemIds([]);
+    setDiscountAmount('');
+    setDiscountDescription('');
+    setExtraCostAmount('');
+    setExtraCostDescription('');
+    setDirectGrandTotalInput('');
+    if (!preserveClient || !clientObj) {
+      if (!preserveClient) setSelectedClientId('');
+      setReels([]);
+      setInvoiceBillingMode('per_reel');
+      setMonthlyRetainerInput('');
+      setMonthlyServiceDescription('');
+      return;
+    }
+    setInvoiceBillingMode(isRetainer ? 'monthly_retainer' : 'per_reel');
+    if (isRetainer) {
+      setReels([]);
+      setMonthlyRetainerInput(String(clientObj.monthlyRetainerAmount || clientObj.defaultRate || ''));
+      const monthStr = new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      setMonthlyServiceDescription(`Monthly Fixed Amount (${monthStr})`);
+    } else {
+      setReels([{ id: generateUUID(), title: '', quantity: 1, rate: clientObj.defaultRate }]);
+      setMonthlyRetainerInput('');
+      setMonthlyServiceDescription('');
+    }
+  };
+
   const handleClientChange = (newId: string) => {
     setSelectedClientId(newId);
+    setEditingInvoiceId(null);
+    setLinkedWorkItemIds([]);
+    setDiscountAmount('');
+    setDiscountDescription('');
+    setExtraCostAmount('');
+    setExtraCostDescription('');
+    setDirectGrandTotalInput('');
     const clientObj = clients.find((c) => c.id === newId);
     if (clientObj) {
       setDateTo(formatLocalDateToYMD(new Date()));
@@ -80,10 +119,20 @@ export function useInvoiceFormState({ clients, workItems }: UseInvoiceFormStateP
       const isRetainer = clientObj.paymentBasis === 'monthly_retainer' || (!!clientObj.monthlyRetainerAmount && clientObj.monthlyRetainerAmount > 0);
       setInvoiceBillingMode(isRetainer ? 'monthly_retainer' : 'per_reel');
       if (isRetainer) {
+        setReels([]);
         setMonthlyRetainerInput(String(clientObj.monthlyRetainerAmount || clientObj.defaultRate || ''));
         const monthStr = new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-        setMonthlyServiceDescription(`Monthly Video Editing & Content Creation Retainer (${monthStr})`);
+        setMonthlyServiceDescription(`Monthly Fixed Amount (${monthStr})`);
+      } else {
+        setReels([{ id: generateUUID(), title: '', quantity: 1, rate: clientObj.defaultRate }]);
+        setMonthlyRetainerInput('');
+        setMonthlyServiceDescription('');
       }
+    } else {
+      setReels([]);
+      setInvoiceBillingMode('per_reel');
+      setMonthlyRetainerInput('');
+      setMonthlyServiceDescription('');
     }
   };
 
@@ -170,5 +219,6 @@ export function useInvoiceFormState({ clients, workItems }: UseInvoiceFormStateP
     removeReel,
     handleApplyDirectGrandTotal,
     handleRoundFigures,
+    resetForm,
   };
 }

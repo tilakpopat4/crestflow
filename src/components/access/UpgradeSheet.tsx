@@ -26,6 +26,7 @@ export function UpgradeSheet() {
   const [startingTrial, setStartingTrial] = useState(false);
   const [submittingPayment, setSubmittingPayment] = useState(false);
   const [activatingTimedOut, setActivatingTimedOut] = useState(false);
+  const [isRefreshingStatus, setIsRefreshingStatus] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const timeoutRef = useRef<number | null>(null);
 
@@ -48,16 +49,28 @@ export function UpgradeSheet() {
     if (!access.upgradeSheetOpen) {
       setErrorMessage(null);
       setActivatingTimedOut(false);
+      setSubmittingPayment(false);
       return;
     }
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !access.activatingPlan) {
+      if (e.key === 'Escape' && !access.activatingPlan && !submittingPayment) {
         access.closeUpgradeSheet();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [access.upgradeSheetOpen, access.activatingPlan, access.closeUpgradeSheet]);
+  }, [access.upgradeSheetOpen, access.activatingPlan, submittingPayment, access.closeUpgradeSheet]);
+
+  useEffect(() => {
+    if (access.upgradeSheetOpen && access.activatingPlan && access.canWrite) {
+      if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+      setSubmittingPayment(false);
+      access.setActivatingPlan(false);
+      setActivatingTimedOut(false);
+      access.closeUpgradeSheet();
+      showToast('CrestFlow Pro activated.', 'success');
+    }
+  }, [access.upgradeSheetOpen, access.activatingPlan, access.canWrite, access.setActivatingPlan, access.closeUpgradeSheet, showToast]);
 
   useEffect(() => {
     return () => {
@@ -68,15 +81,21 @@ export function UpgradeSheet() {
   if (!access.upgradeSheetOpen) return null;
 
   const handleStartTrial = async () => {
+    if (startingTrial || submittingPayment) return;
     setErrorMessage(null);
     setStartingTrial(true);
-    const res = await access.activateTrial();
-    setStartingTrial(false);
-    if (!res.success) {
-      setErrorMessage(res.error || 'Could not start free trial.');
-      return;
+    try {
+      const res = await access.activateTrial();
+      if (!res.success) {
+        setErrorMessage(res.error || 'Could not start free trial.');
+        return;
+      }
+      showToast('7-day free trial activated. Let us set up your first invoice.', 'success');
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Could not start free trial.');
+    } finally {
+      setStartingTrial(false);
     }
-    showToast('7-day free trial activated. Let us set up your first invoice.', 'success');
   };
 
   const handleCheckout = async () => {
@@ -136,12 +155,15 @@ export function UpgradeSheet() {
   };
 
   const handleRefreshStatus = async () => {
-    await access.refreshAccess();
-    if (access.canWrite) {
-      access.setActivatingPlan(false);
-      setActivatingTimedOut(false);
-      access.closeUpgradeSheet();
-      showToast('Plan status refreshed.', 'success');
+    if (isRefreshingStatus) return;
+    setIsRefreshingStatus(true);
+    setErrorMessage(null);
+    try {
+      await access.refreshAccess();
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Unable to refresh plan status.');
+    } finally {
+      setIsRefreshingStatus(false);
     }
   };
 
@@ -152,7 +174,7 @@ export function UpgradeSheet() {
       aria-modal="true"
       aria-labelledby="upgrade-sheet-title"
       onClick={() => {
-        if (!access.activatingPlan) access.closeUpgradeSheet();
+        if (!access.activatingPlan && !submittingPayment) access.closeUpgradeSheet();
       }}
     >
       <div
@@ -197,11 +219,12 @@ export function UpgradeSheet() {
                   </p>
                   <button
                     type="button"
+                    disabled={isRefreshingStatus}
                     onClick={handleRefreshStatus}
-                    className="w-full py-[9px] px-[13px] rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 text-xs font-semibold text-text-primary inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    className="w-full py-[9px] px-[13px] rounded-lg bg-bg-surface hover:bg-btn-secondary-hover border-0 text-xs font-semibold text-text-primary inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                   >
-                    <RefreshCw size={13} />
-                    <span>Refresh status</span>
+                    <RefreshCw size={13} className={isRefreshingStatus ? 'animate-spin' : ''} />
+                    <span>{isRefreshingStatus ? 'Refreshing...' : 'Refresh status'}</span>
                   </button>
                 </div>
               )}

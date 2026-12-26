@@ -57,12 +57,34 @@ export default function CsvImportModal({
   const [dateErrors, setDateErrors] = useState<CsvDateValidationError[]>([]);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  const closeTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isImporting) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, isImporting, onClose]);
+
+  React.useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
   if (!isOpen) return null;
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputEl = e.target;
     const file = inputEl.files?.[0];
-    if (!file || !userId) return;
+    if (!file) return;
+    if (!userId) {
+      setError('You must be signed in to import CSV data.');
+      inputEl.value = '';
+      return;
+    }
 
     setError(null);
     setDateErrors([]);
@@ -138,7 +160,8 @@ export default function CsvImportModal({
       }
 
       setSuccessMsg(buildImportSummary(parsed));
-      setTimeout(() => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = window.setTimeout(() => {
         onImportSuccess();
         onClose();
       }, 1800);
@@ -152,8 +175,17 @@ export default function CsvImportModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-bg-app flex items-center justify-center z-[9999] p-4 select-none">
-      <div className="bg-bg-surface-raised rounded-xl max-w-md w-full overflow-hidden border border-border-default text-text-primary animate-in fade-in zoom-in-95 duration-150">
+    <div
+      onClick={() => { if (!isImporting) onClose(); }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Import CSV Data"
+      className="fixed inset-0 bg-bg-app flex items-center justify-center z-[9999] p-4 select-none"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-bg-surface-raised rounded-xl max-w-md w-full overflow-hidden border border-border-default text-text-primary animate-in fade-in zoom-in-95 duration-150"
+      >
         <div className="flex justify-between items-center p-5 border-b border-border-default">
           <h3 className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
             <FileType size={18} className="text-accent-critical" />

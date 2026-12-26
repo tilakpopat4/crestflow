@@ -21,6 +21,7 @@ interface ClientsTabProps {
   user: User | null;
   initialSearchQuery?: string;
   initialSelectedClientId?: string | null;
+  onClearSelectedClient?: () => void;
   subscriptionState?: SubscriptionState;
   onOpenSubscriptionModal?: () => void;
 }
@@ -29,6 +30,7 @@ export default function ClientsTab({
   user,
   initialSearchQuery = '',
   initialSelectedClientId = null,
+  onClearSelectedClient,
   subscriptionState,
   onOpenSubscriptionModal,
 }: ClientsTabProps) {
@@ -45,6 +47,8 @@ export default function ClientsTab({
     setSelectedClientId,
     isEditing,
     isFormOpen,
+    isSubmitting,
+    processingRequestId,
     isImportModalOpen,
     setIsImportModalOpen,
     searchQuery,
@@ -78,13 +82,17 @@ export default function ClientsTab({
         <ClientDashboard
           client={selectedClient}
           user={user}
-          onBack={() => setSelectedClientId(null)}
+          onBack={() => {
+            setSelectedClientId(null);
+            onClearSelectedClient?.();
+          }}
           onEditClient={handleEditClient}
         />
         {isFormOpen && (
           <ClientFormModal
             isOpen={isFormOpen}
             isEditing={isEditing}
+            isSubmitting={isSubmitting}
             formData={formData}
             setFormData={setFormData}
             onSubmit={handleSubmit}
@@ -121,6 +129,7 @@ export default function ClientsTab({
 
       <ClientLeadsSection
         serviceRequests={serviceRequests}
+        processingRequestId={processingRequestId}
         onAccept={handleAcceptRequest}
         onDecline={handleDeclineRequest}
       />
@@ -237,6 +246,7 @@ export default function ClientsTab({
         <ClientFormModal
           isOpen={isFormOpen}
           isEditing={isEditing}
+          isSubmitting={isSubmitting}
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleSubmit}

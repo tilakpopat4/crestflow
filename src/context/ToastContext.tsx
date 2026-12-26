@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { X, AlertCircle, CheckCircle2, Info } from 'lucide-react';
 
 export type ToastTone = 'info' | 'success' | 'warning' | 'error';
@@ -21,19 +21,45 @@ const ToastContext = createContext<ToastContextValue | null>(null);
  */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const timersRef = useRef<Map<string, number>>(new Map());
 
   const dismissToast = useCallback((id: string) => {
+    const timer = timersRef.current.get(id);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      timersRef.current.delete(id);
+    }
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
   const showToast = useCallback((message: string, tone: ToastTone = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev.slice(-3), { id, message, tone }]);
+    setToasts((prev) => {
+      const duplicate = prev.find((t) => t.message === message && t.tone === tone);
+      if (duplicate) {
+        const oldTimer = timersRef.current.get(duplicate.id);
+        if (oldTimer !== undefined) {
+          window.clearTimeout(oldTimer);
+          timersRef.current.delete(duplicate.id);
+        }
+      }
+      const deduped = prev.filter((t) => !(t.message === message && t.tone === tone));
+      return [...deduped.slice(-3), { id, message, tone }];
+    });
     if (typeof window !== 'undefined') {
-      window.setTimeout(() => {
+      const timer = window.setTimeout(() => {
+        timersRef.current.delete(id);
         setToasts((prev) => prev.filter((item) => item.id !== id));
       }, 4200);
+      timersRef.current.set(id, timer);
     }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((timer) => window.clearTimeout(timer));
+      timersRef.current.clear();
+    };
   }, []);
 
   const value = useMemo(() => ({ showToast, dismissToast }), [showToast, dismissToast]);

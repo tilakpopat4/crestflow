@@ -11,7 +11,7 @@ import { lazyWithRetry } from '../../lib/lazyWithRetry';
 import { AppRoute } from '../../lib/router';
 import { useViewportScale } from '../../lib/viewportScale';
 import { SubscriptionState } from '../../hooks/useSubscription';
-import { UserProfile } from '../../types';
+import { UserProfile, UserProfilePrivate } from '../../types';
 import type { Tab } from '../../App';
 import '../dashboard/dashboard-outer-bubble.css';
 
@@ -22,6 +22,7 @@ interface WorkspaceShellProps {
   activeNavTab: Tab;
   currentRoute: AppRoute;
   profile: UserProfile | null;
+  privateSettings?: UserProfilePrivate | null;
   subscriptionState: SubscriptionState;
   globalSearchQuery: string;
   setGlobalSearchQuery: (q: string) => void;
@@ -52,6 +53,7 @@ export function WorkspaceShell({
   activeNavTab,
   currentRoute,
   profile,
+  privateSettings,
   subscriptionState,
   globalSearchQuery,
   setGlobalSearchQuery,
@@ -129,9 +131,14 @@ export function WorkspaceShell({
           currentRoute={currentRoute}
           user={user}
           profile={profile}
+          privateSettings={privateSettings}
           subscriptionState={subscriptionState}
           globalSearchQuery={globalSearchQuery}
           selectedClientId={selectedClientId}
+          onClearSelectedClient={() => {
+            setSelectedClientIdFromSearch(null);
+            navigate('clients');
+          }}
           onNavigate={(r) => navigate(r)}
           onSaveProfile={handleSaveProfile}
           onOpenSubscriptionModal={openUpgrade}

@@ -70,7 +70,7 @@ function AppWorkspace({
   const access = useAccess();
   const subscriptionState = useSubscription(user?.uid, user?.email || undefined);
   const { isCollapsed: isSidebarCollapsed, toggleSidebar, collapseSidebar, expandSidebar } = useSidebarCollapse();
-  const { profile, profilesLoading, handleSaveProfile } = useUserProfile(user);
+  const { profile, privateSettings, profilesLoading, handleSaveProfile } = useUserProfile(user);
   const { journey, isAnniversaryModalOpen, openAnniversaryModal, closeAnniversaryModal } = useAnniversaryCheck(
     user,
     profile?.freelanceStartDate,
@@ -242,6 +242,7 @@ function AppWorkspace({
       redirectPortfolioToPricing();
       return;
     }
+    setSelectedClientIdFromSearch(null);
     if (query !== undefined) setGlobalSearchQuery(query);
     navigate(tab === 'invoice' ? 'invoices' : (tab as AppRoute));
   };
@@ -256,6 +257,7 @@ function AppWorkspace({
         activeNavTab={activeNavTab}
         currentRoute={currentRoute}
         profile={profile}
+        privateSettings={privateSettings}
         subscriptionState={subscriptionState}
         globalSearchQuery={globalSearchQuery}
         setGlobalSearchQuery={setGlobalSearchQuery}

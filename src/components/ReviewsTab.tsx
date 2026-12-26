@@ -36,7 +36,15 @@ export default function ReviewsTab({ user, profile }: ReviewsTabProps) {
 
   const deleteReview = async (reviewId: string) => {
     if (!access.requireAccess('manage_reviews', 'Manage and curate verified client reviews.')) return;
-    await rawDeleteReview(reviewId);
+    setApprovalError(null);
+    try {
+      await rawDeleteReview(reviewId);
+    } catch (err) {
+      setApprovalError(
+        err instanceof Error ? err.message : 'Could not delete review. Please try again.',
+      );
+      throw err;
+    }
   };
 
   const [pendingApprovalId, setPendingApprovalId] = useState<string | null>(null);
@@ -82,12 +90,24 @@ export default function ReviewsTab({ user, profile }: ReviewsTabProps) {
     return `${baseUrl}?feedback=true&uid=${user.uid}&name=${nameParam}&clientId=${client.id}&clientName=${clientNameParam}`;
   };
 
-  const handleCopyLink = (client: Client) => {
+  const copyTimeoutRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) window.clearTimeout(copyTimeoutRef.current);
+    };
+  }, []);
+
+  const handleCopyLink = async (client: Client) => {
     const link = getReviewLink(client);
-    navigator.clipboard.writeText(link).then(() => {
+    try {
+      await navigator.clipboard.writeText(link);
       setCopiedClientId(client.id);
-      setTimeout(() => setCopiedClientId(null), 2000);
-    });
+      if (copyTimeoutRef.current) window.clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = window.setTimeout(() => setCopiedClientId(null), 2000);
+    } catch {
+      setApprovalError('Could not copy review link to clipboard.');
+    }
   };
 
   const handleEmailRequest = (client: Client) => {

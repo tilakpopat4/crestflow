@@ -9,6 +9,7 @@ import LinkPreviewCard from '../LinkPreviewCard';
 
 interface WorkLogFormCardProps {
   editingWorkId: string | null;
+  isSubmitting?: boolean;
   formData: WorkLogFormData;
   setFormData: React.Dispatch<React.SetStateAction<WorkLogFormData>>;
   clients: Client[];
@@ -22,6 +23,7 @@ interface WorkLogFormCardProps {
  */
 export function WorkLogFormCard({
   editingWorkId,
+  isSubmitting = false,
   formData,
   setFormData,
   clients,
@@ -65,11 +67,11 @@ export function WorkLogFormCard({
                 });
               }}
               options={clients
-                .filter((c) => !c.isClosed)
+                .filter((c) => !c.isClosed || c.id === formData.clientId)
                 .map((c) => ({
                   value: c.id,
                   label: c.name,
-                  meta: c.paymentBasis === 'monthly_retainer' ? 'Retainer' : undefined,
+                  meta: c.isClosed ? 'Closed' : c.paymentBasis === 'monthly_retainer' ? 'Retainer' : undefined,
                 }))}
             />
           </div>
@@ -130,6 +132,7 @@ export function WorkLogFormCard({
             <input
               type="number"
               min="1"
+              step="1"
               required
               className="w-full p-2.5 bg-bg-surface text-text-primary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-mono"
               value={formData.quantity}
@@ -148,6 +151,8 @@ export function WorkLogFormCard({
               <label className="block text-xs font-semibold text-text-secondary mb-1">Rate</label>
               <input
                 type="number"
+                min="0"
+                step="any"
                 required
                 className="w-full p-2.5 bg-bg-surface text-text-primary border border-border-default rounded-lg outline-none focus:border-border-default text-xs font-mono"
                 value={formData.rate}
@@ -158,11 +163,11 @@ export function WorkLogFormCard({
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+          <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" size="sm">
-            {editingWorkId ? 'Save' : 'Log Work'}
+          <Button type="submit" variant="primary" size="sm" disabled={isSubmitting}>
+            {isSubmitting ? 'Saving...' : (editingWorkId ? 'Save' : 'Log Work')}
           </Button>
         </div>
       </form>

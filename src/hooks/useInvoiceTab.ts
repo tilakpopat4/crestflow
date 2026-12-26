@@ -53,6 +53,8 @@ export function useInvoiceTab({
   const [showClosed, setShowClosed] = useState(false);
   const [invoiceSearchQuery, setInvoiceSearchQuery] = useState(initialSearchQuery);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [deletingInvoiceId, setDeletingInvoiceId] = useState<string | null>(null);
+  const [confirmingClaimId, setConfirmingClaimId] = useState<string | null>(null);
   const [upiMissingError, setUpiMissingError] = useState<string | null>(null);
   const [emailModalData, setEmailModalData] = useState<any>(null);
   const [paymentModalState, setPaymentModalState] = useState<{ invoiceId: string | null; isOpen: boolean }>({ invoiceId: null, isOpen: false });
@@ -94,6 +96,7 @@ export function useInvoiceTab({
   });
 
   const handleDeleteInvoice = async (invoiceId: string) => {
+    if (deletingInvoiceId === invoiceId) return;
     if (!access.requireAccess('create_invoice', 'Modify or remove existing invoices.')) return;
     const inv = invoices.find((i) => i.id === invoiceId);
     if (!inv) return;
@@ -101,6 +104,7 @@ export function useInvoiceTab({
     if (inv.lifecycleStatus === 'issued') {
       const reason = window.prompt(`Cancel Invoice ${inv.invoiceNumber || formatInvoiceNumber(inv, invoices)}?\nEnter cancellation reason (invoice number is preserved):`);
       if (!reason || !reason.trim()) return;
+      setDeletingInvoiceId(invoiceId);
       try {
         const token = await user?.getIdToken();
         const res = await fetch('/api/gst/cancel-invoice', {
@@ -113,11 +117,14 @@ export function useInvoiceTab({
       } catch (err) {
         console.error(err);
         showToast('Failed to cancel invoice.', 'error');
+      } finally {
+        setDeletingInvoiceId(null);
       }
       return;
     }
 
     if (!window.confirm(`Delete Invoice ${formatInvoiceNumber(inv, invoices)} for ${inv.clientName}?`)) return;
+    setDeletingInvoiceId(invoiceId);
     try {
       await deleteInvoice(invoiceId);
       if (inv.linkedWorkItemIds?.length) {
@@ -129,6 +136,8 @@ export function useInvoiceTab({
     } catch (err) {
       console.error(err);
       showToast('Failed to delete invoice.', 'error');
+    } finally {
+      setDeletingInvoiceId(null);
     }
   };
 
@@ -140,21 +149,37 @@ export function useInvoiceTab({
   const handleConfirmPaymentDate = async (invoiceId: string, timestamp: number | null) => {
     if (!access.requireAccess('create_invoice', 'Mark invoices Paid or Pending.')) return;
     const inv = invoices.find((i) => i.id === invoiceId);
-    if (inv) {
-      const nextStatus = timestamp ? 'Paid' : 'Pending';
-      const pDate = timestamp || undefined;
-      await addInvoice({
-        ...inv,
-        status: nextStatus,
-        lastPaymentDate: pDate,
-        ...(nextStatus === 'Paid' ? { paymentClaim: undefined } : {}),
-      });
-      if (nextStatus === 'Paid') {
-        const clientObj = clients.find((c) => c.id === inv.clientId || c.name === inv.clientName);
-        if (clientObj?.id) await updateClient({ ...clientObj, lastPaymentDate: pDate || Date.now() });
+    try {
+      if (inv) {
+        const nextStatus = timestamp ? 'Paid' : 'Pending';
+        const pDate = timestamp || undefined;
+        await addInvoice({
+          ...inv,
+          status: nextStatus,
+          lastPaymentDate: pDate,
+          ...(nextStatus === 'Paid' ? { paymentClaim: undefined } : {}),
+        });
+        if (nextStatus === 'Paid') {
+          const clientObj = clients.find((c) => c.id === inv.clientId || c.name === inv.clientName);
+          if (clientObj?.id) await updateClient({ ...clientObj, lastPaymentDate: pDate || Date.now() });
+        }
       }
+      setPaymentModalState({ invoiceId: null, isOpen: false });
+    } catch (err: any) {
+      console.error('Failed to update payment status:', err);
+      showToast(err?.message || 'Failed to update payment status.', 'error');
+      throw err;
     }
-    setPaymentModalState({ invoiceId: null, isOpen: false });
+  };
+
+  const handleConfirmClaim = async (inv: Invoice) => {
+    if (confirmingClaimId === inv.id) return;
+    setConfirmingClaimId(inv.id);
+    try {
+      await handleConfirmPaymentDate(inv.id, Date.now());
+    } finally {
+      setConfirmingClaimId(null);
+    }
   };
 
   const handleEditInvoice = (inv: Invoice) => {
@@ -197,7 +222,7 @@ export function useInvoiceTab({
     setUpiMissingError(null);
 
     const targetReels = formState.invoiceBillingMode === 'monthly_retainer' ? formState.effectiveReels : formState.reels;
-    if (targetReels.some((r) => !r.title.trim())) {
+    if (targetReels.length === 0 || targetReels.some((r) => !r.title.trim())) {
       showToast('Please provide a title for invoice items.', 'warning');
       return;
     }
@@ -225,14 +250,16 @@ export function useInvoiceTab({
     setIsGenerating(true);
     try {
       const deliverablesSnapshot = formState.currentBillingDeliverables.map((d) => ({ id: d.id, title: d.title, quantity: d.quantity, videoUrl: d.videoUrl, date: d.date, subClientName: d.subClientName }));
-      const resolvedLinkedIds = formState.invoiceBillingMode === 'monthly_retainer' && formState.linkedWorkItemIds.length === 0
+      const resolvedLinkedIds = editingTarget
+        ? (editingTarget.linkedWorkItemIds || [])
+        : formState.invoiceBillingMode === 'monthly_retainer' && formState.linkedWorkItemIds.length === 0
         ? (deliverablesSnapshot.map((d) => d.id).filter(Boolean) as string[])
         : [...formState.linkedWorkItemIds];
 
       const newInvoice: Invoice = {
-        id: generateUUID(),
-        invoiceNumber: getNextInvoiceNumber(invoices),
-        date: Date.now(),
+        id: editingTarget ? editingTarget.id : generateUUID(),
+        invoiceNumber: editingTarget?.invoiceNumber || getNextInvoiceNumber(invoices),
+        date: editingTarget ? editingTarget.date : Date.now(),
         clientId: formState.selectedClient.id,
         clientEmail: formState.selectedClient.email?.toLowerCase().trim(),
         clientName: formState.selectedClient.name,
@@ -240,11 +267,15 @@ export function useInvoiceTab({
         payeeUpiId: activeUpi || profile?.upiId,
         reels: [...targetReels],
         totalAmount: formState.grandTotal,
-        status: 'Pending',
+        status: editingTarget ? editingTarget.status : 'Pending',
+        ...(editingTarget?.lastPaymentDate ? { lastPaymentDate: editingTarget.lastPaymentDate } : {}),
+        ...(editingTarget?.shareEnabled !== undefined ? { shareEnabled: editingTarget.shareEnabled } : {}),
         invoiceType: formState.invoiceBillingMode,
-        billingMonth: new Date(formState.dateFrom).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
+        billingMonth: editingTarget?.billingMonth || new Date(formState.dateFrom).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
         linkedWorkItemIds: resolvedLinkedIds,
-        deliverables: formState.invoiceBillingMode === 'monthly_retainer' ? deliverablesSnapshot : undefined,
+        deliverables: formState.invoiceBillingMode === 'monthly_retainer'
+          ? (deliverablesSnapshot.length > 0 ? deliverablesSnapshot : editingTarget?.deliverables)
+          : undefined,
         ...(formState.discount > 0 ? { discountAmount: formState.discount, discountDescription: formState.discountDescription.trim() || 'Discount' } : {}),
         ...(formState.extraCost > 0 ? { extraCostAmount: formState.extraCost, extraCostDescription: formState.extraCostDescription.trim() || 'Extra Expenses' } : {}),
       };
@@ -280,12 +311,7 @@ export function useInvoiceTab({
         if (item) await updateWorkItem({ ...item, status: 'Invoiced', invoiceId: newInvoice.id });
       }
 
-      formState.setReels([{ id: generateUUID(), title: '', quantity: 1, rate: formState.selectedClient.defaultRate }]);
-      formState.setLinkedWorkItemIds([]);
-      formState.setDiscountAmount('');
-      formState.setDiscountDescription('');
-      formState.setExtraCostAmount('');
-      formState.setExtraCostDescription('');
+      formState.resetForm(true);
 
       const emailDetails = generateInvoiceEmailDetails(formState.selectedClient, newInvoice, profile, formState.dateFrom, formState.dateTo);
       setEmailModalData({
@@ -347,6 +373,8 @@ export function useInvoiceTab({
     paidInvoicesCount,
     ...formState,
     downloadingPdfId,
+    deletingInvoiceId,
+    confirmingClaimId,
     isGenerating,
     isSendingGmail,
     emailModalData,
@@ -356,6 +384,7 @@ export function useInvoiceTab({
     handleDeleteInvoice,
     toggleInvoiceStatus,
     handleConfirmPaymentDate,
+    handleConfirmClaim,
     handleEditInvoice,
     handleGenerateInvoice,
     handleRedownloadPdf,

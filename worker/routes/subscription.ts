@@ -5,6 +5,7 @@ import {
   getEntitlementFromFirestore,
   isEntitledRecord,
   resolveEffectiveStatus,
+  resolveEntitlementWithWhitelist,
   writeEntitlement,
 } from '../entitlements';
 import {
@@ -260,7 +261,7 @@ export async function handleGetMe(request: Request, env: Env): Promise<Response>
   }
 
   const nowMs = Date.now();
-  const ent = await getEntitlementFromFirestore(creds, verifiedUser.uid);
+  const ent = await resolveEntitlementWithWhitelist(creds, verifiedUser.uid, verifiedUser.email, undefined, nowMs);
   const status = resolveEffectiveStatus(ent, nowMs);
   const duePayment = Boolean(ent?.duePayment);
   const canWrite =

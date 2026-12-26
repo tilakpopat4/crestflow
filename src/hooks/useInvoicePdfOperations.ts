@@ -97,15 +97,43 @@ export function useInvoicePdfOperations({
     setIsSendingGmail(true);
     setEmailModalData((prev: any) => (prev ? { ...prev, gmailStatus: { sending: true } } : null));
     try {
+      let pdfBlob: Blob | undefined = emailModalData.pdfBlob;
+      let pdfFilename: string = emailModalData.pdfFilename || 'Invoice.pdf';
+      if (!pdfBlob && emailModalData.invoiceObj) {
+        const inv: Invoice = emailModalData.invoiceObj;
+        const clientObj: Client = emailModalData.clientObj || clients.find((c) => c.id === inv.clientId) || {
+          id: inv.clientId,
+          name: inv.clientName,
+          email: '',
+          phone: '',
+          defaultRate: 0,
+          createdAt: 0,
+        };
+        pdfFilename = `Invoice_${formatInvoiceNumber(inv, invoices)}_${inv.clientName.replace(/\s+/g, '_')}.pdf`;
+        pdfBlob = await generateOffscreenPdfBlob({
+          invoice: inv,
+          client: clientObj,
+          profile,
+          workItems,
+          customUpiId,
+          deliverables: inv.deliverables,
+        });
+      }
       const res = await sendEmailWithPdfAttachment({
         to: emailModalData.clientEmail.trim(),
         subject: emailModalData.subject,
         bodyText: emailModalData.body,
-        pdfBlob: emailModalData.pdfBlob,
-        pdfFilename: emailModalData.pdfFilename || 'Invoice.pdf',
+        pdfBlob,
+        pdfFilename,
       });
       setEmailModalData((prev: any) =>
-        prev ? { ...prev, gmailStatus: { sending: false, success: res.success, error: res.error, messageId: res.id } } : null
+        prev
+          ? {
+              ...prev,
+              ...(pdfBlob ? { pdfBlob, pdfFilename } : {}),
+              gmailStatus: { sending: false, success: res.success, error: res.error, messageId: res.id },
+            }
+          : null
       );
     } catch (e: any) {
       setEmailModalData((prev: any) =>

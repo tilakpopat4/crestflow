@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Mail, Copy, Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/context/ToastContext';
 
 interface InvoiceEmailModalProps {
   data: {
@@ -31,11 +32,20 @@ export function InvoiceEmailModal({
   onSendGmail,
   isSendingGmail,
 }: InvoiceEmailModalProps) {
+  const { showToast } = useToast();
+  const [copied, setCopied] = useState(false);
+
   if (!data || !data.isOpen) return null;
 
-  const handleCopyBody = () => {
-    navigator.clipboard.writeText(`Subject: ${data.subject}\n\n${data.body}`);
-    alert('Email subject and body copied to clipboard!');
+  const handleCopyBody = async () => {
+    try {
+      await navigator.clipboard.writeText(`Subject: ${data.subject}\n\n${data.body}`);
+      setCopied(true);
+      showToast('Email subject and body copied to clipboard.', 'info');
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      showToast('Failed to copy email text to clipboard.', 'error');
+    }
   };
 
   return (
@@ -55,7 +65,11 @@ export function InvoiceEmailModal({
         {data.gmailStatus?.success && (
           <div className="p-3 bg-bg-surface border border-border-default rounded-lg flex items-center gap-2 text-xs text-text-primary">
             <CheckCircle2 size={16} className="text-text-secondary shrink-0" />
-            <span>Email with invoice PDF attachment successfully sent via Gmail!</span>
+            <span>
+              {data.pdfBlob
+                ? 'Email with invoice PDF attachment successfully sent via Gmail!'
+                : 'Email successfully sent via Gmail!'}
+            </span>
           </div>
         )}
 
@@ -99,7 +113,7 @@ export function InvoiceEmailModal({
             className="gap-1.5"
           >
             <Copy size={13} />
-            <span>Copy Text</span>
+            <span>{copied ? 'Copied' : 'Copy Text'}</span>
           </Button>
 
           <div className="flex items-center gap-2">

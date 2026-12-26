@@ -59,13 +59,11 @@ export default function GoogleDriveUploadModal({
 
   useEffect(() => {
     if (!isOpen) {
-      setSelectedFiles([]);
-      setUploadResults(null);
-      setUploadProgress(null);
-      setError(null);
-      setDescription('');
+      setSelectedFiles([]); setUploadResults(null); setUploadProgress(null); setError(null); setDescription('');
       return;
     }
+    if (defaultClientId) setClientId(defaultClientId);
+    else if (!clientId && clients[0]?.id) setClientId(clients[0].id);
     let cancelled = false;
     const localConnected = hasPersistedDriveConnection();
     setHasConnectedDrive(localConnected);
@@ -83,7 +81,14 @@ export default function GoogleDriveUploadModal({
       });
 
     return () => { cancelled = true; };
-  }, [isOpen]);
+  }, [isOpen, defaultClientId]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !isUploading) onClose(); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, isUploading, onClose]);
 
   if (!isOpen) return null;
 
@@ -115,15 +120,13 @@ export default function GoogleDriveUploadModal({
   };
 
   const handleDisconnectDrive = async () => {
-    setIsDisconnecting(true);
-    setError(null);
+    setIsDisconnecting(true); setError(null);
     try {
       await disconnectGoogleDrive();
-      setHasConnectedDrive(false);
-      setConnectedEmail(null);
-    } finally {
-      setIsDisconnecting(false);
-    }
+      setHasConnectedDrive(false); setConnectedEmail(null);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to disconnect Google Drive.');
+    } finally { setIsDisconnecting(false); }
   };
 
   const handleStartUpload = async () => {
@@ -137,9 +140,6 @@ export default function GoogleDriveUploadModal({
 
     try {
       const results = await uploadMultipleFilesToGoogleDrive(selectedFiles, setUploadProgress);
-      setHasConnectedDrive(true);
-      setUploadResults(results);
-
       const willCreateWorkItems = Boolean(clientId && (onWorkItemsCreated || onWorkItemCreated));
       if (!willCreateWorkItems) {
         if (onLinksGenerated) onLinksGenerated(results);
@@ -147,11 +147,13 @@ export default function GoogleDriveUploadModal({
       } else {
         const clientObj = clients.find((c) => c.id === clientId);
         const isMonthly = clientObj?.paymentBasis === 'monthly_retainer' || Boolean(clientObj?.monthlyRetainerAmount && clientObj.monthlyRetainerAmount > 0);
-        const itemRate = isMonthly ? 0 : (Number(rate) || (clientObj ? clientObj.defaultRate : 0));
+        const parsedRate = rate.trim() !== '' ? Number(rate) : (clientObj ? clientObj.defaultRate : 0);
+        const itemRate = isMonthly ? 0 : (Number.isFinite(parsedRate) && parsedRate >= 0 ? parsedRate : 0);
 
         const createdItems: WorkItem[] = results.map((res, i) => ({
           id: generateUUID(),
           clientId,
+          clientEmail: clientObj?.email?.toLowerCase().trim() || undefined,
           description: selectedFiles.length === 1
             ? (description.trim() || res.name)
             : (description.trim() ? `${description.trim()} (${i + 1})` : res.name),
@@ -163,9 +165,12 @@ export default function GoogleDriveUploadModal({
           createdAt: Date.now(),
         }));
 
-        if (onWorkItemsCreated) onWorkItemsCreated(createdItems);
-        else if (onWorkItemCreated) createdItems.forEach((itm) => onWorkItemCreated(itm));
+        if (onWorkItemsCreated) await onWorkItemsCreated(createdItems);
+        else if (onWorkItemCreated) { for (const itm of createdItems) await onWorkItemCreated(itm); }
       }
+
+      setHasConnectedDrive(true);
+      setUploadResults(results);
     } catch (err: any) {
       setError(err?.message || 'Upload to Google Drive failed.');
     } finally {

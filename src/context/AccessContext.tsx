@@ -103,6 +103,7 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
 
   const exploreTrackedRef = useRef<string | null>(null);
   const expiredTrackedRef = useRef<string | null>(null);
+  const serverSyncSettledRef = useRef<boolean>(false);
 
   // When auth changes UID, synchronize cache immediately without flashing wrong walls
   useEffect(() => {
@@ -114,10 +115,11 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
       return;
     }
     setServerDuePayment(false);
+    serverSyncSettledRef.current = false;
     const cached = readCachedEntitlement(uid);
     if (cached) {
       setSnapshot(cached);
-      setResolvedOnce(true);
+      setResolvedOnce(resolveAccessFromSnapshot(cached).isPaidSubscriber);
     } else {
       setSnapshot(null);
       setResolvedOnce(false);
@@ -126,15 +128,20 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
 
   const syncWithServerApi = useCallback(async (activeUser: User | null) => {
     if (!activeUser) return;
-    const synced = await fetchServerEntitlement(activeUser);
-    if (!synced) return;
-    if (synced.clockOffsetMs !== null) setClockOffsetMs(synced.clockOffsetMs);
-    if (synced.recurringPlansConfigured !== undefined) {
-      setRecurringPlansConfigured(synced.recurringPlansConfigured);
+    try {
+      const synced = await fetchServerEntitlement(activeUser);
+      if (!synced) return;
+      if (synced.clockOffsetMs !== null) setClockOffsetMs(synced.clockOffsetMs);
+      if (synced.recurringPlansConfigured !== undefined) {
+        setRecurringPlansConfigured(synced.recurringPlansConfigured);
+      }
+      setServerDuePayment(Boolean(synced.duePayment));
+      writeCachedEntitlement(activeUser.uid, synced.snapshot);
+      setSnapshot(synced.snapshot);
+    } finally {
+      serverSyncSettledRef.current = true;
+      setResolvedOnce(true);
     }
-    setServerDuePayment(Boolean(synced.duePayment));
-    setSnapshot(synced.snapshot);
-    setResolvedOnce(true);
   }, []);
 
   // Single Firestore realtime listener on entitlements/{uid}
@@ -152,7 +159,9 @@ export function AccessProvider({ user, authLoading, children }: AccessProviderPr
           : normalizeEntitlementPayload(null, uid);
         writeCachedEntitlement(uid, next);
         setSnapshot(next);
-        setResolvedOnce(true);
+        if (resolveAccessFromSnapshot(next).isPaidSubscriber || serverSyncSettledRef.current) {
+          setResolvedOnce(true);
+        }
       },
       () => {
         if (!active) return;

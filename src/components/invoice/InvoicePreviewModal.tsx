@@ -18,6 +18,7 @@ interface InvoicePreviewModalProps {
   onDownloadPdf: (inv: Invoice) => void;
   onPrintInvoice?: (inv: Invoice) => void;
   onPrintDeliverables?: (inv: Invoice) => void;
+  isDownloading?: boolean;
 }
 
 /**
@@ -32,10 +33,27 @@ export function InvoicePreviewModal({
   onDownloadPdf,
   onPrintInvoice,
   onPrintDeliverables,
+  isDownloading = false,
 }: InvoicePreviewModalProps) {
   const [embedTarget, setEmbedTarget] = useState<{ url: string; title: string } | null>(null);
   const [showPrintChoice, setShowPrintChoice] = useState(false);
   const [sigInfo, setSigInfo] = useState<{ valid: boolean; signature: InvoiceDigitalSignature } | null>(null);
+
+  useEffect(() => {
+    if (!invoice) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !showPrintChoice && !embedTarget) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [invoice, showPrintChoice, embedTarget, onClose]);
 
   useEffect(() => {
     if (!invoice) {
@@ -110,6 +128,7 @@ export function InvoicePreviewModal({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
+                disabled={isDownloading}
                 onClick={() => {
                   if (onPrintDeliverables && onPrintInvoice) {
                     setShowPrintChoice(true);
@@ -119,10 +138,10 @@ export function InvoicePreviewModal({
                     onDownloadPdf(invoice);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-bg-surface-raised hover:bg-pill-hover-bg text-text-primary text-xs font-medium border border-border-default cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-bg-surface-raised hover:bg-pill-hover-bg text-text-primary text-xs font-medium border border-border-default cursor-pointer disabled:opacity-50"
               >
                 <Download size={13} />
-                <span>Download PDF</span>
+                <span>{isDownloading ? 'Preparing...' : 'Download PDF'}</span>
               </button>
               <button
                 type="button"

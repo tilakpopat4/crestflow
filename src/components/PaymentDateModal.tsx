@@ -6,10 +6,10 @@ import { formatLocalDateToYMD, parseYMDToTimestamp } from '../lib/dateUtils';
 interface PaymentDateModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm?: (date: number) => void;
+  onConfirm?: (date: number) => Promise<void> | void;
   onConfirmPayment?: (invoiceId: string, timestamp: number) => Promise<void> | void;
   invoiceId?: string;
-  onUnmark?: () => void;
+  onUnmark?: () => Promise<void> | void;
   defaultDate?: number;
   invoiceNumber?: string;
   isAlreadyPaid?: boolean;
@@ -27,29 +27,69 @@ export default function PaymentDateModal({
   isAlreadyPaid
 }: PaymentDateModalProps) {
   const [dateStr, setDateStr] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setDateStr(formatLocalDateToYMD(defaultDate || new Date()));
+      setIsSubmitting(false);
     }
   }, [isOpen, defaultDate]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmitting) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, isSubmitting, onClose]);
+
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (dateStr) {
+    if (!dateStr || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
       const ts = parseYMDToTimestamp(dateStr);
       if (onConfirmPayment && invoiceId) {
-        onConfirmPayment(invoiceId, ts);
+        await onConfirmPayment(invoiceId, ts);
       } else if (onConfirm) {
-        onConfirm(ts);
+        await onConfirm(ts);
       }
+    } catch {
+      // Caller surfaces error toast; keep modal open for retry
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleUnmarkClick = async () => {
+    if (!onUnmark || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      await onUnmark();
+    } catch {
+      // Caller surfaces error toast
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-bg-app z-50 flex items-center justify-center p-4 animate-in fade-in select-none">
+    <div
+      className="fixed inset-0 bg-bg-app z-50 flex items-center justify-center p-4 animate-in fade-in select-none"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Payment Date"
+      onClick={() => { if (!isSubmitting) onClose(); }}
+    >
       <div 
         className="bg-bg-surface rounded-xl w-full max-w-sm p-6 border border-border-default text-text-primary"
         onClick={e => e.stopPropagation()}
@@ -64,8 +104,10 @@ export default function PaymentDateModal({
             </h3>
           </div>
           <button 
-            onClick={onClose}
-            className="text-pill-inactive-fg hover:text-pill-hover-fg p-[7px] rounded-lg bg-transparent hover:bg-bg-surface border-0 transition-colors cursor-pointer"
+            type="button"
+            onClick={() => { if (!isSubmitting) onClose(); }}
+            disabled={isSubmitting}
+            className="text-pill-inactive-fg hover:text-pill-hover-fg p-[7px] rounded-lg bg-transparent hover:bg-bg-surface border-0 transition-colors cursor-pointer disabled:opacity-50"
           >
             <X size={18} />
           </button>
@@ -93,22 +135,25 @@ export default function PaymentDateModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 px-[17px] py-[11px] text-sm font-semibold text-text-secondary hover:text-text-primary bg-bg-surface hover:bg-btn-secondary-hover border-0 rounded-xl transition-colors cursor-pointer"
+                disabled={isSubmitting}
+                className="flex-1 px-[17px] py-[11px] text-sm font-semibold text-text-secondary hover:text-text-primary bg-bg-surface hover:bg-btn-secondary-hover border-0 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="flex-1 px-[17px] py-[11px] bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 rounded-xl text-sm font-semibold transition-colors cursor-pointer"
+                disabled={isSubmitting}
+                className="flex-1 px-[17px] py-[11px] bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg border-0 rounded-xl text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
               >
-                {isAlreadyPaid ? 'Update Date' : 'Confirm Paid'}
+                {isSubmitting ? 'Saving...' : (isAlreadyPaid ? 'Update Date' : 'Confirm Paid')}
               </button>
             </div>
             {isAlreadyPaid && onUnmark && (
               <button
                 type="button"
-                onClick={onUnmark}
-                className="w-full px-[17px] py-[9px] text-sm font-semibold text-text-secondary hover:text-text-primary bg-bg-surface hover:bg-btn-secondary-hover rounded-xl transition-colors border-0 cursor-pointer"
+                onClick={handleUnmarkClick}
+                disabled={isSubmitting}
+                className="w-full px-[17px] py-[9px] text-sm font-semibold text-text-secondary hover:text-text-primary bg-bg-surface hover:bg-btn-secondary-hover rounded-xl transition-colors border-0 cursor-pointer disabled:opacity-50"
               >
                 Mark as Pending (Unpaid)
               </button>

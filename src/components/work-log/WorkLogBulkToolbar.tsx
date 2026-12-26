@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 interface WorkLogBulkToolbarProps {
   selectedCount: number;
   selectedInvoicedCount: number;
+  isBulkDeleting?: boolean;
   onOpenBulkEdit: () => void;
   onBulkDelete: () => void;
   onDeselectAll: () => void;
@@ -16,6 +17,7 @@ interface WorkLogBulkToolbarProps {
 export function WorkLogBulkToolbar({
   selectedCount,
   selectedInvoicedCount,
+  isBulkDeleting = false,
   onOpenBulkEdit,
   onBulkDelete,
   onDeselectAll,
@@ -46,11 +48,12 @@ export function WorkLogBulkToolbar({
       <Button
         variant="destructive"
         size="sm"
+        disabled={isBulkDeleting}
         onClick={onBulkDelete}
         className="gap-1.5 h-8 text-xs border-0"
       >
         <Trash2 size={13} />
-        <span>Delete</span>
+        <span>{isBulkDeleting ? 'Deleting...' : 'Delete'}</span>
       </Button>
       <button
         type="button"

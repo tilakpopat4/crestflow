@@ -123,15 +123,21 @@ export default function DashboardTab({
   const handleConfirmPaymentDate = async (invoiceId: string, timestamp: number | null) => {
     if (!access.requireAccess('create_invoice', 'Update invoice payment status and record settlements.')) return;
     const inv = invoices.find((i) => i.id === invoiceId);
-    if (inv) {
-      const nextStatus = timestamp ? 'Paid' : 'Pending';
-      await addOrUpdateItem({ ...inv, status: nextStatus, lastPaymentDate: timestamp || undefined });
-      if (nextStatus === 'Paid') {
-        const c = clients.find((item) => item.id === inv.clientId || item.name === inv.clientName);
-        if (c) await updateClient({ ...c, lastPaymentDate: timestamp || Date.now() });
+    try {
+      if (inv) {
+        const nextStatus = timestamp ? 'Paid' : 'Pending';
+        await addOrUpdateItem({ ...inv, status: nextStatus, lastPaymentDate: timestamp || undefined });
+        if (nextStatus === 'Paid') {
+          const c = clients.find((item) => item.id === inv.clientId || item.name === inv.clientName);
+          if (c) await updateClient({ ...c, lastPaymentDate: timestamp || Date.now() });
+        }
       }
+      setPaymentModalState({ invoiceId: null, isOpen: false });
+    } catch (err: any) {
+      console.error('Failed to update payment status:', err);
+      alert('Failed to update payment status: ' + (err?.message || String(err)));
+      throw err;
     }
-    setPaymentModalState({ invoiceId: null, isOpen: false });
   };
 
   const deleteInvoice = async (id: string) => {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '../DateInput';
@@ -32,14 +32,24 @@ export function ClientRecordPaymentModal({
   const [markPendingAsPaid, setMarkPendingAsPaid] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (isOpen) {
+      setPaymentDate(formatLocalDateToYMD(new Date()));
+      setMarkPendingAsPaid(true);
+      setIsSubmitting(false);
+    }
+  }, [isOpen]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
     try {
       await onSave(paymentDate, markPendingAsPaid);
       onClose();
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      alert('Failed to record payment: ' + (err?.message || String(err)));
     } finally {
       setIsSubmitting(false);
     }

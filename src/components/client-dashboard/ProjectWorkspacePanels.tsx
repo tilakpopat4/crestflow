@@ -52,18 +52,26 @@ export function ProjectWorkspacePanels({
 
   const metrics = computeProjectMetrics(project);
 
-  const handleCopy = (id: string, value: string) => {
+  const handleCopy = async (id: string, value: string) => {
     if (!value) return;
-    navigator.clipboard?.writeText(value);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 1500);
+    try {
+      await navigator.clipboard?.writeText(value);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1500);
+    } catch {
+      alert('Failed to copy to clipboard.');
+    }
   };
 
   const handleToggleScope = async (itemId: string) => {
     const nextScope: ProjectScopeItem[] = project.scopeItems.map((s) =>
       s.id === itemId ? { ...s, done: !s.done } : s,
     );
-    await onUpdateProject({ ...project, scopeItems: nextScope });
+    try {
+      await onUpdateProject({ ...project, scopeItems: nextScope });
+    } catch (err: any) {
+      alert('Failed to update scope item: ' + (err?.message || String(err)));
+    }
   };
 
   const handleAddScope = async (e: React.FormEvent) => {
@@ -73,24 +81,40 @@ export function ProjectWorkspacePanels({
       ...project.scopeItems,
       { id: generateUUID(), label: newScopeLabel.trim(), done: false },
     ];
-    await onUpdateProject({ ...project, scopeItems: nextScope });
-    setNewScopeLabel('');
+    try {
+      await onUpdateProject({ ...project, scopeItems: nextScope });
+      setNewScopeLabel('');
+    } catch (err: any) {
+      alert('Failed to add scope item: ' + (err?.message || String(err)));
+    }
   };
 
   const handleDeleteScope = async (itemId: string) => {
-    await onUpdateProject({
-      ...project,
-      scopeItems: project.scopeItems.filter((s) => s.id !== itemId),
-    });
+    try {
+      await onUpdateProject({
+        ...project,
+        scopeItems: project.scopeItems.filter((s) => s.id !== itemId),
+      });
+    } catch (err: any) {
+      alert('Failed to delete scope item: ' + (err?.message || String(err)));
+    }
   };
 
   const handleStepRevisions = async (delta: number) => {
     const next = Math.max(0, (project.revisionsUsed || 0) + delta);
-    await onUpdateProject({ ...project, revisionsUsed: next });
+    try {
+      await onUpdateProject({ ...project, revisionsUsed: next });
+    } catch (err: any) {
+      alert('Failed to update revisions: ' + (err?.message || String(err)));
+    }
   };
 
   const handleSaveLinks = async () => {
-    await onUpdateProject({ ...project, links: linksDraft });
+    try {
+      await onUpdateProject({ ...project, links: linksDraft });
+    } catch (err: any) {
+      alert('Failed to save links: ' + (err?.message || String(err)));
+    }
   };
 
   const handleAddCredential = async (e: React.FormEvent) => {
@@ -102,20 +126,28 @@ export function ProjectWorkspacePanels({
       username: credUser.trim() || undefined,
       secret: credSecret.trim(),
     };
-    await onUpdateProject({
-      ...project,
-      credentials: [...(project.credentials || []), entry],
-    });
-    setCredLabel('');
-    setCredUser('');
-    setCredSecret('');
+    try {
+      await onUpdateProject({
+        ...project,
+        credentials: [...(project.credentials || []), entry],
+      });
+      setCredLabel('');
+      setCredUser('');
+      setCredSecret('');
+    } catch (err: any) {
+      alert('Failed to add credential: ' + (err?.message || String(err)));
+    }
   };
 
   const handleDeleteCredential = async (id: string) => {
-    await onUpdateProject({
-      ...project,
-      credentials: (project.credentials || []).filter((c) => c.id !== id),
-    });
+    try {
+      await onUpdateProject({
+        ...project,
+        credentials: (project.credentials || []).filter((c) => c.id !== id),
+      });
+    } catch (err: any) {
+      alert('Failed to delete credential: ' + (err?.message || String(err)));
+    }
   };
 
   const handleSaveNotes = async () => {

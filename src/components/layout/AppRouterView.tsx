@@ -1,7 +1,7 @@
 import React, { Suspense, useLayoutEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { User } from 'firebase/auth';
-import { UserProfile } from '../../types';
+import { UserProfile, UserProfilePrivate } from '../../types';
 import { SubscriptionState } from '../../hooks/useSubscription';
 import { AppRoute } from '../../lib/router';
 import ErrorBoundary from '../ErrorBoundary';
@@ -63,9 +63,11 @@ interface AppRouterViewProps {
   currentRoute: AppRoute;
   user: User;
   profile: UserProfile | null;
+  privateSettings?: UserProfilePrivate | null;
   subscriptionState: SubscriptionState;
   globalSearchQuery: string;
   selectedClientId: string | null;
+  onClearSelectedClient?: () => void;
   onNavigate: (route: AppRoute) => void;
   onSaveProfile: (profile: UserProfile) => Promise<void>;
   onOpenSubscriptionModal: () => void;
@@ -75,9 +77,11 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
   currentRoute,
   user,
   profile,
+  privateSettings,
   subscriptionState,
   globalSearchQuery,
   selectedClientId,
+  onClearSelectedClient,
   onNavigate,
   onSaveProfile,
   onOpenSubscriptionModal
@@ -136,6 +140,7 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                     user={user}
                     initialSearchQuery={globalSearchQuery}
                     initialSelectedClientId={selectedClientId}
+                    onClearSelectedClient={onClearSelectedClient}
                     subscriptionState={subscriptionState}
                     onOpenSubscriptionModal={onOpenSubscriptionModal}
                   />
@@ -176,6 +181,7 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                   <ProfilePage
                     user={user}
                     profile={profile}
+                    privateSettings={privateSettings}
                     onSave={onSaveProfile}
                     subscriptionState={subscriptionState}
                     onOpenSubscriptionModal={onOpenSubscriptionModal}

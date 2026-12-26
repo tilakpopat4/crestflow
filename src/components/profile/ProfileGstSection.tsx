@@ -48,6 +48,26 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
   const [savedOk, setSavedOk] = useState(false);
   const [showGstForm, setShowGstForm] = useState(false);
 
+  const gstSyncKey = privateSettings
+    ? JSON.stringify([
+        privateSettings.gstRegistrationType || 'unregistered',
+        privateSettings.gstin || '',
+        privateSettings.legalName || '',
+        privateSettings.tradeName || '',
+        privateSettings.registeredAddress || EMPTY_ADDR,
+        privateSettings.stateCode || '',
+        privateSettings.pan || '',
+        privateSettings.defaultGstRate ?? null,
+        privateSettings.invoicePrefix || 'INV',
+        Boolean(privateSettings.turnoverOver5CrConfirmed),
+        privateSettings.lutNumber || '',
+        privateSettings.lutFinancialYear || '',
+        Boolean(privateSettings.showGstinOnPublicProfile),
+        Boolean(privateSettings.gstDeclarationAccepted),
+        privateSettings.gstPortalCheckedAt ?? null,
+      ])
+    : '';
+
   useEffect(() => {
     if (!privateSettings) return;
     const nextType = privateSettings.gstRegistrationType || 'unregistered';
@@ -70,7 +90,8 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
     setDeclarationAccepted(Boolean(privateSettings.gstDeclarationAccepted));
     setPortalCheckedAt(privateSettings.gstPortalCheckedAt);
     setChangeConfirmed(false);
-  }, [privateSettings]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gstSyncKey]);
 
   const isRegistered = regType !== 'unregistered';
   const liveGstinCheck = gstin.length === 15 ? validateGstin(gstin) : null;
@@ -102,7 +123,9 @@ export const ProfileGstSection: React.FC<ProfileGstSectionProps> = ({ user, priv
   const handleRegTypeChange = (nextType: GstRegistrationType) => {
     setRegType(nextType);
     setFormError('');
-    if (nextType === 'composition') {
+    if (nextType === 'unregistered') {
+      setGstinError('');
+    } else if (nextType === 'composition') {
       setDefaultRate(0);
       setLutNumber('');
       setLutFy('');

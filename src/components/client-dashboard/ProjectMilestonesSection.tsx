@@ -35,6 +35,7 @@ export function ProjectMilestonesSection({
   const [newTitle, setNewTitle] = useState('');
   const [newAmount, setNewAmount] = useState('');
   const [invoicingId, setInvoicingId] = useState<string | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
 
   const readyToBillIds = project.milestones
     .filter((m) => m.status === 'completed' && m.amount > 0)
@@ -43,43 +44,60 @@ export function ProjectMilestonesSection({
   const handleCycleStatus = async (m: ProjectMilestone) => {
     if (m.status === 'invoiced') return;
     const next = NEXT_STATUS[m.status];
-    await onUpdateProject({
-      ...project,
-      milestones: project.milestones.map((item) =>
-        item.id === m.id ? { ...item, status: next } : item,
-      ),
-    });
+    try {
+      await onUpdateProject({
+        ...project,
+        milestones: project.milestones.map((item) =>
+          item.id === m.id ? { ...item, status: next } : item,
+        ),
+      });
+    } catch (err: any) {
+      alert('Failed to update milestone: ' + (err?.message || String(err)));
+    }
   };
 
   const handleAddMilestone = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTitle.trim()) return;
-    const amount = Math.max(0, Number(newAmount) || 0);
-    const created: ProjectMilestone = {
-      id: generateUUID(),
-      title: newTitle.trim(),
-      amount,
-      status: 'pending',
-    };
-    await onUpdateProject({
-      ...project,
-      milestones: [...project.milestones, created],
-    });
-    setNewTitle('');
-    setNewAmount('');
+    if (!newTitle.trim() || isAdding) return;
+    setIsAdding(true);
+    try {
+      const amount = Math.max(0, Number(newAmount) || 0);
+      const created: ProjectMilestone = {
+        id: generateUUID(),
+        title: newTitle.trim(),
+        amount,
+        status: 'pending',
+      };
+      await onUpdateProject({
+        ...project,
+        milestones: [...project.milestones, created],
+      });
+      setNewTitle('');
+      setNewAmount('');
+    } catch (err: any) {
+      alert('Failed to add milestone: ' + (err?.message || String(err)));
+    } finally {
+      setIsAdding(false);
+    }
   };
 
   const handleDeleteMilestone = async (id: string) => {
-    await onUpdateProject({
-      ...project,
-      milestones: project.milestones.filter((m) => m.id !== id),
-    });
+    try {
+      await onUpdateProject({
+        ...project,
+        milestones: project.milestones.filter((m) => m.id !== id),
+      });
+    } catch (err: any) {
+      alert('Failed to delete milestone: ' + (err?.message || String(err)));
+    }
   };
 
   const handleBillSingle = async (id: string) => {
     setInvoicingId(id);
     try {
       await onInvoiceMilestones([id]);
+    } catch (err: any) {
+      alert('Failed to invoice milestone: ' + (err?.message || String(err)));
     } finally {
       setInvoicingId(null);
     }
@@ -90,6 +108,8 @@ export function ProjectMilestonesSection({
     setInvoicingId('batch');
     try {
       await onInvoiceMilestones(readyToBillIds);
+    } catch (err: any) {
+      alert('Failed to invoice milestones: ' + (err?.message || String(err)));
     } finally {
       setInvoicingId(null);
     }

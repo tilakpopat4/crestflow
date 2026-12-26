@@ -154,10 +154,14 @@ export function useNotificationBell({
     persistDismissed(keysToAdd);
   };
 
-  const handleCopyEmail = (cycleKey: string, subject: string, body: string) => {
-    navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`);
-    setCopiedKey(cycleKey);
-    setTimeout(() => setCopiedKey(null), 2000);
+  const handleCopyEmail = async (cycleKey: string, subject: string, body: string) => {
+    try {
+      await navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`);
+      setCopiedKey(cycleKey);
+      setTimeout(() => setCopiedKey(null), 2000);
+    } catch {
+      // Ignore clipboard failure without showing false "Copied" feedback
+    }
   };
 
   return {

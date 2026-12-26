@@ -60,6 +60,20 @@ export default function MediaEmbedModal({
     };
   }, [isOpen, url, isDrive, isPortrait]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen || !url) return null;
 
   const driveEmbedUrl = getDriveEmbedUrl(url);
@@ -85,6 +99,9 @@ export default function MediaEmbedModal({
     <div
       id="media-embed-modal-overlay"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title || 'Media preview'}
       className="fixed inset-0 bg-[#111111]/65 backdrop-blur-md z-50 flex items-center justify-center p-0 sm:p-6 cursor-pointer animate-in fade-in duration-200 select-none"
     >
       <div

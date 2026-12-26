@@ -53,6 +53,7 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
     isWorkFormOpen,
     setIsWorkFormOpen,
     editingWorkId,
+    isSavingWork,
     setEditingWorkId,
     workFormData,
     setWorkFormData,
@@ -275,7 +276,7 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
         pendingInvoicesCount={financials.pendingInvoices.length} pendingInvoiceTotal={financials.pendingInvoiceTotal} onSave={handleSavePaymentDate}
       />
       <ClientWorkFormModal
-        isOpen={isWorkFormOpen} onClose={() => { setEditingWorkId(null); setIsWorkFormOpen(false); }}
+        isOpen={isWorkFormOpen} isSaving={isSavingWork} onClose={() => { setEditingWorkId(null); setIsWorkFormOpen(false); }}
         editingWorkId={editingWorkId} workFormData={workFormData} setWorkFormData={setWorkFormData}
         client={client} currencySymbol={currencySymbol} onSave={handleSaveWorkLog}
         onOpenDrive={() => setIsDriveModalOpen(true)}
@@ -283,11 +284,24 @@ export default function ClientDashboard({ client, user, onBack, onEditClient }: 
       <GoogleDriveUploadModal
         isOpen={isDriveModalOpen} onClose={() => setIsDriveModalOpen(false)} clients={[client]} defaultClientId={client.id}
         onWorkItemsCreated={async (newWorks) => {
-          for (const item of newWorks) {
-            await updateWorkItem(item);
+          try {
+            for (const item of newWorks) {
+              await updateWorkItem(item);
+            }
+          } catch (err: any) {
+            alert('Drive upload succeeded, but saving work items failed: ' + (err?.message || String(err)));
+            throw err;
           }
         }}
-        onWorkItemCreated={async (newWork) => { await updateWorkItem(newWork); setIsDriveModalOpen(false); }}
+        onWorkItemCreated={async (newWork) => {
+          try {
+            await updateWorkItem(newWork);
+            setIsDriveModalOpen(false);
+          } catch (err: any) {
+            alert('Drive upload succeeded, but saving work item failed: ' + (err?.message || String(err)));
+            throw err;
+          }
+        }}
         onLinkGenerated={(result) => {
           setWorkFormData((prev) => ({ ...prev, videoUrl: result.webViewLink, description: prev.description.trim() ? prev.description : result.name }));
           setIsWorkFormOpen(true);

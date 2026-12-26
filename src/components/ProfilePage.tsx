@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { User as FirebaseUser } from 'firebase/auth';
-import { UserProfile } from '../types';
+import { UserProfile, UserProfilePrivate } from '../types';
 import { SubscriptionState } from '../hooks/useSubscription';
 import { useAccess } from '../hooks/useAccess';
 import ProfileNavSidebar, { SettingsSectionId } from './profile/ProfileNavSidebar';
@@ -26,6 +26,7 @@ import {
 interface ProfilePageProps {
   user: FirebaseUser;
   profile: UserProfile | null;
+  privateSettings?: UserProfilePrivate | null;
   onSave: (updatedProfile: UserProfile) => Promise<void>;
   subscriptionState?: SubscriptionState;
   onOpenSubscriptionModal?: () => void;
@@ -43,7 +44,7 @@ const EMPTY_SNAPSHOT: ProfileFormSnapshot = {
  * Account & Creator Settings Page with responsive sidebar navigation and per-section save flows.
  */
 export default function ProfilePage({
-  user, profile, onSave, subscriptionState, onOpenSubscriptionModal, onNavigateToPricing, onNavigateToPortfolio,
+  user, profile, privateSettings, onSave, subscriptionState, onOpenSubscriptionModal, onNavigateToPricing, onNavigateToPortfolio,
 }: ProfilePageProps) {
   const access = useAccess();
   const { showToast } = useToast();
@@ -55,10 +56,22 @@ export default function ProfilePage({
   const [savedSection, setSavedSection] = useState<SettingsSectionId | null>(null);
   const [error, setError] = useState(''); const [upiError, setUpiError] = useState('');
 
+  const savedTimerRef = useRef<number | null>(null);
+  const lastSubmittedDateRef = useRef<string | null>(null);
   const isInitializedRef = useRef(false);
   const hasLoadedInitialKeyRef = useRef(false);
-  const setField = <K extends keyof ProfileFormSnapshot>(key: K, val: ProfileFormSnapshot[K]) =>
+  const setField = <K extends keyof ProfileFormSnapshot>(key: K, val: ProfileFormSnapshot[K]) => {
+    if (key === 'upiId' && upiError) setUpiError('');
     setForm((prev) => ({ ...prev, [key]: val }));
+  };
+
+  useEffect(() => () => { if (savedTimerRef.current) window.clearTimeout(savedTimerRef.current); }, []);
+
+  const markSectionSaved = (sec: SettingsSectionId) => {
+    if (savedTimerRef.current) window.clearTimeout(savedTimerRef.current);
+    setSavedSection(sec);
+    savedTimerRef.current = window.setTimeout(() => setSavedSection(null), 3000);
+  };
 
   useEffect(() => {
     if (!isInitializedRef.current) {
@@ -160,9 +173,10 @@ export default function ProfilePage({
       const { snapshot, payload } = buildProfileSectionPayload(section, form, savedSnapshot, user.uid, user.displayName, user.photoURL, cleanHandle);
       await onSave(payload);
       if (section === 'profile') void syncPortfolioAvatar(user, cleanHandle, payload.photoURL || '');
-      setSavedSnapshot(snapshot); setSavedSection(section);
+      setForm(snapshot);
+      setSavedSnapshot(snapshot);
+      markSectionSaved(section);
       showToast(section === 'invoicing' ? `Payout details saved (${trimmedUpi}).` : section === 'ai' ? 'AI preferences saved.' : 'Profile changes saved.', 'success');
-      setTimeout(() => setSavedSection(null), 3000);
     } catch (err: any) {
       console.error('Failed to save profile settings:', err);
       const friendlyMsg = formatProfileSaveError(err);
@@ -174,7 +188,8 @@ export default function ProfilePage({
 
   const handleAutoSaveStartDate = async (newDate: string) => {
     const trimmed = newDate.trim();
-    if (trimmed === savedSnapshot.freelanceStartDate) return;
+    if (trimmed === savedSnapshot.freelanceStartDate || trimmed === lastSubmittedDateRef.current) return;
+    lastSubmittedDateRef.current = trimmed;
     const prevDate = savedSnapshot.freelanceStartDate;
     setField('freelanceStartDate', trimmed);
     try {
@@ -182,8 +197,9 @@ export default function ProfilePage({
       const { payload } = buildProfileSectionPayload('profile', form, savedSnapshot, user.uid, user.displayName, user.photoURL, cleanHandle, { freelanceStartDate: trimmed });
       await onSave(payload);
       setSavedSnapshot((prev) => ({ ...prev, freelanceStartDate: trimmed }));
-      setSavedSection('profile'); setTimeout(() => setSavedSection(null), 3000);
+      markSectionSaved('profile');
     } catch (err: any) {
+      lastSubmittedDateRef.current = null;
       setField('freelanceStartDate', prevDate);
       const friendlyMsg = formatProfileSaveError(err);
       setError(friendlyMsg); showToast(friendlyMsg, 'error');
@@ -196,14 +212,13 @@ export default function ProfilePage({
     const previousPhoto = form.photoURL;
     setField('photoURL', resolvedPhoto); setIsPhotoSaving(true); setError('');
     try {
-      await saveLocalAvatar(user.uid, cleanInput);
       const cleanHandle = cleanUsername(form.username) || getUserHandle(profile, user);
       const { payload } = buildProfileSectionPayload('profile', form, savedSnapshot, user.uid, user.displayName, user.photoURL, cleanHandle, { photoURL: resolvedPhoto });
       await onSave(payload);
+      await saveLocalAvatar(user.uid, cleanInput);
       await syncPortfolioAvatar(user, cleanHandle, resolvedPhoto);
       setSavedSnapshot((prev) => ({ ...prev, photoURL: resolvedPhoto }));
-      setSavedSection('profile'); showToast('Profile photo updated.', 'success');
-      setTimeout(() => setSavedSection(null), 3000);
+      markSectionSaved('profile'); showToast('Profile photo updated.', 'success');
     } catch (err: any) {
       setField('photoURL', previousPhoto);
       const friendlyMsg = formatProfileSaveError(err);
@@ -268,15 +283,8 @@ export default function ProfilePage({
             isSaving={isSaving} isSaved={savedSection === 'invoicing'} isDirty={isInvoicingDirty}
             onSave={() => handleSaveSection('invoicing')} onDiscard={handleDiscardInvoicing}
           />
-          <ProfileGstSection user={user} privateSettings={profile} />
-          {subscriptionState && (
-            <ProfileSubscriptionSection
-              userId={user.uid}
-              subscriptionState={subscriptionState}
-              onOpenSubscriptionModal={onOpenSubscriptionModal}
-              onNavigateToPricing={onNavigateToPricing}
-            />
-          )}
+          <ProfileGstSection user={user} privateSettings={privateSettings ?? profile} />
+          {subscriptionState && <ProfileSubscriptionSection userId={user.uid} subscriptionState={subscriptionState} onOpenSubscriptionModal={onOpenSubscriptionModal} onNavigateToPricing={onNavigateToPricing} />}
           <ProfileDangerSection user={user} />
         </div>
       </div>

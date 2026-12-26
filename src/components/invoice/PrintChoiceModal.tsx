@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, Download, FileText, Receipt } from 'lucide-react';
 import type { Invoice } from '../../types';
 import { formatInvoiceNumber } from '../../lib/invoiceUtils';
@@ -21,6 +21,20 @@ export function PrintChoiceModal({
   onChooseInvoice,
   onChooseDeliverables,
 }: PrintChoiceModalProps) {
+  useEffect(() => {
+    if (!invoice) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [invoice, onClose]);
+
   if (!invoice) return null;
   const invNo = formatInvoiceNumber(invoice, allInvoices);
 

@@ -144,17 +144,13 @@ export function useFirestore<T extends { id: string }>(collectionName: string, u
       setData([]);
       setLoading(false);
       setError(null);
+      setRetryAttempt(0);
       return;
     }
-    
-    // Seed from cache if available to prevent 3-4 second blank screen
+
     const cache = getInitialCache();
-    if (cache.hasCache && data.length === 0) {
-      setData(cache.items);
-      setLoading(false);
-    } else if (!cache.hasCache && data.length === 0) {
-      setLoading(true);
-    }
+    setData(cache.hasCache ? cache.items : []);
+    setLoading(!cache.hasCache);
     setError(null);
 
     let isSubscribed = true;
@@ -172,20 +168,24 @@ export function useFirestore<T extends { id: string }>(collectionName: string, u
         setData(items);
         setLoading(false);
         setError(null);
+        setRetryAttempt(0);
         try {
           if (typeof window !== 'undefined' && userId) {
             localStorage.setItem(`crestflow_cache_${userId}_${collectionName}`, JSON.stringify(items));
           }
         } catch {}
       },
-      (err) => {
+      (err: any) => {
         if (!isSubscribed) return;
         const formattedErr = handleFirestoreError(err, OperationType.GET, collectionName);
         console.warn(`[useFirestore:${collectionName}] Snapshot warning:`, formattedErr.message);
         setError(formattedErr.message);
         setLoading(false);
 
-        // Auto retry with exponential backoff on connection disconnect (1.5s, 3s, 6s)
+        const code = err?.code || '';
+        const isPermanent = code === 'permission-denied' || code === 'unauthenticated' || code === 'failed-precondition';
+        if (isPermanent || retryAttempt >= 5) return;
+
         const delay = Math.min(1500 * Math.pow(2, retryAttempt), 6000);
         retryTimer = setTimeout(() => {
           if (isSubscribed) {
@@ -204,10 +204,12 @@ export function useFirestore<T extends { id: string }>(collectionName: string, u
 
   const addOrUpdateItem = async (item: T) => {
     if (!userId) return;
+    let prevSnapshot: T[] | null = null;
     try {
       const sanitized = sanitizePayload({ ...item, userId });
       // Optimistic update for instant UI feedback
       setData((prev) => {
+        prevSnapshot = prev;
         const idx = prev.findIndex((i) => i.id === item.id);
         const next = idx >= 0 ? prev.map((i, iIdx) => (iIdx === idx ? { ...item, userId } : i)) : [...prev, { ...item, userId }];
         try {
@@ -217,14 +219,23 @@ export function useFirestore<T extends { id: string }>(collectionName: string, u
       });
       await setDoc(doc(db, collectionName, item.id), sanitized, { merge: true });
     } catch (err) {
+      if (prevSnapshot !== null) {
+        const rollback = prevSnapshot;
+        setData(rollback);
+        try {
+          localStorage.setItem(`crestflow_cache_${userId}_${collectionName}`, JSON.stringify(rollback));
+        } catch {}
+      }
       throw handleFirestoreError(err, OperationType.WRITE, `${collectionName}/${item.id}`);
     }
   };
 
   const removeItem = async (id: string) => {
     if (!userId) return;
+    let prevSnapshot: T[] | null = null;
     try {
       setData((prev) => {
+        prevSnapshot = prev;
         const next = prev.filter((i) => i.id !== id);
         try {
           localStorage.setItem(`crestflow_cache_${userId}_${collectionName}`, JSON.stringify(next));
@@ -233,6 +244,13 @@ export function useFirestore<T extends { id: string }>(collectionName: string, u
       });
       await deleteDoc(doc(db, collectionName, id));
     } catch (err) {
+      if (prevSnapshot !== null) {
+        const rollback = prevSnapshot;
+        setData(rollback);
+        try {
+          localStorage.setItem(`crestflow_cache_${userId}_${collectionName}`, JSON.stringify(rollback));
+        } catch {}
+      }
       throw handleFirestoreError(err, OperationType.DELETE, `${collectionName}/${id}`);
     }
   };

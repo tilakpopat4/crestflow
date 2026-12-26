@@ -110,6 +110,35 @@ export async function getEntitlementFromFirestore(
 }
 
 /**
+ * Resolves `entitlements/{uid}` and falls back to `subscription_whitelist/{email}`
+ * when the user does not already hold an active paid entitlement (and is not suspended).
+ */
+export async function resolveEntitlementWithWhitelist(
+  creds: ServiceAccountCredentials,
+  uid: string,
+  email?: string,
+  databaseId = '(default)',
+  nowMs = Date.now()
+): Promise<EntitlementRecord | null> {
+  const ent = await getEntitlementFromFirestore(creds, uid, databaseId);
+  if (ent?.status === 'suspended') return ent;
+  if (isPaidSubscriberRecord(ent, nowMs)) return ent;
+
+  const cleanEmail = (email || ent?.userEmail || '').trim().toLowerCase();
+  if (cleanEmail) {
+    try {
+      const wlDoc = await getFirestoreDoc(creds, `subscription_whitelist/${cleanEmail}`, databaseId);
+      if (wlDoc) {
+        return buildLifetimeEntitlement(uid, cleanEmail, ent?.userName);
+      }
+    } catch {
+      // Ignore whitelist lookup failures and fall back to entitlements/{uid}
+    }
+  }
+  return ent;
+}
+
+/**
  * Writes/merges authoritative fields on `entitlements/{uid}` with ISO timestamps.
  */
 export async function writeEntitlement(
@@ -378,7 +407,8 @@ export async function requireEntitlement(request: Request, env: Env, nowMs = Dat
     return { ok: false, response: errJson({ error: 'Invalid or expired authentication token.' }, 401) };
   }
 
-  const ent = await getEntitlementFromFirestore(creds, user.uid, resolveFirestoreDatabaseId(env));
+  const databaseId = resolveFirestoreDatabaseId(env);
+  const ent = await resolveEntitlementWithWhitelist(creds, user.uid, user.email, databaseId, nowMs);
   const effectiveStatus = resolveEffectiveStatus(ent, nowMs);
   if (!ent || !ENTITLED_STATUSES.has(effectiveStatus)) {
     return {

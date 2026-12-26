@@ -94,19 +94,20 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
     e.preventDefault();
     setIsSaving(true);
     try {
+      const resolvedMonthly =
+        paymentBasis === 'monthly_retainer'
+          ? Number(monthlyRetainerAmount || defaultRate) || 0
+          : undefined;
       const rateVal =
-        paymentBasis === 'monthly_retainer' && monthlyRetainerAmount
-          ? Number(monthlyRetainerAmount) || 0
+        paymentBasis === 'monthly_retainer'
+          ? (resolvedMonthly || 0)
           : Number(defaultRate) || 0;
 
       await onSaveRates({
         currency,
         paymentBasis,
         defaultRate: rateVal,
-        monthlyRetainerAmount:
-          paymentBasis === 'monthly_retainer' && monthlyRetainerAmount
-            ? Number(monthlyRetainerAmount)
-            : undefined,
+        monthlyRetainerAmount: resolvedMonthly,
         onSiteShootRate: onSiteShootRate ? Number(onSiteShootRate) : undefined,
         websiteMakingRate: websiteMakingRate ? Number(websiteMakingRate) : undefined,
         revisionsIncluded: revisionsIncluded !== '' ? Math.max(0, parseInt(revisionsIncluded, 10)) : undefined,
@@ -120,9 +121,21 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
     }
   };
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSaving) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, isSaving, onClose]);
+
   return (
     <div
-      onClick={onClose}
+      onClick={() => { if (!isSaving) onClose(); }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Edit Rates & Pricing"
       className="fixed inset-0 z-50 bg-bg-app flex items-center justify-center p-3 sm:p-4 overflow-y-auto cursor-pointer select-none"
     >
       <div
@@ -141,8 +154,9 @@ export const ClientRatesModal: React.FC<ClientRatesModalProps> = ({
           </div>
           <button
             type="button"
-            onClick={onClose}
-            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg border-0 bg-transparent cursor-pointer transition-colors"
+            disabled={isSaving}
+            onClick={() => { if (!isSaving) onClose(); }}
+            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg border-0 bg-transparent cursor-pointer transition-colors disabled:opacity-50"
             title="Close"
           >
             <X size={18} />

@@ -69,7 +69,26 @@ export function removeWorkItemFromInvoice(
   invoice: Invoice,
   deletedWork: WorkItem
 ): Invoice | null {
-  if (!invoice.reels) return invoice;
+  const updatedLinkedIds = invoice.linkedWorkItemIds
+    ? invoice.linkedWorkItemIds.filter((id) => id !== deletedWork.id)
+    : undefined;
+
+  if (invoice.invoiceType === 'monthly_retainer') {
+    const updatedDeliverables = invoice.deliverables
+      ? invoice.deliverables.filter(
+          (deliv: any) => deliv.id !== deletedWork.id && deliv.workItemId !== deletedWork.id
+        )
+      : undefined;
+    return {
+      ...invoice,
+      ...(updatedLinkedIds !== undefined ? { linkedWorkItemIds: updatedLinkedIds } : {}),
+      ...(updatedDeliverables !== undefined ? { deliverables: updatedDeliverables } : {}),
+    };
+  }
+
+  if (!invoice.reels) {
+    return updatedLinkedIds !== undefined ? { ...invoice, linkedWorkItemIds: updatedLinkedIds } : invoice;
+  }
 
   let matched = false;
   const updatedReels = invoice.reels.filter((reel: any) => {
@@ -95,5 +114,10 @@ export function removeWorkItemFromInvoice(
     0,
     newSubtotal - (invoice.discountAmount || 0) + (invoice.extraCostAmount || 0)
   );
-  return { ...invoice, reels: updatedReels, totalAmount: newTotal };
+  return {
+    ...invoice,
+    reels: updatedReels,
+    totalAmount: newTotal,
+    ...(updatedLinkedIds !== undefined ? { linkedWorkItemIds: updatedLinkedIds } : {}),
+  };
 }

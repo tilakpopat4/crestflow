@@ -6,6 +6,9 @@ interface WorkLogEmptyStateProps {
   hasClients: boolean;
   hasWorkItems: boolean;
   searchQuery: string;
+  closedCount?: number;
+  showClosed?: boolean;
+  onShowClosed?: () => void;
   onClearSearch: () => void;
   onOpenForm: () => void;
   onNavigateToClients?: () => void;
@@ -18,6 +21,9 @@ export function WorkLogEmptyState({
   hasClients,
   hasWorkItems,
   searchQuery,
+  closedCount = 0,
+  showClosed = false,
+  onShowClosed,
   onClearSearch,
   onOpenForm,
   onNavigateToClients,
@@ -70,6 +76,26 @@ export function WorkLogEmptyState({
               <span>Log First Work Item</span>
             </Button>
           </div>
+        </>
+      ) : !searchQuery.trim() && closedCount > 0 && !showClosed && onShowClosed ? (
+        <>
+          <div className="w-12 h-12 rounded-xl bg-bg-surface-raised text-text-secondary flex items-center justify-center mx-auto">
+            <Search size={22} />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-base font-semibold text-text-primary">Only closed-client work exists</h3>
+            <p className="text-xs text-text-secondary">
+              {closedCount} closed client(s) have work logs hidden by your filter.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={onShowClosed}
+          >
+            Show Closed
+          </Button>
         </>
       ) : (
         <>

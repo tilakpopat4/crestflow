@@ -36,6 +36,8 @@ export function WorkLogTab({ user, initialSearchQuery = '', onNavigateToClients 
     invoicesLoading,
     isFormOpen,
     setIsFormOpen,
+    isSubmitting,
+    isBulkDeleting,
     isDriveModalOpen,
     setIsDriveModalOpen,
     embedModalData,
@@ -101,6 +103,7 @@ export function WorkLogTab({ user, initialSearchQuery = '', onNavigateToClients 
       {isFormOpen && (
         <WorkLogFormCard
           editingWorkId={editingWorkId}
+          isSubmitting={isSubmitting}
           formData={formData}
           setFormData={setFormData}
           clients={clients}
@@ -115,6 +118,9 @@ export function WorkLogTab({ user, initialSearchQuery = '', onNavigateToClients 
           hasClients={clients.length > 0}
           hasWorkItems={workItems.length > 0}
           searchQuery={searchQuery}
+          closedCount={closedClientIds.size}
+          showClosed={showClosed}
+          onShowClosed={() => setShowClosed(true)}
           onClearSearch={() => setSearchQuery('')}
           onOpenForm={() => {
             if (!access.requireAccess('log_work', 'Log your first deliverable or client task.')) return;
@@ -141,6 +147,7 @@ export function WorkLogTab({ user, initialSearchQuery = '', onNavigateToClients 
       <WorkLogBulkToolbar
         selectedCount={selectedCount}
         selectedInvoicedCount={selectedInvoicedCount}
+        isBulkDeleting={isBulkDeleting}
         onOpenBulkEdit={() => {
           if (!access.requireAccess('log_work', 'Bulk edit work items across clients.')) return;
           setIsBulkEditModalOpen(true);
@@ -166,13 +173,25 @@ export function WorkLogTab({ user, initialSearchQuery = '', onNavigateToClients 
         clients={clients}
         defaultClientId={formData.clientId}
         onWorkItemsCreated={async (newWorks) => {
-          for (const item of newWorks) {
-            await addOrUpdateItem(item);
+          try {
+            for (const item of newWorks) {
+              await addOrUpdateItem(item);
+            }
+          } catch (err: any) {
+            console.error('Failed to save Drive work items:', err);
+            alert('Drive upload succeeded, but saving work items failed: ' + (err?.message || String(err)));
+            throw err;
           }
         }}
         onWorkItemCreated={async (newWork) => {
-          await addOrUpdateItem(newWork);
-          setIsDriveModalOpen(false);
+          try {
+            await addOrUpdateItem(newWork);
+            setIsDriveModalOpen(false);
+          } catch (err: any) {
+            console.error('Failed to save Drive work item:', err);
+            alert('Drive upload succeeded, but saving work item failed: ' + (err?.message || String(err)));
+            throw err;
+          }
         }}
         onLinkGenerated={(result) => {
           setFormData((prev) => ({

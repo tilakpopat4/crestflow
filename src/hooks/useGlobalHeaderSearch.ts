@@ -39,7 +39,12 @@ export function useGlobalHeaderSearch({
       } else if (
         e.key === '/' &&
         document.activeElement !== inputRef.current &&
-        !(document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement)
+        !(
+          document.activeElement instanceof HTMLInputElement ||
+          document.activeElement instanceof HTMLTextAreaElement ||
+          document.activeElement instanceof HTMLSelectElement ||
+          (document.activeElement as HTMLElement | null)?.isContentEditable
+        )
       ) {
         e.preventDefault();
         inputRef.current?.focus();

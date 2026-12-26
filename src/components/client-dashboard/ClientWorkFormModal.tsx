@@ -8,6 +8,7 @@ import { Client } from '../../types';
 
 interface ClientWorkFormModalProps {
   isOpen: boolean;
+  isSaving?: boolean;
   onClose: () => void;
   editingWorkId: string | null;
   workFormData: {
@@ -35,6 +36,7 @@ interface ClientWorkFormModalProps {
  */
 export function ClientWorkFormModal({
   isOpen,
+  isSaving = false,
   onClose,
   editingWorkId,
   workFormData,
@@ -133,11 +135,11 @@ export function ClientWorkFormModal({
         </div>
 
         <div className="flex items-center justify-end gap-2 pt-3 border-t border-border-default">
-          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+          <Button type="button" variant="ghost" size="sm" onClick={onClose} disabled={isSaving}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" size="sm">
-            {editingWorkId ? 'Save Changes' : 'Save Work Log'}
+          <Button type="submit" variant="primary" size="sm" disabled={isSaving}>
+            {isSaving ? 'Saving...' : (editingWorkId ? 'Save Changes' : 'Save Work Log')}
           </Button>
         </div>
       </form>
