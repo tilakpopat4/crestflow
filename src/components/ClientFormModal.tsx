@@ -35,6 +35,7 @@ export interface ClientFormData {
 interface ClientFormModalProps {
   isOpen: boolean;
   isEditing: string | null;
+  isSubmitting?: boolean;
   formData: ClientFormData;
   setFormData: React.Dispatch<React.SetStateAction<ClientFormData>>;
   onSubmit: (e: React.FormEvent) => void;
@@ -48,6 +49,7 @@ const inputCls =
 export const ClientFormModal: React.FC<ClientFormModalProps> = ({
   isOpen,
   isEditing,
+  isSubmitting = false,
   formData,
   setFormData,
   onSubmit,
@@ -279,15 +281,17 @@ export const ClientFormModal: React.FC<ClientFormModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="cf-client-action-bubble px-4 py-2 text-xs font-semibold cursor-pointer"
+              disabled={isSubmitting}
+              className="cf-client-action-bubble px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="cf-client-form-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
+              disabled={isSubmitting}
+              className="cf-client-form-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {isEditing ? 'Save Changes' : 'Save Client Profile'}
+              {isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Save Client Profile'}
             </button>
           </div>
         </form>
