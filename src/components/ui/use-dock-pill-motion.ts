@@ -150,8 +150,17 @@ export function useDockPillMotion<T extends string>(
       });
     };
 
+    let isInitialObserve = true;
     const ro =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleSnap) : null;
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            if (isInitialObserve) {
+              isInitialObserve = false;
+              return;
+            }
+            scheduleSnap();
+          })
+        : null;
     if (ro) {
       ro.observe(box);
       const activeEl = activeId
@@ -160,13 +169,14 @@ export function useDockPillMotion<T extends string>(
       if (activeEl) ro.observe(activeEl);
     }
 
-    if (typeof document !== 'undefined' && document.fonts?.ready) {
+    const needsFontSnap =
+      typeof document !== 'undefined' &&
+      Boolean(document.fonts?.ready) &&
+      document.fonts.status !== 'loaded';
+    if (needsFontSnap) {
       document.fonts.ready.then(scheduleSnap).catch(() => {});
     }
     window.addEventListener('resize', scheduleSnap);
-
-    // One settled post-mount frame to guarantee exact width after mount spring starts.
-    scheduleSnap();
 
     return () => {
       cancelled = true;
