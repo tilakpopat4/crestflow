@@ -334,7 +334,7 @@ function buildAvatarImageResponse(
   });
 }
 
-async function fetchInstagramAvatarBytes(
+export async function fetchInstagramAvatarBytes(
   handle: string,
   env: Env,
 ): Promise<{ body: ArrayBuffer; contentType: string; source: 'direct' | 'unavatar' } | { status: string }> {

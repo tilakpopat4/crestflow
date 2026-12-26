@@ -12,7 +12,8 @@ import { getEntitlementFromFirestore, resolveEffectiveStatus } from '../entitlem
 import { INACTIVE_REQUEST_PAUSE_DAYS } from '../../src/shared/pricing';
 import { sanitizePlainText, validatePortfolioUsername } from '../../src/shared/portfolioValidation';
 import { sanitizeExternalHttpsUrl } from '../../src/shared/portfolioEmbeds';
-import { extractInstagramHandle, extractInstagramOgImageUrl, normalizeInstagramUrl } from '../../src/shared/avatarUtils';
+import { extractInstagramHandle, normalizeInstagramUrl } from '../../src/shared/avatarUtils';
+import { fetchInstagramAvatarBytes } from './publicPortfolio';
 import { EMAIL_REGEX } from './emailSchedule';
 import { enqueueEmailJob } from '../emailQueue';
 import { dispatchEmailJob } from '../emailDispatcher';
@@ -89,34 +90,23 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-async function fetchInstagramDataUrlOnce(handle: string): Promise<string | null> {
+async function fetchInstagramDataUrlOnce(handle: string, env: Env): Promise<string | null> {
   try {
-    let ogImg: string | undefined;
-    for (const ua of ['facebookexternalhit/1.1', 'WhatsApp/2.23.20.0', 'Mozilla/5.0']) {
-      const pageRes = await fetch(`https://www.instagram.com/${encodeURIComponent(handle)}/`, {
-        headers: { 'User-Agent': ua },
-        redirect: 'follow',
-      });
-      if (!pageRes.ok) continue;
-      ogImg = extractInstagramOgImageUrl(await pageRes.text());
-      if (ogImg) break;
-    }
-    if (!ogImg) return null;
-    const imgRes = await fetch(ogImg, { headers: { 'User-Agent': 'facebookexternalhit/1.1' } });
-    if (!imgRes.ok) return null;
-    const buf = new Uint8Array(await imgRes.arrayBuffer());
+    const result = await fetchInstagramAvatarBytes(handle, env);
+    if ('status' in result) return null;
+    const buf = new Uint8Array(result.body);
     if (buf.length === 0 || buf.length > 150000) return null;
-    const mime = (imgRes.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
+    const mime = result.contentType.split(';')[0].trim() || 'image/jpeg';
     return `data:${mime};base64,${bytesToBase64(buf)}`;
   } catch {
     return null;
   }
 }
 
-async function resolveClientAvatar(email: string, instagram?: string): Promise<string | undefined> {
+async function resolveClientAvatar(email: string, env: Env, instagram?: string): Promise<string | undefined> {
   const igHandle = extractInstagramHandle(instagram);
   if (igHandle) {
-    const permanentDataUrl = await fetchInstagramDataUrlOnce(igHandle);
+    const permanentDataUrl = await fetchInstagramDataUrlOnce(igHandle, env);
     return permanentDataUrl || `/api/public/instagram-avatar?handle=${encodeURIComponent(igHandle)}`;
   }
   const clean = email.trim().toLowerCase();
@@ -254,7 +244,7 @@ export async function handlePublicPortfolioSubmit(
   }
 
   const requestId = crypto.randomUUID();
-  const clientPhotoUrl = await resolveClientAvatar(contactEmail, instagram).catch(() => undefined);
+  const clientPhotoUrl = await resolveClientAvatar(contactEmail, env, instagram).catch(() => undefined);
   const docPayload: Record<string, any> = {
     id: requestId,
     userId: targetUid,
