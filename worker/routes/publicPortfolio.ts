@@ -315,6 +315,77 @@ export async function handleFetchPortfolioWorkMetadata(request: Request, env: En
   return jsonResponse({ success: true, ...parsed, mediaType, embedUrl, thumbnailUrl }, 200, request, env);
 }
 
+const IG_AVATAR_CACHE_TTL_SEC = 60 * 60 * 24 * 7; // 7 days (bytes cached on CF edge)
+
+function buildAvatarImageResponse(
+  body: ArrayBuffer,
+  contentType: string,
+  source: 'direct' | 'unavatar' | 'cache',
+): Response {
+  return new Response(body, {
+    status: 200,
+    headers: {
+      'Content-Type': contentType,
+      'Cache-Control': `public, max-age=${IG_AVATAR_CACHE_TTL_SEC}`,
+      'Access-Control-Allow-Origin': '*',
+      'Cross-Origin-Resource-Policy': 'cross-origin',
+      'X-Avatar-Source': source,
+    },
+  });
+}
+
+async function fetchInstagramAvatarBytes(
+  handle: string,
+  env: Env,
+): Promise<{ body: ArrayBuffer; contentType: string; source: 'direct' | 'unavatar' } | { status: string }> {
+  let ogImg: string | undefined;
+  let lastPageStatus = 0;
+
+  try {
+    for (const ua of ['facebookexternalhit/1.1', 'WhatsApp/2.23.20.0', 'Mozilla/5.0']) {
+      const pageRes = await fetch(`https://www.instagram.com/${encodeURIComponent(handle)}/`, {
+        headers: { 'User-Agent': ua },
+        redirect: 'follow',
+      });
+      lastPageStatus = pageRes.status;
+      if (!pageRes.ok) continue;
+      const html = await pageRes.text();
+      ogImg = extractInstagramOgImageUrl(html);
+      if (ogImg) break;
+    }
+    if (ogImg) {
+      const imgRes = await fetch(ogImg, { headers: { 'User-Agent': 'facebookexternalhit/1.1' } });
+      const contentType = (imgRes.headers.get('content-type') || '').toLowerCase();
+      if (imgRes.ok && contentType.startsWith('image/')) {
+        return { body: await imgRes.arrayBuffer(), contentType, source: 'direct' };
+      }
+    }
+  } catch {
+    // Fall through to unavatar.io backup below.
+  }
+
+  // Backup: unavatar.io (free tier: 25 uncached/day anon, 50/day with UNAVATAR_API_KEY).
+  try {
+    const headers: Record<string, string> = {};
+    const apiKey = (env.UNAVATAR_API_KEY || '').trim();
+    const uaUrl = new URL(`https://unavatar.io/instagram/${encodeURIComponent(handle)}`);
+    uaUrl.searchParams.set('fallback', 'false');
+    if (apiKey) {
+      if (apiKey.startsWith('pk_')) uaUrl.searchParams.set('token', apiKey);
+      else headers['x-api-key'] = apiKey;
+    }
+
+    const uaRes = await fetch(uaUrl.toString(), { headers, redirect: 'follow' });
+    const contentType = (uaRes.headers.get('content-type') || '').toLowerCase();
+    if (uaRes.ok && contentType.startsWith('image/')) {
+      return { body: await uaRes.arrayBuffer(), contentType, source: 'unavatar' };
+    }
+    return { status: `no-og:${lastPageStatus};ua:${uaRes.status}` };
+  } catch {
+    return { status: `no-og:${lastPageStatus};ua:err` };
+  }
+}
+
 /**
  * Dispatcher for all public & authenticated portfolio endpoints.
  */
@@ -327,47 +398,40 @@ export async function handlePortfolioRoutes(
   if (url.pathname === '/api/public/instagram-avatar' && request.method === 'GET') {
     const handle = extractInstagramHandle(url.searchParams.get('handle') || '');
     if (!handle) return jsonResponse({ error: 'Invalid Instagram handle' }, 400, request, env);
-    try {
-      let ogImg: string | undefined;
-      let lastPageStatus = 0;
-      for (const ua of ['facebookexternalhit/1.1', 'WhatsApp/2.23.20.0', 'Mozilla/5.0']) {
-        const pageRes = await fetch(`https://www.instagram.com/${encodeURIComponent(handle)}/`, {
-          headers: { 'User-Agent': ua },
-          redirect: 'follow',
-        });
-        lastPageStatus = pageRes.status;
-        if (!pageRes.ok) continue;
-        const html = await pageRes.text();
-        ogImg = extractInstagramOgImageUrl(html);
-        if (ogImg) break;
+
+    const cache =
+      typeof caches !== 'undefined' ? (caches as unknown as { default?: Cache }).default : undefined;
+    const cacheKey = new Request(
+      `https://avatar-cache.crestflow.space/instagram/${encodeURIComponent(handle)}`,
+    );
+
+    if (cache) {
+      const cached = await cache.match(cacheKey);
+      if (cached) {
+        const cachedBytes = await cached.arrayBuffer();
+        const cachedType = cached.headers.get('content-type') || 'image/jpeg';
+        return buildAvatarImageResponse(cachedBytes, cachedType, 'cache');
       }
-      if (!ogImg) {
-        return new Response(null, {
-          status: 404,
-          headers: { 'X-Avatar-Status': `no-og:${lastPageStatus}` },
-        });
-      }
-      const imgRes = await fetch(ogImg, {
-        headers: { 'User-Agent': 'facebookexternalhit/1.1' },
-      });
-      if (!imgRes.ok) {
-        return new Response(null, {
-          status: 404,
-          headers: { 'X-Avatar-Status': `img-err:${imgRes.status}` },
-        });
-      }
-      return new Response(imgRes.body, {
-        status: 200,
+    }
+
+    const result = await fetchInstagramAvatarBytes(handle, env);
+    if ('status' in result) {
+      return new Response(null, {
+        status: 404,
         headers: {
-          'Content-Type': imgRes.headers.get('content-type') || 'image/jpeg',
-          'Cache-Control': 'public, max-age=86400',
+          'X-Avatar-Status': result.status,
           'Access-Control-Allow-Origin': '*',
-          'Cross-Origin-Resource-Policy': 'cross-origin',
         },
       });
-    } catch {
-      return new Response(null, { status: 404, headers: { 'X-Avatar-Status': 'exception' } });
     }
+
+    const response = buildAvatarImageResponse(result.body, result.contentType, result.source);
+    if (cache) {
+      const cachePut = cache.put(cacheKey, response.clone()).catch(() => undefined);
+      if (ctx?.waitUntil) ctx.waitUntil(cachePut);
+      else await cachePut;
+    }
+    return response;
   }
   const avatarMatch = url.pathname.match(/^\/api\/public\/portfolio\/([a-zA-Z0-9_-]+)\/avatar$/);
   if (avatarMatch && request.method === 'GET') return handleGetPublicPortfolioAvatar(request, env, avatarMatch[1]);

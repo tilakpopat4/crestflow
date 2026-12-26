@@ -103,6 +103,7 @@ export interface Env {
   NVIDIA_MODEL?: string;
   CLOUDFLARE_AI_LORA_ID?: string;
   CLOUDFLARE_AI_LORA_BASE_MODEL?: string;
+  UNAVATAR_API_KEY?: string;
   CLOUDFLARE_AI_LORA_RAW?: string;
   CLOUDFLARE_AI_LORA_MAX_TOKENS?: string;
 }
