@@ -131,7 +131,6 @@ export const AppRouterView: React.FC<AppRouterViewProps> = ({
                     onNavigateToInvoices={() => onNavigate('invoices')}
                     onEditProfile={() => onNavigate('profile')}
                     onNavigateToUtils={() => onNavigate('utils')}
-                    onNavigateToReviews={() => onNavigate('reviews')}
                   />
                 )}
 

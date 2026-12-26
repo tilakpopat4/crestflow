@@ -10,7 +10,6 @@ import PaymentDateModal from './PaymentDateModal';
 import RevenueComparisonChart from './dashboard/RevenueComparisonChart';
 import DashboardRecentInvoices from './dashboard/DashboardRecentInvoices';
 import DashboardNotesPanel from './dashboard/DashboardNotesPanel';
-import DashboardReviewsCupCard from './dashboard/DashboardReviewsCupCard';
 import { formatInvoiceNumber } from '../lib/invoiceUtils';
 import { usePaymentDueNotifier } from '../hooks/usePaymentDueNotifier';
 import { DashboardSkeleton } from './skeletons';
@@ -28,7 +27,6 @@ interface DashboardTabProps {
   onNavigateToInvoices?: () => void;
   onEditProfile?: () => void;
   onNavigateToUtils?: () => void;
-  onNavigateToReviews?: () => void;
 }
 
 export default function DashboardTab({
@@ -39,7 +37,6 @@ export default function DashboardTab({
   onNavigateToInvoices,
   onEditProfile,
   onNavigateToUtils,
-  onNavigateToReviews,
 }: DashboardTabProps) {
   const access = useAccess();
   const isExploring = access.state === 'none';
@@ -62,14 +59,6 @@ export default function DashboardTab({
       return;
     }
     window.history.pushState({}, '', '/utils');
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  };
-  const handleOpenReviews = () => {
-    if (onNavigateToReviews) {
-      onNavigateToReviews();
-      return;
-    }
-    window.history.pushState({}, '', '/reviews');
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
   const [paymentModalState, setPaymentModalState] = useState<{ invoiceId: string | null; isOpen: boolean }>({ invoiceId: null, isOpen: false });
@@ -269,11 +258,6 @@ export default function DashboardTab({
           </div>
           {(activeWorkspaceTool === 'notes' || activeWorkspaceTool === 'none') && <DashboardNotesPanel user={user} />}
         </div>
-      </div>
-
-      {/* Row 3 (Image Ref 2): Full-width Client Reviews Bubble with GSAP Monochrome Filling Glass Coffee Cup */}
-      <div className="cf-tune-row-3 !mt-4">
-        <DashboardReviewsCupCard uid={user?.uid} onOpenReviews={handleOpenReviews} />
       </div>
 
       <PaymentDateModal
