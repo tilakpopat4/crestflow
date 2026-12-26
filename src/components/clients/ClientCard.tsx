@@ -9,6 +9,7 @@ import StatusBadge from '../StatusBadge';
 import { Button } from '../ui/button';
 import { FreelancerCraftConfig, getFreelancerCraftConfig } from '../../lib/freelancerCraft';
 import '../dashboard/dashboard-hero-kpi.css';
+import './client-card-g2.css';
 
 interface ClientCardProps {
   client: Client;
@@ -57,40 +58,45 @@ export const ClientCard: React.FC<ClientCardProps> = ({
   const isRetainer = client.paymentBasis === 'monthly_retainer';
   const pendingAmount = financials.totalPendingAmount ?? 0;
   const [avatarFailed, setAvatarFailed] = React.useState(false);
+  const [avatarLoaded, setAvatarLoaded] = React.useState(false);
   const avatarSrc = client.logoUrl
     ? getDriveDirectImageUrl(upgradeAvatarQuality(client.logoUrl) || client.logoUrl)
     : resolveClientAvatarUrl({ instagram: client.instagram, email: client.email });
 
   React.useEffect(() => {
     setAvatarFailed(false);
+    setAvatarLoaded(false);
   }, [avatarSrc]);
 
   return (
     <div
       className={cn(
-        'group rounded-xl border border-border-default/80 bg-bg-surface p-6 min-h-[268px] transition-all duration-200 hover:-translate-y-0.5 hover:border-border-default hover:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.18)] flex flex-col justify-between gap-5 overflow-hidden w-full min-w-0',
+        'cf-client-card group p-5 sm:p-6 min-h-[268px] hover:-translate-y-0.5 flex flex-col justify-between gap-5 overflow-hidden w-full min-w-0',
         client.isClosed ? 'opacity-75' : '',
       )}
     >
-      <div className="space-y-5 min-w-0 w-full flex-1 flex flex-col">
+      <div className="space-y-4 min-w-0 w-full flex-1 flex flex-col">
         {/* Clean integrated identity header */}
         <div className="flex items-start justify-between gap-3 min-w-0">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="relative shrink-0">
-              {avatarSrc && !avatarFailed ? (
+            <div className="relative shrink-0 w-10 h-10">
+              <div className="cf-dash-allo-heading w-10 h-10 rounded-full bg-bg-app text-text-primary flex items-center justify-center font-semibold text-sm tracking-tight shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_6px_-2px_rgba(17,17,17,0.08)]">
+                {client.name.charAt(0).toUpperCase()}
+              </div>
+              {avatarSrc && !avatarFailed && (
                 <img
                   src={avatarSrc}
-                  alt={client.name}
+                  alt=""
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="w-10 h-10 rounded-full object-cover bg-bg-surface-raised border border-border-default/80"
+                  className={cn(
+                    'absolute inset-0 w-10 h-10 rounded-full object-cover transition-opacity duration-200',
+                    avatarLoaded ? 'opacity-100' : 'opacity-0',
+                  )}
+                  onLoad={() => setAvatarLoaded(true)}
                   onError={() => setAvatarFailed(true)}
                 />
-              ) : (
-                <div className="cf-dash-allo-heading w-10 h-10 rounded-full bg-bg-surface-raised border border-border-default/80 text-text-primary flex items-center justify-center font-semibold text-sm tracking-tight">
-                  {client.name.charAt(0).toUpperCase()}
-                </div>
               )}
               <span
                 aria-hidden="true"
@@ -111,7 +117,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
               <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-text-secondary truncate">
                 {adminClientCode && (
                   <>
-                    <span className="font-mono tabular-nums" title={`Client ID: ${adminClientCode}`}>
+                    <span className="cf-dash-allo-num tabular-nums" title={`Client ID: ${adminClientCode}`}>
                       {adminClientCode}
                     </span>
                     <span aria-hidden="true" className="opacity-45">·</span>
@@ -122,7 +128,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-0.5 shrink-0 opacity-70 group-hover:opacity-100 transition-opacity duration-150">
+          <div className="flex items-center gap-1 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity duration-150">
             {onToggleMuteClient && (
               <Button
                 variant="icon"
@@ -131,7 +137,10 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                 title={client.notificationsMuted ? 'Unmute Client Notifications' : 'Mute Client Notifications'}
                 aria-label={client.notificationsMuted ? 'Unmute Client Notifications' : 'Mute Client Notifications'}
                 aria-pressed={Boolean(client.notificationsMuted)}
-                className={client.notificationsMuted ? 'text-text-primary opacity-100' : ''}
+                className={cn(
+                  'cf-client-action-bubble h-8 w-8',
+                  client.notificationsMuted ? 'text-text-primary opacity-100' : '',
+                )}
               >
                 {client.notificationsMuted ? <BellOff size={14} /> : <Bell size={14} />}
               </Button>
@@ -143,6 +152,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                 onClick={(e) => { e.stopPropagation(); onReopenClient(client); }}
                 title="Reopen Client"
                 aria-label="Reopen Client"
+                className="cf-client-action-bubble h-8 w-8"
               >
                 <ArchiveRestore size={14} />
               </Button>
@@ -153,6 +163,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
                 onClick={(e) => { e.stopPropagation(); onCloseClient(client); }}
                 title="Close Work with Client"
                 aria-label="Close Work with Client"
+                className="cf-client-action-bubble h-8 w-8"
               >
                 <Archive size={14} />
               </Button>
@@ -161,7 +172,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
               variant="icon"
               size="icon"
               onClick={(e) => { e.stopPropagation(); onDeleteClient(client.id, client.name); }}
-              className="hover:text-accent-critical"
+              className="cf-client-action-bubble h-8 w-8 hover:text-accent-critical"
               title="Delete Client"
               aria-label="Delete Client"
             >
@@ -179,31 +190,31 @@ export const ClientCard: React.FC<ClientCardProps> = ({
           </div>
         )}
 
-        {/* Subtle 2x2 hairline metrics surface */}
-        <div className="rounded-lg border border-border-default/60 bg-bg-app/45 grid grid-cols-2 divide-x divide-y divide-border-default/50 text-xs w-full min-w-0 mt-auto">
-          <div className="px-3.5 py-3 min-w-0">
+        {/* Floating 2x2 G2 metric mini-bubbles */}
+        <div className="grid grid-cols-2 gap-2.5 text-xs w-full min-w-0 mt-auto">
+          <div className="cf-client-metric-bubble px-3.5 py-2.5 min-w-0">
             <span className="cf-dash-allo-sub text-text-secondary block text-[10px] font-medium uppercase tracking-wider truncate">
               Prev Payment
             </span>
-            <span className="cf-dash-allo-num text-text-primary text-[13px] truncate block mt-0.5 tabular-figures">
+            <span className="cf-dash-allo-num text-text-primary text-[13px] font-semibold truncate block mt-0.5 tabular-figures">
               {formattedPrevDate}
             </span>
           </div>
 
-          <div className="px-3.5 py-3 min-w-0">
+          <div className="cf-client-metric-bubble px-3.5 py-2.5 min-w-0">
             <span className="cf-dash-allo-sub text-text-secondary block text-[10px] font-medium uppercase tracking-wider truncate">
               Next Due
             </span>
-            <span className="cf-dash-allo-num text-text-primary text-[13px] truncate block mt-0.5 tabular-figures">
+            <span className="cf-dash-allo-num text-text-primary text-[13px] font-semibold truncate block mt-0.5 tabular-figures">
               {formattedNextDate}
             </span>
           </div>
 
-          <div className="px-3.5 py-3 min-w-0">
+          <div className="cf-client-metric-bubble px-3.5 py-2.5 min-w-0">
             <span className="cf-dash-allo-sub text-text-secondary block text-[10px] font-medium uppercase tracking-wider truncate">
               {isRetainer ? 'Retainer' : 'Default Rate'}
             </span>
-            <span className="cf-dash-allo-num text-text-primary text-[13px] truncate block mt-0.5 tabular-figures">
+            <span className="cf-dash-allo-num text-text-primary text-[13px] font-semibold truncate block mt-0.5 tabular-figures">
               {formatCurrencyAmount(
                 isRetainer ? client.monthlyRetainerAmount || client.defaultRate : client.defaultRate,
                 client.currency
@@ -212,12 +223,12 @@ export const ClientCard: React.FC<ClientCardProps> = ({
             </span>
           </div>
 
-          <div className="px-3.5 py-3 min-w-0">
+          <div className="cf-client-metric-bubble px-3.5 py-2.5 min-w-0">
             <span className="cf-dash-allo-sub text-text-secondary block text-[10px] font-medium uppercase tracking-wider truncate">
               Pending
             </span>
             <span
-              className={`cf-dash-allo-num text-[13px] truncate block mt-0.5 tabular-figures ${
+              className={`cf-dash-allo-num text-[13px] font-semibold truncate block mt-0.5 tabular-figures ${
                 pendingAmount > 0 ? 'text-accent-critical' : 'text-text-secondary'
               }`}
             >
@@ -227,12 +238,12 @@ export const ClientCard: React.FC<ClientCardProps> = ({
         </div>
       </div>
 
-      {/* Subtle refined action bar */}
+      {/* Borderless G2 action bar */}
       <div className="flex items-center gap-2 w-full min-w-0">
         <button
           type="button"
           onClick={() => onSelect(client.id)}
-          className="flex-1 h-9 px-3.5 rounded-lg border-0 bg-btn-primary-bg hover:bg-btn-primary-hover text-btn-primary-fg inline-flex items-center justify-between text-xs font-semibold cursor-pointer transition-colors duration-150"
+          className="cf-client-form-btn-primary flex-1 h-9 px-3.5 inline-flex items-center justify-between text-xs font-semibold cursor-pointer"
         >
           <span className="truncate">{client.isClosed ? 'View History' : 'Open Dashboard'}</span>
           <ChevronRight size={13} className="shrink-0 text-btn-primary-fg transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -241,7 +252,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onEdit(client); }}
-          className="h-8.5 w-8.5 shrink-0 rounded-lg border border-border-default/70 bg-transparent hover:bg-bg-surface-raised text-text-secondary hover:text-text-primary inline-flex items-center justify-center cursor-pointer transition-colors duration-150"
+          className="cf-client-action-bubble h-9 w-9 shrink-0 inline-flex items-center justify-center cursor-pointer"
           title="Edit Client Profile"
           aria-label="Edit Client Profile"
         >
@@ -252,7 +263,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onReopenClient(client); }}
-            className="h-8.5 px-2.5 shrink-0 rounded-lg border border-border-default/70 bg-transparent hover:bg-bg-surface-raised text-text-secondary hover:text-text-primary inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer transition-colors duration-150"
+            className="cf-client-action-bubble h-9 px-3 shrink-0 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
             title="Reopen Client"
           >
             <ArchiveRestore size={13} /> <span className="hidden min-[380px]:inline">Reopen</span>
@@ -266,7 +277,7 @@ export const ClientCard: React.FC<ClientCardProps> = ({
               const cInvoices = invoices.filter((inv) => inv.clientId === client.id);
               exportClientCSV(client, cWorkItems, cInvoices);
             }}
-            className="h-8.5 px-2.5 shrink-0 rounded-lg border border-border-default/70 bg-transparent hover:bg-bg-surface-raised text-text-secondary hover:text-text-primary inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer transition-colors duration-150"
+            className="cf-client-action-bubble h-9 px-3 shrink-0 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
             title="Export to CSV"
           >
             <Download size={13} /> <span>CSV</span>

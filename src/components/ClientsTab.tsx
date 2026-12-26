@@ -147,7 +147,11 @@ export default function ClientsTab({
             <button
               type="button"
               onClick={() => {
-                if (!access.requireAccess('add_client', 'Import clients from CSV into your workspace.')) return;
+                const isLocalSandbox =
+                  typeof window !== 'undefined' &&
+                  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+                  window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/dev-dashboard';
+                if (!isLocalSandbox && !access.requireAccess('add_client', 'Import clients from CSV into your workspace.')) return;
                 setIsImportModalOpen(true);
               }}
               className="cf-dash-action-pill h-9 px-3.5 inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"

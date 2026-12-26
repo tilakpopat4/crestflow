@@ -1,7 +1,10 @@
 import React from 'react';
 import { X } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { SubscriptionState } from '../../hooks/useSubscription';
 import '../dashboard/dashboard-hero-kpi.css';
+
+const DASH_SLIDE_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 interface ClientsFilterToolbarProps {
   searchQuery: string;
@@ -24,30 +27,57 @@ export const ClientsFilterToolbar: React.FC<ClientsFilterToolbarProps> = ({
   onOpenSubscriptionModal,
   rightActions,
 }) => {
+  const reduced = useReducedMotion();
+
   return (
     <div className="space-y-3">
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap min-w-0">
-          {/* Filter Segmented Control */}
-          <div className="cf-dash-seg-group inline-flex items-center text-xs font-medium shrink-0 gap-0.5">
+          {/* Filter Segmented Control (Dashboard sliding pill animation) */}
+          <div className="cf-dash-seg-group relative inline-flex items-center text-xs font-medium shrink-0 gap-0.5">
             {([
               { id: 'all', label: 'All Clients' },
               { id: 'due', label: 'Payment Due' },
               { id: 'uptodate', label: 'Up to Date' },
               { id: 'closed', label: 'Closed' },
-            ] as const).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={filterType === tab.id}
-                onClick={() => setFilterType(tab.id)}
-                className={`cf-dash-seg-pill px-3 py-1.5 cursor-pointer ${
-                  filterType === tab.id ? 'cf-dash-seg-pill-now font-semibold' : ''
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ] as const).map((tab) => {
+              const isActive = filterType === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setFilterType(tab.id)}
+                  style={
+                    isActive
+                      ? { backgroundColor: 'transparent', color: '#FFFFFF' }
+                      : { backgroundColor: 'transparent' }
+                  }
+                  className={`cf-dash-seg-pill relative px-3 py-1.5 cursor-pointer transition-colors duration-200 ${
+                    isActive ? 'font-semibold' : ''
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="clients-filter-sliding-pill"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full bg-[#111111] shadow-[0_2px_8px_-2px_rgba(17,17,17,0.22)]"
+                      transition={
+                        reduced
+                          ? { duration: 0 }
+                          : { duration: 0.45, ease: DASH_SLIDE_EASE }
+                      }
+                    />
+                  )}
+                  <span
+                    className="relative z-10 whitespace-nowrap"
+                    style={isActive ? { color: '#FFFFFF' } : undefined}
+                  >
+                    {tab.label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {searchQuery.trim() && (

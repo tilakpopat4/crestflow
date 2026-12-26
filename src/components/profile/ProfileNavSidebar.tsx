@@ -30,7 +30,11 @@ export const ProfileNavSidebar: React.FC<ProfileNavSidebarProps> = ({
 
   const dangerLink = { id: 'danger' as const, label: 'Delete Account', icon: Trash2 };
 
-  const renderLink = (item: { id: SettingsSectionId; label: string; icon: React.ElementType }) => {
+  const renderLink = (item: {
+    id: SettingsSectionId;
+    label: string;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  }) => {
     const Icon = item.icon;
     const isActive = activeSection === item.id;
 

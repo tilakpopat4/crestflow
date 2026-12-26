@@ -107,7 +107,7 @@ export function BubbleDockNav<T extends string>({
                 'cf-bubble-g2-btn z-[1] cursor-pointer transition-colors duration-150',
                 isActive
                   ? 'text-[var(--cf-dock-ink)]'
-                  : 'cf-bubble-g2-inactive-text text-[var(--cf-dock-muted)] hover:text-[var(--cf-dock-ink)]',
+                  : 'text-[var(--cf-dock-muted)] hover:text-[var(--cf-dock-ink)]',
               )}
             >
               {inner}

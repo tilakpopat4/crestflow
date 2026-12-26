@@ -33,11 +33,12 @@ export const HoverBorderGradient: React.FC<HoverBorderGradientProps> = ({
   children,
   containerClassName = '',
   className = '',
-  as: Tag = 'button',
+  as: TagProp = 'button',
   duration = 1,
   clockwise = true,
   ...props
 }) => {
+  const Tag = TagProp as React.ComponentType<React.HTMLAttributes<HTMLElement> & { href?: string }>;
   const reduced = useReducedMotion();
   const [hovered, setHovered] = useState(false);
   const [direction, setDirection] = useState<Direction>('TOP');
